@@ -194,9 +194,8 @@ export function ImmersiveLanding() {
           <div className="relative flex items-center px-6 pb-16 md:px-12 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:py-12 lg:pl-4 lg:pr-12">
             <div className="relative w-full">
               <ParallaxPhoto
-                src={`${P}/boutique-accueil.webp`}
-                imageClassName="object-[50%_60%]"
-                alt="Accueil d'une boutique d'optique entretenue par ProClean Empire : fauteuils, vitrines et parquet propres"
+                src="/media/photos/nettoyage-cuir-avant-apres.webp"
+                alt="Avant et après le nettoyage d'une banquette en cuir par ProClean Empire : le cuir retrouve sa couleur"
                 priority
                 curtain
                 sizes="(min-width: 1024px) 46vw, 100vw"
@@ -251,9 +250,8 @@ export function ImmersiveLanding() {
           <div className="flex items-center px-6 pt-16 md:px-12 lg:sticky lg:top-16 lg:h-[calc(100svh-4rem)] lg:py-12 lg:pr-4">
             <ParallaxPhoto
               curtain
-              src="/media/photos/canape-velours-apres.webp"
-              imageClassName="object-[50%_60%]"
-              alt="Salon d'un logement prêt pour l'arrivée des voyageurs : canapé en velours vert, parquet et tapis propres"
+              src="/media/photos/logement-pret-arrivee.webp"
+              alt="Logement Airbnb après le ménage : parquet lavé, étagères rangées et table d'accueil prête pour les voyageurs"
               sizes="(min-width: 1024px) 46vw, 100vw"
               className="aspect-[3/2] w-full rounded-[2rem] shadow-[0_40px_70px_-30px_rgba(16,24,40,0.45)]"
             />
