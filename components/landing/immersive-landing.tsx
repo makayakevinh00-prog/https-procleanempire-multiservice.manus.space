@@ -194,23 +194,13 @@ export function ImmersiveLanding() {
           <div className="relative flex items-center px-6 pb-16 md:px-12 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:py-12 lg:pl-4 lg:pr-12">
             <div className="relative w-full">
               <ParallaxPhoto
-                src="/media/photos/nettoyage-cuir-avant-apres.webp"
-                alt="Avant et après le nettoyage d'une banquette en cuir par ProClean Empire : le cuir retrouve sa couleur"
+                src="/media/photos/hero-showcase.webp"
+                alt="Logo ProClean Empire entouré d'un avion, d'une voiture et d'un canapé : nos métiers"
                 priority
                 curtain
                 sizes="(min-width: 1024px) 46vw, 100vw"
                 className="aspect-[3/2] w-full rounded-[2rem] shadow-[0_40px_70px_-30px_rgba(16,24,40,0.45)]"
               />
-              <div className="absolute -bottom-10 -left-3 w-[42%] overflow-hidden rounded-3xl border-[6px] border-white shadow-[0_30px_60px_-30px_rgba(16,24,40,0.5)] lg:-left-10">
-                <ParallaxPhoto
-                  src="/media/photos/cockpit-avion-detailing.webp"
-                  imageClassName="object-[50%_30%]"
-                  alt="Tableau de bord d'un avion léger essuyé à la microfibre par un agent ProClean Empire"
-                  curtain
-                  sizes="(min-width: 1024px) 20vw, 42vw"
-                  className="aspect-[4/3] w-full"
-                />
-              </div>
             </div>
           </div>
         </div>
@@ -250,8 +240,8 @@ export function ImmersiveLanding() {
           <div className="flex items-center px-6 pt-16 md:px-12 lg:sticky lg:top-16 lg:h-[calc(100svh-4rem)] lg:py-12 lg:pr-4">
             <ParallaxPhoto
               curtain
-              src="/media/photos/logement-pret-arrivee.webp"
-              alt="Logement Airbnb après le ménage : parquet lavé, étagères rangées et table d'accueil prête pour les voyageurs"
+              src={`${P}/salon-haussmannien.webp`}
+              alt="Salon d'un appartement parisien prêt pour l'arrivée des voyageurs : canapé en cuir, table basse et parquet entretenu"
               sizes="(min-width: 1024px) 46vw, 100vw"
               className="aspect-[3/2] w-full rounded-[2rem] shadow-[0_40px_70px_-30px_rgba(16,24,40,0.45)]"
             />
@@ -321,8 +311,8 @@ export function ImmersiveLanding() {
             <div className="lg:sticky lg:top-28">
               <ParallaxPhoto
                 curtain
-                src={`${P}/boutique-accueil.webp`}
-                alt="Accueil d'une boutique d'optique : fauteuils, vitrines et parquet nettoyés"
+                src={`${P}/boutique-presentoirs.webp`}
+                alt="Présentoirs de lunettes d'une boutique d'optique, étagères et vitrines nettoyées"
                 sizes="(min-width: 1024px) 32vw, 100vw"
                 className="aspect-[3/4] w-full"
               />
