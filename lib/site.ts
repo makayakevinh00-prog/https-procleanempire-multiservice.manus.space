@@ -68,13 +68,13 @@ export function buildMetadata({
       siteName: siteConfig.name,
       locale: "fr_FR",
       type: "website",
-      images: [{ url: `${siteConfig.url}/media/photos/hero-showcase.jpg`, width: 2752, height: 1536, alt: "ProClean Empire" }]
+      images: [{ url: `${siteConfig.url}/media/photos/proclean-og.jpg`, width: 1200, height: 628, alt: "ProClean Empire" }]
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: [`${siteConfig.url}/media/photos/hero-showcase.jpg`]
+      images: [`${siteConfig.url}/media/photos/proclean-og.jpg`]
     }
   };
 }

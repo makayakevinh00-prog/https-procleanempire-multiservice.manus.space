@@ -78,7 +78,7 @@ export const localPages: LocalPage[] = [
       eyebrow: "Cergy · Agglomération de Cergy-Pontoise",
       title: "Des locaux nets à Cergy, à vos horaires.",
       lead: "Entreprises et commerces de Cergy : nous entretenons vos espaces de travail et vos points de vente, depuis notre base voisine de Pontoise.",
-      image: { src: "/media/photos/hero-showcase.webp", alt: "Bureaux modernes entretenus par ProClean Empire à Cergy" },
+      image: { src: "/media/photos/proclean-hangar.webp", alt: "Bureaux modernes entretenus par ProClean Empire à Cergy" },
       serviceId: "bureaux",
       ctaLabel: "Demander un devis à Cergy",
       intro: [
@@ -261,7 +261,7 @@ export const localPages: LocalPage[] = [
       eyebrow: "Nettoyage de bureaux · Pontoise (95300)",
       title: "Nettoyage de bureaux à Pontoise.",
       lead: "Cabinets, agences, plateaux de bureaux et petites entreprises de Pontoise : notre siège est dans la ville. Vos locaux sont entretenus avant l'arrivée de vos équipes ou après leur départ, par une équipe qui peut repasser dans l'heure en cas d'imprévu.",
-      image: { src: "/media/photos/hero-showcase.webp", alt: "Bureaux lumineux nettoyés par ProClean Empire à Pontoise" },
+      image: { src: "/media/photos/proclean-hangar.webp", alt: "Bureaux lumineux nettoyés par ProClean Empire à Pontoise" },
       serviceId: "bureaux",
       ctaLabel: "Demander un devis gratuit",
       intro: [
@@ -334,7 +334,7 @@ export const localPages: LocalPage[] = [
       eyebrow: "Entreprise de nettoyage · Cergy (95000)",
       title: "Entreprise de nettoyage à Cergy.",
       lead: "Bureaux, commerces, agences et halls d'immeuble de Cergy : nous assurons l'entretien régulier de vos locaux, quartier par quartier, depuis notre base de Pontoise, dans la même agglomération.",
-      image: { src: "/media/photos/hero-showcase.webp", alt: "Plateau de bureaux entretenu par une entreprise de nettoyage à Cergy" },
+      image: { src: "/media/photos/proclean-hangar.webp", alt: "Plateau de bureaux entretenu par une entreprise de nettoyage à Cergy" },
       serviceId: "bureaux",
       ctaLabel: "Obtenir un devis à Cergy",
       intro: [
@@ -538,7 +538,7 @@ export const localPages: LocalPage[] = [
       eyebrow: "Seine-Saint-Denis · 93",
       title: "Entreprise de nettoyage en Seine-Saint-Denis",
       lead: "Bureaux de zones d'activité, commerces, locaux mixtes, halls d'immeuble et logements en location courte durée : nous intervenons déjà régulièrement dans le 93, avec des créneaux faciles à caler.",
-      image: { src: "/media/photos/hero-showcase.webp", alt: "Intervention de nettoyage professionnel par ProClean Empire" },
+      image: { src: "/media/photos/proclean-hangar.webp", alt: "Intervention de nettoyage professionnel par ProClean Empire" },
       serviceId: "bureaux",
       ctaLabel: "Demander un devis dans le 93",
       intro: [

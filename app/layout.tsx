@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     locale: ogLocale[defaultLocale],
     type: "website",
-    images: [{ url: "/media/photos/hero-showcase.jpg", width: 2752, height: 1536, alt: "ProClean Empire" }]
+    images: [{ url: "/media/photos/proclean-og.jpg", width: 1200, height: 628, alt: "ProClean Empire" }]
   },
   // Google Search Console : code de validation (méthode « balise HTML ») à mettre dans Vercel,
   // variable NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION (aucun secret). Sans variable : rien n'est ajouté.
@@ -37,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     name: siteConfig.name,
     url: siteConfig.url,
     logo: `${siteConfig.url}/media/logo/proclean-empire-logo.png`,
-    image: `${siteConfig.url}/media/photos/hero-showcase.jpg`,
+    image: `${siteConfig.url}/media/photos/proclean-og.jpg`,
     openingHours: "Mo-Su 08:00-18:00",
     sameAs: siteConfig.sameAs,
     makesOffer: [

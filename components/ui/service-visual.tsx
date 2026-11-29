@@ -8,7 +8,7 @@ import { useState } from "react";
  * En cas d'échec de chargement, bascule sur l'image de secours.
  */
 const FALLBACK = {
-  src: "/media/photos/hero-showcase.jpg",
+  src: "/media/photos/proclean-hangar.jpg",
   alt: "Illustration ProClean Empire : espace professionnel entretenu",
   caption: "Illustration"
 };
@@ -40,7 +40,7 @@ const visuals: Record<string, { src: string; alt: string; caption: string }> = {
     caption: "Intervention réelle : traitement d'un revêtement textile"
   },
   "nettoyage-bureaux": {
-    src: "/media/photos/hero-showcase.jpg",
+    src: "/media/photos/proclean-hangar.jpg",
     alt: "Illustration : bureaux professionnels entretenus par ProClean Empire",
     caption: "Illustration — photos de missions en bureaux à venir"
   }

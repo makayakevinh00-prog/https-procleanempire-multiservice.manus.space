@@ -78,7 +78,7 @@ export function VideosGrid() {
                     <YoutubeVideoCard youtubeUrl={video.youtubeUrl} title={video.title} />
                   ) : (
                     <Image
-                      src="/media/photos/hero-showcase.webp"
+                      src="/media/photos/proclean-hangar.webp"
                       alt={`Miniature vidéo ${video.title}`}
                       width={1600}
                       height={1600}
