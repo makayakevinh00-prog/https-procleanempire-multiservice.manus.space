@@ -195,7 +195,7 @@ export function ImmersiveLanding() {
             <div className="relative w-full">
               <ParallaxPhoto
                 src="/media/photos/proclean-hangar.webp"
-                alt="Logo ProClean Empire dans un hangar avec un avion et une berline, microfibre et spray posés sur le comptoir"
+                alt="Hangar lumineux avec sol brillant, salon d'accueil et comptoir en marbre : microfibre et spray ProClean Empire"
                 priority
                 curtain
                 sizes="(min-width: 1024px) 46vw, 100vw"
