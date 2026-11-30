@@ -32,7 +32,7 @@ export async function createMandateLinkAction(clientId: string) {
       await supabase.from("clients").update({ stripe_customer_id: customerId }).eq("id", client.id);
     }
     const session = await stripe<{ url: string }>("POST", "/checkout/sessions", {
-      mode: "setup", customer: customerId, payment_method_types: ["sepa_debit"], locale: "fr",
+      mode: "setup", customer: customerId, allowed_payment_method_types: ["sepa_debit"], locale: "fr",
       success_url: `${site()}/mandat/merci`, cancel_url: `${site()}/mandat/merci?annule=1`,
       metadata: { client_id: client.id }, setup_intent_data: { metadata: { client_id: client.id } }
     });
