@@ -15,7 +15,7 @@ import { Table, Td, Tr } from "@/components/ui/table";
 import { ConfirmAction } from "@/components/crm/confirm-action";
 import { enrichClientAction, addInteractionAction, addClientEmailAction, deleteClientEmailAction, setPipelineAction, toggleClientEmailInvoicesAction } from "@/app/actions/clients";
 import { archiveClientAction, deleteClientAction, deleteInteractionAction } from "@/app/actions/manage";
-import { createMandateLinkAction, sendMandateLinkAction } from "@/app/actions/sepa";
+import { createMandateLinkAction, sendMandateLinkAction, createAndSendMandateAction } from "@/app/actions/sepa";
 import { sendClientInvoicesAction } from "@/app/actions/invoices";
 import { RecipientPicker } from "@/components/crm/recipient-picker";
 import { remainingOf, sendable } from "@/lib/invoice-batch";
@@ -183,6 +183,9 @@ export default async function ClientPage({ params, searchParams }: { params: { i
                       <a href={c.sepa_mandate_url} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-lg border bg-white px-3 text-[13px] font-medium">Ouvrir le lien</a>
                     </div>
                   </div>
+                )}
+                {c.sepa_mandate_status !== "actif" && (
+                  <form action={createAndSendMandateAction.bind(null, c.id)}><Button>Créer le lien et l&apos;envoyer au client</Button></form>
                 )}
                 <form action={createMandateLinkAction.bind(null, c.id)}>
                   <Button variant="outline">{c.sepa_mandate_status === "actif" ? "Refaire signer un mandat" : c.sepa_mandate_url ? "Créer un nouveau lien" : "Créer le lien de mandat"}</Button>

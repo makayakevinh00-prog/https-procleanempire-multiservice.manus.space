@@ -19,15 +19,7 @@ const NOT_READY = "Le prélèvement SEPA n'est pas encore branché : la clé Str
  * Crée le lien que le client ouvre pour saisir son IBAN et signer le mandat de prélèvement chez Stripe.
  * Le lien est valable 24 heures ; rien n'est prélevé à cette étape.
  */
-export async function createMandateLinkAction(clientId: string) {
-  await requireOwner();
-  const back = `/clients/${clientId}`;
-  if (!stripeConfigured()) flash(back, "error", NOT_READY);
-  const supabase = createClient();
-  const { data: c } = await supabase.from("clients").select("id, name, email, stripe_customer_id, sepa_mandate_status").eq("id", clientId).maybeSingle();
-  if (!c) flash(back, "error", "Client introuvable.");
-  const client = c as any;
-  let failure: string | null = null;
+async function makeMandateLink(supabase: ReturnType<typeof createClient>, client: any): Promise<{ url: string } | { failure: string }> {
   try {
     let customerId: string | null = client.stripe_customer_id;
     if (!customerId) {
@@ -43,13 +35,47 @@ export async function createMandateLinkAction(clientId: string) {
     const patch: Record<string, unknown> = { sepa_mandate_url: session.url, sepa_mandate_url_at: new Date().toISOString() };
     if (client.sepa_mandate_status !== "actif") patch.sepa_mandate_status = "en_attente";
     const { error } = await supabase.from("clients").update(patch).eq("id", client.id);
-    if (error) failure = dbMessage(error);
+    if (error) return { failure: dbMessage(error) };
+    return { url: session.url };
   } catch (e) {
-    failure = e instanceof StripeError ? `Stripe : ${e.message}` : "Le lien n'a pas pu être créé.";
+    return { failure: e instanceof StripeError ? `Stripe : ${e.message}` : "Le lien n'a pas pu être créé." };
   }
-  if (failure) flash(back, "error", failure);
+}
+
+export async function createMandateLinkAction(clientId: string) {
+  await requireOwner();
+  const back = `/clients/${clientId}`;
+  if (!stripeConfigured()) flash(back, "error", NOT_READY);
+  const supabase = createClient();
+  const { data: c } = await supabase.from("clients").select("id, name, email, stripe_customer_id, sepa_mandate_status").eq("id", clientId).maybeSingle();
+  if (!c) flash(back, "error", "Client introuvable.");
+  const r = await makeMandateLink(supabase, c as any);
+  if ("failure" in r) flash(back, "error", r.failure);
   revalidatePath(back);
   flash(back, "ok", "Lien de mandat créé : envoyez-le au client, il est valable 24 heures.");
+}
+
+/** Un seul clic : crée un lien neuf puis l'envoie par e-mail à toutes les adresses de facturation du client. */
+export async function createAndSendMandateAction(clientId: string) {
+  await requireOwner();
+  const back = `/clients/${clientId}`;
+  if (!stripeConfigured()) flash(back, "error", NOT_READY);
+  const supabase = createClient();
+  const { data: c } = await supabase.from("clients").select("id, name, email, stripe_customer_id, sepa_mandate_status").eq("id", clientId).maybeSingle();
+  if (!c) flash(back, "error", "Client introuvable.");
+  const client = c as any;
+  if (client.sepa_mandate_status === "actif") flash(back, "error", "Le mandat est déjà actif.");
+  const to = (await loadRecipients(supabase as any, clientId)).filter((r) => r.forInvoices).map((r) => r.email);
+  if (to.length === 0) flash(back, "error", "Ce client n'a aucune adresse e-mail de facturation.");
+  const r = await makeMandateLink(supabase, client);
+  if ("failure" in r) flash(back, "error", r.failure);
+  const settings = await getSettings(supabase);
+  const m = mandateLinkEmail({ company: settings.company_name || "ProClean Empire", phone: settings.company_phone, url: (r as { url: string }).url });
+  const res = await sendMail({ to, subject: m.subject, text: m.text, html: m.html, fromName: m.fromName });
+  await logEmail(supabase, { kind: "mandat_sepa", to: to.join(", "), subject: m.subject, ok: res.sent, error: res.sent ? undefined : res.reason, entity: "client", entityId: clientId });
+  revalidatePath(back);
+  if (!res.sent) flash(back, "error", `Lien créé mais e-mail non envoyé : ${res.reason}`);
+  flash(back, "ok", `Lien créé et envoyé à ${to.join(", ")}.`);
 }
 
 /**
