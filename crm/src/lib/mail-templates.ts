@@ -137,6 +137,19 @@ export function mandateInvoiceEmail(a: {
   return { subject, ...body, fromName: senderName(a.company, "facturation") };
 }
 
+/** Lien de signature du mandat de prélèvement SEPA (Stripe), envoyé au client par le service facturation. */
+export function mandateLinkEmail(a: { company: string; phone?: string | null; url: string; dueNote?: string | null }): Mail {
+  const subject = `Prélèvement SEPA — signature de votre mandat — ${a.company}`;
+  const body = wrap(a.company, [
+    "Bonjour,",
+    "Pour régler vos factures par prélèvement automatique, merci de signer votre mandat SEPA en ligne. Cela prend une minute : vous renseignez votre IBAN et validez, rien n'est prélevé à cette étape.",
+    `Lien sécurisé (valable 24 heures) : ${a.url}`,
+    a.dueNote ?? "Vous gardez la main : le montant et la date de chaque prélèvement figurent sur la facture correspondante.",
+    "Bien cordialement,"
+  ], sign(a.company, "facturation", a.phone));
+  return { subject, ...body, fromName: senderName(a.company, "facturation") };
+}
+
 /** Récapitulatif envoyé au patron après chaque passage de l'automatisation. */
 export function digestEmail(a: { company: string; day: string; lines: string[]; todo: string[] }): Mail {
   const subject = `Récapitulatif automatique du ${a.day} — ${a.company}`;

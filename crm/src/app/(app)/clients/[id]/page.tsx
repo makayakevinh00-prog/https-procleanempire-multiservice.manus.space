@@ -15,7 +15,7 @@ import { Table, Td, Tr } from "@/components/ui/table";
 import { ConfirmAction } from "@/components/crm/confirm-action";
 import { enrichClientAction, addInteractionAction, addClientEmailAction, deleteClientEmailAction, setPipelineAction, toggleClientEmailInvoicesAction } from "@/app/actions/clients";
 import { archiveClientAction, deleteClientAction, deleteInteractionAction } from "@/app/actions/manage";
-import { createMandateLinkAction } from "@/app/actions/sepa";
+import { createMandateLinkAction, sendMandateLinkAction } from "@/app/actions/sepa";
 import { sendClientInvoicesAction } from "@/app/actions/invoices";
 import { RecipientPicker } from "@/components/crm/recipient-picker";
 import { remainingOf, sendable } from "@/lib/invoice-batch";
@@ -178,6 +178,10 @@ export default async function ClientPage({ params, searchParams }: { params: { i
                   <div className="rounded-xl bg-secondary p-3">
                     <p className="mb-1.5 text-[13px] font-medium text-foreground">Lien à envoyer au client{c.sepa_mandate_url_at ? ` (créé le ${formatDate(c.sepa_mandate_url_at)}, valable 24 h)` : ""}</p>
                     <input readOnly value={c.sepa_mandate_url} aria-label="Lien de mandat" className="w-full rounded-lg border bg-white px-3 py-2 text-[13px]" />
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <form action={sendMandateLinkAction.bind(null, c.id)}><Button>Envoyer au client par e-mail</Button></form>
+                      <a href={c.sepa_mandate_url} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-lg border bg-white px-3 text-[13px] font-medium">Ouvrir le lien</a>
+                    </div>
                   </div>
                 )}
                 <form action={createMandateLinkAction.bind(null, c.id)}>

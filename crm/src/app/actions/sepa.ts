@@ -3,10 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { requireOwner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { checked, dbMessage, flash } from "@/lib/data";
+import { checked, dbMessage, flash, getSettings } from "@/lib/data";
 import { requireReservedAck } from "@/lib/action-helpers";
 import { loadPriceCheck } from "@/lib/price-check-data";
 import { stripe, stripeConfigured, StripeError, toCents } from "@/lib/stripe";
+import { sendMail } from "@/lib/mail";
+import { mandateLinkEmail } from "@/lib/mail-templates";
+import { logEmail } from "@/lib/email-log";
+import { loadRecipients } from "@/lib/recipients";
 
 const site = () => `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "proclean-crm.vercel.app"}`;
 const NOT_READY = "Le prélèvement SEPA n'est pas encore branché : la clé Stripe n'est pas renseignée dans l'hébergement.";
@@ -89,4 +93,30 @@ export async function chargeInvoiceSepaAction(invoiceId: string, fd: FormData) {
   if (error) flash(back, "error", `Prélèvement lancé chez Stripe (${intentId}) mais non enregistré ici : ${dbMessage(error)}`);
   revalidatePath(back); revalidatePath("/factures");
   flash(back, "ok", `Prélèvement de ${remaining.toFixed(2).replace(".", ",")} € lancé. La facture passera « payée » quand la banque aura confirmé (quelques jours).`);
+}
+
+/**
+ * Envoie au client, par e-mail, le lien de mandat déjà créé (toutes ses adresses de facturation).
+ * Un seul clic : le lien doit encore être valable (24 h).
+ */
+export async function sendMandateLinkAction(clientId: string) {
+  await requireOwner();
+  const back = `/clients/${clientId}`;
+  const supabase = createClient();
+  const { data: c } = await supabase.from("clients").select("id, name, sepa_mandate_url, sepa_mandate_url_at, sepa_mandate_status").eq("id", clientId).maybeSingle();
+  const client = c as any;
+  if (!client) flash(back, "error", "Client introuvable.");
+  if (!client.sepa_mandate_url) flash(back, "error", "Créez d'abord le lien de mandat.");
+  if (client.sepa_mandate_status === "actif") flash(back, "error", "Le mandat est déjà actif.");
+  const age = client.sepa_mandate_url_at ? Date.now() - new Date(client.sepa_mandate_url_at).getTime() : Infinity;
+  if (age > 23 * 3600_000) flash(back, "error", "Le lien a expiré (24 h) : créez un nouveau lien, puis envoyez-le.");
+  const to = (await loadRecipients(supabase as any, clientId)).filter((r) => r.forInvoices).map((r) => r.email);
+  if (to.length === 0) flash(back, "error", "Ce client n'a aucune adresse e-mail de facturation.");
+  const settings = await getSettings(supabase);
+  const m = mandateLinkEmail({ company: settings.company_name || "ProClean Empire", phone: settings.company_phone, url: client.sepa_mandate_url });
+  const res = await sendMail({ to, subject: m.subject, text: m.text, html: m.html, fromName: m.fromName });
+  await logEmail(supabase, { kind: "mandat_sepa", to: to.join(", "), subject: m.subject, ok: res.sent, error: res.sent ? undefined : res.reason, entity: "client", entityId: clientId });
+  if (!res.sent) flash(back, "error", `E-mail non envoyé : ${res.reason}`);
+  revalidatePath(back);
+  flash(back, "ok", `Lien de mandat envoyé à ${to.join(", ")}.`);
 }
