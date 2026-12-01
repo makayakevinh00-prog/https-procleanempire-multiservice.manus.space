@@ -7,7 +7,7 @@ export type Level = "read" | "write";
 export type Perms = Partial<Record<SectionKey, Level>>;
 
 export const SECTIONS = [
-  { key: "clients", label: "Clients et demandes", hint: "Fiches clients, demandes du site, sites d'intervention", routes: ["/clients", "/demandes", "/api/entreprises"] },
+  { key: "clients", label: "Clients et demandes", hint: "Fiches clients, demandes du site, sites d'intervention", routes: ["/clients", "/prospection", "/demandes", "/api/entreprises"] },
   { key: "devis", label: "Devis", hint: "Création et suivi des devis (le patron valide et envoie)", routes: ["/devis", "/api/devis"] },
   { key: "contrats", label: "Contrats", hint: "Contrats récurrents", routes: ["/contrats", "/api/contrats"] },
   { key: "missions", label: "Missions et planning", hint: "Interventions, planning, sites", routes: ["/missions", "/planning", "/calendrier", "/sites", "/sur-place", "/api/missions"] },

@@ -8,7 +8,7 @@ export type Section = { key: string; label: string; icon: LucideIcon; tabs: Tab[
 export const SECTIONS_NAV: Section[] = [
   { key: "accueil", label: "Accueil", icon: Home, tabs: [{ href: "/", label: "Accueil" }, { href: "/calendrier", label: "Calendrier" }, { href: "/actions", label: "Actions à faire" }] },
   { key: "clients", label: "Clients & contrats", icon: Users, tabs: [
-    { href: "/clients", label: "Clients" }, { href: "/demandes", label: "Demandes du site" }, { href: "/devis", label: "Devis" }, { href: "/contrats", label: "Contrats" },
+    { href: "/clients", label: "Clients" }, { href: "/prospection", label: "Prospection" }, { href: "/demandes", label: "Demandes du site" }, { href: "/devis", label: "Devis" }, { href: "/contrats", label: "Contrats" },
     { href: "/activites", label: "Activités" }, { href: "/catalogue", label: "Catalogue" }, { href: "/conciergerie", label: "Conciergerie" }
   ] },
   { key: "terrain", label: "Terrain & équipe", icon: ClipboardList, tabs: [
