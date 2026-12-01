@@ -2,7 +2,9 @@ import "server-only";
 import webpush from "web-push";
 import { automationClient, automationSecret } from "@/lib/automation/deps";
 import { mailConfigured, sendMail } from "@/lib/mail";
+import { apnsConfigured, sendApns } from "@/lib/marketplace/apns";
 import { getVapid } from "@/lib/marketplace/vapid";
+import { isApnsEndpoint } from "@/lib/native-push";
 import { roughEstimate, routeEstimate } from "@/lib/route";
 
 type Target = { id: string; name: string; email: string; notify_email: boolean; km: number | null; push: { endpoint: string; p256dh: string; auth: string }[] };
@@ -46,7 +48,16 @@ export async function dispatchTick(o: { force?: boolean } = {}) {
   /** Notification sur le téléphone ; à défaut, e-mail. */
   const reach = async (t: { name: string; email: string; push: Sub[] }, title: string, body: string, tag: string, mail: { subject: string; text: string } | null) => {
     let delivered = 0;
-    if (vapid) for (const s of t.push) {
+    for (const s of t.push) {
+      // Application iPhone : envoi par le service d'Apple (les notifications du navigateur n'y existent pas).
+      if (isApnsEndpoint(s.endpoint)) {
+        if (!apnsConfigured()) continue;
+        const r = await sendApns(s.endpoint, { title, body, url: "/nettoyeur", tag });
+        if (r.ok) delivered++;
+        else if (r.gone) await a.rpc("automation_drop_push", { p_secret: secret, p_endpoint: s.endpoint });
+        continue;
+      }
+      if (!vapid) continue;
       try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title, body, url: "/nettoyeur", tag }), { TTL: 600, urgency: "high" }); delivered++; }
       catch (e) { const code = (e as { statusCode?: number }).statusCode; if (code === 404 || code === 410) await a.rpc("automation_drop_push", { p_secret: secret, p_endpoint: s.endpoint }); }
     }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { cleanerOnlineAction, cleanerPingAction, cleanerPushAction, cleanerTaskAction, courierPingAction } from "@/app/actions/nettoyeur";
+import { isNativeApp, nativePushEndpoint, requestNativeLocation } from "@/lib/native";
 
 const KEY = "pc_cleaner_link", SKIP = "pc_cleaner_skip";
 
@@ -74,6 +75,11 @@ const keyBytes = (b64: string) => { const p = "=".repeat((4 - (b64.length % 4)) 
 
 async function enablePush(token: string): Promise<boolean> {
   try {
+    // Application installée : notifications du téléphone, pas celles du navigateur.
+    if (isNativeApp()) {
+      const endpoint = await nativePushEndpoint();
+      return endpoint ? (await cleanerPushAction(token, { endpoint, p256dh: "apns", auth: "apns" })).ok : false;
+    }
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return false;
     if (Notification.permission === "denied") return false;
     if (Notification.permission !== "granted" && (await Notification.requestPermission()) !== "granted") return false;
@@ -103,7 +109,8 @@ export function useOnlineToggle(token: string, online: boolean, hasPush: boolean
     setBusy(true); setNote("");
     if (!online) {
       const pushed = hasPush || (await enablePush(token));
-      const ios = /iPhone|iPad/.test(navigator.userAgent) && !(window.matchMedia("(display-mode: standalone)").matches);
+      if (isNativeApp()) await requestNativeLocation();
+      const ios = !isNativeApp() && /iPhone|iPad/.test(navigator.userAgent) && !(window.matchMedia("(display-mode: standalone)").matches);
       setNote(pushed ? "" : ios ? "Pour être prévenu sur iPhone : ajoutez l'application à l'écran d'accueil (Partager › Sur l'écran d'accueil). En attendant, vous serez prévenu par e-mail." : "Notifications non activées : vous serez prévenu par e-mail.");
       if ("geolocation" in navigator) navigator.geolocation.getCurrentPosition((p) => void cleanerPingAction(token, p.coords.latitude, p.coords.longitude), () => undefined, { enableHighAccuracy: true, timeout: 8000 });
     }
