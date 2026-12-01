@@ -6,10 +6,11 @@ import { createClient } from "@/lib/supabase/server";
 import { dbMessage, flash, str } from "@/lib/data";
 import { CALLBACK_PRESETS, OUTCOME_LABEL, callbackFor, isOutcome, isSegment, localInputToUtc, type Outcome } from "@/lib/prospection";
 
-/** Retour sur la page Prospection en gardant les filtres choisis (adresse relative uniquement). */
+/** Retour sur la page Prospection (filtres gardés) ou sur la fiche client d'où part l'appel (adresse relative uniquement). */
 const backTo = (fd: FormData) => {
   const b = str(fd, "back") ?? "";
-  return b.startsWith("/prospection") && !b.startsWith("//") ? b.replace(/[?&](ok|error)=[^&]*/g, "") : "/prospection";
+  const ok = (b.startsWith("/prospection") || /^\/clients\/[0-9a-f-]{36}/.test(b)) && !b.startsWith("//");
+  return ok ? b.replace(/[?&](ok|error)=[^&]*/g, "") : "/prospection";
 };
 
 /** Après un appel : résultat, note, interlocuteur, coordonnées, rappel programmé et rendez-vous, en une seule validation. */
@@ -37,11 +38,13 @@ export async function logCallAction(clientId: string, fd: FormData) {
   if (o === "rdv_pris" && !rdv) flash(back, "error", "Rendez-vous pris : indiquez la date et l'heure.");
   const rdvPlace = str(fd, "rdv_place");
 
+  // Un client déjà actif garde son statut et son pipeline : seul le rendez-vous / le rappel est enregistré.
+  const isProspect = (c as any).status === "prospect";
   const patch: Record<string, unknown> = {
     last_call_at: new Date().toISOString(), last_call_outcome: o, call_count: ((c as any).call_count ?? 0) + 1,
     next_call_at: next, next_call_note: next ? note : null
   };
-  if (o === "rdv_pris") { patch.appointment_at = rdv; patch.appointment_place = rdvPlace; patch.pipeline = "rdv_programme"; patch.next_call_at = null; patch.next_call_note = null; }
+  if (o === "rdv_pris") { patch.appointment_at = rdv; patch.appointment_place = rdvPlace; if (isProspect) patch.pipeline = "rdv_programme"; patch.next_call_at = null; patch.next_call_note = null; }
   else if (rdv) { patch.appointment_at = rdv; patch.appointment_place = rdvPlace; }
   const contact = str(fd, "contact_name"), role = str(fd, "contact_role"), phone = str(fd, "phone"), email = str(fd, "email"), seg = str(fd, "segment");
   if (contact) patch.contact_name = contact;
@@ -49,7 +52,7 @@ export async function logCallAction(clientId: string, fd: FormData) {
   if (phone) patch.phone = phone;
   if (email) patch.email = email;
   if (isSegment(seg)) patch.segment = seg;
-  if (o === "interesse" && ["nouveau_prospect", null].includes((c as any).pipeline)) patch.pipeline = "a_contacter";
+  if (isProspect && o === "interesse" && ["nouveau_prospect", null].includes((c as any).pipeline)) patch.pipeline = "a_contacter";
 
   const { error } = await sb.from("clients").update(patch).eq("id", clientId);
   if (error) flash(back, "error", dbMessage(error));

@@ -1,6 +1,9 @@
 /** Génération d'un flux iCalendar (RFC 5545). Fonctions pures, testées. */
 export type FeedEvent = { id: string; title: string; date: string; time: string | null; hours: number | null; stage: string; agent: string | null; client: string | null; site: string | null; address: string | null; updated_at: string };
 
+/** Rendez-vous ou rappel commercial (prospect ou client) publié dans le même flux que les missions. */
+export type CommercialFeedEvent = { id: string; kind: "rdv" | "rappel"; client: string | null; at: string; place: string | null; note: string | null; phone: string | null; updated_at: string };
+
 const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 /** Plie les lignes à 75 octets maximum, comme l'exige la norme. */
 function fold(line: string): string {
@@ -24,7 +27,7 @@ const STAGE: Record<string, string> = { planifiee: "Planifiée", affectee: "Affe
 const TZ = ["BEGIN:VTIMEZONE", "TZID:Europe/Paris", "BEGIN:STANDARD", "DTSTART:19701025T030000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0100", "TZNAME:CET", "END:STANDARD",
   "BEGIN:DAYLIGHT", "DTSTART:19700329T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "TZNAME:CEST", "END:DAYLIGHT", "END:VTIMEZONE"];
 
-export function buildCalendar(events: FeedEvent[]): string {
+export function buildCalendar(events: FeedEvent[], commercial: CommercialFeedEvent[] = []): string {
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ProClean Empire//CRM//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:ProClean Empire — Missions", "X-WR-TIMEZONE:Europe/Paris", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H", ...TZ];
   for (const e of events) {
     const who = e.agent ? `Intervenant : ${e.agent}` : "Sans intervenant";
@@ -41,6 +44,17 @@ export function buildCalendar(events: FeedEvent[]): string {
     if (e.address) lines.push(`LOCATION:${esc(e.address)}`);
     lines.push(`DESCRIPTION:${esc([e.title, e.site ? `Site : ${e.site}` : null, who, `Étape : ${STAGE[e.stage] ?? e.stage}`].filter(Boolean).join("\n"))}`);
     lines.push(`STATUS:${e.stage === "annulee" ? "CANCELLED" : "CONFIRMED"}`, "TRANSP:OPAQUE", "END:VEVENT");
+  }
+  for (const e of commercial) {
+    const rdv = e.kind === "rdv";
+    const end = new Date(new Date(e.at).getTime() + (rdv ? 60 : 15) * 60000).toISOString();
+    const who = e.client ?? "Contact réservé";
+    lines.push("BEGIN:VEVENT", `UID:${e.kind}-${e.id}@procleanempire`, `DTSTAMP:${stamp(e.updated_at)}`, `LAST-MODIFIED:${stamp(e.updated_at)}`,
+      `DTSTART:${stamp(e.at)}`, `DTEND:${stamp(end)}`, `SUMMARY:${esc(`${rdv ? "RDV" : "Rappeler"} — ${who}`)}`);
+    if (e.place) lines.push(`LOCATION:${esc(e.place)}`);
+    const desc = [rdv ? "Rendez-vous commercial" : "Rappel à passer", e.note, e.phone ? `Tél : ${e.phone}` : null].filter(Boolean).join("\n");
+    lines.push(`DESCRIPTION:${esc(desc)}`, `CATEGORIES:${rdv ? "RDV commercial" : "Rappel prospection"}`, "STATUS:CONFIRMED", `TRANSP:${rdv ? "OPAQUE" : "TRANSPARENT"}`,
+      "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc(`${rdv ? "RDV" : "Rappeler"} — ${who}`)}`, `TRIGGER:-PT${rdv ? 30 : 10}M`, "END:VALARM", "END:VEVENT");
   }
   lines.push("END:VCALENDAR");
   return lines.map(fold).join("\r\n") + "\r\n";

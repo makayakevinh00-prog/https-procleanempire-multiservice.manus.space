@@ -17,6 +17,7 @@ import { enrichClientAction, addInteractionAction, addClientEmailAction, deleteC
 import { archiveClientAction, deleteClientAction, deleteInteractionAction } from "@/app/actions/manage";
 import { createMandateLinkAction, sendMandateLinkAction, createAndSendMandateAction } from "@/app/actions/sepa";
 import { sendClientInvoicesAction } from "@/app/actions/invoices";
+import { logCallAction } from "@/app/actions/prospection";
 import { RecipientPicker } from "@/components/crm/recipient-picker";
 import { remainingOf, sendable } from "@/lib/invoice-batch";
 import { isOwner } from "@/lib/auth";
@@ -127,6 +128,38 @@ export default async function ClientPage({ params, searchParams }: { params: { i
               {c.notes && <p className="whitespace-pre-wrap rounded-xl bg-slate-50 p-4 sm:col-span-2">{c.notes}</p>}
             </CardContent>
           </Card>
+
+          {!c.is_reserved && !archived && (
+            <Card className="lg:col-span-3">
+              <CardHeader><CardTitle>Rendez-vous &amp; rappel</CardTitle></CardHeader>
+              <CardContent className="space-y-4 text-sm">
+                <p className="text-slate-500">Ajoutés automatiquement à votre calendrier Outlook (abonnement du lien de calendrier), avec une alerte avant l&apos;heure. Aucun e-mail n&apos;est envoyé au client.</p>
+                {(c.appointment_at || c.next_call_at) && (
+                  <ul className="space-y-1 rounded-xl bg-slate-50 p-3">
+                    {c.appointment_at && <li>📅 <b>RDV</b> : {new Date(c.appointment_at).toLocaleString("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}{c.appointment_place ? ` — ${c.appointment_place}` : ""}</li>}
+                    {c.next_call_at && <li>🔔 <b>Rappel</b> : {new Date(c.next_call_at).toLocaleString("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}{c.next_call_note ? ` — ${c.next_call_note}` : ""}</li>}
+                  </ul>
+                )}
+                <div className="grid gap-4 md:grid-cols-2">
+                  <form action={logCallAction.bind(null, c.id)} className="space-y-3 rounded-xl border p-4">
+                    <input type="hidden" name="outcome" value="rdv_pris" /><input type="hidden" name="back" value={base} />
+                    <div className="font-semibold">Fixer un rendez-vous</div>
+                    <Field label="Date et heure"><Input type="datetime-local" name="rdv_at" required /></Field>
+                    <Field label="Lieu (facultatif)"><Input name="rdv_place" placeholder="Adresse ou visio" /></Field>
+                    <Field label="Note (facultatif)"><Input name="note" placeholder="Objet du rendez-vous" /></Field>
+                    <Button size="sm">Enregistrer le RDV</Button>
+                  </form>
+                  <form action={logCallAction.bind(null, c.id)} className="space-y-3 rounded-xl border p-4">
+                    <input type="hidden" name="outcome" value="a_rappeler" /><input type="hidden" name="rappel" value="perso" /><input type="hidden" name="back" value={base} />
+                    <div className="font-semibold">Programmer un rappel</div>
+                    <Field label="Date et heure"><Input type="datetime-local" name="rappel_at" required /></Field>
+                    <Field label="Note (facultatif)"><Input name="note" placeholder="Pourquoi rappeler" /></Field>
+                    <Button size="sm" variant="outline">Enregistrer le rappel</Button>
+                  </form>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           <Card className="lg:col-span-3">
             <CardHeader><CardTitle>Adresses e-mail du client</CardTitle></CardHeader>
