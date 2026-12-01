@@ -95,7 +95,7 @@ export default async function ProspectionPage({ searchParams }: { searchParams: 
   return (
     <>
       <PageHeader title="Prospection" subtitle="Choisissez une ville, appelez, notez le résultat : le rappel et le rendez-vous se programment tout seuls."
-        actions={<a href="#ajouter" className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 text-sm font-semibold hover:bg-secondary/60"><UserPlus className="h-4 w-4" /> Ajouter un prospect</a>} />
+        actions={<><Link href="/prospection/carte" className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 text-sm font-semibold hover:bg-secondary/60"><MapPin className="h-4 w-4" /> Carte</Link><a href="#ajouter" className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 text-sm font-semibold hover:bg-secondary/60"><UserPlus className="h-4 w-4" /> Ajouter un prospect</a></>} />
 
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="À rappeler aujourd'hui" value={n((b) => b === "aujourdhui")} tone="orange" icon={AlarmClock} href={qs({ vue: "rappels" })} />
