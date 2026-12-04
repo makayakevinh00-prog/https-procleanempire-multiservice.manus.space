@@ -27,8 +27,8 @@ export function LegalPage({
           <Image
             src="/logo.png"
             alt="ProClean Empire"
-            width={187}
-            height={344}
+            width={176}
+            height={281}
             className="mb-3 h-16 w-auto"
             priority
           />

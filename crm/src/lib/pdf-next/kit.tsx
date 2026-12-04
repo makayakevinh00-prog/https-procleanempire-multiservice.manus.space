@@ -43,7 +43,7 @@ export function Letterhead({ co, title, number, pill, pillTone = "blue" }: { co:
     <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 14 }}>
       <View style={{ flexDirection: "row", width: "58%" }}>
         {/* eslint-disable-next-line jsx-a11y/alt-text */}
-        {LOGO ? <Image src={LOGO} style={{ width: 38, height: 70, marginRight: 14 }} /> : null}
+        {LOGO ? <Image src={LOGO} style={{ width: 44, height: 70, marginRight: 14 }} /> : null}
         <View style={{ justifyContent: "center" }}>
           <Text style={{ fontFamily: "Jakarta", fontWeight: 800, fontSize: 14, color: C.navy, marginBottom: 4 }}>{co.name}</Text>
           <Text style={s.small}>{co.address}</Text>

@@ -37,7 +37,7 @@ export default function LoginPage({ searchParams }: { searchParams: { etape?: st
     <div className="agent-app min-h-screen bg-[var(--a-bg)] text-[var(--a-ink)]" data-theme={agentPrefs().theme} lang="fr">
       <style dangerouslySetInnerHTML={{ __html: FIELD_CSS }} />
       <main className="mx-auto max-w-md px-4 py-10">
-        <Image src="/logo.png" alt="ProClean Empire" width={187} height={344} className="mb-4 h-20 w-auto" priority />
+        <Image src="/logo.png" alt="ProClean Empire" width={176} height={281} className="mb-4 h-20 w-auto" priority />
         {searchParams.bye && <ForgetLocal />}
         {searchParams.error && <div role="alert" className="mb-4 rounded-2xl bg-[var(--a-badbg)] p-3 text-sm font-semibold text-[var(--a-bad)]">{searchParams.error}</div>}
         {searchParams.bye && !session && <div role="status" className="mb-4 rounded-2xl bg-[var(--a-okbg)] p-3 text-sm font-semibold text-[var(--a-ok)]">Vous êtes déconnecté de cet appareil.</div>}

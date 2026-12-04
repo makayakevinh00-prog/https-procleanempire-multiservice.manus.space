@@ -45,7 +45,7 @@ function Brand({ compact = false, slim = false }: { compact?: boolean; slim?: bo
   return (
     <Link href="/" className="flex items-center gap-3" title="ProClean Empire">
       <span className={cn("flex shrink-0 items-center justify-center rounded-lg border border-border bg-white", compact ? "h-9 w-9 p-1" : "h-10 w-10 p-1")}>
-        <Image src="/logo.png" alt="ProClean Empire" width={187} height={344} className="h-full w-auto" priority />
+        <Image src="/logo.png" alt="ProClean Empire" width={176} height={281} className="h-full w-auto" priority />
       </span>
       {!slim && (
         <span className="leading-tight">

@@ -23,7 +23,7 @@ export default async function Reserve({ searchParams }: { searchParams: { ok?: s
     <div className="agent-app min-h-screen bg-[var(--a-bg)] text-[var(--a-ink)]" data-theme={agentPrefs().theme} lang="fr">
       <style dangerouslySetInnerHTML={{ __html: FIELD_CSS }} />
       <main className="mx-auto max-w-md px-4 py-8">
-        <Image src="/logo.png" alt="ProClean Empire" width={187} height={344} className="mb-3 h-16 w-auto" priority />
+        <Image src="/logo.png" alt="ProClean Empire" width={176} height={281} className="mb-3 h-16 w-auto" priority />
         <h1 className="text-[30px] font-extrabold leading-tight tracking-tight">Un ménage chez vous</h1>
         <p className="mt-1 text-[15px] text-[var(--a-mute)]">Choisissez le jour : un nettoyeur de confiance passe entre 11 h et 14 h. Le paiement se fait après le ménage, sur facture.</p>
         {searchParams.ok && <div role="status" className="mt-4 rounded-2xl bg-[var(--a-okbg)] p-4 text-[15px] font-semibold text-[var(--a-ok)]">Merci ! Votre demande est bien reçue. Nous vous confirmons le créneau par e-mail très vite.</div>}
