@@ -8,7 +8,7 @@ export async function buildContractPdf(id: string, asked?: string | null): Promi
   const supabase = createClient();
   const { data: k } = await supabase.from("contracts").select("*, clients(id, name, kind, address, postal_code, city, phone, email, siret), sites(name, address)").eq("id", id).maybeSingle();
   if (!k) return null;
-  const category = (["airbnb", "bureaux", "commerce"].includes(asked ?? "") ? asked : guessCategory(k)) as ContractCategory;
+  const category = (["airbnb", "airbnb_menage", "logement", "bureaux", "commerce"].includes(asked ?? "") ? asked : guessCategory(k)) as ContractCategory;
   const settings = await getSettings(supabase);
   const ref = `CT-${(k.start_date ?? k.created_at ?? "").slice(2, 4)}${(k.start_date ?? k.created_at ?? "").slice(5, 7)}-${String(k.id).slice(0, 4).toUpperCase()}`;
   const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));

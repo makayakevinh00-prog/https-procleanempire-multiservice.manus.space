@@ -73,15 +73,16 @@ describe("PDF haut de gamme — facture et devis", () => {
 
 describe("PDF haut de gamme — contrats par catégorie", () => {
   const base = (category: ContractCategory) => ({ category, ref: "CT-2611-AB12", client, site: { name: null, address: "28 rue des Tilleuls, 95300 Pontoise" },
-    contract: { label: "Contrat", billing_mode: "mensuel", monthly_amount_ht: 979, per_visit_amount_ht: null, terms: category === "airbnb" ? "9 % des revenus + 155 € TTC par séjour" : null,
+    contract: { label: "Contrat", billing_mode: "mensuel", monthly_amount_ht: 979, per_visit_amount_ht: null, terms: category === "airbnb" || category === "airbnb_menage" ? "9 % des revenus + 155 € TTC par séjour" : null,
       start_date: "2027-01-01", end_date: null, visits_per_week: 2, weekdays: [2, 5], start_time: "07:00:00", hours_per_visit: 3, notes: null } });
-  for (const c of ["airbnb", "bureaux", "commerce"] as ContractCategory[]) {
+  for (const c of ["airbnb", "airbnb_menage", "logement", "bureaux", "commerce"] as ContractCategory[]) {
     it(`contrat ${c} : plusieurs pages, signatures, mentions`, async () => {
       const b = await renderContractPdf(base(c), settings, client.name);
       expect(pages(b)).toBeGreaterThanOrEqual(3);
       const raw = text(b); const t = raw && raw.replace(/\s+/g, " ");
       if (t) { expect(t).toContain("Signatures"); expect(t).toContain("Kevinh MAKAYA-MATEVE"); expect(t).toContain("Article 1"); expect(t).toContain("Paraphes");
-        if (c === "airbnb") { expect(t).toContain("9 % TTC des revenus"); expect(t).toContain("155,00 € TTC"); expect(t).toContain("1er janvier 2027"); }
+        if (c === "airbnb") { expect(t).toContain("9 % TTC des revenus"); expect(t).not.toContain("155,00 € TTC"); expect(t).toContain("contrat de ménage distinct"); expect(t).toContain("1er janvier 2027"); }
+        else if (c === "airbnb_menage") { expect(t).toContain("155,00 € TTC"); expect(t).not.toContain("9 %"); }
         else expect(t).toContain("1 174,80 € TTC"); }
     });
   }
@@ -90,7 +91,9 @@ describe("PDF haut de gamme — contrats par catégorie", () => {
   });
   it("devine la catégorie", () => {
     expect(guessCategory({ label: "Gestion séjours Paris 16e", terms: "9 % des revenus" })).toBe("airbnb");
+    expect(guessCategory({ label: "Passages Goussainville", terms: "60 € HT/passage, à chaque départ voyageur (Airbnb)" })).toBe("airbnb_menage");
     expect(guessCategory({ label: "Entretien boutique" })).toBe("commerce");
+    expect(guessCategory({ label: "Ménage colocation Colombes" })).toBe("logement");
     expect(guessCategory({ label: "Entretien bureaux" })).toBe("bureaux");
   });
 });
