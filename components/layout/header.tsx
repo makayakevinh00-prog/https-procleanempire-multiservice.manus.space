@@ -37,8 +37,8 @@ export function Header() {
             <Image
               src="/media/logo/proclean-empire-logo.png"
               alt={t.common.logoAlt}
-              width={187}
-              height={344}
+              width={176}
+              height={281}
               priority
               className="h-9 w-auto"
             />

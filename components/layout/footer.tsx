@@ -52,8 +52,8 @@ export function Footer() {
           <Image
             src="/media/logo/proclean-empire-logo.png"
             alt="Logo ProClean Empire"
-            width={187}
-            height={344}
+            width={176}
+            height={281}
             className="h-24 w-auto"
           />
           <p className="text-sm leading-relaxed text-slate-300">
