@@ -711,29 +711,24 @@ export async function adminPostMessageAction(jobId: string, fd: FormData) {
   revalidatePath("/nettoyeurs/messages");
 }
 
-/** Demande de suppression du compte, lancée depuis l'application (exigée par les stores). Traitée sous 30 jours ; les factures et virements restent conservés comme la loi l'impose. */
+/** Suppression immédiate du compte depuis l'application (exigée par les stores) : données personnelles effacées, lien révoqué. Les factures et virements déjà faits restent conservés, anonymisés, comme la loi l'impose. */
 export async function cleanerDeleteRequestAction(token: string, fd: FormData) {
   guard(token);
   const path = base(token, "/profil");
-  if (String(fd.get("confirm") ?? "") !== "1") return back(path, "error", "Cochez la case pour confirmer la demande.");
-  const { data, error } = await agentClient().rpc("cleaner_overview", { p_token: token });
+  if (String(fd.get("confirm") ?? "") !== "1") return back(path, "error", "Cochez la case pour confirmer la suppression.");
+  const { data, error } = await agentClient().rpc("cleaner_delete_account", { p_token: token });
   if (error) return back(path, "error", agentMessage(error.message));
   const o = data as { name: string; email: string };
-  let saved = false;
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    const sb = createAdmin();
-    const { data: c } = await sb.from("cleaners").select("id, note").eq("email", o.email).maybeSingle();
-    if (c) {
-      const stamp = `SUPPRESSION DEMANDÉE le ${new Date().toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`;
-      if (!String(c.note ?? "").includes(stamp)) saved = !(await sb.from("cleaners").update({ note: [c.note, stamp].filter(Boolean).join("\n") }).eq("id", c.id)).error;
-      else saved = true;
-    }
-  }
-  let mailed = false;
   if (mailConfigured()) {
-    mailed = await sendMail({ to: adminTo(), subject: `Suppression de compte demandée — ${o.name}`, text: `${o.name} (${o.email}) demande la suppression de son compte nettoyeur depuis l'application. À traiter sous 30 jours : supprimer le compte et les données personnelles, en gardant seulement ce que la loi impose (factures, virements).` }).then(() => true).catch(() => false);
-    if (o.email) await sendMail({ to: o.email, subject: "Votre demande de suppression de compte", text: `Bonjour,\n\nNous avons bien reçu votre demande de suppression de compte. Elle sera traitée sous 30 jours. Les factures et virements sont conservés aussi longtemps que la loi l'impose.\n\nL'équipe ProClean Empire` }).catch(() => undefined);
+    await sendMail({ to: adminTo(), subject: `Compte nettoyeur supprimé — ${o.name}`, text: `${o.name} (${o.email}) a supprimé son compte depuis l'application. Ses données personnelles sont effacées ; ses éventuels ménages à venir sont de nouveau ouverts. Rien à faire.` }).catch(() => undefined);
+    if (o.email) await sendMail({ to: o.email, subject: "Votre compte est supprimé", text: `Bonjour,\n\nVotre compte nettoyeur ProClean Empire est supprimé et vos données personnelles sont effacées. Seules les factures et virements déjà faits sont conservés, sans vos coordonnées, aussi longtemps que la loi l'impose.\n\nL'équipe ProClean Empire` }).catch(() => undefined);
   }
-  if (!saved && !mailed) return back(path, "error", "La demande n'a pas pu être enregistrée. Écrivez-nous à contact@procleanempire.com.");
-  return back(path, "ok", "Demande reçue. Votre compte sera supprimé sous 30 jours.");
+  const c = cookies();
+  try {
+    const v = JSON.parse(c.get("pc_spaces")?.value ?? "null") as { email?: string; spaces?: { path: string }[] } | null;
+    const rest = (v?.spaces ?? []).filter((x) => !x.path.endsWith(`/${token}`));
+    if (rest.length) c.set("pc_spaces", JSON.stringify({ email: v?.email ?? "", spaces: rest }), { httpOnly: true, secure: true, sameSite: "lax", path: "/connexion", maxAge: 60 * 86400 });
+    else c.delete({ name: "pc_spaces", path: "/connexion" });
+  } catch { c.delete({ name: "pc_spaces", path: "/connexion" }); }
+  redirect("/connexion?bye=1");
 }

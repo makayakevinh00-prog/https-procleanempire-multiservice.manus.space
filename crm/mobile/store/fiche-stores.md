@@ -25,7 +25,7 @@ Inscription sur invitation : votre compte est validé par ProClean Empire.
 - Utilisation : fonctionnement de l'application, paiement, contrôle de la qualité. Pas de publicité, pas de revente.
 - Films : tournés dans l'application avec la caméra, analysés par une IA, relus par une personne.
 - Chiffrement en transit : oui (HTTPS).
-- Suppression : demande dans l'application, traitée sous 30 jours.
+- Suppression : immédiate dans l'application (Profil > Supprimer mon compte), données personnelles effacées ; seules les factures et virements sont conservés, anonymisés.
 - Public : adultes, professionnels (18 ans et plus).
 - Autorisations demandées : caméra, position, notifications.
 

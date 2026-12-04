@@ -72,9 +72,9 @@ export default async function CleanerProfile({ params, searchParams }: { params:
       <details className="mt-3 rounded-2xl border border-[var(--a-line)] p-4">
         <summary className="cursor-pointer text-[15px] font-extrabold text-[var(--a-bad)]">Supprimer mon compte</summary>
         <form action={cleanerDeleteRequestAction.bind(null, token)} className="mt-3 space-y-3 text-[14px] text-[var(--a-mute)]">
-          <p>Votre compte et vos données personnelles seront supprimés sous 30 jours. Les factures et virements déjà faits sont conservés aussi longtemps que la loi l&apos;impose.</p>
-          <label className="flex items-start gap-2 font-bold text-[var(--a-ink)]"><input type="checkbox" name="confirm" value="1" className="mt-1 h-5 w-5" />Je demande la suppression de mon compte.</label>
-          <button className="fx-press h-12 w-full rounded-2xl bg-[var(--a-bad)] text-[15px] font-extrabold text-white">Envoyer la demande</button>
+          <p>Votre compte est supprimé tout de suite, avec vos données personnelles (nom, téléphone, adresse, IBAN, photo). Vos ménages à venir sont annulés. Seules les factures et virements déjà faits sont conservés, sans vos coordonnées, comme la loi l&apos;impose. C&apos;est définitif.</p>
+          <label className="flex items-start gap-2 font-bold text-[var(--a-ink)]"><input type="checkbox" name="confirm" value="1" className="mt-1 h-5 w-5" />Je veux supprimer définitivement mon compte.</label>
+          <button className="fx-press h-12 w-full rounded-2xl bg-[var(--a-bad)] text-[15px] font-extrabold text-white">Supprimer mon compte maintenant</button>
         </form>
       </details>
 
