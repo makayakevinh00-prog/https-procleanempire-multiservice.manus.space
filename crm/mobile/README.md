@@ -48,3 +48,13 @@ Sans ces réglages, le nettoyeur reste prévenu par e-mail.
 
 ### Android
 Les notifications de l'application Android ne sont pas encore branchées (à faire avec Firebase).
+
+## Envoi à Apple sans Mac (GitHub Actions)
+Le workflow `.github/workflows/ios-testflight.yml` archive l'application sur un Mac fourni par GitHub et l'envoie à App Store Connect (TestFlight).
+Prérequis (à faire par le titulaire du compte Apple) :
+1. Compte Apple Developer activé (99 €/an).
+2. App Store Connect › Apps › « + » : créer l'app « ProClean Nettoyeur », identifiant `com.procleanempire.nettoyeur`.
+3. App Store Connect › Utilisateurs et accès › Intégrations › Clés : créer une clé (rôle « App Manager »), noter l'Issuer ID et le Key ID, télécharger le .p8.
+4. GitHub › Settings › Secrets and variables › Actions : ajouter `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (contenu complet du .p8).
+5. GitHub › Actions › « iPhone — envoi vers App Store Connect » › Run workflow.
+Ensuite, dans App Store Connect : choisir le build, remplir la fiche (`store/fiche-stores.md`), fournir le compte de démonstration, puis « Envoyer pour examen » (délai d'examen d'Apple : en général 1 à 3 jours).
