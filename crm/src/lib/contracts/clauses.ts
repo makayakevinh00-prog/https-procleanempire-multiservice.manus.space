@@ -1,13 +1,15 @@
 /**
  * Bibliothèque de clauses des contrats ProClean Empire, par catégorie de client.
  *  - airbnb  : repris du contrat de prestation « logement meublé en courte durée » signé par ProClean Empire.
+ *  - airbnb : gestion d'un logement en location courte durée, rémunérée au pourcentage des revenus (sans le ménage).
+ *  - airbnb_menage : ménage entre deux séjours, au prix par passage (contrat séparé de la gestion).
  *  - logement : même contrat complet, pour l'entretien régulier d'un logement loué ou d'une colocation (client professionnel : bailleur, gestionnaire).
  *  - bureaux / commerce : contrat complet en 17 articles, repris du contrat d'entretien signé par ProClean Empire (TVA 20 %, essai 3 mois, non-débauchage 3 mois).
  * Les passages entre crochets [ … ] sont à compléter : ils s'affichent en bleu dans le PDF.
  * Ces textes doivent être relus par un conseil juridique avant tout usage contractuel.
  */
-export type ContractCategory = "airbnb" | "logement" | "bureaux" | "commerce";
-export const CATEGORY_LABEL: Record<ContractCategory, string> = { airbnb: "Location courte durée / Airbnb", logement: "Logement / colocation", bureaux: "Bureaux", commerce: "Commerce" };
+export type ContractCategory = "airbnb" | "airbnb_menage" | "logement" | "bureaux" | "commerce";
+export const CATEGORY_LABEL: Record<ContractCategory, string> = { airbnb: "Airbnb — gestion au pourcentage", airbnb_menage: "Airbnb — ménage entre séjours", logement: "Logement / colocation", bureaux: "Bureaux", commerce: "Commerce" };
 
 export const LEGAL_REP = { name: "Kevinh MAKAYA-MATEVE", title: "Président" };
 
@@ -83,32 +85,27 @@ export function buildContract(i: ContractInput): BuiltContract {
 
   if (i.category === "airbnb") {
     const pct = /(\d+(?:[.,]\d+)?)\s*%/.exec(c.terms ?? "")?.[1]?.replace(",", ".");
-    const forfaitTtc = /(\d+(?:[.,]\d+)?)\s*€\s*(?:TTC)?/.exec((c.terms ?? "").replace(/^[^+]*%/, ""))?.[1]?.replace(",", ".") ?? (c.per_visit_amount_ht ? String(ttc(Number(c.per_visit_amount_ht))) : null);
-    const forfait = forfaitTtc ? eur(Number(forfaitTtc)) : ph("montant du forfait ménage");
-    const forfaitHt = forfaitTtc ? eur(Math.round((Number(forfaitTtc) / 1.2) * 100) / 100) : ph("montant HT");
     const dur = months(c.start_date, c.end_date, 3);
     const articles: Article[] = [
       { title: "Objet du contrat", blocks: [
-        { p: "Le Client confie au Prestataire, qui l'accepte, l'entretien de son Logement et les services associés pendant les séjours des voyageurs et en son absence : suivi du calendrier des réservations, accueil et départ des voyageurs, remise des clés en main propre, ménage, fourniture du linge, approvisionnement en consommables, gestion des réparations et intervention en cas de sinistre ou d'urgence." },
+        { p: "Le Client confie au Prestataire, qui l'accepte, l'entretien de son Logement et les services associés pendant les séjours des voyageurs et en son absence : suivi du calendrier des réservations, accueil et départ des voyageurs, remise des clés en main propre, gestion des réparations et intervention en cas de sinistre ou d'urgence. Le ménage entre deux séjours, le linge et les consommables ne font pas partie du présent contrat : ils font l'objet d'un contrat de ménage distinct." },
         { p: "Le Client reste seul hôte titulaire de l'annonce et seul à encaisser les loyers des voyageurs. Il ajoute le Prestataire comme co-hôte sur les plateformes, avec accès au calendrier des réservations et à la messagerie des voyageurs, sans accès aux versements. Le Prestataire n'encaisse aucun loyer, ne conclut aucune location au nom du Client et n'intervient pas comme agent immobilier. Il s'agit d'un contrat de prestation de services indépendant, sans lien de subordination." }
       ] },
       { title: "Description des prestations", blocks: [
         { h: "Accueil et départ des voyageurs", bullets: ["Accueil des voyageurs à leur arrivée (check-in) et remise des clés en main propre, à l'heure convenue avec eux.", "Présentation du Logement, de ses équipements et des règles de la maison.", "État des lieux de sortie et récupération des clés au départ (check-out).", `Réponse aux demandes pratiques des voyageurs pendant le séjour, de ${ph("9 h")} à ${ph("21 h")}.`] },
-        { h: "Ménage entre chaque séjour", bullets: ["Ménage complet du Logement après chaque départ : toutes les pièces, cuisine, sanitaires, sols, surfaces, vidage des poubelles et remise en ordre, avant l'arrivée des voyageurs suivants."] },
-        { h: "Linge et consommables", bullets: ["Fourniture du linge de lit et de toilette, refaite des lits, enlèvement et blanchissage du linge sale.", "Réassort des consommables : papier toilette, savon, produits d'accueil, sacs poubelle et produits d'entretien."] },
         { h: "Suivi du Logement et gestion des réparations", p: "Après chaque séjour, le Prestataire transmet au Client un compte-rendu avec photos et lui signale toute anomalie : casse, panne, dégradation, objet oublié. Le Prestataire gère les réparations nécessaires : il sollicite les devis auprès d'artisans qualifiés, les transmet au Client pour validation, puis organise et contrôle l'intervention. Aucun travail n'est commandé sans l'accord écrit du Client (e-mail ou message suffisant). Le coût des réparations, des travaux et des achats de mobilier ou d'équipement reste à la charge du Client, qui règle directement les artisans." },
         { h: "Sinistres et urgences", p: `En cas de sinistre ou d'urgence (dégât des eaux, panne de chauffage, serrure bloquée, bris de vitre, problème électrique…), le Prestataire intervient dans les meilleurs délais, prévient immédiatement le Client et prend les mesures conservatoires nécessaires. Si le Client ne peut être joint et que la situation l'exige, le Prestataire est autorisé à engager une intervention d'urgence dans la limite de ${ph("300")} € TTC, à la charge du Client, sur justificatif. Au-delà, l'accord du Client reste nécessaire.` }
       ] },
       { title: "Rémunération du Prestataire", blocks: [
-        ...(pct ? [{ h: `Rémunération de gestion : ${pct.replace(".", ",")} % des revenus locatifs`, p: `En contrepartie des prestations ci-dessus, hors ménage entre séjours, le Prestataire perçoit ${pct.replace(".", ",")} % TTC des revenus locatifs du Logement, TVA au taux de 20 % incluse. Les revenus locatifs sont les sommes versées au Client par les plateformes pour les séjours terminés dans le mois, hors frais de ménage payés par les voyageurs, hors commissions des plateformes et hors taxe de séjour.` }] : []),
-        { h: `Forfait ménage : ${forfait} par séjour`, p: `Le ménage entre deux séjours, incluant le changement et le blanchissage du linge, est facturé séparément au prix forfaitaire de ${forfait} TTC par séjour (soit ${forfaitHt} HT).` },
-        { h: "Ce que couvrent les rémunérations", p: "Les rémunérations couvrent tous les frais du Prestataire pour exécuter le contrat : personnel, déplacements, produits et matériel d'entretien, linge et son blanchissage, consommables et coordination des artisans. Sont facturés en plus, après accord du Client : le ménage approfondi ou de remise en état, le coût des artisans et des réparations, et l'achat d'équipements." },
+        ...(!pct ? [{ h: "Rémunération de gestion", p: `En contrepartie des prestations ci-dessus, le Prestataire perçoit ${ph("taux")} % TTC des revenus locatifs du Logement, TVA au taux de 20 % incluse. Les revenus locatifs sont les sommes versées au Client par les plateformes pour les séjours terminés dans le mois, hors frais de ménage payés par les voyageurs, hors commissions des plateformes et hors taxe de séjour.` }] : []),
+        ...(pct ? [{ h: `Rémunération de gestion : ${pct.replace(".", ",")} % des revenus locatifs`, p: `En contrepartie des prestations ci-dessus, le Prestataire perçoit ${pct.replace(".", ",")} % TTC des revenus locatifs du Logement, TVA au taux de 20 % incluse. Les revenus locatifs sont les sommes versées au Client par les plateformes pour les séjours terminés dans le mois, hors frais de ménage payés par les voyageurs, hors commissions des plateformes et hors taxe de séjour.` }] : []),
+        { h: "Ce que couvre la rémunération", p: "La rémunération couvre les frais du Prestataire pour exécuter le présent contrat : personnel, déplacements et coordination des artisans. Ne sont pas compris : le ménage entre séjours, le linge et les consommables (contrat de ménage distinct), le coût des artisans et des réparations, et l'achat d'équipements." },
         { h: "Facturation et paiement", p: `Le Client transmet au Prestataire, au plus tard le ${ph("5")} de chaque mois, le relevé des versements des plateformes du mois précédent, ou lui donne un accès en lecture. Le Prestataire émet alors sa facture mensuelle. La facture est payable par virement sous ${ph("15")} jours. Tout retard entraîne des pénalités égales à trois fois le taux d'intérêt légal. Une relance est adressée dès le lendemain de l'échéance ; si la facture reste impayée à la 3e relance, une indemnité forfaitaire de 40 € pour frais de recouvrement est ajoutée (art. L441-10 et D441-5 du Code de commerce). Après une mise en demeure restée sans effet pendant ${ph("15")} jours, le Prestataire peut suspendre ses prestations jusqu'au paiement.` },
-        { h: "Révision de la rémunération", p: "Chaque année, les Parties font le bilan du contrat (volume de réservations, revenus locatifs, interventions réalisées) et peuvent réviser le taux de rémunération et le forfait ménage par un avenant signé des deux Parties. À défaut d'accord, les conditions en vigueur continuent de s'appliquer." }
+        { h: "Révision de la rémunération", p: "Chaque année, les Parties font le bilan du contrat (volume de réservations, revenus locatifs, interventions réalisées) et peuvent réviser le taux de rémunération par un avenant signé des deux Parties. À défaut d'accord, les conditions en vigueur continuent de s'appliquer." }
       ] },
       { title: "Durée, exclusivité et résiliation", blocks: [
         { h: "Durée", p: `Le contrat prend effet le ${dateFr(c.start_date)} pour une durée de ${dur} mois. Il se renouvelle ensuite par tacite reconduction par périodes de ${dur} mois. Les ${dur} premiers mois constituent une période d'essai : chaque Partie peut y mettre fin sans indemnité, avec un préavis de 15 jours, par lettre recommandée ou e-mail avec accusé de réception.` },
-        { h: "Exclusivité", p: "Pendant la durée du contrat, le Client confie au seul Prestataire l'accueil des voyageurs, la remise des clés, le ménage et le linge du Logement." },
+        { h: "Exclusivité", p: "Pendant la durée du contrat, le Client confie au seul Prestataire l'accueil des voyageurs et la remise des clés du Logement." },
         { h: "Résiliation", p: `Après la période d'essai, chaque Partie peut résilier le contrat avec un préavis de ${ph("2")} mois, par lettre recommandée ou e-mail avec accusé de réception. Les séjours déjà réservés pendant le préavis restent gérés par le Prestataire et donnent lieu à rémunération. En cas de manquement grave (impayé, accès refusé, prestations non réalisées, violation de la confidentialité), l'autre Partie peut résilier de plein droit 15 jours après une mise en demeure restée sans effet. En fin de contrat, le Prestataire restitue toutes les clés, badges et moyens d'accès, contre décharge.` }
       ] },
       { title: "Obligations des Parties", blocks: [
@@ -122,8 +119,8 @@ export function buildContract(i: ContractInput): BuiltContract {
       ], CONF_STD)
     ];
     return {
-      title: "Contrat de prestation de services de nettoyage", subtitle: "Logement meublé en location de courte durée", ref: i.ref,
-      summary: [["Référence", i.ref], ["Durée", `${dur} mois`], ["Rémunération", c.terms ?? ph("à compléter")]],
+      title: "Contrat de prestation de services de conciergerie", subtitle: "Gestion d'un logement meublé en location de courte durée", ref: i.ref,
+      summary: [["Référence", i.ref], ["Durée", `${dur} mois`], ["Rémunération", pct ? `${pct.replace(".", ",")} % TTC des revenus locatifs` : ph("taux à compléter")]],
       parties: { provider, client: rep, place: `Le Logement : ${place}.` }, articles
     };
   }
@@ -131,27 +128,35 @@ export function buildContract(i: ContractInput): BuiltContract {
   // Bureaux & commerce : entretien régulier de locaux — contrat complet (17 articles), repris du contrat signé par ProClean Empire.
   const isShop = i.category === "commerce";
   const isHome = i.category === "logement";
+  const isStay = i.category === "airbnb_menage";
   const ht = c.monthly_amount_ht ? Number(c.monthly_amount_ht) : null;
   const perVisit = c.per_visit_amount_ht ? Number(c.per_visit_amount_ht) : null;
   const dur = months(c.start_date, c.end_date, 12);
+  // Ménage entre séjours : le forfait peut être écrit dans les conditions (« 9 % des revenus + 155 € TTC par séjour »).
+  const stayTtc = Number(/(\d+(?:[.,]\d+)?)\s*€/.exec((c.terms ?? "").replace(/^[^+]*%/, ""))?.[1]?.replace(",", ".") ?? 0) || null;
   const priceLine = c.billing_mode === "passage" && perVisit
     ? `${eur(perVisit)} HT par passage, soit ${eur(ttc(perVisit))} TTC (TVA 20 %)`
+    : isStay && stayTtc ? `${eur(Math.round((stayTtc / 1.2) * 100) / 100)} HT par séjour, soit ${eur(stayTtc)} TTC (TVA 20 %)`
+    : isStay ? ph("prix par séjour")
     : ht ? `${eur(ht)} HT par mois, soit ${eur(ttc(ht))} TTC (TVA 20 %)` : (c.terms ?? ph("prix convenu"));
   const lrar = "par lettre recommandée avec avis de réception ou par e-mail avec accusé de réception";
   const articles: Article[] = [
     { title: "Objet du contrat et documents contractuels", blocks: [
-      { p: `Le Client confie au Prestataire, qui l'accepte, l'entretien et le nettoyage ${isHome ? "du logement qu'il gère ou donne en location (logement loué ou colocation), situé" : isShop ? "de son commerce situé" : "de ses locaux professionnels situés"} ${place}, dans les conditions du présent contrat.` },
+      { p: `Le Client confie au Prestataire, qui l'accepte, l'entretien et le nettoyage ${isStay ? "du logement meublé qu'il loue en courte durée ou dont il assure la gestion, entre deux séjours de voyageurs, situé" : isHome ? "du logement qu'il gère ou donne en location (logement loué ou colocation), situé" : isShop ? "de son commerce situé" : "de ses locaux professionnels situés"} ${place}, dans les conditions du présent contrat.` },
       { p: "Il s'agit d'un contrat de prestation de services indépendant. Les Parties agissent en professionnels indépendants : le contrat ne crée entre elles ni lien de subordination, ni société, ni mandat, ni relation de travail." },
+      ...(isStay ? [{ p: "Le Prestataire n'encaisse aucun loyer et n'intervient pas dans la location. La gestion du logement (accueil des voyageurs, remise des clés, suivi des réservations), si elle lui est confiée, fait l'objet d'un contrat distinct." }] : []),
       { p: "Le contrat est formé du présent document, du devis accepté par le Client, du cahier des charges lorsqu'il existe, et des avenants signés. En cas de contradiction, le présent contrat prévaut sur le devis, et les avenants prévalent sur le contrat pour ce qu'ils modifient." }
     ] },
     { title: "Description des prestations", blocks: [
-      { h: "Prestations d'entretien", bullets: isHome
+      { h: "Prestations d'entretien", bullets: isStay
+        ? ["Ménage complet du logement après chaque départ de voyageurs : toutes les pièces, cuisine, sanitaires, sols et surfaces.", "Vidage des poubelles, remise en ordre du logement et vérification qu'aucun objet n'a été oublié.", "Changement du linge de lit et de toilette et refaite des lits, lorsque le devis le prévoit.", "Réassort des consommables fournis par le Client (papier toilette, savon, sacs poubelle).", "Compte-rendu avec photos après chaque passage, et signalement de toute casse, panne ou dégradation constatée."]
+        : isHome
         ? ["Nettoyage des parties communes du logement : entrée, couloirs, séjour, escaliers.", "Nettoyage de la cuisine : plans de travail, évier, plaques, extérieur des appareils, table et chaises.", "Nettoyage et désinfection des salles de bain et des WC.", "Aspiration et lavage des sols, dépoussiérage des surfaces et du mobilier commun.", "Vidage des poubelles communes et remplacement des sacs.", "Les chambres et espaces privatifs des occupants ne sont nettoyés que si le devis le prévoit."]
         : isShop
         ? ["Nettoyage des sols de la surface de vente, de la réserve et des zones de passage (aspiration et lavage).", "Dépoussiérage des rayonnages, présentoirs, comptoirs, caisses et mobilier.", "Nettoyage des espaces d'accueil et des cabines, vidage des poubelles et remplacement des sacs.", "Nettoyage et désinfection des sanitaires et de l'espace du personnel.", "Nettoyage de la vitrine et des vitres accessibles, selon la fréquence convenue au devis."]
         : ["Nettoyage des sols (aspiration et lavage) des bureaux, salles de réunion et zones de circulation.", "Dépoussiérage des postes de travail, du mobilier et des équipements.", "Désinfection des surfaces de contact : poignées, interrupteurs, plans de travail.", "Vidage des corbeilles et remplacement des sacs poubelles.", "Nettoyage et désinfection des sanitaires et des espaces de pause.", "Réapprovisionnement des consommables sanitaires mis à disposition par le Client."] },
       { p: "Le détail des prestations, des locaux concernés et des tâches par zone figure au devis accepté et, s'il existe, au cahier des charges annexé." },
-      { h: "Fréquence et horaires", p: `Les interventions ont lieu ${freq}, ${when}, ${hour}${isHome ? ". Le Client prévient les occupants des jours et heures de passage" : isShop ? ", avant l'ouverture ou après la fermeture du commerce, de façon à ne pas gêner la clientèle" : ", en dehors de la présence du personnel lorsque c'est possible"}. Les jours et horaires sont fixés d'un commun accord et peuvent être ajustés par simple accord écrit (e-mail compris), sans avenant, tant que le volume des prestations et le prix ne changent pas.` },
+      { h: "Fréquence et horaires", p: isStay ? "Le ménage a lieu après chaque départ de voyageurs et avant l'arrivée des suivants, d'après le calendrier des réservations. Le Client transmet chaque réservation dès sa confirmation, ou donne au Prestataire un accès en lecture au calendrier. Une réservation annoncée moins de vingt-quatre (24) heures avant le départ est assurée selon les disponibilités du Prestataire, et peut être majorée au tarif convenu." : `Les interventions ont lieu ${freq}, ${when}, ${hour}${isHome ? ". Le Client prévient les occupants des jours et heures de passage" : isShop ? ", avant l'ouverture ou après la fermeture du commerce, de façon à ne pas gêner la clientèle" : ", en dehors de la présence du personnel lorsque c'est possible"}. Les jours et horaires sont fixés d'un commun accord et peuvent être ajustés par simple accord écrit (e-mail compris), sans avenant, tant que le volume des prestations et le prix ne changent pas.` },
       { h: "Produits et matériel", p: "Sauf mention contraire au devis, le Prestataire fournit les produits, le matériel et les équipements professionnels nécessaires, conformes à la réglementation. Le Client met à disposition l'eau, l'électricité et, si possible, un local de rangement. Les consommables sanitaires (papier, savon, essuie-mains, sacs) sont fournis par le Client, sauf mention contraire au devis." },
       { h: "Prestations supplémentaires", p: "Toute prestation non prévue au contrat (remise en état, nettoyage après travaux ou après sinistre, décapage ou cristallisation des sols, shampoing de moquette, nettoyage à haute pression, surface supplémentaire, intervention d'urgence) fait l'objet d'un devis complémentaire accepté par le Client avant exécution. Aucune prestation supplémentaire n'est facturée sans cet accord, sauf urgence mettant en danger la sécurité des personnes ou des biens." }
     ] },
@@ -166,7 +171,7 @@ export function buildContract(i: ContractInput): BuiltContract {
       { h: "Interventions exceptionnelles", p: "Les interventions demandées en urgence, en dehors des horaires convenus, un dimanche ou un jour férié sont facturées en plus, au tarif communiqué au Client et accepté par lui avant l'intervention." }
     ] },
     { title: "Facturation et paiement", blocks: [
-      { h: "Facturation", p: "Le Prestataire émet une facture mensuelle, à terme échu, transmise par e-mail." },
+      { h: "Facturation", p: isStay ? "Le Prestataire émet une facture mensuelle, à terme échu, qui détaille les séjours du mois, transmise par e-mail." : "Le Prestataire émet une facture mensuelle, à terme échu, transmise par e-mail." },
       { h: "Paiement", p: `La facture est payable sous ${ph("15")} jours à compter de sa date d'émission, par prélèvement SEPA (le Client signe un mandat avant la première prestation) ou par virement bancaire. Le paiement est réputé effectué à l'encaissement des fonds. Aucun escompte n'est accordé pour paiement anticipé.` },
       { h: "Retard de paiement", p: "Tout retard entraîne de plein droit des pénalités égales à trois fois le taux d'intérêt légal. Une relance est adressée dès le lendemain de l'échéance ; si la facture reste impayée à la 3e relance, une indemnité forfaitaire de 40 € pour frais de recouvrement est ajoutée (art. L441-10 et D441-5 du Code de commerce). Tout prélèvement rejeté du fait du Client donne lieu à la refacturation des frais bancaires supportés par le Prestataire." },
       { h: "Suspension", p: `Après une mise en demeure restée sans effet pendant ${ph("15")} jours, le Prestataire peut suspendre ses prestations jusqu'au paiement complet. Cette suspension n'est pas une inexécution du Prestataire, et le forfait reste dû pour la période de suspension.` },
@@ -223,7 +228,7 @@ export function buildContract(i: ContractInput): BuiltContract {
       { p: "Pendant le contrat et douze (12) mois après sa fin, le Client s'interdit d'embaucher ou de faire travailler, directement ou par un intermédiaire, un salarié, collaborateur ou sous-traitant du Prestataire intervenu chez lui, sauf accord écrit du Prestataire. En cas de non-respect, le Client doit au Prestataire une indemnité forfaitaire égale à trois (3) mois de la rémunération brute de la personne concernée, sans préjudice de la réparation du préjudice réellement subi." }
     ] },
     { title: "Obligations du Client", blocks: [
-      { p: `Le Client s'engage à : ${isHome ? "informer les occupants du contrat et de leurs obligations (ranger la vaisselle et les effets personnels avant le passage, laisser l'accès aux parties communes) ; " : ""}maintenir les locaux dans un état permettant l'exécution normale des prestations ; ranger les objets personnels, les objets de valeur et les documents sensibles ; signaler au Prestataire toute contrainte particulière (travaux, événement, consignes du site) ; l'informer à l'avance de tout changement d'horaires ou de conditions d'accès ; désigner un interlocuteur joignable ; payer le prix aux échéances convenues.` }
+      { p: `Le Client s'engage à : ${isStay ? "transmettre chaque réservation dès sa confirmation ; maintenir le logement équipé et assuré pour la location de courte durée ; " : ""}${isHome ? "informer les occupants du contrat et de leurs obligations (ranger la vaisselle et les effets personnels avant le passage, laisser l'accès aux parties communes) ; " : ""}maintenir les locaux dans un état permettant l'exécution normale des prestations ; ranger les objets personnels, les objets de valeur et les documents sensibles ; signaler au Prestataire toute contrainte particulière (travaux, événement, consignes du site) ; l'informer à l'avance de tout changement d'horaires ou de conditions d'accès ; désigner un interlocuteur joignable ; payer le prix aux échéances convenues.` }
     ] },
     { title: "Dispositions générales", blocks: [
       { h: "Signature électronique", p: "Les Parties acceptent de signer le contrat par voie électronique. Le document signé et son dossier de preuve ont la même valeur qu'un original papier (articles 1366 et 1367 du Code civil)." },
@@ -236,7 +241,7 @@ export function buildContract(i: ContractInput): BuiltContract {
     ] }
   ];
   return {
-    title: "Contrat de prestation de services de nettoyage", subtitle: isHome ? "Entretien régulier de logement ou de colocation" : isShop ? "Entretien régulier de commerce" : "Entretien régulier de locaux professionnels", ref: i.ref,
+    title: "Contrat de prestation de services de nettoyage", subtitle: isStay ? "Ménage entre deux séjours — location de courte durée" : isHome ? "Entretien régulier de logement ou de colocation" : isShop ? "Entretien régulier de commerce" : "Entretien régulier de locaux professionnels", ref: i.ref,
     summary: [["Référence", i.ref], ["Durée", `${dur} mois`], ["Rémunération", priceLine]],
     parties: { provider, client: rep, place: `Les locaux : ${place}.` }, articles
   };
@@ -245,7 +250,7 @@ export function buildContract(i: ContractInput): BuiltContract {
 /** Catégorie probable d'un contrat existant (modifiable à la main au téléchargement). */
 export function guessCategory(k: { label?: string | null; terms?: string | null; clients?: { kind?: string | null } | null }): ContractCategory {
   const t = `${k.label ?? ""} ${k.terms ?? ""}`.toLowerCase();
-  if (/airbnb|séjour|sejour|conciergerie|location courte|booking/.test(t)) return "airbnb";
+  if (/airbnb|séjour|sejour|conciergerie|location courte|booking/.test(t)) return /%|gestion/.test(t) ? "airbnb" : "airbnb_menage";
   if (/colocation|coliving|logement|appartement|résidence/.test(t)) return "logement";
   if (/commerce|boutique|magasin|optique|vitrine|restaurant/.test(t)) return "commerce";
   return "bureaux";
