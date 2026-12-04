@@ -50,7 +50,7 @@ export default async function ActivatePage({ searchParams }: { searchParams: { e
       <Card className="w-full max-w-md">
         <CardContent className="space-y-4 p-6">
           <div className="flex flex-col items-center gap-2 pb-1 text-center">
-            <Image src="/logo.png" alt="ProClean Empire" width={187} height={344} className="h-20 w-auto" priority />
+            <Image src="/logo.png" alt="ProClean Empire" width={176} height={281} className="h-20 w-auto" priority />
             <h1 className="text-lg font-bold text-slate-900">Accès comptable</h1>
             <p className="text-sm text-slate-600">Accès en lecture seule à la comptabilité de ProClean Empire.</p>
           </div>

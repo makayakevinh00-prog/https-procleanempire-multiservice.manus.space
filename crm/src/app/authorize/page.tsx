@@ -22,7 +22,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: P 
       <Card className="w-full max-w-md">
         <CardContent className="space-y-5 p-7">
           <div className="flex flex-col items-center gap-2 text-center">
-            <Image src="/logo.png" alt="ProClean Empire" width={187} height={344} className="h-20 w-auto" priority />
+            <Image src="/logo.png" alt="ProClean Empire" width={176} height={281} className="h-20 w-auto" priority />
             <h1 className="text-lg font-semibold tracking-tight text-foreground">Autoriser {c.client.client_name ?? "Claude"} ?</h1>
           </div>
           <p className="text-[15px] text-secondary-foreground">Cette application demande à utiliser votre CRM comme agent <b className="font-medium text-foreground">JARVIS Core</b>. Elle pourra :</p>

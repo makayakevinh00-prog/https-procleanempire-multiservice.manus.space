@@ -395,8 +395,8 @@ export function CleanerLanding() {
               <Image
                 src="/logo.png"
                 alt=""
-                width={187}
-                height={344}
+                width={176}
+                height={281}
                 className="h-8 w-auto"
                 priority
               />

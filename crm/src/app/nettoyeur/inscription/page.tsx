@@ -18,7 +18,7 @@ export default function CleanerSignup({ searchParams }: { searchParams: { ok?: s
     <div className="agent-app min-h-screen bg-[var(--a-bg)] text-[var(--a-ink)]" data-theme={agentPrefs().theme} lang="fr">
       <style dangerouslySetInnerHTML={{ __html: FIELD_CSS }} />
       <main className="mx-auto max-w-md px-4 py-8">
-        <Image src="/logo.png" alt="ProClean Empire" width={187} height={344} className="mb-3 h-16 w-auto" priority />
+        <Image src="/logo.png" alt="ProClean Empire" width={176} height={281} className="mb-3 h-16 w-auto" priority />
         <h1 className="text-[30px] font-extrabold leading-tight tracking-tight">Devenir nettoyeur</h1>
         <p className="mt-1 text-[15px] text-[var(--a-mute)]">Étudiant, auto-entrepreneur ou entreprise : voyez les ménages Airbnb disponibles autour de chez vous, acceptez-les en un geste, et soyez payé par virement.</p>
         {searchParams.ok === "actif" && (

@@ -18,7 +18,7 @@ export default async function ComptaLayout({ children }: { children: React.React
   return (
     <div className="min-h-screen bg-background">
       <header className="flex items-center gap-3 border-b border-border bg-card px-4 py-3 md:px-10">
-        <Image src="/logo.png" alt="ProClean Empire" width={187} height={344} className="h-9 w-auto" />
+        <Image src="/logo.png" alt="ProClean Empire" width={176} height={281} className="h-9 w-auto" />
         <div className="text-[15px] font-semibold">Espace comptable</div>
         <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs text-muted-foreground">lecture seule</span>
         {allowed && <form action={signOut} className="ml-auto"><button className="rounded-lg border px-3 py-1.5 text-sm hover:bg-muted">Se déconnecter</button></form>}

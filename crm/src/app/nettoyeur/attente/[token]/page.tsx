@@ -21,7 +21,7 @@ export default async function PendingPage({ params, searchParams }: { params: { 
     <div className="agent-app min-h-screen bg-[var(--a-bg)] text-[var(--a-ink)]" data-theme={agentPrefs().theme} lang="fr">
       <style dangerouslySetInnerHTML={{ __html: FIELD_CSS }} />
       <main className="mx-auto max-w-md px-4 py-8">
-        <Image src="/logo.png" alt="ProClean Empire" width={187} height={344} className="mb-3 h-16 w-auto" priority />
+        <Image src="/logo.png" alt="ProClean Empire" width={176} height={281} className="mb-3 h-16 w-auto" priority />
         {error || !p ? (
           <>
             <h1 className="text-[28px] font-extrabold leading-tight">Lien invalide ou expiré</h1>
