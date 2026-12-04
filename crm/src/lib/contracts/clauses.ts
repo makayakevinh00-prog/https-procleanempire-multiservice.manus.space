@@ -1,12 +1,13 @@
 /**
  * Bibliothèque de clauses des contrats ProClean Empire, par catégorie de client.
  *  - airbnb  : repris du contrat de prestation « logement meublé en courte durée » signé par ProClean Empire.
+ *  - logement : même contrat complet, pour l'entretien régulier d'un logement loué ou d'une colocation (client professionnel : bailleur, gestionnaire).
  *  - bureaux / commerce : contrat complet en 17 articles, repris du contrat d'entretien signé par ProClean Empire (TVA 20 %, essai 3 mois, non-débauchage 3 mois).
  * Les passages entre crochets [ … ] sont à compléter : ils s'affichent en bleu dans le PDF.
  * Ces textes doivent être relus par un conseil juridique avant tout usage contractuel.
  */
-export type ContractCategory = "airbnb" | "bureaux" | "commerce";
-export const CATEGORY_LABEL: Record<ContractCategory, string> = { airbnb: "Airbnb / conciergerie", bureaux: "Bureaux", commerce: "Commerce" };
+export type ContractCategory = "airbnb" | "logement" | "bureaux" | "commerce";
+export const CATEGORY_LABEL: Record<ContractCategory, string> = { airbnb: "Location courte durée / Airbnb", logement: "Logement / colocation", bureaux: "Bureaux", commerce: "Commerce" };
 
 export const LEGAL_REP = { name: "Kevinh MAKAYA-MATEVE", title: "Président" };
 
@@ -129,6 +130,7 @@ export function buildContract(i: ContractInput): BuiltContract {
 
   // Bureaux & commerce : entretien régulier de locaux — contrat complet (17 articles), repris du contrat signé par ProClean Empire.
   const isShop = i.category === "commerce";
+  const isHome = i.category === "logement";
   const ht = c.monthly_amount_ht ? Number(c.monthly_amount_ht) : null;
   const perVisit = c.per_visit_amount_ht ? Number(c.per_visit_amount_ht) : null;
   const dur = months(c.start_date, c.end_date, 12);
@@ -138,16 +140,18 @@ export function buildContract(i: ContractInput): BuiltContract {
   const lrar = "par lettre recommandée avec avis de réception ou par e-mail avec accusé de réception";
   const articles: Article[] = [
     { title: "Objet du contrat et documents contractuels", blocks: [
-      { p: `Le Client confie au Prestataire, qui l'accepte, l'entretien et le nettoyage ${isShop ? "de son commerce" : "de ses locaux professionnels"} situés ${place}, dans les conditions du présent contrat.` },
+      { p: `Le Client confie au Prestataire, qui l'accepte, l'entretien et le nettoyage ${isHome ? "du logement qu'il gère ou donne en location (logement loué ou colocation), situé" : isShop ? "de son commerce situé" : "de ses locaux professionnels situés"} ${place}, dans les conditions du présent contrat.` },
       { p: "Il s'agit d'un contrat de prestation de services indépendant. Les Parties agissent en professionnels indépendants : le contrat ne crée entre elles ni lien de subordination, ni société, ni mandat, ni relation de travail." },
       { p: "Le contrat est formé du présent document, du devis accepté par le Client, du cahier des charges lorsqu'il existe, et des avenants signés. En cas de contradiction, le présent contrat prévaut sur le devis, et les avenants prévalent sur le contrat pour ce qu'ils modifient." }
     ] },
     { title: "Description des prestations", blocks: [
-      { h: "Prestations d'entretien", bullets: isShop
+      { h: "Prestations d'entretien", bullets: isHome
+        ? ["Nettoyage des parties communes du logement : entrée, couloirs, séjour, escaliers.", "Nettoyage de la cuisine : plans de travail, évier, plaques, extérieur des appareils, table et chaises.", "Nettoyage et désinfection des salles de bain et des WC.", "Aspiration et lavage des sols, dépoussiérage des surfaces et du mobilier commun.", "Vidage des poubelles communes et remplacement des sacs.", "Les chambres et espaces privatifs des occupants ne sont nettoyés que si le devis le prévoit."]
+        : isShop
         ? ["Nettoyage des sols de la surface de vente, de la réserve et des zones de passage (aspiration et lavage).", "Dépoussiérage des rayonnages, présentoirs, comptoirs, caisses et mobilier.", "Nettoyage des espaces d'accueil et des cabines, vidage des poubelles et remplacement des sacs.", "Nettoyage et désinfection des sanitaires et de l'espace du personnel.", "Nettoyage de la vitrine et des vitres accessibles, selon la fréquence convenue au devis."]
         : ["Nettoyage des sols (aspiration et lavage) des bureaux, salles de réunion et zones de circulation.", "Dépoussiérage des postes de travail, du mobilier et des équipements.", "Désinfection des surfaces de contact : poignées, interrupteurs, plans de travail.", "Vidage des corbeilles et remplacement des sacs poubelles.", "Nettoyage et désinfection des sanitaires et des espaces de pause.", "Réapprovisionnement des consommables sanitaires mis à disposition par le Client."] },
       { p: "Le détail des prestations, des locaux concernés et des tâches par zone figure au devis accepté et, s'il existe, au cahier des charges annexé." },
-      { h: "Fréquence et horaires", p: `Les interventions ont lieu ${freq}, ${when}, ${hour}${isShop ? ", avant l'ouverture ou après la fermeture du commerce, de façon à ne pas gêner la clientèle" : ", en dehors de la présence du personnel lorsque c'est possible"}. Les jours et horaires sont fixés d'un commun accord et peuvent être ajustés par simple accord écrit (e-mail compris), sans avenant, tant que le volume des prestations et le prix ne changent pas.` },
+      { h: "Fréquence et horaires", p: `Les interventions ont lieu ${freq}, ${when}, ${hour}${isHome ? ". Le Client prévient les occupants des jours et heures de passage" : isShop ? ", avant l'ouverture ou après la fermeture du commerce, de façon à ne pas gêner la clientèle" : ", en dehors de la présence du personnel lorsque c'est possible"}. Les jours et horaires sont fixés d'un commun accord et peuvent être ajustés par simple accord écrit (e-mail compris), sans avenant, tant que le volume des prestations et le prix ne changent pas.` },
       { h: "Produits et matériel", p: "Sauf mention contraire au devis, le Prestataire fournit les produits, le matériel et les équipements professionnels nécessaires, conformes à la réglementation. Le Client met à disposition l'eau, l'électricité et, si possible, un local de rangement. Les consommables sanitaires (papier, savon, essuie-mains, sacs) sont fournis par le Client, sauf mention contraire au devis." },
       { h: "Prestations supplémentaires", p: "Toute prestation non prévue au contrat (remise en état, nettoyage après travaux ou après sinistre, décapage ou cristallisation des sols, shampoing de moquette, nettoyage à haute pression, surface supplémentaire, intervention d'urgence) fait l'objet d'un devis complémentaire accepté par le Client avant exécution. Aucune prestation supplémentaire n'est facturée sans cet accord, sauf urgence mettant en danger la sécurité des personnes ou des biens." }
     ] },
@@ -212,14 +216,14 @@ export function buildContract(i: ContractInput): BuiltContract {
     ] },
     { title: "Confidentialité, photographies et données personnelles", blocks: [
       { h: "Confidentialité", p: "Chaque Partie garde strictement confidentiels les informations, documents, codes d'accès et données de l'autre Partie dont elle a connaissance, pendant le contrat et cinq (5) ans après sa fin." },
-      { h: "Photographies", p: "Le Prestataire peut prendre des photos avant et après ses interventions, pour le suivi et le contrôle de la qualité. Il ne publie aucune photo permettant d'identifier le Client, ses salariés, ses clients ou ses locaux (enseigne, logo, intérieur reconnaissable, documents) sans son accord écrit préalable." },
+      { h: "Photographies", p: "Le Prestataire peut prendre des photos avant et après ses interventions, pour le suivi et le contrôle de la qualité. Il ne publie aucune photo permettant d'identifier le Client, ses salariés, ses clients, les occupants ou ses locaux (enseigne, logo, intérieur reconnaissable, documents) sans son accord écrit préalable." },
       { h: "Données personnelles", p: "Chaque Partie traite les données personnelles nécessaires à l'exécution du contrat (coordonnées des interlocuteurs, facturation) conformément au RGPD, ne les utilise pas à d'autres fins et ne les revend pas. Toute personne concernée peut exercer ses droits en écrivant à contact@procleanempire.com." }
     ] },
     { title: "Non-débauchage", blocks: [
       { p: "Pendant le contrat et douze (12) mois après sa fin, le Client s'interdit d'embaucher ou de faire travailler, directement ou par un intermédiaire, un salarié, collaborateur ou sous-traitant du Prestataire intervenu chez lui, sauf accord écrit du Prestataire. En cas de non-respect, le Client doit au Prestataire une indemnité forfaitaire égale à trois (3) mois de la rémunération brute de la personne concernée, sans préjudice de la réparation du préjudice réellement subi." }
     ] },
     { title: "Obligations du Client", blocks: [
-      { p: "Le Client s'engage à : maintenir les locaux dans un état permettant l'exécution normale des prestations ; ranger les objets personnels, les objets de valeur et les documents sensibles ; signaler au Prestataire toute contrainte particulière (travaux, événement, consignes du site) ; l'informer à l'avance de tout changement d'horaires ou de conditions d'accès ; désigner un interlocuteur joignable ; payer le prix aux échéances convenues." }
+      { p: `Le Client s'engage à : ${isHome ? "informer les occupants du contrat et de leurs obligations (ranger la vaisselle et les effets personnels avant le passage, laisser l'accès aux parties communes) ; " : ""}maintenir les locaux dans un état permettant l'exécution normale des prestations ; ranger les objets personnels, les objets de valeur et les documents sensibles ; signaler au Prestataire toute contrainte particulière (travaux, événement, consignes du site) ; l'informer à l'avance de tout changement d'horaires ou de conditions d'accès ; désigner un interlocuteur joignable ; payer le prix aux échéances convenues.` }
     ] },
     { title: "Dispositions générales", blocks: [
       { h: "Signature électronique", p: "Les Parties acceptent de signer le contrat par voie électronique. Le document signé et son dossier de preuve ont la même valeur qu'un original papier (articles 1366 et 1367 du Code civil)." },
@@ -232,7 +236,7 @@ export function buildContract(i: ContractInput): BuiltContract {
     ] }
   ];
   return {
-    title: "Contrat de prestation de services de nettoyage", subtitle: isShop ? "Entretien régulier de commerce" : "Entretien régulier de locaux professionnels", ref: i.ref,
+    title: "Contrat de prestation de services de nettoyage", subtitle: isHome ? "Entretien régulier de logement ou de colocation" : isShop ? "Entretien régulier de commerce" : "Entretien régulier de locaux professionnels", ref: i.ref,
     summary: [["Référence", i.ref], ["Durée", `${dur} mois`], ["Rémunération", priceLine]],
     parties: { provider, client: rep, place: `Les locaux : ${place}.` }, articles
   };
@@ -242,6 +246,7 @@ export function buildContract(i: ContractInput): BuiltContract {
 export function guessCategory(k: { label?: string | null; terms?: string | null; clients?: { kind?: string | null } | null }): ContractCategory {
   const t = `${k.label ?? ""} ${k.terms ?? ""}`.toLowerCase();
   if (/airbnb|séjour|sejour|conciergerie|location courte|booking/.test(t)) return "airbnb";
+  if (/colocation|coliving|logement|appartement|résidence/.test(t)) return "logement";
   if (/commerce|boutique|magasin|optique|vitrine|restaurant/.test(t)) return "commerce";
   return "bureaux";
 }
