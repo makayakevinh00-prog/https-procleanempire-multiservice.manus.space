@@ -1,11 +1,17 @@
-import Image from "next/image";
-
-/** Changement de page : le logo ProClean apparaît en fondu au centre, le temps que la page arrive (plus d'écran vide). */
+/** Changement de page : un squelette de la page apparaît tout de suite (titre, chiffres, liste) au lieu d'un grand logo qui masque tout. */
 export default function Loading() {
   return (
-    <div className="pce-loading flex min-h-[60vh] flex-col items-center justify-center gap-4" role="status" aria-label="Chargement de la page">
-      <Image src="/logo.png" alt="ProClean Empire" width={187} height={344} priority className="pce-loading-logo h-28 w-auto" />
-      <span className="pce-loading-bar h-1 w-24 overflow-hidden rounded-full bg-secondary" aria-hidden />
+    <div role="status" aria-label="Chargement de la page" className="space-y-6">
+      <div className="space-y-2">
+        <div className="pce-skeleton h-8 w-56 rounded-lg" />
+        <div className="pce-skeleton h-4 w-80 max-w-full rounded-md" />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => <div key={i} className="pce-skeleton h-24 rounded-2xl" />)}
+      </div>
+      <div className="space-y-2">
+        {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="pce-skeleton h-12 rounded-xl" />)}
+      </div>
     </div>
   );
 }

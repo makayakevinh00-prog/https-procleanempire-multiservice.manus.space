@@ -16,11 +16,15 @@ import { isOwner } from "@/lib/auth";
 
 export default async function ClientsPage({ searchParams }: { searchParams: { q?: string; filtre?: string; etape?: string } }) {
   const supabase = createClient();
-  const { data: all, error } = await supabase.from("clients").select("*").order("name");
+  const owner = await isOwner();
+  const [{ data: all, error }, pending] = await Promise.all([
+    supabase.from("clients").select("*").order("name"),
+    owner ? supabase.from("jarvis_actions").select("payload").eq("kind", "send_email").eq("status", "proposed") : Promise.resolve(null)
+  ]);
   if (error) throw new Error(error.message);
   const rows = (all ?? []) as any[];
   const mailsBy = new Map<string, number>();
-  if (await isOwner()) for (const a of ((await supabase.from("jarvis_actions").select("payload").eq("kind", "send_email").eq("status", "proposed")).data ?? []) as any[]) if (a.payload?.client_id && a.payload?.subject) mailsBy.set(a.payload.client_id, (mailsBy.get(a.payload.client_id) ?? 0) + 1);
+  for (const a of ((pending?.data ?? []) as any[])) if (a.payload?.client_id && a.payload?.subject) mailsBy.set(a.payload.client_id, (mailsBy.get(a.payload.client_id) ?? 0) + 1);
   const mailsTotal = Array.from(mailsBy.values()).reduce((t, v) => t + v, 0);
   const q = searchParams.q?.trim().toLowerCase();
 

@@ -52,8 +52,9 @@ export default async function MissionsPage({ searchParams }: { searchParams: { q
     if (searchParams.etape && searchParams.etape in STAGE_LABEL) q = q.eq("stage", searchParams.etape);
     return q as any;
   };
-  const model = await loadActivityModel(supabase);
-  const [{ data, error }, { data: staff }, { data: sites }, { count: openIssues }] = await Promise.all([
+  const [model, { data: cl }, { data, error }, { data: staff }, { data: sites }, { count: openIssues }] = await Promise.all([
+    loadActivityModel(supabase),
+    supabase.from("cleaners").select("full_name, statut_pro"),
     selectResilient<any>(build, cols), supabase.from("staff").select("id, full_name, employment").eq("active", true).order("full_name"),
     supabase.from("sites").select("id, name").eq("status", "actif").order("name"),
     supabase.from("mission_issues").select("id", { count: "exact", head: true }).eq("status", "ouverte")
@@ -99,7 +100,6 @@ export default async function MissionsPage({ searchParams }: { searchParams: { q
   const toCheck = rows.filter((r) => ["terminee", "a_verifier"].includes(r.stage) && !r.invoice_id).length;
   const label = view === "jour" ? formatDate(anchor) : isMonth ? monthLabel(anchor.slice(0, 7)) : `semaine du ${formatDate(range.start)}`;
 
-  const { data: cl } = await supabase.from("cleaners").select("full_name, statut_pro");
   const statuses = statusByName((staff ?? []) as any[], (cl ?? []) as any[]);
   return (
     <>

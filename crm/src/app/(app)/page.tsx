@@ -26,23 +26,27 @@ const eur0 = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} €`;
 
 export default async function Dashboard({ searchParams }: { searchParams?: { mois?: string } }) {
   const supabase = createClient();
-  await supabase.rpc("refresh_overdue");
-  const [settings, contracts, invoices, quotes, payments, reserved, actions, clients] = await Promise.all([
+  // Tout part en même temps : plus d'attentes l'une après l'autre. Les factures attendent seulement la mise à jour des retards.
+  const owner = await isOwner();
+  const overdue = Promise.resolve(supabase.rpc("refresh_overdue"));
+  const [settings, contracts, invoices, quotes, payments, reserved, actions, clients, pmRes, inboxRes] = await Promise.all([
     getSettings(supabase),
     supabase.from("contracts").select("*, clients(id, name, is_reserved)").eq("status", "actif"),
-    supabase.from("invoices").select("id, number, status, due_date, issue_date, total_ht, total_ttc, paid_amount, reminder_count, last_reminder_at, clients(id, name, is_reserved)").neq("status", "annule"),
+    overdue.then(() => supabase.from("invoices").select("id, number, status, due_date, issue_date, total_ht, total_ttc, paid_amount, reminder_count, last_reminder_at, clients(id, name, is_reserved)").neq("status", "annule")),
     supabase.from("quotes").select("id, number, status, subject, total_ht, invoice_id, clients(id, name, is_reserved), invoices:invoice_id(status)").eq("status", "accepte"),
     supabase.from("payments").select("id", { count: "exact", head: true }).in("match_status", ["non_rapproche", "propose"]),
     supabase.from("clients").select("id, name").eq("is_reserved", true),
     loadActionsCached(),
-    supabase.from("clients").select("kind, status")
+    supabase.from("clients").select("kind, status"),
+    owner ? supabase.from("jarvis_actions").select("id, payload, created_at").eq("kind", "send_email").eq("status", "proposed").order("created_at", { ascending: false }) : Promise.resolve(null),
+    owner ? supabase.from("inbound_emails").select("id, from_email, from_name, subject, received_at, clients(name)", { count: "exact" }).eq("status", "a_repondre").order("received_at", { ascending: false }).limit(5) : Promise.resolve(null)
   ]);
   for (const r of [contracts, invoices, quotes, payments, reserved, clients]) if (r.error) throw new Error(r.error.message);
 
   // E-mails préparés par les agents, à envoyer depuis la fiche du client.
   const mails: { id: string; clientId: string; client: string; subject: string }[] = [];
-  if (await isOwner()) {
-    const pm = ((await supabase.from("jarvis_actions").select("id, payload, created_at").eq("kind", "send_email").eq("status", "proposed").order("created_at", { ascending: false })).data ?? []) as any[];
+  if (pmRes) {
+    const pm = (pmRes.data ?? []) as any[];
     const ids = Array.from(new Set(pm.map((a) => a.payload?.client_id).filter(Boolean)));
     const names = new Map<string, { name: string; reserved: boolean }>();
     if (ids.length) for (const c of ((await supabase.from("clients").select("id, name, is_reserved").in("id", ids)).data ?? []) as any[]) names.set(c.id, { name: c.name, reserved: c.is_reserved });
@@ -52,10 +56,9 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
   // E-mails reçus des clients, à répondre en priorité.
   const inbox: { id: string; who: string; subject: string; at: string; known: boolean }[] = [];
   let inboxTotal = 0;
-  if (await isOwner()) {
-    const r = await supabase.from("inbound_emails").select("id, from_email, from_name, subject, received_at, clients(name)", { count: "exact" }).eq("status", "a_repondre").order("received_at", { ascending: false }).limit(5);
-    inboxTotal = r.count ?? 0;
-    for (const m of (r.data ?? []) as any[]) inbox.push({ id: m.id, who: m.clients?.name ?? m.from_name ?? m.from_email, subject: m.subject || "(sans objet)", at: m.received_at, known: !!m.clients });
+  if (inboxRes) {
+    inboxTotal = inboxRes.count ?? 0;
+    for (const m of (inboxRes.data ?? []) as any[]) inbox.push({ id: m.id, who: m.clients?.name ?? m.from_name ?? m.from_email, subject: m.subject || "(sans objet)", at: m.received_at, known: !!m.clients });
   }
 
   const inv = (invoices.data ?? []) as any[];

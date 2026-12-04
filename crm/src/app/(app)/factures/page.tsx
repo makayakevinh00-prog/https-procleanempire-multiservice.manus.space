@@ -22,15 +22,18 @@ const n = (v: unknown) => (v === null || v === undefined ? 0 : Number(v));
 
 export default async function InvoicesPage({ searchParams }: { searchParams: { statut?: string; famille?: string } }) {
   const supabase = createClient();
-  await supabase.rpc("refresh_overdue");
-  const settings = await getSettings(supabase);
-  const { data: all, error } = await supabase.from("invoices").select("*, clients(id, name, is_reserved)").order("created_at", { ascending: false });
+  // Les lectures partent ensemble ; seules les factures attendent la mise à jour des retards.
+  const overdue = Promise.resolve(supabase.rpc("refresh_overdue"));
+  const [settings, { data: all, error }, model, { data: opens }] = await Promise.all([
+    getSettings(supabase),
+    overdue.then(() => supabase.from("invoices").select("*, clients(id, name, is_reserved)").order("created_at", { ascending: false })),
+    loadActivityModel(supabase),
+    supabase.from("email_opens").select("entity_id, first_opened_at").eq("entity", "invoice").not("first_opened_at", "is", null)
+  ]);
   if (error) throw new Error(error.message);
-  const model = await loadActivityModel(supabase);
   const famOf = (i: any): Activity => invoiceActivity({ activity: isActivity(i.activity) ? (i.activity as Activity) : null, clientId: i.client_id }, model.byClient);
   const famSel = isActivity(searchParams.famille) ? (searchParams.famille as Activity) : "";
   const allRows = (all ?? []) as any[];
-  const { data: opens } = await supabase.from("email_opens").select("entity_id, first_opened_at").eq("entity", "invoice").not("first_opened_at", "is", null);
   const openedAt = new Map<string, string>();
   for (const o of (opens ?? []) as any[]) { const prev = openedAt.get(o.entity_id); if (!prev || o.first_opened_at < prev) openedAt.set(o.entity_id, o.first_opened_at); }
   const famCounts: Record<string, number> = {};
