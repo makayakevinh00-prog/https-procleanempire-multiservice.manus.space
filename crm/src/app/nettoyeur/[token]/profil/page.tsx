@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Award, FileText, Shirt, GraduationCap, HelpCircle, Home, Landmark, Phone, ShieldCheck, Star, UserCheck, LogOut } from "lucide-react";
+import { cleanerIdentityStatus } from "@/lib/identity";
 import { agentClient, agentMessage, isToken, type CleanerOverview } from "@/lib/agent";
 import { dict, initials } from "@/lib/field-ui";
 import { MODULE_LIST, type TrainingState } from "@/lib/formation";
@@ -21,9 +22,9 @@ export default async function CleanerProfile({ params, searchParams }: { params:
   const { data, error } = await db.rpc("cleaner_overview", { p_token: token });
   if (error) return <Gate text={agentMessage(error.message)} />;
   const o = data as CleanerOverview;
-  const [av, trr, idr, lnr] = await Promise.all([db.rpc("cleaner_avatar", { p_token: token }), db.rpc("cleaner_training", { p_token: token }), db.rpc("cleaner_identity", { p_token: token }), db.rpc("cleaner_linen_pref", { p_token: token })]);
+  const [av, trr, idr, lnr] = await Promise.all([db.rpc("cleaner_avatar", { p_token: token }), db.rpc("cleaner_training", { p_token: token }), cleanerIdentityStatus(token), db.rpc("cleaner_linen_pref", { p_token: token })]);
   const ln = (lnr.error ? null : lnr.data) as { lave_linge: boolean; note: string | null } | null;
-  const photo = av.data as string | null, tr = trr.data as TrainingState | null, idn = idr.data as { status: string } | null;
+  const photo = av.data as string | null, tr = trr.data as TrainingState | null, idn = idr;
   const passed = tr ? MODULE_LIST.filter((m) => tr.modules[m].passed).length : 0;
   const base = `/nettoyeur/${token}`, t = dict("fr");
   const score = o.reliability?.score;

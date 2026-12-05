@@ -18,3 +18,14 @@ export async function syncIdentity(cleanerId: string, sessionId: string): Promis
   if (error) throw new Error(`Enregistrement du statut d'identité refusé : ${error.message}`);
   return status;
 }
+
+/** Statut d'identité du nettoyeur : UNE seule lecture pour tous les écrans (accueil, profil, page identité). Si Stripe est encore en cours, on relit sa réponse avant de répondre. */
+export async function cleanerIdentityStatus(token: string): Promise<CleanerIdentity | null> {
+  const { data, error } = await agentClient().rpc("cleaner_identity", { p_token: token });
+  if (error || !data) return null;
+  const c = data as CleanerIdentity;
+  if (c.status === "en_cours" && c.session_id) {
+    try { return { ...c, status: await syncIdentity(c.id, c.session_id) }; } catch { /* on garde le dernier statut connu */ }
+  }
+  return c;
+}

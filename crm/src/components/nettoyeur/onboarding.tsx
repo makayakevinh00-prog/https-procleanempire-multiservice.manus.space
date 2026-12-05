@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Check, ChevronRight } from "lucide-react";
 import { agentClient, type CleanerOverview } from "@/lib/agent";
 import type { TrainingState } from "@/lib/formation";
-import type { CleanerIdentity } from "@/lib/identity";
+import { cleanerIdentityStatus } from "@/lib/identity";
 
 /** « Mise en route » : un seul bloc compact (formation, identité, adresse, IBAN) qui remplace les bandeaux d'alerte, et disparaît une fois tout fait. */
 export async function Onboarding({
@@ -13,12 +13,11 @@ export async function Onboarding({
   o: CleanerOverview;
 }) {
   const db = agentClient();
-  const [tr, id] = await Promise.all([
+  const [tr, idn] = await Promise.all([
     db.rpc("cleaner_training", { p_token: token }),
-    db.rpc("cleaner_identity", { p_token: token }),
+    cleanerIdentityStatus(token),
   ]);
   const t = tr.error ? null : (tr.data as TrainingState | null);
-  const idn = id.error ? null : (id.data as CleanerIdentity | null);
   const base = `/nettoyeur/${token}`;
   const modules = t
     ? Object.values(t.modules).filter((m) => m.passed).length

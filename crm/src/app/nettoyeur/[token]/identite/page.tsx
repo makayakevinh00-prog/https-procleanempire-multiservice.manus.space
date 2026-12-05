@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
-import { agentClient, agentMessage, isToken } from "@/lib/agent";
+import { isToken } from "@/lib/agent";
 import { Gate } from "@/components/agent/gate";
 import { startIdentityAction } from "@/app/actions/nettoyeur";
-import { syncIdentity, type CleanerIdentity } from "@/lib/identity";
+import { cleanerIdentityStatus } from "@/lib/identity";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Vérifier mon identité — ProClean Empire", robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -12,11 +12,9 @@ export const metadata: Metadata = { title: "Vérifier mon identité — ProClean
 /** Vérification d'identité : pièce d'identité + selfie, faite par Stripe. ProClean ne conserve aucun document, seulement le résultat. */
 export default async function CleanerIdentityPage({ params, searchParams }: { params: { token: string }; searchParams: { ok?: string; error?: string } }) {
   if (!isToken(params.token)) return <Gate text="Ce lien n'est pas valide." />;
-  const { data, error } = await agentClient().rpc("cleaner_identity", { p_token: params.token });
-  if (error) return <Gate text={agentMessage(error.message)} />;
-  const c = data as CleanerIdentity;
-  let status = c.status;
-  if (status === "en_cours" && c.session_id) status = await syncIdentity(c.id, c.session_id).catch(() => status);
+  const c = await cleanerIdentityStatus(params.token);
+  if (!c) return <Gate text="Impossible de lire votre vérification d'identité pour le moment. Réessayez dans un instant." />;
+  const status = c.status;
   const done = status === "verifie" || status === "non_requis";
   return (
     <>
