@@ -1,13 +1,13 @@
 import { MapPin, Clock, Star } from "lucide-react";
 import type { CleanerJob } from "@/lib/agent";
-import { cleanerAcceptAction } from "@/app/actions/nettoyeur";
+import { AcceptButton } from "@/components/nettoyeur/accept-button";
 import { dayFr, eur, slot } from "@/lib/cleaner-ui";
 import { RequestCard, ReservedCountdown } from "@/components/nettoyeur/live";
 
 /** Une demande de ménage : lieu, distance, créneau, gain, « J'accepte » ou « Passer ». */
 export function JobRequest({ token, j, showDay, from = "de chez vous", radius }: { token: string; j: CleanerJob; showDay?: boolean; from?: string; radius?: number }) {
   return (
-    <RequestCard id={j.id} accept={<form action={cleanerAcceptAction.bind(null, token, j.id)}><button className="h-14 w-full rounded-2xl bg-[var(--a-pri)] text-lg font-extrabold text-white active:opacity-90">J&apos;accepte</button></form>}>
+    <RequestCard id={j.id} accept={<AcceptButton token={token} jobId={j.id} />}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[18px] font-extrabold leading-snug">{j.title}</div>

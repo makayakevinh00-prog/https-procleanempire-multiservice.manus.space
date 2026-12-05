@@ -28,16 +28,28 @@ const base = (t: string, path = "") => `/nettoyeur/${t}${path}`;
 const go = (t: string, path: string, kind: "ok" | "error", msg: string): never => redirect(`${base(t, path)}?${kind}=${encodeURIComponent(msg)}`);
 const guard = (t: string) => { if (!isToken(t)) redirect("/nettoyeur/invalide"); };
 
-export async function cleanerAcceptAction(token: string, jobId: string) {
-  guard(token);
+/** Acceptation d'un ménage. Ne redirige pas : l'erreur (identité, formation…) reste sur la page, sans passer par l'adresse. */
+export async function cleanerAcceptInlineAction(token: string, jobId: string): Promise<{ ok: boolean; error?: string; fix?: "identite" | "formation" }> {
+  if (!isToken(token)) return { ok: false, error: "Ce lien n'est pas valide." };
   const { data, error } = await agentClient().rpc("cleaner_accept_job", { p_token: token, p_job: jobId });
-  if (error) go(token, "", "error", agentMessage(error.message));
+  if (error) {
+    const code = /^([A-Z_]{4,}):/.exec(error.message.trim())?.[1];
+    const msg = agentMessage(error.message);
+    return { ok: false, error: msg.charAt(0).toUpperCase() + msg.slice(1), fix: code === "IDENTITE" ? "identite" : code === "FORMATION" ? "formation" : undefined };
+  }
   const j = data as { title?: string; date?: string; city?: string; name?: string; amount?: number } | null;
   if (j && mailConfigured()) {
     const day = j.date ? new Date(j.date + "T12:00:00Z").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) : "";
     await sendMail({ to: process.env.MAIL_ADMIN ?? "contact@procleanempire.com", subject: `Ménage accepté — ${j.title ?? ""}`, text: `${j.name ?? "Un nettoyeur"} a accepté un ménage.\n\n${j.title ?? ""}\n${day}${j.city ? ` · ${j.city}` : ""}\nPart du nettoyeur : ${j.amount ?? ""} €\n\nÀ suivre en direct : CRM › Nettoyeurs.` }).catch(() => undefined);
   }
   revalidatePath(base(token), "layout");
+  return { ok: true };
+}
+
+export async function cleanerAcceptAction(token: string, jobId: string) {
+  guard(token);
+  const r = await cleanerAcceptInlineAction(token, jobId);
+  if (!r.ok) go(token, "", "error", r.error ?? "Impossible d'accepter ce ménage.");
   go(token, "/missions", "ok", "Ménage accepté. L'adresse et les consignes sont maintenant visibles.");
 }
 
