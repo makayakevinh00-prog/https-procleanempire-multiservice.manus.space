@@ -7,7 +7,7 @@ import { Gate } from "@/components/agent/gate";
 import { dayFr } from "@/lib/cleaner-ui";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Messages du ménage — ProClean Empire", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Messages du ménage — ProClean", robots: { index: false, follow: false }, referrer: "no-referrer" };
 const field = "w-full rounded-2xl border border-[var(--a-line)] bg-[var(--a-bg)] px-3 py-2.5 text-[15px]";
 
 /** Messages d'un ménage + signalement d'un problème. */

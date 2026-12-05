@@ -6,7 +6,7 @@ import { Gate } from "@/components/agent/gate";
 import { BackToProfile } from "@/components/nettoyeur/profile-ui";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Comment ça marche — ProClean Empire", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Comment ça marche — ProClean", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 const h = (t: string) => t.slice(0, 5).replace(":", "h");
 

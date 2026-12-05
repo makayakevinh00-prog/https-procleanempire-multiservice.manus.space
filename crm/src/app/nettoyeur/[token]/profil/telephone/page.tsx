@@ -6,7 +6,7 @@ import { Gate } from "@/components/agent/gate";
 import { BackToProfile } from "@/components/nettoyeur/profile-ui";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Téléphone — ProClean Empire", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Téléphone — ProClean", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 const input = "h-12 w-full rounded-xl border border-[var(--a-line)] bg-[var(--a-bg)] px-3 text-base";
 const lab = "mb-1 block text-[14px] font-bold";

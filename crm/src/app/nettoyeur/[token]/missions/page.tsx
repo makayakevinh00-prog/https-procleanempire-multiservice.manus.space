@@ -9,7 +9,7 @@ import { JOB_STATUS, LINEN_STEP, dayFr, eur, slot } from "@/lib/cleaner-ui";
 import { Gate } from "@/components/agent/gate";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Mes ménages — ProClean Empire", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Mes ménages — ProClean", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 const TONE: Record<string, string> = { acceptee: "bg-[var(--a-soft)] text-[var(--a-pri)]", a_verifier: "bg-[var(--a-warnbg)] text-[var(--a-warn)]", a_reprendre: "bg-[var(--a-badbg)] text-[var(--a-bad)]", validee: "bg-[var(--a-okbg)] text-[var(--a-ok)]" };
 

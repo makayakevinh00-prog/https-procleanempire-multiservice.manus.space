@@ -5,7 +5,7 @@ import { eur } from "@/lib/cleaner-ui";
 import { Gate } from "@/components/agent/gate";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Facture — ProClean Empire", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Facture — ProClean", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 type Invoice = {
   invoice_no: string; date: string; amount: number; status: "a_payer" | "paye"; paid_on: string | null;

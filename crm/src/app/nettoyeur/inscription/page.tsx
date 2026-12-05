@@ -7,7 +7,7 @@ import { LegalLinks } from "@/components/legal/links";
 import { agentPrefs } from "@/lib/agent";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Devenir nettoyeur — ProClean Empire", description: "Inscription gratuite pour les nettoyeurs indépendants : recevez les ménages Airbnb proches de chez vous et soyez payé par virement. Sans SIRET, nous vous guidons.", robots: { index: true, follow: true } };
+export const metadata: Metadata = { title: "Devenir nettoyeur — ProClean", description: "Inscription gratuite pour les nettoyeurs indépendants : recevez les ménages Airbnb proches de chez vous et soyez payé par virement. Sans SIRET, nous vous guidons.", robots: { index: true, follow: true } };
 
 const input = "h-12 w-full rounded-xl border border-[var(--a-line)] bg-[var(--a-bg)] px-3 text-base";
 

@@ -4,7 +4,7 @@ import { Gate } from "@/components/agent/gate";
 import { BackToProfile } from "@/components/nettoyeur/profile-ui";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Ma fiabilité — ProClean Empire", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Ma fiabilité — ProClean", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 /** Ce que le nettoyeur voit de sa propre fiabilité : c'est ce chiffre qui le place en tête des demandes. */
 export default async function CleanerReliability({ params }: { params: { token: string } }) {

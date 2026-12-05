@@ -6,7 +6,7 @@ import Link from "next/link";
 import { cleanerRequestPayoutAction } from "@/app/actions/nettoyeur";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Gains — ProClean Empire", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Gains — ProClean", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 const fr = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "UTC" });
 

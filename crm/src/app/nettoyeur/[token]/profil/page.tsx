@@ -12,7 +12,7 @@ import { AvatarPicker } from "@/components/nettoyeur/avatar-picker";
 import { Row, RowList, sectionLabel } from "@/components/nettoyeur/profile-ui";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Profil — ProClean Empire", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Profil — ProClean", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 /** Profil : identité en haut, puis des rubriques rangées (activité, informations, autorisations, aide). Chaque modification se fait dans sa propre page. */
 export default async function CleanerProfile({ params, searchParams }: { params: { token: string }; searchParams: { ok?: string; error?: string } }) {

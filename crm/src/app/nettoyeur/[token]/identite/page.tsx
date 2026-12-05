@@ -7,7 +7,7 @@ import { startIdentityAction } from "@/app/actions/nettoyeur";
 import { cleanerIdentityStatus } from "@/lib/identity";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Vérifier mon identité — ProClean Empire", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Vérifier mon identité — ProClean", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 /** Vérification d'identité : pièce d'identité + selfie, faite par Stripe. ProClean ne conserve aucun document, seulement le résultat. */
 export default async function CleanerIdentityPage({ params, searchParams }: { params: { token: string }; searchParams: { ok?: string; error?: string } }) {
