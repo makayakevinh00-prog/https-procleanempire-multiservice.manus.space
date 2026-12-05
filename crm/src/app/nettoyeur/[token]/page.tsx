@@ -71,7 +71,7 @@ export default async function CleanerToday({ params, searchParams }: { params: {
   return (
     <>
       <Remember token={token} />
-      <AgentHeader token={token} base="nettoyeur" name={o.name} title={`${greet}, ${o.name.split(" ")[0]}`} right={<LiveRefresh ids={open.map((j) => j.id)} />} />
+      <AgentHeader token={token} base="nettoyeur" name={o.name} title={`${greet}, ${o.name.split(" ")[0]}`} right={<LiveRefresh ids={open.map((j) => j.id)} online={o.online} />} />
       {searchParams.error && <div role="alert" className="mb-3 rounded-2xl bg-[var(--a-badbg)] p-3 text-sm font-semibold text-[var(--a-bad)]">{searchParams.error}</div>}
       {searchParams.ok && <div role="status" className="mb-3 rounded-2xl bg-[var(--a-okbg)] p-3 text-sm font-semibold text-[var(--a-ok)]">{searchParams.ok}</div>}
 

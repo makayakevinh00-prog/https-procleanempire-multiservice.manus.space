@@ -37,7 +37,7 @@ export function Resume({ reset, children }: { reset?: boolean; children: React.R
 }
 
 /** Les demandes arrivent en direct : la liste se rafraîchit toute seule ; un nouveau ménage fait vibrer et sonner le téléphone. */
-export function LiveRefresh({ every = 15, ids = [] }: { every?: number; ids?: string[] }) {
+export function LiveRefresh({ every = 15, ids = [], online = true }: { every?: number; ids?: string[]; online?: boolean }) {
   const router = useRouter();
   const seen = useRef<Set<string> | null>(null);
   const [fresh, setFresh] = useState(false);
@@ -58,12 +58,15 @@ export function LiveRefresh({ every = 15, ids = [] }: { every?: number; ids?: st
   }, [ids]);
   useEffect(() => {
     // Le travail de fond (calendriers, distribution) tourne à part ; l'écran se rafraîchit sans l'attendre.
-    const tick = () => { if (document.visibilityState === "visible") { void fetch("/api/nettoyeur/tick", { method: "POST" }).then(() => router.refresh()).catch(() => undefined); router.refresh(); } };
+    let busy = false;
+    const tick = () => { if (busy || document.visibilityState !== "visible") return; busy = true; void fetch("/api/nettoyeur/tick", { method: "POST" }).catch(() => undefined).finally(() => { busy = false; router.refresh(); }); };
     tick();
     const id = setInterval(tick, every * 1000);
     document.addEventListener("visibilitychange", tick);
     return () => { clearInterval(id); document.removeEventListener("visibilitychange", tick); };
   }, [router, every]);
+  // Vert « En direct » seulement quand le nettoyeur est en ligne ; hors ligne la liste se met à jour mais sans promesse d'alerte.
+  if (!online && !fresh) return <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--a-mute)]"><span className="h-2 w-2 rounded-full bg-[var(--a-mute)]" />Liste mise à jour automatiquement</span>;
   return (
     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--a-ok)]">
       <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--a-ok)]" />{fresh ? "Nouvelle demande !" : "En direct"}

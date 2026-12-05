@@ -27,7 +27,7 @@ export default async function CleanerRequests({ params, searchParams }: { params
   const days = [...new Set(jobs.map((j) => j.date))];
   return (
     <>
-      <AgentHeader token={token} base="nettoyeur" name={o.name} title="Demandes" sub={`${o.has_location ? `Dans un rayon de ${o.radius_km} km` : `Département ${o.departments.join(", ")}`} · créneau ${slot(o.window_start, o.window_end)}`} right={<LiveRefresh ids={jobs.map((j) => j.id)} />} />
+      <AgentHeader token={token} base="nettoyeur" name={o.name} title="Demandes" sub={`${o.has_location ? `Dans un rayon de ${o.radius_km} km` : `Département ${o.departments.join(", ")}`} · créneau ${slot(o.window_start, o.window_end)}`} right={<LiveRefresh ids={jobs.map((j) => j.id)} online={o.online} />} />
       <TrainingBanner token={token} />
       {searchParams.error && <div role="alert" className="mb-3 rounded-2xl bg-[var(--a-badbg)] p-3 text-sm font-semibold text-[var(--a-bad)]">{searchParams.error}</div>}
       {searchParams.ok && <div role="status" className="mb-3 rounded-2xl bg-[var(--a-okbg)] p-3 text-sm font-semibold text-[var(--a-ok)]">{searchParams.ok}</div>}
