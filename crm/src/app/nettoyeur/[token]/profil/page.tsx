@@ -72,20 +72,21 @@ export default async function CleanerProfile({ params, searchParams }: { params:
         <Row href="/confidentialite" icon={ShieldCheck} title="Politique de confidentialité" sub="Quelles données sont traitées, et pourquoi" />
       </RowList>
 
-      <details className="mt-3 rounded-2xl border border-[var(--a-line)] p-4">
-        <summary className="cursor-pointer text-[15px] font-extrabold text-[var(--a-bad)]">Supprimer mon compte</summary>
+      <form method="post" action="/connexion/sortir" className="mt-4">
+        <input type="hidden" name="t" value={token} />
+        <button className="fx-press flex h-14 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--a-line)] text-[16px] font-extrabold text-[var(--a-bad)]"><LogOut className="h-5 w-5" />Se déconnecter</button>
+      </form>
+      <a href="/connexion?choisir=1" className="mt-3 block text-center text-[14px] font-bold text-[var(--a-mute)]">Changer d&apos;espace</a>
+
+      {/* Cause (22) : le bouton rouge était collé à « Se déconnecter » : une erreur de doigt supprimait le compte. Il est maintenant tout en bas, discret, et demande de cocher une case. */}
+      <details className="mt-20 border-t border-[var(--a-line)] pt-4">
+        <summary className="cursor-pointer text-center text-[13px] font-semibold text-[var(--a-mute)] underline">Supprimer mon compte</summary>
         <form action={cleanerDeleteRequestAction.bind(null, token)} className="mt-3 space-y-3 text-[14px] text-[var(--a-mute)]">
           <p>Votre compte est supprimé tout de suite, avec vos données personnelles (nom, téléphone, adresse, IBAN, photo). Vos ménages à venir sont annulés. Seules les factures et virements déjà faits sont conservés, sans vos coordonnées, comme la loi l&apos;impose. C&apos;est définitif.</p>
           <label className="flex items-start gap-2 font-bold text-[var(--a-ink)]"><input type="checkbox" name="confirm" value="1" className="mt-1 h-5 w-5" />Je veux supprimer définitivement mon compte.</label>
           <button className="fx-press h-12 w-full rounded-2xl bg-[var(--a-bad)] text-[15px] font-extrabold text-white">Supprimer mon compte maintenant</button>
         </form>
       </details>
-
-      <form method="post" action="/connexion/sortir" className="mt-4">
-        <input type="hidden" name="t" value={token} />
-        <button className="fx-press flex h-14 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--a-line)] text-[16px] font-extrabold text-[var(--a-bad)]"><LogOut className="h-5 w-5" />Se déconnecter</button>
-      </form>
-      <a href="/connexion?choisir=1" className="mt-3 block text-center text-[14px] font-bold text-[var(--a-mute)]">Changer d&apos;espace</a>
     </>
   );
 }
