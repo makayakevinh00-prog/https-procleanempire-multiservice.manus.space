@@ -31,13 +31,12 @@ export default async function CleanerEarnings({ params, searchParams }: { params
         <div className={tile}><div className="text-[13px] font-bold text-[var(--a-mute)]">Déjà payé</div><div className="num mt-1 text-[26px] font-extrabold text-[var(--a-ok)]">{eur(o.paid_amount)}</div></div>
         <div className={tile}><div className="text-[13px] font-bold text-[var(--a-mute)]">Ménages validés</div><div className="num mt-1 text-[26px] font-extrabold">{o.done}</div></div>
       </div>
-      {toPay > 0 && o.has_iban && (
-        <form action={cleanerRequestPayoutAction.bind(null, params.token)} className="mb-4">
-          <button className="h-14 w-full rounded-2xl bg-[var(--a-pri)] text-base font-extrabold text-white">Demander mon virement · {eur(toPay)}</button>
-          <p className="mt-2 text-center text-[13px] text-[var(--a-mute)]">Une facture est créée automatiquement avec vos ménages validés et vos draps lavés.</p>
-        </form>
-      )}
-      {!o.has_iban && <p className="mb-4 rounded-2xl bg-[var(--a-warnbg)] p-4 text-[14px] font-bold text-[var(--a-warn)]">Ajoutez votre IBAN dans Profil pour être payé.</p>}
+      {/* Cause (13) : le bouton n'existait que s'il y avait déjà de l'argent ET un IBAN, et « dans Profil » n'était pas cliquable : on ne savait ni où ni comment demander. */}
+      {!o.has_iban && <Link href={`/nettoyeur/${params.token}/profil/iban`} className="mb-3 flex h-14 items-center justify-center rounded-2xl bg-[var(--a-warnbg)] px-4 text-center text-[15px] font-extrabold text-[var(--a-warn)]">Ajouter mon IBAN pour être payé →</Link>}
+      <form action={cleanerRequestPayoutAction.bind(null, params.token)} className="mb-4">
+        <button disabled={!(toPay > 0 && o.has_iban)} className="h-14 w-full rounded-2xl bg-[var(--a-pri)] text-base font-extrabold text-white disabled:opacity-40">Demander mon virement{toPay > 0 ? ` · ${eur(toPay)}` : ""}</button>
+        <p className="mt-2 text-center text-[13px] text-[var(--a-mute)]">{!o.has_iban ? "Ajoutez d'abord votre IBAN." : toPay > 0 ? "Une facture est créée automatiquement avec vos ménages validés et vos draps lavés." : "Disponible dès qu'un ménage est validé."}</p>
+      </form>
       <p className="mb-4 rounded-2xl bg-[var(--a-card)] p-4 text-[14px] text-[var(--a-mute)]">Vous êtes payé par virement après validation de chaque ménage par la direction, au début de chaque semaine ou en fin de mois. Votre part est affichée sur chaque demande avant d&apos;accepter.</p>
       {invs.length > 0 && (<>
         <h2 className="mb-2 text-[20px] font-extrabold">Mes factures</h2>
