@@ -63,4 +63,5 @@ export type CleanerJob = {
   ai_status?: "ok" | "reprise" | "indisponible" | null; ai_report?: { summary?: string; cleaned?: string[]; remaining?: { zone: string; why: string }[] } | null;
   linen?: { status: string; method: string | null; tracking: string | null } | null;
   linen_washed?: boolean; linen_bonus?: number;
+  rooms?: string[]; tasks?: string[]; est_minutes?: number | null; linen_prime?: number | null;
 };

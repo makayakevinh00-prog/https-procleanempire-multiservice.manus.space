@@ -10,6 +10,10 @@ begin
    where j.status = 'ouverte' and (j.job_date > today or (j.job_date = today and j.window_end > nowt)) and not cleaner_covers(c, j);
   return jsonb_build_object('outside', outside, 'distance_from', 'adresse', 'jobs', coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'title', x.title, 'date', x.job_date, 'window_start', x.window_start, 'window_end', x.window_end, 'hours', x.duration_hours,
         'city', x.city, 'postal_code', x.postal_code, 'amount', x.cleaner_amount, 'distance_km', x.km,
+        -- Fiche détail avant d'accepter : pièces, tâches, durée estimée, prime de lavage des draps (sans adresse ni code d'accès).
+        'rooms', coalesce(to_jsonb(x.rooms), '[]'::jsonb), 'est_minutes', x.est_minutes,
+        'tasks', coalesce((select jsonb_agg(e ->> 'label') from jsonb_array_elements(case when jsonb_typeof(x.checklist) = 'array' then x.checklist else '[]'::jsonb end) e), '[]'::jsonb),
+        'linen_prime', (select linen_bonus from marketplace_settings limit 1),
         'favorite', x.fav, 'priority_until', case when x.priority_until > now() then x.priority_until else null end,
         -- « Mieux placé » seulement si c'est vrai ET dans le rayon : en ligne, distance connue, dans le rayon.
         'rank', case when x.km is not null and x.km <= c.radius_km then x.rk end,
