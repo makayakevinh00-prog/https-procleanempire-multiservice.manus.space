@@ -18,7 +18,7 @@ beforeAll(async () => {
     grant usage on schema public to authenticated, anon; alter default privileges in schema public grant all on tables to authenticated, anon; alter default privileges in schema public grant execute on functions to authenticated, anon;`);
   for (const f of readdirSync(path.join(root, "supabase/migrations")).filter((x) => x.endsWith(".sql") && !x.endsWith("_down.sql") && x <= "0038_conciergerie.sql").sort()) await db.exec(read(`supabase/migrations/${f}`));
   await db.exec(read("supabase/seed.sql"));
-  for (const f of ["0044_nettoyeurs.sql", "0045_nettoyeurs_suite.sql", "0046_reservations.sql", "0047_nettoyeurs_uber.sql", "0048_nettoyeurs_en_ligne.sql", "0049_vapid.sql", "0050_nettoyeurs_automatismes.sql", "0069_application_plus_rapide.sql", "0102_nettoyeur_distance_unique.sql"]) await db.exec(read(`supabase/migrations/${f}`));
+  for (const f of ["0044_nettoyeurs.sql", "0045_nettoyeurs_suite.sql", "0046_reservations.sql", "0047_nettoyeurs_uber.sql", "0048_nettoyeurs_en_ligne.sql", "0049_vapid.sql", "0050_nettoyeurs_automatismes.sql", "0069_application_plus_rapide.sql", "0102_nettoyeur_distance_unique.sql", "0103_nettoyeur_secteur_temporaire.sql"]) await db.exec(read(`supabase/migrations/${f}`));
   client = (await q("insert into clients(name) values ('Propriétaire') returning id"))[0].id;
   // Adresse à Pontoise ; position GPS récente à 48 km de là (Beauvais environ).
   A = (await q("insert into cleaners(full_name,email,departments,status,token_hash,lat,lng,radius_km,online,last_lat,last_lng,last_seen_at) values ('Léa','lea@exemple.test','{95}','actif',$1,49.05,2.10,15,true,49.43,2.08,now()) returning id", [hash(TA)]))[0].id as string;
@@ -54,5 +54,20 @@ describe("0102 — distance unique, rayon, créneaux passés", () => {
     const t = (await open()).jobs.map((j) => j.title);
     expect(t).not.toContain("Périmé");
     expect(t).toContain("Encore possible");
+  });
+});
+
+describe("0103 — secteur temporaire", () => {
+  it("« Travailler ici » met l'adresse de côté, « Revenir » la rend", async () => {
+    await q("update cleaners set postal_code='95300', city='Pontoise', address_line='1 rue A' where id=$1", [A]);
+    await q("select cleaner_set_zone($1,'75008','Paris 8',48.87,2.31)", [TA]);
+    const st = (await q("select cleaner_zone_state($1) s", [TA]))[0].s;
+    expect(st).toMatchObject({ temporary: true, home: "Pontoise 95300" });
+    await q("select cleaner_set_zone($1,'75009','Paris 9',48.88,2.34)", [TA]);   // un second changement n'écrase pas l'origine
+    expect((await q("select cleaner_zone_state($1) s", [TA]))[0].s.home).toBe("Pontoise 95300");
+    await q("select cleaner_reset_zone($1)", [TA]);
+    const c = (await q("select postal_code, city, address_line, home_zone from cleaners where id=$1", [A]))[0];
+    expect(c).toMatchObject({ postal_code: "95300", city: "Pontoise", address_line: "1 rue A", home_zone: null });
+    expect((await q("select cleaner_zone_state($1) s", [TA]))[0].s.temporary).toBe(false);
   });
 });

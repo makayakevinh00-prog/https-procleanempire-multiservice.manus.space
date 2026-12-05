@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Flame } from "lucide-react";
 import { agentClient, agentMessage, isToken, type CleanerJob, type CleanerOverview } from "@/lib/agent";
-import { cleanerZoneAction } from "@/app/actions/nettoyeur";
+import { cleanerResetZoneAction } from "@/app/actions/nettoyeur";
 import { dayFr, eur, slot } from "@/lib/cleaner-ui";
 import { AgentHeader } from "@/components/agent/header";
 import { Gate } from "@/components/agent/gate";
 import { LiveRefresh } from "@/components/nettoyeur/live";
 import { TrainingBanner } from "@/components/nettoyeur/training-banner";
+import { ZoneButton } from "@/components/nettoyeur/zone-button";
 import { JobRequest } from "@/components/nettoyeur/job-request";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +21,8 @@ export default async function CleanerRequests({ params, searchParams }: { params
   const token = params.token;
   if (!isToken(token)) return <Gate text="Ce lien n'est pas valide." />;
   const c = agentClient();
-  const [ov, jobsRes, zonesRes] = await Promise.all([c.rpc("cleaner_overview", { p_token: token }), c.rpc("cleaner_open_jobs", { p_token: token }), c.rpc("cleaner_zones", { p_token: token })]);
+  const [ov, jobsRes, zonesRes, zsRes] = await Promise.all([c.rpc("cleaner_overview", { p_token: token }), c.rpc("cleaner_open_jobs", { p_token: token }), c.rpc("cleaner_zones", { p_token: token }), c.rpc("cleaner_zone_state", { p_token: token })]);
+  const zs = (zsRes.data ?? null) as { temporary: boolean; current: string | null; home: string | null } | null;
   if (ov.error) return <Gate text={agentMessage(ov.error.message)} back={{ href: "/connexion", label: "Me connecter" }} />;
   if (jobsRes.error) return <Gate text={agentMessage(jobsRes.error.message)} />;
   const o = ov.data as CleanerOverview, jobs = (jobsRes.data as { jobs: CleanerJob[]; outside?: number }).jobs, outside = (jobsRes.data as { outside?: number }).outside ?? 0, from = o.address_line ? "de chez vous" : "de votre secteur", zones = (zonesRes.data ?? []) as Zone[];
@@ -31,6 +33,12 @@ export default async function CleanerRequests({ params, searchParams }: { params
       <TrainingBanner token={token} />
       {searchParams.error && <div role="alert" className="mb-3 rounded-2xl bg-[var(--a-badbg)] p-3 text-sm font-semibold text-[var(--a-bad)]">{searchParams.error}</div>}
       {searchParams.ok && <div role="status" className="mb-3 rounded-2xl bg-[var(--a-okbg)] p-3 text-sm font-semibold text-[var(--a-ok)]">{searchParams.ok}</div>}
+      {zs?.temporary && (
+        <div className="mb-3 flex items-center gap-3 rounded-2xl bg-[var(--a-warnbg)] p-3">
+          <p className="min-w-0 flex-1 text-[14px] font-semibold text-[var(--a-warn)]">Vous travaillez temporairement autour de {zs.current}.</p>
+          <form action={cleanerResetZoneAction.bind(null, token)}><button className="rounded-xl bg-[var(--a-warn)] px-3 py-2 text-[13px] font-extrabold text-white">Revenir à mon secteur{zs.home ? ` (${zs.home})` : ""}</button></form>
+        </div>
+      )}
       {!jobs.length && (
         <p className="mb-4 rounded-3xl bg-[var(--a-card)] p-6 text-center text-[16px] text-[var(--a-mute)]">
           {!o.has_location
@@ -59,7 +67,7 @@ export default async function CleanerRequests({ params, searchParams }: { params
                 <div className="text-[13px] text-[var(--a-mute)]">{z.open_jobs} ménage{z.open_jobs > 1 ? "s" : ""} en attente{z.avg_amount ? ` · environ ${eur(z.avg_amount)}` : ""}{z.listings ? ` · ${z.listings} logement${z.listings > 1 ? "s" : ""}` : ""}{z.km != null ? ` · à ${String(z.km).replace(".", ",")} km` : ""}</div>
                 <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-extrabold ${l.c}`}>{l.t}</span>
               </div>
-              <form action={cleanerZoneAction.bind(null, token, z.postal_code, z.city ?? z.postal_code)}><button className="rounded-xl border border-[var(--a-pri)] px-3 py-2 text-[13px] font-extrabold text-[var(--a-pri)]">Y aller</button></form>
+              <ZoneButton token={token} postal={z.postal_code} city={z.city ?? z.postal_code} />
             </div>
           ); })}
         </div>

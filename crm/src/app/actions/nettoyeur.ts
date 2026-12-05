@@ -319,14 +319,23 @@ export async function cleanerPushAction(token: string, sub: { endpoint: string; 
   return { ok: !error };
 }
 
-/** Aller travailler dans une zone de demande : le centre de travail devient cette zone. */
+/** « Travailler ici » : le centre de travail devient cette zone, le secteur d'origine est mis de côté. */
 export async function cleanerZoneAction(token: string, postal: string, city: string) {
   guard(token);
   const pt = await geocode({ postal_code: postal, city });
   const { error } = await agentClient().rpc("cleaner_set_zone", { p_token: token, p_postal: postal, p_city: city, p_lat: pt?.lat ?? null, p_lng: pt?.lng ?? null });
   if (error) go(token, "/demandes", "error", agentMessage(error.message));
   revalidatePath(base(token), "layout");
-  go(token, "/demandes", "ok", `Vous travaillez maintenant autour de ${city}.`);
+  go(token, "/demandes", "ok", `Vous travaillez temporairement autour de ${city}. Votre secteur d'origine est gardé : « Revenir à mon secteur » le rétablit.`);
+}
+
+/** Retour au secteur d'origine après « Travailler ici ». */
+export async function cleanerResetZoneAction(token: string) {
+  guard(token);
+  const { error } = await agentClient().rpc("cleaner_reset_zone", { p_token: token });
+  if (error) go(token, "/demandes", "error", agentMessage(error.message));
+  revalidatePath(base(token), "layout");
+  go(token, "/demandes", "ok", "Vous êtes revenu à votre secteur.");
 }
 
 /** Livreur de linge : avancer une tournée (« Je pars », « Fait » avec le nombre de parures, « Je ne peux plus »). */
