@@ -45,7 +45,12 @@ export default async function CleanerEarnings({ params, searchParams }: { params
         ))}</ul>
       </>)}
       <h2 className="mb-2 text-[20px] font-extrabold">Historique des virements</h2>
-      {!o.payouts.length ? <p className="py-6 text-center text-[var(--a-mute)]">Aucun virement pour le moment.</p> : (
+      {!o.payouts.length ? (
+        <div className="rounded-3xl bg-[var(--a-card)] p-6 text-center">
+          <p className="text-[var(--a-mute)]">Aucun virement pour le moment. Vos gains apparaissent dès votre premier ménage validé.</p>
+          <Link href={`/nettoyeur/${params.token}/demandes`} className="fx-press mt-4 flex h-14 items-center justify-center rounded-2xl bg-[var(--a-pri)] text-[17px] font-extrabold text-white">Voir les demandes</Link>
+        </div>
+      ) : (
         <ul className="space-y-2">{o.payouts.map((p, i) => (
           <li key={i} className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--a-card)] p-4">
             <span><b className="block text-[16px]">{fr(p.period_start)} – {fr(p.period_end)}</b><span className="text-[13px] text-[var(--a-mute)]">{p.jobs} ménage{p.jobs > 1 ? "s" : ""}{p.status === "paye" && p.paid_on ? ` · payé le ${fr(p.paid_on)}` : " · en cours de paiement"}</span></span>

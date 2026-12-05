@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { MapPin, KeyRound, Clock, ChevronRight } from "lucide-react";
 import { agentClient, agentMessage, isToken, type CleanerJob } from "@/lib/agent";
@@ -35,7 +36,12 @@ export default async function CleanerMissions({ params, searchParams }: { params
       <h1 className="mb-3 text-[30px] font-extrabold tracking-tight">Mes ménages</h1>
       {searchParams.error && <div role="alert" className="mb-3 rounded-2xl bg-[var(--a-badbg)] p-3 text-sm font-semibold text-[var(--a-bad)]">{searchParams.error}</div>}
       {searchParams.ok && <div role="status" className="mb-3 rounded-2xl bg-[var(--a-okbg)] p-3 text-sm font-semibold text-[var(--a-ok)]">{searchParams.ok}</div>}
-      {!jobs.length && <p className="rounded-3xl bg-[var(--a-card)] p-8 text-center text-[16px] text-[var(--a-mute)]">Aucun ménage pour le moment. Acceptez-en un dans l&apos;onglet Demandes.</p>}
+      {!jobs.length && (
+        <div className="rounded-3xl bg-[var(--a-card)] p-6 text-center">
+          <p className="text-[16px] text-[var(--a-mute)]">Aucun ménage pour le moment.</p>
+          <Link href={`/nettoyeur/${token}/demandes`} className="fx-press mt-4 flex h-14 items-center justify-center rounded-2xl bg-[var(--a-pri)] text-[17px] font-extrabold text-white">Voir les demandes</Link>
+        </div>
+      )}
       <div className="space-y-3">
         {jobs.map((j) => {
           const canFinish = (j.status === "acceptee" || j.status === "a_reprendre") && j.date <= today;
