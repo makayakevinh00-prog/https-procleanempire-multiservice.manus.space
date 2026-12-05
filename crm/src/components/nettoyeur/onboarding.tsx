@@ -62,7 +62,8 @@ export async function Onboarding({
     label: "Mon adresse et mon secteur",
     sub: "Pour recevoir les ménages près de chez vous",
     href: `${base}/profil`,
-    done: o.has_location || !!o.address_line,
+    // Cause (12) : « has_location » est vrai dès qu'une position existe (code postal, ou secteur choisi) : l'étape était cochée sans adresse. Seule l'adresse saisie la coche.
+    done: !!o.address_line?.trim(),
     required: false,
   });
   steps.push({
