@@ -96,7 +96,7 @@ export default async function CleanerToday({ params, searchParams }: { params: {
       {open.length > 0 && (
         <section className="fx-in mt-5" style={{ animationDelay: "180ms" }}>
           <div className="mb-2 flex items-center justify-between px-1"><h2 className={lbl}>À saisir ({open.length})</h2><Link href={`/nettoyeur/${token}/demandes`} className="text-[13px] font-extrabold text-[var(--a-pri)]">Tout voir</Link></div>
-          <div className="space-y-3">{open.slice(0, 2).map((j) => <JobRequest key={j.id} token={token} j={j} showDay />)}</div>
+          <div className="space-y-3">{open.slice(0, 2).map((j) => <JobRequest key={j.id} token={token} j={j} showDay from={o.address_line ? "de chez vous" : "de votre secteur"} radius={o.has_location ? o.radius_km : undefined} />)}</div>
         </section>
       )}
 

@@ -1,0 +1,1 @@
+-- Retour à la version 0069 de cleaner_open_jobs : rejouer 0069_application_plus_rapide.sql.

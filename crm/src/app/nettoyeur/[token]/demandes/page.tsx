@@ -23,7 +23,7 @@ export default async function CleanerRequests({ params, searchParams }: { params
   const [ov, jobsRes, zonesRes] = await Promise.all([c.rpc("cleaner_overview", { p_token: token }), c.rpc("cleaner_open_jobs", { p_token: token }), c.rpc("cleaner_zones", { p_token: token })]);
   if (ov.error) return <Gate text={agentMessage(ov.error.message)} back={{ href: "/connexion", label: "Me connecter" }} />;
   if (jobsRes.error) return <Gate text={agentMessage(jobsRes.error.message)} />;
-  const o = ov.data as CleanerOverview, jobs = (jobsRes.data as { jobs: CleanerJob[] }).jobs, zones = (zonesRes.data ?? []) as Zone[];
+  const o = ov.data as CleanerOverview, jobs = (jobsRes.data as { jobs: CleanerJob[]; outside?: number }).jobs, outside = (jobsRes.data as { outside?: number }).outside ?? 0, from = o.address_line ? "de chez vous" : "de votre secteur", zones = (zonesRes.data ?? []) as Zone[];
   const days = [...new Set(jobs.map((j) => j.date))];
   return (
     <>
@@ -31,11 +31,21 @@ export default async function CleanerRequests({ params, searchParams }: { params
       <TrainingBanner token={token} />
       {searchParams.error && <div role="alert" className="mb-3 rounded-2xl bg-[var(--a-badbg)] p-3 text-sm font-semibold text-[var(--a-bad)]">{searchParams.error}</div>}
       {searchParams.ok && <div role="status" className="mb-3 rounded-2xl bg-[var(--a-okbg)] p-3 text-sm font-semibold text-[var(--a-ok)]">{searchParams.ok}</div>}
-      {!jobs.length && <p className="mb-4 rounded-3xl bg-[var(--a-card)] p-6 text-center text-[16px] text-[var(--a-mute)]">{o.online ? "Aucun ménage pour le moment. Restez en ligne : dès qu'un voyageur réserve près de vous, la demande apparaît ici et sur votre téléphone." : "Aucun ménage visible. Mettez-vous en ligne (bouton GO, onglet Aujourd'hui) : les nouvelles demandes vous arrivent en priorité."}</p>}
+      {!jobs.length && (
+        <p className="mb-4 rounded-3xl bg-[var(--a-card)] p-6 text-center text-[16px] text-[var(--a-mute)]">
+          {!o.has_location
+            ? "Indiquez votre adresse pour voir les ménages proches de vous (Profil > Adresse et secteur)."
+            : outside > 0
+              ? `Aucun ménage dans votre rayon de ${o.radius_km} km. ${outside} ménage${outside > 1 ? "s sont" : " est"} disponible${outside > 1 ? "s" : ""} plus loin : agrandissez votre rayon dans Profil > Adresse et secteur.`
+              : o.online
+                ? "Aucun ménage pour le moment. Restez en ligne : dès qu'un voyageur réserve près de vous, la demande apparaît ici et sur votre téléphone."
+                : "Aucun ménage pour le moment dans votre rayon. Passez en ligne (bouton GO, onglet Aujourd'hui) pour être prévenu en priorité."}
+        </p>
+      )}
       {days.map((d) => (
         <section key={d} className="mb-4">
           <h2 className="mb-2 px-1 text-[13px] font-extrabold uppercase tracking-wider text-[var(--a-mute)]">{dayFr(d)}</h2>
-          <div className="space-y-3">{jobs.filter((j) => j.date === d).map((j) => <JobRequest key={j.id} token={token} j={j} />)}</div>
+          <div className="space-y-3">{jobs.filter((j) => j.date === d).map((j) => <JobRequest key={j.id} token={token} j={j} from={from} radius={o.has_location ? o.radius_km : undefined} />)}</div>
         </section>
       ))}
 
