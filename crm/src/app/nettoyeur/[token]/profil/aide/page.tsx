@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { Mail } from "lucide-react";
+import { Mail, Phone, MessageCircle } from "lucide-react";
 import { agentClient, agentMessage, isToken, type CleanerOverview } from "@/lib/agent";
+import { COMPANY } from "@/lib/legal";
 import { Gate } from "@/components/agent/gate";
 import { BackToProfile } from "@/components/nettoyeur/profile-ui";
 
@@ -27,6 +28,16 @@ export default async function CleanerHelp({ params }: { params: { token: string 
           <li>Les ménages s&apos;affichent autour de votre adresse, du plus proche au plus loin.</li>
           <li>Vous travaillez en indépendant : vous choisissez vos ménages.</li>
         </ul>
+      </section>
+      {/* Cause (16) : l'aide ne proposait que l'e-mail, inutilisable le jour du ménage (clé introuvable, porte bloquée…). */}
+      <section className="mt-4 rounded-3xl bg-[var(--a-card)] p-4">
+        <b className="block text-[17px]">Un souci le jour du ménage ?</b>
+        <p className="mb-3 text-[14px] text-[var(--a-mute)]">Clé introuvable, accès bloqué, retard : joignez-nous tout de suite.</p>
+        <div className="grid grid-cols-2 gap-3">
+          <a href={`tel:+33${COMPANY.phone.replace(/\D/g, "").slice(1)}`} className="fx-press flex h-14 items-center justify-center gap-2 rounded-2xl bg-[var(--a-pri)] text-[16px] font-extrabold text-white"><Phone className="h-5 w-5" />Appeler</a>
+          <a href={`https://wa.me/33${COMPANY.phone.replace(/\D/g, "").slice(1)}`} target="_blank" rel="noopener noreferrer" className="fx-press flex h-14 items-center justify-center gap-2 rounded-2xl bg-[var(--a-ok)] text-[16px] font-extrabold text-[var(--a-bg)]"><MessageCircle className="h-5 w-5" />WhatsApp</a>
+        </div>
+        <p className="mt-2 text-center text-[13px] text-[var(--a-mute)]">{COMPANY.phone}</p>
       </section>
       <a href="mailto:contact@procleanempire.com" className="fx-press mt-4 flex items-center gap-3 rounded-3xl bg-[var(--a-card)] p-4">
         <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--a-bg)] text-[var(--a-pri)]"><Mail className="h-6 w-6" /></span>
