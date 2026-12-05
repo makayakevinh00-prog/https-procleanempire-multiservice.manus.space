@@ -18,5 +18,8 @@ export function Row({ href, icon: Icon, title, sub, warn = false, danger = false
 /** Liste de lignes dans une carte, séparées par un filet. */
 export const RowList = ({ children }: { children: React.ReactNode }) => <section className="divide-y divide-[var(--a-line)] overflow-hidden rounded-3xl bg-[var(--a-card)]">{children}</section>;
 
+/** Bouton retour : toujours le premier élément de la page, en haut à gauche, même forme partout. */
+export const BackLink = ({ href, label }: { href: string; label: string }) => <Link href={href} className="mb-3 inline-flex min-h-11 items-center gap-1 text-[15px] font-extrabold text-[var(--a-pri)] print:hidden"><ChevronLeft className="h-5 w-5" />{label}</Link>;
+
 /** Retour vers le profil, en haut des sous-pages. */
-export const BackToProfile = ({ token }: { token: string }) => <Link href={`/nettoyeur/${token}/profil`} className="mb-3 inline-flex items-center gap-1 text-[15px] font-extrabold text-[var(--a-pri)]"><ChevronLeft className="h-5 w-5" />Profil</Link>;
+export const BackToProfile = ({ token }: { token: string }) => <BackLink href={`/nettoyeur/${token}/profil`} label="Profil" />;

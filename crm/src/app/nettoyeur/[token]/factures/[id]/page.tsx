@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/nettoyeur/profile-ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { agentClient, agentMessage, isToken } from "@/lib/agent";
@@ -23,7 +24,7 @@ export default async function CleanerInvoice({ params }: { params: { token: stri
   const tva = c.statut === "entreprise" ? "TVA selon votre régime." : "TVA non applicable, art. 293 B du CGI.";
   return (
     <>
-      <Link href={`/nettoyeur/${params.token}/gains`} className="mb-3 inline-block text-[14px] font-bold text-[var(--a-pri)] print:hidden">← Mes gains</Link>
+      <BackLink href={`/nettoyeur/${params.token}/gains`} label="Mes gains" />
       <article className="rounded-3xl border border-[var(--a-line)] p-5 text-[14px]">
         <h1 className="text-[24px] font-extrabold tracking-tight">Facture {inv.invoice_no}</h1>
         <p className="text-[var(--a-mute)]">Émise le {fr(inv.date)} · {inv.status === "paye" ? `Payée le ${inv.paid_on ? fr(inv.paid_on) : ""}` : "À payer par virement"}</p>

@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/nettoyeur/profile-ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Award } from "lucide-react";
@@ -19,6 +20,7 @@ export default async function CleanerCertificate({ params }: { params: { token: 
   const day = new Date(t.certified_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
   return (
     <>
+      <BackLink href={`/nettoyeur/${token}/formation`} label="Formation" />
       <div className="rounded-3xl border-2 border-[var(--a-pri)] bg-[var(--a-card)] p-6 text-center print:border-black">
         <Award className="mx-auto h-12 w-12 text-[var(--a-pri)]" />
         <div className="mt-2 text-[12px] font-extrabold uppercase tracking-[0.2em] text-[var(--a-mute)]">ProClean Empire</div>

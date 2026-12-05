@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/nettoyeur/profile-ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -18,7 +19,7 @@ export default async function CleanerExam({ params }: { params: { token: string;
   const m = MODULES[module];
   return (
     <>
-      <Link href={`/nettoyeur/${token}/formation/${module}`} className="mb-3 inline-flex items-center gap-1 text-[14px] font-bold text-[var(--a-mute)]"><ArrowLeft className="h-4 w-4" />Revoir le cours</Link>
+      <BackLink href={`/nettoyeur/${token}/formation/${module}`} label="Revoir le cours" />
       <h1 className="text-[26px] font-extrabold tracking-tight">Examen : {m.title}</h1>
       <p className="mb-4 text-[15px] text-[var(--a-mute)]">Répondez de mémoire, sans le cours. Le chronomètre démarre tout de suite : à zéro, vos réponses sont envoyées telles quelles et les questions vides comptent fausses. Vous pouvez repasser l&apos;examen autant de fois que nécessaire.</p>
       <Quiz token={token} module={module} questions={(data ?? []) as TrainingQuestion[]} />

@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/nettoyeur/profile-ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
@@ -18,6 +19,7 @@ export default async function CleanerIdentityPage({ params, searchParams }: { pa
   const done = status === "verifie" || status === "non_requis";
   return (
     <>
+      <BackLink href={`/nettoyeur/${params.token}/profil`} label="Profil" />
       <h1 className="mb-3 text-[30px] font-extrabold tracking-tight">Vérifier mon identité</h1>
       {searchParams.error && <div role="alert" className="mb-3 rounded-2xl bg-[var(--a-badbg)] p-3 text-sm font-semibold text-[var(--a-bad)]">{searchParams.error}</div>}
       {searchParams.ok && <div role="status" className="mb-3 rounded-2xl bg-[var(--a-okbg)] p-3 text-sm font-semibold text-[var(--a-ok)]">{searchParams.ok}</div>}

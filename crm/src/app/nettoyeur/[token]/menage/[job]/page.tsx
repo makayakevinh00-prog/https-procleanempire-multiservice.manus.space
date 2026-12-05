@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/nettoyeur/profile-ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { agentClient, agentMessage, isToken } from "@/lib/agent";
@@ -19,7 +20,7 @@ export default async function CleanerJobThread({ params, searchParams }: { param
   const t = data as { job: { title: string; date: string }; messages: Msg[] };
   return (
     <>
-      <Link href={`/nettoyeur/${token}/missions`} className="text-[14px] font-bold text-[var(--a-pri)]">← Mes ménages</Link>
+      <BackLink href={`/nettoyeur/${token}/missions`} label="Mes ménages" />
       <h1 className="mb-1 mt-2 text-[24px] font-extrabold leading-tight tracking-tight">{t.job.title}</h1>
       <p className="mb-3 text-[14px] text-[var(--a-mute)]">{dayFr(t.job.date)}</p>
       {searchParams.error && <div role="alert" className="mb-3 rounded-2xl bg-[var(--a-badbg)] p-3 text-sm font-semibold text-[var(--a-bad)]">{searchParams.error}</div>}

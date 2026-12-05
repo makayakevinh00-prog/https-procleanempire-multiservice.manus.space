@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/nettoyeur/profile-ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Award, BookOpen, CheckCircle2, Lock, PenLine } from "lucide-react";
@@ -18,6 +19,7 @@ export default async function CleanerTraining({ params }: { params: { token: str
   const left = MODULE_LIST.filter((m) => !t.modules[m].passed).length;
   return (
     <>
+      <BackLink href={`/nettoyeur/${token}/profil`} label="Profil" />
       <AgentHeader token={token} base="nettoyeur" name={t.name} title="Formation ProClean" sub="Le cours, puis l'examen. Trois modules à réussir." />
       <section className={`mb-4 rounded-3xl p-5 ${t.certified_at ? "bg-[var(--a-okbg)] text-[var(--a-ok)]" : "bg-[var(--a-soft)] text-[var(--a-pri)]"}`}>
         <div className="flex items-center gap-3">
