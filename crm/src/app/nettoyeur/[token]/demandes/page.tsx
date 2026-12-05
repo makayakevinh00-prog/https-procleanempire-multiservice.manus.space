@@ -47,7 +47,7 @@ export default async function CleanerRequests({ params, searchParams }: { params
               ? `Aucun ménage dans votre rayon de ${o.radius_km} km. ${outside} ménage${outside > 1 ? "s sont" : " est"} disponible${outside > 1 ? "s" : ""} plus loin : agrandissez votre rayon dans Profil > Adresse et secteur.`
               : o.online
                 ? "Aucun ménage pour le moment. Restez en ligne : dès qu'un voyageur réserve près de vous, la demande apparaît ici et sur votre téléphone."
-                : "Aucun ménage pour le moment dans votre rayon. Passez en ligne (bouton GO, onglet Aujourd'hui) pour être prévenu en priorité."}
+                : "Aucun ménage pour le moment dans votre rayon. Passez en ligne (bouton GO, onglet Accueil) pour être prévenu en priorité."}
         </p>
       )}
       {days.map((d) => (

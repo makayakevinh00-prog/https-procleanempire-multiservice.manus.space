@@ -15,7 +15,7 @@ import { MissionFlow, type MissionJob } from "@/components/nettoyeur/mission-flo
 import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Aujourd'hui — ProClean", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Accueil — ProClean", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 
 /** Accueil : le prochain ménage en grand (ou le radar / le GO quand il n'y a rien), la semaine, les nouvelles demandes, les gains. Le détail est dans les onglets. */

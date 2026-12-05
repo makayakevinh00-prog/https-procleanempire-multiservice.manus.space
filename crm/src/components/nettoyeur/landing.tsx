@@ -188,7 +188,7 @@ function PhonePreview() {
           <RequestMock badge="placed" />
           <div className="mt-4 grid grid-cols-4 gap-1 rounded-full border border-[var(--a-line)] bg-[var(--a-dock)] p-1.5">
             {[
-              { label: "Aujourd'hui", icon: Home, on: true },
+              { label: "Accueil", icon: Home, on: true },
               { label: "Demandes", icon: Search, on: false },
               { label: "Gains", icon: Wallet, on: false },
               { label: "Profil", icon: User, on: false },
