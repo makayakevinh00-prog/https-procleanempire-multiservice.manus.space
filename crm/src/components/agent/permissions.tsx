@@ -5,7 +5,7 @@ import { Camera, MapPin, ChevronRight } from "lucide-react";
 import type { Dict } from "@/lib/field-ui";
 
 /** Seuls des textes simples passent du serveur au navigateur (les fonctions du dictionnaire n'y sont pas transmissibles). */
-export type PermissionLabels = Pick<Dict, "camera" | "location" | "granted" | "denied" | "ask" | "unknown" | "cameraOk" | "cameraNo" | "cameraAsk" | "locOk" | "locNo" | "locAsk" | "openSettings">;
+export type PermissionLabels = Record<"camera" | "location" | "granted" | "denied" | "ask" | "unknown" | "cameraOk" | "cameraNo" | "cameraAsk" | "locOk" | "locNo" | "locAsk" | "openSettings", string>;
 
 type State = "granted" | "denied" | "prompt" | "unknown";
 

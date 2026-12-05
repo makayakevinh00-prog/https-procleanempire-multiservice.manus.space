@@ -25,6 +25,8 @@ export default async function CleanerProfile({ params, searchParams }: { params:
   const [av, trr, idr, lnr] = await Promise.all([db.rpc("cleaner_avatar", { p_token: token }), db.rpc("cleaner_training", { p_token: token }), cleanerIdentityStatus(token), db.rpc("cleaner_linen_pref", { p_token: token })]);
   const ln = (lnr.error ? null : lnr.data) as { lave_linge: boolean; note: string | null } | null;
   const photo = av.data as string | null, tr = trr.data as TrainingState | null, idn = idr;
+  // « Certifié ProClean » = formation réussie ET identité vérifiée (ou non exigée) ; sinon on dit seulement « Formation réussie ».
+  const idOk = !!idn && (idn.status === "verifie" || idn.status === "non_requis");
   const passed = tr ? MODULE_LIST.filter((m) => tr.modules[m].passed).length : 0;
   const base = `/nettoyeur/${token}`, t = dict("fr");
   const score = o.reliability?.score;
@@ -36,7 +38,7 @@ export default async function CleanerProfile({ params, searchParams }: { params:
         <AvatarPicker token={token} initials={initials(o.name)} current={photo} />
         <h1 className="mt-3 text-[28px] font-extrabold tracking-tight">{o.name}</h1>
         <p className="text-[15px] text-[var(--a-mute)]">{o.email}</p>
-        {tr?.certified_at && <Link href={`${base}/certificat`} className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full bg-[var(--a-okbg)] px-4 py-2 text-[14px] font-extrabold text-[var(--a-ok)]"><Award className="h-5 w-5" />Certifié ProClean · {tr.score} %</Link>}
+        {tr?.certified_at && <Link href={`${base}/certificat`} className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full bg-[var(--a-okbg)] px-4 py-2 text-[14px] font-extrabold text-[var(--a-ok)]"><Award className="h-5 w-5" />{idOk ? `Certifié ProClean · ${tr.score} %` : `Formation réussie · ${tr.score} %`}</Link>}
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-[var(--a-card)] p-3"><b className="num block text-[34px] leading-tight text-[var(--a-pri)]">{o.done}</b><span className="text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--a-mute)]">Ménages validés</span></div>
           <div className="rounded-2xl bg-[var(--a-card)] p-3"><b className="num block text-[34px] leading-tight text-[var(--a-ok)]">{score == null ? "—" : `${score} %`}</b><span className="text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--a-mute)]">Fiabilité</span></div>
@@ -62,7 +64,7 @@ export default async function CleanerProfile({ params, searchParams }: { params:
       </RowList>
 
       <h2 className={sectionLabel}>{t.permissions}</h2>
-      <Permissions t={{ camera: t.camera, location: t.location, granted: t.granted, denied: t.denied, ask: t.ask, unknown: t.unknown, cameraOk: t.cameraOk, cameraNo: t.cameraNo, cameraAsk: t.cameraAsk, locOk: t.locOk, locNo: t.locNo, locAsk: t.locAsk, openSettings: t.openSettings }} />
+      <Permissions t={{ camera: t.camera, location: t.location, granted: t.granted, denied: t.denied, ask: t.ask, unknown: t.unknown, cameraOk: "Autorisée — vous pouvez filmer le logement", cameraNo: "Refusée — vous ne pourrez pas filmer le logement", cameraAsk: "À autoriser pour filmer le logement", locOk: t.locOk, locNo: t.locNo, locAsk: t.locAsk, openSettings: t.openSettings }} />
 
       <h2 className={sectionLabel}>Aide et confidentialité</h2>
       <RowList>
