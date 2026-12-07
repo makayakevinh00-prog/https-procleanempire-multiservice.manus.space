@@ -10,6 +10,8 @@ import { Gate } from "@/components/agent/gate";
 import { RefUpload } from "@/components/crm/ref-upload";
 import { partnerLiveAction } from "@/app/actions/nettoyeur";
 import { LiveTracking } from "@/components/live/live-map";
+import { PartnerShell } from "@/components/partenaire/shell";
+import { PageHeader } from "@/components/crm/page-header";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -35,8 +37,8 @@ const STATE: Record<string, [string, string]> = { en_route: ["En route", "bg-[va
 const hm = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" }).replace(":", " h ");
 const ago = (iso: string | null) => { if (!iso) return "jamais"; const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 2 ? "à l'instant" : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} j`; };
 
-const input = "h-11 w-full rounded-xl border border-[var(--a-line)] bg-[var(--a-bg)] px-3 text-[15px]";
-const label = "mb-1 block text-[13px] font-bold";
+const input = "h-10 w-full rounded-lg border border-[var(--a-line)] bg-white px-3 text-[14px]";
+const label = "mb-1 block text-[13px] font-medium";
 
 function ListingForm({ token, l }: { token: string; l?: Listing }) {
   return (
@@ -93,8 +95,8 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
   const liveBlock = live.length > 0 ? <div className="mb-4"><h2 className="mb-2 px-1 text-[13px] font-extrabold uppercase tracking-wider text-[var(--a-mute)]">En direct aujourd&apos;hui</h2><LiveTracking mode="partner" token={token} initial={live} /></div> : null;
   const today = o.today, s = o.stats;
   const href = (v: string) => `/partenaire/${token}?v=${v}`;
-  const card = "rounded-3xl bg-[var(--a-card)] p-4";
-  const h2 = "mb-2 mt-6 px-1 text-[13px] font-extrabold uppercase tracking-wider text-[var(--a-mute)]";
+  const card = "pce-card rounded-2xl border border-border/60 bg-card p-5 shadow-[0_1px_2px_rgba(17,18,20,0.04)]";
+  const h2 = "mb-3 mt-8 text-[15px] font-semibold tracking-tight text-foreground";
   const upcoming = o.jobs.filter((j) => j.date >= today && j.status !== "validee"), past = o.jobs.filter((j) => j.date < today || j.status === "validee").reverse();
   const pill = (j: Job) => <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-extrabold ${j.status === "validee" ? "bg-[var(--a-okbg)] text-[var(--a-ok)]" : j.status === "ouverte" ? "bg-[var(--a-warnbg)] text-[var(--a-warn)]" : j.status === "a_reprendre" ? "bg-[var(--a-badbg)] text-[var(--a-bad)]" : "bg-[var(--a-soft)] text-[var(--a-pri)]"}`}>{j.status === "ouverte" ? "Recherche d'un nettoyeur" : j.status === "acceptee" ? (j.arrived ? "En cours" : "Accepté") : j.status === "validee" ? "Fait et contrôlé" : j.status === "a_verifier" ? "En contrôle" : JOB_STATUS[j.status] ?? j.status}</span>;
   const jobRow = (j: Job) => (
@@ -121,31 +123,43 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
   }
   for (const x of conflicts.slice(0, 3)) todo.unshift({ text: `${x.listing} : double réservation possible (${dayFr(x.a_start)} → ${dayFr(x.a_end)} chevauche ${dayFr(x.b_start)} → ${dayFr(x.b_end)})`, v: "calendriers" });
   const brand = profile?.display_name ?? o.name;
-  return shell(
+  const TITLES: Record<string, [string, string]> = {
+    tableau: ["Tableau de bord", "Vos ménages du jour, ce qui reste à faire et vos prochains départs."],
+    menages: ["Ménages", "Les ménages à venir, en cours et terminés, avec le nettoyeur et le contrôle."],
+    nettoyeurs: ["Nettoyeurs", "Qui travaille chez vous, en direct. Favoris et blocage."],
+    logements: ["Logements", "Vos logements, leur référence, leurs consignes et leur calendrier."],
+    calendriers: ["Calendriers", "Reliez vos plateformes, bloquez des dates et protégez vos calendriers."],
+    linge: ["Linge", "Le stock de linge propre de chaque logement."],
+    marque: ["Ma marque", "Votre logo, votre nom et vos couleurs sur cet espace."],
+    api: ["Connexion", "Branchez votre logiciel de gestion."]
+  };
+  const frame = (children: React.ReactNode) => profile
+    ? <PartnerShell token={token} views={VIEWS} view={view} name={brand} logo={profile.logo} primaryHex={/^#[0-9a-f]{6}$/i.test(profile.primary) ? profile.primary : "#1d6fe0"} kind={kind}>
+        <PageHeader title={TITLES[view]?.[0] ?? brand} subtitle={TITLES[view]?.[1]} />
+        {children}
+      </PartnerShell>
+    : shell(children);
+  return frame(
     <>
-      <header className="mb-3 flex items-center gap-3">
-        {profile?.logo ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={profile.logo} alt="" className="h-14 w-auto max-w-[120px] rounded-lg object-contain" /> : null}
-        <div className="min-w-0">
-          {!profile?.logo && <span className="text-[26px] font-extrabold tracking-tight text-[var(--a-pri)]">{profile ? "" : "ProClean"}</span>}
-          <h1 className="text-[28px] font-extrabold leading-tight tracking-tight">{brand}</h1>
-          {profile && kind === "proprietaire" && <span className="text-[13px] font-bold text-[var(--a-mute)]">Espace propriétaire</span>}
-        </div>
-      </header>
-      <nav aria-label="Rubriques" className="-mx-1 mb-4 flex gap-1 overflow-x-auto pb-1">
+      {!profile && <header className="mb-3">
+        <span className="text-[26px] font-extrabold tracking-tight text-[var(--a-pri)]">ProClean</span>
+        <h1 className="mt-1 text-[28px] font-extrabold leading-tight tracking-tight">{brand}</h1>
+      </header>}
+      {!profile && <nav aria-label="Rubriques" className="-mx-1 mb-4 flex gap-1 overflow-x-auto pb-1">
         {VIEWS.map(([k, label]) => <Link key={k} href={href(k)} aria-current={view === k ? "page" : undefined} className={`shrink-0 rounded-full px-4 py-2 text-[14px] font-extrabold ${view === k ? "bg-[var(--a-pri)] text-white" : "bg-[var(--a-card)] text-[var(--a-mute)]"}`}>{label}</Link>)}
-      </nav>
+      </nav>}
       {searchParams.error && <div role="alert" className="mb-3 rounded-2xl bg-[var(--a-badbg)] p-3 text-sm font-semibold text-[var(--a-bad)]">{searchParams.error}</div>}
       {searchParams.ok && <div role="status" className="mb-3 rounded-2xl bg-[var(--a-okbg)] p-3 text-sm font-semibold text-[var(--a-ok)]">{searchParams.ok}</div>}
 
       {view === "tableau" && (
         <>
           {liveBlock}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {([["Aujourd'hui", String(s.in_progress), "ménage(s) en cours", "menages"], ["7 prochains jours", String(s.upcoming), "ménage(s) prévus", "menages"], ["Ce mois-ci", String(s.done_month), "ménage(s) faits", "menages"], ["Ce mois-ci", eur(s.spend_month), "HT de ménages", "menages"]] as [string, string, string, string][]).map(([l, v, sub, to], i) => (
               <Link key={i} href={href(to)} className={card}><div className="text-[12px] font-bold text-[var(--a-mute)]">{l}</div><div className="num mt-1 text-[26px] font-extrabold leading-none text-[var(--a-pri)]">{v}</div><div className="mt-1 text-[12px] text-[var(--a-mute)]">{sub}</div></Link>
             ))}
           </div>
-          <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+          <div className="mt-4 grid grid-cols-3 gap-4 text-center">
             <Link href={href("logements")} className={card}><div className="num text-[20px] font-extrabold">{o.listings.filter((l) => l.has_ical).length}/{o.listings.length}</div><div className="text-[12px] text-[var(--a-mute)]">calendriers reliés</div></Link>
             <Link href={href("menages")} className={card}><div className={`num text-[20px] font-extrabold ${s.searching ? "text-[var(--a-warn)]" : ""}`}>{s.searching}</div><div className="text-[12px] text-[var(--a-mute)]">en recherche d&apos;un nettoyeur</div></Link>
             <Link href={href("menages")} className={card}><div className={`num text-[20px] font-extrabold ${s.redo_month ? "text-[var(--a-bad)]" : ""}`}>{s.redo_month}</div><div className="text-[12px] text-[var(--a-mute)]">reprise(s) ce mois-ci</div></Link>
@@ -159,7 +173,7 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
           )}
 
           <h2 className={h2}>Prochains ménages</h2>
-          {!upcoming.length ? <p className={`${card} text-center text-[15px] text-[var(--a-mute)]`}>Aucun ménage prévu. Ils apparaissent dès qu&apos;une réservation arrive dans un calendrier relié.</p> : <div className="space-y-2">{upcoming.slice(0, 5).map(jobRow)}</div>}
+          {!upcoming.length ? <p className={`${card} text-center text-[15px] text-[var(--a-mute)]`}>Aucun ménage prévu. Ils apparaissent dès qu&apos;une réservation arrive dans un calendrier relié.</p> : <div className="grid gap-3 lg:grid-cols-2">{upcoming.slice(0, 6).map(jobRow)}</div>}
           {upcoming.length > 5 && <Link href={href("menages")} className="mt-2 block text-center text-[14px] font-extrabold text-[var(--a-pri)]">Voir les {upcoming.length} ménages à venir</Link>}
 
           <h2 className={h2}>Prochains départs par logement</h2>
@@ -175,15 +189,15 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
         <>
           {liveBlock}
           <h2 className={h2}>À venir et en cours ({upcoming.length})</h2>
-          {!upcoming.length ? <p className={`${card} text-center text-[15px] text-[var(--a-mute)]`}>Aucun ménage prévu.</p> : <div className="space-y-2">{upcoming.map(jobRow)}</div>}
+          {!upcoming.length ? <p className={`${card} text-center text-[15px] text-[var(--a-mute)]`}>Aucun ménage prévu.</p> : <div className="grid gap-3 lg:grid-cols-2">{upcoming.map(jobRow)}</div>}
           <h2 className={h2}>Faits (30 derniers jours)</h2>
-          {!past.length ? <p className={`${card} text-center text-[15px] text-[var(--a-mute)]`}>Aucun ménage terminé pour l&apos;instant.</p> : <div className="space-y-2">{past.map(jobRow)}</div>}
+          {!past.length ? <p className={`${card} text-center text-[15px] text-[var(--a-mute)]`}>Aucun ménage terminé pour l&apos;instant.</p> : <div className="grid gap-3 lg:grid-cols-2">{past.map(jobRow)}</div>}
           <p className="px-2 pt-4 text-center text-xs text-[var(--a-mute)]">Depuis le début : {s.done_total} ménage{s.done_total > 1 ? "s" : ""} fait{s.done_total > 1 ? "s" : ""} et contrôlé{s.done_total > 1 ? "s" : ""}.</p>
         </>
       )}
 
       {view === "logements" && (
-        <div className="space-y-3">
+        <div className="grid items-start gap-4 lg:grid-cols-2">
           {o.listings.map((l) => { const g = guides.get(l.id); return (
             <details key={l.id} className={card}>
               <summary className="flex cursor-pointer list-none items-center gap-3">
@@ -233,7 +247,7 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
           <p className="mb-3 text-[14px] text-[var(--a-mute)]">Les nettoyeurs venus chez vous. Leur position n&apos;est visible que pendant leur trajet vers votre logement. <b>Favori</b> : il reçoit vos ménages en priorité. <b>Bloquer</b> : il ne reçoit plus vos ménages.</p>
           {cleaners.length > 0 && <div className="mb-3 flex flex-wrap gap-2 text-[13px] font-extrabold">{(["en_route", "sur_place", "en_controle", "en_ligne"] as const).map((k) => { const n = cleaners.filter((x) => x.state === k).length; return n ? <span key={k} className={`rounded-full px-3 py-1 ${STATE[k]![1]}`}>{n} {STATE[k]![0].toLowerCase()}</span> : null; })}</div>}
           {!cleaners.length ? <p className={`${card} text-center text-[15px] text-[var(--a-mute)]`}>Aucun nettoyeur pour l&apos;instant : ils apparaissent ici dès qu&apos;un ménage de vos logements est accepté.</p> : (
-            <div className="space-y-2">{cleaners.map((x) => (
+            <div className="grid gap-3 xl:grid-cols-2">{cleaners.map((x) => (
               <div key={x.id} className={card}>
                 <div className="flex items-start gap-3">
                   <div className="min-w-0 flex-1">
@@ -261,7 +275,7 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
           <p className="mb-3 text-[14px] text-[var(--a-mute)]">Reliez tous les calendriers d&apos;un logement, bloquez des dates, et collez nos liens dans Airbnb, Abritel ou Booking : une réservation prise sur l&apos;une bloque les autres. Airbnb relit un lien toutes les 3 h environ, Abritel jusqu&apos;à 24 h : la protection n&apos;est pas instantanée.</p>
           {conflicts.length > 0 && <div role="alert" className="mb-3 space-y-1 rounded-2xl bg-[var(--a-badbg)] p-3 text-[13px] font-semibold text-[var(--a-bad)]"><b className="block text-[14px]">Double réservation possible</b>{conflicts.map((x, i) => <p key={i}>{x.listing} : {x.a_source} {dayFr(x.a_start)} → {dayFr(x.a_end)} et {x.b_source} {dayFr(x.b_start)} → {dayFr(x.b_end)}</p>)}</div>}
           {!o.listings.length ? <p className={`${card} text-center text-[15px] text-[var(--a-mute)]`}>Ajoutez d&apos;abord un logement (rubrique Logements).</p> : (
-            <div className="space-y-3">{o.listings.map((l) => { const k = cals.get(l.id); return (
+            <div className="grid items-start gap-4 lg:grid-cols-2">{o.listings.map((l) => { const k = cals.get(l.id); return (
               <details key={l.id} className={card}>
                 <summary className="flex cursor-pointer list-none items-center gap-3"><div className="min-w-0 flex-1"><div className="truncate text-[17px] font-extrabold">{l.name}</div><div className="text-[13px] text-[var(--a-mute)]">{1 + (k?.extras.length ?? 0) - (l.has_ical ? 0 : 1)} calendrier(s) relié(s) · {k?.blocks.length ?? 0} blocage(s){k?.feeds.length ? ` · ${k.feeds.length} lien(s) d'export` : ""}</div></div><span className="text-[13px] font-extrabold text-[var(--a-pri)]">Ouvrir</span></summary>
                 {k && (
@@ -364,8 +378,8 @@ Le ménage du jour du départ est créé, déplacé ou annulé.`}</pre>
           </details>
         </div>
       )}
-      <a href="/connexion?choisir=1" className="mt-6 block text-center text-[14px] font-bold text-[var(--a-mute)]">Changer d&apos;espace ou me déconnecter</a>
-      <p className="px-2 pt-6 text-center text-xs text-[var(--a-mute)]">Ce lien est privé : il donne accès à vos logements et à vos consignes d&apos;accès. Ne le partagez pas.{profile ? " Espace propulsé par ProClean Empire." : ""}</p>
+      {!profile && <a href="/connexion?choisir=1" className="mt-6 block text-center text-[14px] font-bold text-[var(--a-mute)]">Changer d&apos;espace ou me déconnecter</a>}
+      <p className="px-2 pt-8 text-center text-xs text-[var(--a-mute)]">Ce lien est privé : il donne accès à vos logements et à vos consignes d&apos;accès. Ne le partagez pas.{profile ? " Espace propulsé par ProClean Empire." : ""}</p>
     </>
   );
 }
