@@ -1,6 +1,7 @@
 /**
  * Profils de tolérance du contrôle par IA, selon le type de lieu. Fonctions pures : utilisables côté serveur (analyse) comme côté téléphone (captures).
- * - « airbnb » et « inconnu » : comportement d'origine, strict (aucun changement de prompt, de seuil ni de nombre de reprises).
+ * - « airbnb » : requêtes au modèle d'origine (aucun changement de prompt, de seuil ni d'images), mais au plus 2 reprises ; ensuite les points restants sont notés pour la direction.
+ * - « inconnu » : comportement d'origine, strict (aucun changement de prompt, de seuil ni de nombre de reprises).
  * - « bureaux » et « commerce » : l'essentiel seulement. Chaque écart a une gravité ; seul un écart « bloquant » demande une reprise, et au plus une fois.
  */
 export type ProfilId = "airbnb" | "bureaux" | "commerce" | "inconnu";
@@ -69,7 +70,8 @@ const LIGHT = {
 
 export const PROFILS: Record<ProfilId, Profil> = {
   inconnu: { id: "inconnu", label: "Lieu non précisé", ...STRICT },
-  airbnb: { id: "airbnb", label: "Logement / Airbnb", ...STRICT },
+  // Airbnb : mêmes requêtes que le réglage d'origine, seul le plafond de reprises change (2 au plus).
+  airbnb: { id: "airbnb", label: "Logement / Airbnb", ...STRICT, maxReprises: 2 },
   bureaux: {
     id: "bureaux",
     label: "Bureaux et locaux professionnels",
@@ -90,6 +92,11 @@ const RE_COMMERCE =
 /**
  * Type de lieu d'un ménage. Ordre : type déclaré (si la base le fournit un jour), logement rattaché à une conciergerie (Airbnb),
  * puis mots du titre / du client. Dans le doute : « inconnu », donc comportement d'origine.
+ *
+ * POINT D'EXTENSION : aujourd'hui la base n'a PAS de champ « type de lieu » ; le type est donc deviné par les mots du titre et du client
+ * (RE_AIRBNB / RE_BUREAUX / RE_COMMERCE ci-dessus). Le jour où un champ « type de lieu » existera sur le chantier (ex. colonne `site_type`
+ * avec les valeurs airbnb / bureaux / commerce), il suffira de le renvoyer dans `brief.site_type` (RPC automation_job_brief) : il est déjà lu
+ * ici en premier (`siteType`) et passe avant les mots du titre. Aucun autre changement de code n'est nécessaire. Ne pas créer ce champ sans accord.
  */
 export function detectProfil(i: {
   siteType?: string | null;
@@ -127,8 +134,9 @@ export function pickEvenly<T>(list: T[], max: number): T[] {
 
 export type Ecart = { zone: string; why: string };
 /**
- * Plafond de reprises : si le ménage a déjà été repris `deja` fois et que le profil n'en permet pas plus, les points restants passent en « à noter »
- * et le verdict redevient « ok » (la direction ou la validation automatique prend le relais). Sans plafond (profil strict) : rien ne change.
+ * Plafond de reprises : si le ménage a déjà été repris `deja` fois et que le profil n'en permet pas plus (bureaux, commerce : 1 ; Airbnb : 2),
+ * les points restants passent en « à noter » et le verdict redevient « ok » (la direction ou la validation automatique prend le relais).
+ * Sans plafond (lieu inconnu) : rien ne change.
  */
 export function capReprises<
   R extends {
@@ -151,7 +159,7 @@ export function capReprises<
       rework_minutes: null,
       reprises: prev,
       summary:
-        "Ménage terminé après une reprise. Les points restants sont notés pour la direction : aucune nouvelle reprise demandée.",
+        `Ménage terminé après ${prev} reprise${prev > 1 ? "s" : ""}. Les points restants sont notés pour la direction : aucune nouvelle reprise demandée.`,
     };
   }
   return { ...report, reprises: prev + (report.verdict === "reprise" ? 1 : 0) };

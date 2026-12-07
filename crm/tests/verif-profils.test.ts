@@ -23,9 +23,11 @@ describe("type de lieu", () => {
     expect(detectProfil({ siteType: "Bureaux", hasListing: true })).toBe("bureaux");
     expect(profilOf({ title: "Ménage jeudi" })).toBe(U);
   });
-  it("inconnu et Airbnb gardent les réglages d'origine", () => {
+  it("inconnu et Airbnb gardent les réglages d'origine (Airbnb : seul le plafond de reprises change)", () => {
+    expect(U.maxReprises).toBeNull();
+    expect(A.maxReprises).toBe(2);
     for (const p of [U, A]) {
-      expect(p).toMatchObject({ tolerant: false, maxReprises: null, maxTasks: 14, maxRemaining: 12, afterImages: 16, beforeImages: 12, refImages: 4, tokensAfter: 4000 });
+      expect(p).toMatchObject({ tolerant: false, maxTasks: 14, maxRemaining: 12, afterImages: 16, beforeImages: 12, refImages: 4, tokensAfter: 4000 });
       expect(p.capture).toEqual({ maxFrames: 14, everyMs: 2500, maxPx: 1280, quality: 0.7 });
     }
   });
@@ -73,7 +75,7 @@ describe("gravité des écarts", () => {
 });
 
 describe("au plus une reprise pour un lieu professionnel", () => {
-  const rep = { remaining: [{ zone: "Sol", why: "pas fait" }], verdict: "reprise" as const, summary: "À reprendre", rework_minutes: 15 };
+  const rep: Parameters<typeof capReprises>[0] & { noted?: { zone: string; why: string }[]; reprises?: number } = { remaining: [{ zone: "Sol", why: "pas fait" }], verdict: "reprise", summary: "À reprendre", rework_minutes: 15 };
   it("première reprise permise, comptée", () => {
     const r = capReprises(rep, 0, B);
     expect(r.verdict).toBe("reprise"); expect(r.reprises).toBe(1); expect(r.remaining).toHaveLength(1);
@@ -85,8 +87,22 @@ describe("au plus une reprise pour un lieu professionnel", () => {
   });
   it("sans écart : pas de reprise comptée ; profil strict : jamais plafonné", () => {
     expect(capReprises({ ...rep, remaining: [], verdict: "ok" }, 0, B).reprises).toBe(0);
-    expect(capReprises(rep, 5, A)).toBe(rep);
     expect(capReprises(rep, 5, U)).toBe(rep);
+  });
+  it("Airbnb : deux reprises permises, comptées ; la troisième est refusée (points notés, verdict ok)", () => {
+    const r1 = capReprises(rep, 0, A), r2 = capReprises(rep, 1, A), r3 = capReprises(rep, 2, A);
+    expect(r1.verdict).toBe("reprise"); expect(r1.reprises).toBe(1);
+    expect(r2.verdict).toBe("reprise"); expect(r2.reprises).toBe(2); expect(r2.remaining).toHaveLength(1);
+    expect(r3.verdict).toBe("ok"); expect(r3.remaining).toEqual([]); expect(r3.noted).toEqual([{ zone: "Sol", why: "pas fait" }]);
+    expect(r3.rework_minutes).toBeNull(); expect(r3.summary).toMatch(/après 2 reprises.*aucune nouvelle reprise/);
+    expect(capReprises(rep, 9, A).verdict).toBe("ok");
+  });
+  it("Airbnb : un ménage sans écart n'est pas compté comme reprise", () => {
+    expect(capReprises({ ...rep, remaining: [], verdict: "ok" }, 2, A)).toMatchObject({ verdict: "ok", reprises: 2 });
+  });
+  it("Airbnb : le plafond ne change pas ce que le modèle voit ni la façon de lire sa réponse", async () => {
+    expect(A.tolerant).toBe(false);
+    expect(parseAfter(after({ remaining: [{ zone: "Sol", why: "x" }], verdict: "reprise" }), [], A)!.noted).toBeUndefined();
   });
 });
 

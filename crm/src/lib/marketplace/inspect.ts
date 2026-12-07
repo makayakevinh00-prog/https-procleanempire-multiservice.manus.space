@@ -99,7 +99,7 @@ export async function notifyOutcome(jobId: string, o: AfterOutcome, cleanerName:
   const where = `${o.status === "validee" ? "Photos et détail" : "À vérifier"} dans le CRM : Nettoyeurs › Demandes.`;
   const brief = (briefRes.error ? null : briefRes.data) as JobBrief | null;
   const noted = ((brief?.ai_report as AfterReport | null)?.noted ?? []).slice(0, 8);
-  const notes = noted.length ? `\nÀ noter, sans reprise demandée (lieu professionnel) :\n${noted.map((n) => `- ${n.zone}${n.why ? ` : ${n.why}` : ""}`).join("\n")}` : "";
+  const notes = noted.length ? `\nÀ noter, sans reprise demandée :\n${noted.map((n) => `- ${n.zone}${n.why ? ` : ${n.why}` : ""}`).join("\n")}` : "";
   if (!brief) { // base pas encore à jour : message à la direction seule, comme avant
     await sendMail({ to: admin(), subject: o.status === "validee" ? "Ménage validé automatiquement" : o.verdict === "reprise" ? "Ménage à reprendre — contrôle automatique" : "Ménage terminé à vérifier", text: `${cleanerName} a terminé un ménage.\n\n${head}\n${o.summary}\n\n${where}` }).catch(() => undefined);
     return;
@@ -128,9 +128,9 @@ export async function runAfterAnalysis(jobId: string, opts: { latest?: number } 
     const beforeLabelled = before.map((p, i) => ({ ...p, room: p.room ?? (rooms && rooms.length === before.length ? rooms[i] || null : null) })).slice(0, 12);
     const r = await analyzeAfter(after, c.before_report ?? null, { guide: c.guide ?? null, images: (ref.data ?? []) as Img[] }, beforeLabelled, profil);
     if (r.report) {
-      // Au plus une reprise pour un lieu professionnel : la suivante n'est plus demandée, les points restants sont seulement notés.
+      // Plafond de reprises : 1 pour un lieu professionnel, 2 pour un logement Airbnb, aucun pour un lieu inconnu. Au-delà, les points restants sont seulement notés.
       const prev = Number((brief?.ai_report as { reprises?: number } | null)?.reprises ?? 0);
-      const rep = profil.tolerant ? capReprises(r.report, prev, profil) : r.report;
+      const rep = capReprises(r.report, prev, profil); // sans plafond (lieu inconnu) : rapport inchangé
       verdict = rep.verdict; summary = rep.summary; report = rep; rework = rep.rework_minutes ?? null;
     }
     else summary = `Analyse automatique impossible : ${r.error ?? "raison inconnue"}.`;
