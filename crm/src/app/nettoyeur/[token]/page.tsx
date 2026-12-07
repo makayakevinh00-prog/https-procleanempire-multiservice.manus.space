@@ -14,6 +14,14 @@ import { JobRequest } from "@/components/nettoyeur/job-request";
 import { MissionFlow, type MissionJob } from "@/components/nettoyeur/mission-flow";
 import { cookies } from "next/headers";
 
+/** Le voyageur suivant : « Aujourd'hui » (arrivée le même jour que le ménage = urgent), « demain », ou la date. Les réservations ne donnent pas d'heure d'arrivée. */
+function arrivalLabel(next: string | null | undefined, jobDate: string, today: string): HeroJob["arrival"] {
+  if (!next) return null;
+  const days = Math.round((Date.parse(`${next}T00:00:00Z`) - Date.parse(`${jobDate}T00:00:00Z`)) / 86400000);
+  const label = next === today ? "aujourd'hui" : dayFr(next);
+  return { label, sameDay: days === 0 };
+}
+
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Aujourd'hui — ProClean", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
@@ -59,7 +67,7 @@ export default async function CleanerToday({ params, searchParams }: { params: {
   const tomorrow = new Date(`${today}T12:00:00Z`); tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
   const dayLabel = (d: string) => (d === today ? "Aujourd'hui" : d === tomorrow.toISOString().slice(0, 10) ? "Demain" : dayFr(d));
   const heroJob: HeroJob | null = hero ? {
-    title: hero.title, city: hero.city, day: dayLabel(hero.date), slot: slot(hero.window_start, hero.window_end), amount: eur(hero.amount), hours: hero.hours,
+    title: hero.title, city: hero.city, day: dayLabel(hero.date), slot: slot(hero.window_start, hero.window_end), amount: eur(hero.amount), hours: hero.hours, arrival: arrivalLabel(hero.next_arrival, hero.date, today),
     maps: hero.address ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent([hero.address, hero.postal_code, hero.city].filter(Boolean).join(" "))}` : null
   } : null;
   const inMin = hero ? Math.round((Date.parse(`${hero.date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 60000) + startMin(hero.window_start) - parisMin : 0;

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, BellRing, MapPin, Navigation, Zap } from "lucide-react";
+import { ArrowRight, BellRing, Clock, MapPin, Navigation, Zap } from "lucide-react";
 import { useOnlineToggle } from "@/components/nettoyeur/live";
 
 const BRAND = "#1e3a6e";
@@ -41,6 +41,8 @@ export type HeroJob = {
   amount: string;
   hours: number | null;
   maps: string | null;
+  /** Prochain voyageur après ce ménage (date seulement) ; sameDay = arrive le jour même, donc ménage à finir à temps. */
+  arrival?: { label: string; sameDay: boolean } | null;
 };
 
 /** Le prochain ménage, en grand : compte à rebours, gain, ouverture et itinéraire en un geste. */
@@ -71,6 +73,14 @@ export function NextMissionHero({
         <MapPin className="h-4 w-4 shrink-0" />
         {[job.city, job.day, job.slot].filter(Boolean).join(" · ")}
       </p>
+      {job.arrival && (
+        <p
+          className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-extrabold ${job.arrival.sameDay ? "bg-[#ffb020] text-[#3b2600]" : "bg-white/15 text-white"}`}
+        >
+          <Clock className="h-4 w-4 shrink-0" />
+          {job.arrival.sameDay ? "Voyageur attendu le jour même : finir à temps" : `Prochain voyageur : ${job.arrival.label}`}
+        </p>
+      )}
       <div className="mt-5 flex items-end justify-between gap-3">
         <div>
           <div className="text-[12px] font-bold uppercase tracking-wider text-white/70">
