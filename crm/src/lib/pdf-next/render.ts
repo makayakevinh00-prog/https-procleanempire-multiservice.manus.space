@@ -4,6 +4,7 @@ import { companyFrom } from "./kit";
 import { InvoiceDoc } from "./invoice";
 import { QuoteDoc } from "./quote";
 import { ContractDoc } from "./contract";
+import { PayoutInvoiceDoc, type PayoutInvoice } from "./payout-invoice";
 import { buildContract, type ContractInput } from "../contracts/clauses";
 import { buildEntrepreneurContract, type EntrepreneurInput } from "../contracts/entrepreneur";
 import type { PdfDoc } from "../pdf/document";
@@ -26,4 +27,9 @@ export async function renderEntrepreneurContractPdf(input: EntrepreneurInput, se
 export async function renderContractPdf(input: ContractInput, settings: any, clientName: string, signedAt?: string | null): Promise<Uint8Array> {
   const co = companyFrom(settings);
   return new Uint8Array(await renderToBuffer(React.createElement(ContractDoc, { built: buildContract(input), co, clientName, signedAt }) as any));
+}
+
+/** Autofacture d'un nettoyeur indépendant (établie par ProClean Empire pour son compte). */
+export async function renderPayoutInvoicePdf(inv: PayoutInvoice, settings: any): Promise<Uint8Array> {
+  return new Uint8Array(await renderToBuffer(React.createElement(PayoutInvoiceDoc, { inv, co: companyFrom(settings) }) as any));
 }

@@ -46,6 +46,7 @@ export default function Terms() {
             "L'inscription est ouverte aux étudiants, aux auto-entrepreneurs et aux entreprises. Un numéro SIRET valide est nécessaire pour recevoir des ménages : il est contrôlé dans l'annuaire officiel des entreprises. Sans SIRET, votre compte est créé et s'active une fois le numéro saisi et vérifié.",
             "Vous êtes libre d'accepter ou de refuser chaque ménage proposé. Vous exercez votre activité en votre nom et restez responsable de vos déclarations sociales et fiscales ainsi que de votre assurance professionnelle.",
             "Chaque ménage réalisé est validé par la direction, puis payé par virement, en début de semaine ou en fin de mois, sur l'IBAN renseigné dans votre profil.",
+            "Facturation : vous n'avez pas de facture à émettre. En demandant un virement, vous autorisez ProClean Empire à établir en votre nom et pour votre compte (autofacturation) la facture correspondant à vos ménages validés, avec votre SIRET. Vous pouvez la contester par e-mail à contact@procleanempire.com.",
             "Votre lien personnel donne accès à votre compte : ne le partagez pas. En cas de perte, demandez-en un nouveau depuis la page d'inscription ; l'ancien cesse de fonctionner.",
           ],
         },

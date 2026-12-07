@@ -38,7 +38,8 @@ export default async function CleanerInvoice({ params }: { params: { token: stri
           ))}</tbody>
         </table>
         <p className="num mt-4 text-right text-[20px] font-extrabold">Total : {eur(inv.amount)}</p>
-        <p className="mt-3 text-[var(--a-mute)]">{tva}{c.iban_hint ? ` Paiement par virement sur l'IBAN ${c.iban_hint}.` : ""}</p>
+        <p className="mt-3 text-[13px] text-[var(--a-mute)]">Autofacture : établie par ProClean Empire en votre nom et pour votre compte, d'après vos ménages validés. Vous n'avez rien à émettre.</p>
+        <p className="mt-2 text-[var(--a-mute)]">{tva}{c.iban_hint ? ` Paiement par virement sur l'IBAN ${c.iban_hint}.` : ""}</p>
       </article>
       <p className="mt-3 text-center text-[13px] text-[var(--a-mute)] print:hidden">Pour l&apos;enregistrer en PDF : menu de votre navigateur › Imprimer › Enregistrer en PDF.</p>
     </>
