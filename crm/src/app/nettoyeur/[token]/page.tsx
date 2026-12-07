@@ -15,6 +15,7 @@ import { MissionFlow, type MissionJob } from "@/components/nettoyeur/mission-flo
 import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60; // les actions de la mission (fin de ménage, contrôle) tournent avec la durée de la page
 export const metadata: Metadata = { title: "Aujourd'hui — ProClean", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 
@@ -49,7 +50,7 @@ export default async function CleanerToday({ params, searchParams }: { params: {
       id: live.id, title: live.title, status: live.status ?? "acceptee", date: live.date, window_start: live.window_start, window_end: live.window_end, hours: live.hours, amount: Number(live.amount),
       address: live.address ?? null, postal_code: live.postal_code, city: live.city, access_notes: live.access_notes ?? null, arrived_at: live.arrived_at ?? null,
       photos_before: live.photos_before ?? 0, photos_after: live.photos_after ?? 0, review_note: live.review_note ?? null, departure: live.departure ?? null,
-      before_report: live.before_report ?? null, ai_report: live.ai_report ?? null
+      before_report: live.before_report ?? null, ai_report: live.ai_report ?? null, listing: !!live.guide
     };
     // Le stock n'est demandé qu'une fois le ménage envoyé ou validé : inutile de le lire avant.
     const st = job.status === "a_verifier" || job.status === "validee" ? await agentClient().rpc("stock_status", { p_space: "nettoyeur", p_token: token, p_ref: job.id }) : null;

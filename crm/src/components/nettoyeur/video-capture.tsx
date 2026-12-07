@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toJpeg, videoFrames } from "@/components/nettoyeur/live";
+import { fetchRetry } from "@/lib/net-retry";
 
-const MAX_FRAMES = 14,
-  EVERY_MS = 2500,
-  MIN_FRAMES = 4;
+const MIN_FRAMES = 4;
+/** Réglage d'origine : 14 captures toutes les 2,5 s, 1280 px, JPEG qualité 0,7. Un profil de lieu (bureaux, commerce) peut l'alléger. */
+const DEFAULT_CAPTURE = { maxFrames: 14, everyMs: 2500, maxPx: 1280, quality: 0.7 };
+const BATCH_FRAMES = 4, BATCH_BYTES = 2_500_000;
 const mmss = (s: number) =>
   `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
@@ -25,13 +27,16 @@ export function VideoCapture({
   endpoint = "/api/nettoyeur/photo",
   lastLabel,
   minHint,
+  capture = DEFAULT_CAPTURE,
+  batchEndpoint,
 }: {
   token: string;
   job: string;
   kind: "avant" | "apres";
   title: string;
   hint: string;
-  onDone: () => void;
+  /** Appelé quand tout est envoyé, avec le nombre de captures du film. */
+  onDone: (frames: number) => void;
   onCancel?: () => void;
   /** Où partent les captures : l'appli nettoyeur par défaut, « /api/agent/photo » pour un agent ProClean. */
   endpoint?: string;
@@ -39,6 +44,10 @@ export function VideoCapture({
   lastLabel?: string;
   /** Message quand le film est trop court ; par défaut « faites le tour du logement ». */
   minHint?: string;
+  /** Nombre, intervalle, taille et qualité des captures (allégés pour bureaux et commerces). */
+  capture?: { maxFrames: number; everyMs: number; maxPx: number; quality: number };
+  /** Envoi par lots, dans l'ordre, sans analyse sur place : le film part vite et l'analyse est lancée à part par l'écran. Sans ce réglage : une image par requête, comme avant. */
+  batchEndpoint?: string;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
@@ -48,6 +57,9 @@ export function VideoCapture({
   const ticks = useRef(0),
     stride = useRef(1);
   const input = useRef<HTMLInputElement>(null);
+  // Captures en attente d'envoi et nombre déjà enregistrées : après une coupure réseau, « Réessayer » reprend où l'envoi s'est arrêté.
+  const queue = useRef<Blob[]>([]),
+    sent = useRef(0);
   const [ready, setReady] = useState(false);
   const [direct, setDirect] = useState(true); // false : caméra du navigateur indisponible → appareil du téléphone
   const [rec, setRec] = useState(false);
@@ -109,53 +121,90 @@ export function VideoCapture({
   const grab = useCallback(async () => {
     const v = video.current;
     if (!v || !v.videoWidth) return;
-    const b = await toJpeg(v, v.videoWidth, v.videoHeight).catch(() => null);
+    const b = await toJpeg(v, v.videoWidth, v.videoHeight, capture.maxPx, capture.quality).catch(() => null);
     if (!b) return;
     frames.current.push(b);
     // Trop d'images : on garde une image sur deux et on espace les suivantes, pour couvrir tout le film.
-    if (frames.current.length > MAX_FRAMES) {
+    if (frames.current.length > capture.maxFrames) {
       frames.current = frames.current.filter((_, i) => i % 2 === 0);
       stride.current *= 2;
     }
     setCount(frames.current.length);
-  }, []);
+  }, [capture.maxPx, capture.quality, capture.maxFrames]);
 
   const upload = useCallback(
-    async (list: Blob[]) => {
+    async (list?: Blob[]) => {
+      if (list) {
+        queue.current = list;
+        sent.current = 0;
+      }
+      const all = queue.current;
       setMsg("");
+      setRetry(false);
       try {
-        for (let i = 0; i < list.length; i++) {
-          setSending(
-            i === list.length - 1
-              ? lastLabel ?? (kind === "avant" ? "L'IA analyse le lieu…" : "L'IA contrôle votre travail…")
-              : `Envoi ${i + 1}/${list.length}…`,
-          );
-          const fd = new FormData();
-          fd.set("token", token);
-          fd.set("job", job);
-          fd.set("kind", kind);
-          fd.set("file", list[i]!, "image.jpg");
-          fd.set("film", "1");
-          fd.set("index", String(i));
-          if (i < list.length - 1) fd.set("defer", "1"); // l'analyse se fait une seule fois, sur la dernière image
-          const r = await fetch(endpoint, {
-            method: "POST",
-            body: fd,
-          });
-          if (!r.ok)
-            throw new Error(
-              ((await r.json().catch(() => ({}))) as { error?: string })
-                .error ?? "Envoi impossible.",
+        if (batchEndpoint) {
+          // Lots de quelques captures, dans l'ordre du film (l'ordre chronologique compte pour l'analyse), avec nouvelle tentative réseau.
+          while (sent.current < all.length) {
+            const chunk: Blob[] = [];
+            let bytes = 0;
+            for (let k = sent.current; k < all.length && chunk.length < BATCH_FRAMES; k++) {
+              if (chunk.length && bytes + all[k]!.size > BATCH_BYTES) break;
+              chunk.push(all[k]!);
+              bytes += all[k]!.size;
+            }
+            setSending(`Envoi ${Math.min(all.length, sent.current + chunk.length)}/${all.length}…`);
+            const fd = new FormData();
+            fd.set("token", token);
+            fd.set("job", job);
+            fd.set("kind", kind);
+            for (const b of chunk) fd.append("file", b, "image.jpg");
+            const r = await fetchRetry(batchEndpoint, { method: "POST", body: fd });
+            if (!r.ok) {
+              const j = (await r.json().catch(() => ({}))) as { error?: string; saved?: number };
+              sent.current += Math.min(chunk.length, Math.max(0, Number(j.saved) || 0));
+              throw new Error(j.error ?? "Envoi impossible.");
+            }
+            sent.current += chunk.length;
+          }
+        } else {
+          for (let i = sent.current; i < all.length; i++) {
+            setSending(
+              i === all.length - 1
+                ? lastLabel ?? (kind === "avant" ? "L'IA analyse le lieu…" : "L'IA contrôle votre travail…")
+                : `Envoi ${i + 1}/${all.length}…`,
             );
+            const fd = new FormData();
+            fd.set("token", token);
+            fd.set("job", job);
+            fd.set("kind", kind);
+            fd.set("file", all[i]!, "image.jpg");
+            fd.set("film", "1");
+            fd.set("index", String(i));
+            if (i < all.length - 1) fd.set("defer", "1"); // l'analyse se fait une seule fois, sur la dernière image
+            const r = await fetchRetry(endpoint, { method: "POST", body: fd });
+            if (!r.ok)
+              throw new Error(
+                ((await r.json().catch(() => ({}))) as { error?: string })
+                  .error ?? "Envoi impossible.",
+              );
+            sent.current = i + 1;
+          }
         }
         setSending("");
-        onDone();
+        queue.current = [];
+        onDone(all.length);
       } catch (e) {
+        // L'écran n'est jamais bloqué : les captures restent en mémoire, « Réessayer l'envoi » reprend là où ça s'est arrêté.
         setSending("");
-        setMsg((e as Error).message || "Envoi impossible, réessayez.");
+        setRetry(true);
+        setMsg(
+          e instanceof TypeError
+            ? "Réseau instable : vos captures sont gardées. Réessayez l'envoi."
+            : (e as Error).message || "Envoi impossible, réessayez.",
+        );
       }
     },
-    [token, job, kind, onDone, endpoint, lastLabel],
+    [token, job, kind, onDone, endpoint, lastLabel, batchEndpoint],
   );
 
   const start = async () => {
@@ -176,7 +225,7 @@ export function VideoCapture({
     timer.current = setInterval(() => {
       ticks.current += 1;
       setSecs(Math.round((ticks.current * 500) / 1000));
-      if (ticks.current % (5 * stride.current) === 0) void grab(); // 5 × 0,5 s = 2,5 s
+      if (ticks.current % (Math.max(1, Math.round(capture.everyMs / 500)) * stride.current) === 0) void grab(); // 5 × 0,5 s = 2,5 s par défaut
     }, 500);
   };
   const stop = async () => {
@@ -203,9 +252,8 @@ export function VideoCapture({
     setMsg("");
     setSending("Lecture du film…");
     try {
-      const list = await videoFrames(f, 10, (i) =>
-        setSending(`Images ${i}/10…`),
-      );
+      const n = Math.min(10, capture.maxFrames);
+      const list = await videoFrames(f, n, (i) => setSending(`Images ${i}/${n}…`), capture.maxPx, capture.quality);
       await upload(list);
     } catch (e) {
       setSending("");
@@ -297,6 +345,17 @@ export function VideoCapture({
           {msg}
           {!direct || frames.current.length ? "" : ""}
         </p>
+      )}
+      {retry && !sending && (
+        <div className="mt-3 flex flex-col items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void upload()}
+            className="h-14 w-full max-w-sm rounded-full bg-[var(--a-pri)] text-[17px] font-extrabold text-white active:scale-[0.98]"
+          >
+            Réessayer l&apos;envoi
+          </button>
+        </div>
       )}
       {sending && direct && (
         <p
