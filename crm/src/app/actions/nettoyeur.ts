@@ -839,3 +839,62 @@ export async function partnerFeedAction(token: string, listing: string, platform
   revalidatePath(`/partenaire/${token}`);
   pBack(token, "ok", regenerate ? "Nouveau lien créé : l'ancien ne fonctionne plus, recollez le nouveau dans la plateforme." : "Lien créé : collez-le dans la plateforme (« importer un calendrier »).", "calendriers");
 }
+
+// ───────────────────────── Équipe propre de la conciergerie (migration 0106) ─────────────────────────
+/** Ajoute un nettoyeur (indépendant ou entreprise) à l'équipe : SIRET contrôlé dans l'annuaire officiel, invitation par e-mail. */
+export async function partnerTeamAddAction(token: string, fd: FormData) {
+  pGuard(token);
+  const kind = fd.get("kind") === "entreprise" ? "entreprise" : "independant";
+  const name = String(fd.get("name") ?? "").trim(), email = String(fd.get("email") ?? "").trim().toLowerCase(), siret = String(fd.get("siret") ?? "").replace(/\s/g, "");
+  if (name.length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) pBack(token, "error", "Indiquez le nom et une adresse e-mail valide.", "equipe");
+  if (!siretValid(siret)) pBack(token, "error", "Le SIRET doit comporter 14 chiffres valides : il est obligatoire pour toute l'équipe.", "equipe");
+  const check = await checkSiret(siret);
+  if (check.status === "cesse") pBack(token, "error", "Ce SIRET correspond à une activité cessée.", "equipe");
+  if (check.status === "inconnu") pBack(token, "error", "Ce SIRET n'existe pas dans l'annuaire officiel des entreprises : vérifiez les chiffres.", "equipe");
+  const { error } = await agentClient().rpc("partner_team_add", { p_secret: token, p: { kind, name, email, siret, phone: String(fd.get("phone") ?? ""), siret_verified: check.status === "actif" } });
+  if (error) pBack(token, "error", agentMessage(error.message), "equipe");
+  if (mailConfigured()) await sendMail({ to: email, subject: "Vous rejoignez une équipe de ménage sur ProClean", text: `Bonjour ${name.split(" ")[0]},\n\nUne conciergerie vous a ajouté(e) à son équipe de ménage sur ProClean.\n\nPour recevoir ses ménages : ouvrez ${origin()}/connexion avec cette adresse e-mail, saisissez le code reçu, puis suivez les étapes demandées (vérification d'identité de 2 minutes, et formation si la conciergerie l'exige). Vous verrez ensuite ses ménages dans l'application « ProClean Nettoyeur ».\n\nVous êtes payé(e) directement par la conciergerie.\n\nProClean Empire` }).catch(() => undefined);
+  revalidatePath(`/partenaire/${token}`);
+  pBack(token, "ok", `${name} est dans votre équipe${check.status === "actif" ? " (SIRET vérifié)" : " (annuaire indisponible : SIRET à confirmer)"}. Une invitation lui a été envoyée.`, "equipe");
+}
+
+export async function partnerTeamSettingsAction(token: string, fd: FormData) {
+  pGuard(token);
+  const { error } = await agentClient().rpc("partner_team_settings", { p_secret: token, p: { require_identity: fd.get("require_identity") === "on", require_training: fd.get("require_training") === "on" } });
+  if (error) pBack(token, "error", agentMessage(error.message), "equipe");
+  revalidatePath(`/partenaire/${token}`);
+  pBack(token, "ok", "Règles de vérification enregistrées.", "equipe");
+}
+
+export async function partnerTeamStatusAction(token: string, member: string, active: boolean) {
+  pGuard(token);
+  const { error } = await agentClient().rpc("partner_team_status", { p_secret: token, p_member: member, p_active: active });
+  if (error) pBack(token, "error", agentMessage(error.message), "equipe");
+  revalidatePath(`/partenaire/${token}`);
+  pBack(token, "ok", active ? "Membre réactivé." : "Membre suspendu : il ne reçoit plus vos ménages. Ses ménages déjà acceptés restent à réaffecter.", "equipe");
+}
+
+export async function partnerTeamListingAction(token: string, listing: string, on: boolean) {
+  pGuard(token);
+  const { error } = await agentClient().rpc("partner_team_listing", { p_secret: token, p_listing: listing, p_on: on });
+  if (error) pBack(token, "error", agentMessage(error.message), "equipe");
+  revalidatePath(`/partenaire/${token}`);
+  pBack(token, "ok", on ? "Logement en équipe propre : ses ménages ne vont qu'à votre équipe, ProClean ne les facture ni ne les paie." : "Logement remis sur le réseau ProClean.", "equipe");
+}
+
+export async function partnerTeamDocAddAction(token: string, member: string, fd: FormData) {
+  pGuard(token);
+  const exp = String(fd.get("expires_on") ?? "");
+  const { error } = await agentClient().rpc("partner_team_doc_add", { p_secret: token, p_member: member, p_kind: String(fd.get("kind") ?? "autre"), p_label: String(fd.get("label") ?? ""), p_expires: /^\d{4}-\d{2}-\d{2}$/.test(exp) ? exp : null });
+  if (error) pBack(token, "error", agentMessage(error.message), "equipe");
+  revalidatePath(`/partenaire/${token}`);
+  pBack(token, "ok", "Pièce enregistrée (nature et date d'expiration seulement : aucun document n'est conservé).", "equipe");
+}
+
+export async function partnerTeamDocRemoveAction(token: string, doc: string) {
+  pGuard(token);
+  const { error } = await agentClient().rpc("partner_team_doc_remove", { p_secret: token, p_doc: doc });
+  if (error) pBack(token, "error", agentMessage(error.message), "equipe");
+  revalidatePath(`/partenaire/${token}`);
+  pBack(token, "ok", "Pièce retirée.", "equipe");
+}

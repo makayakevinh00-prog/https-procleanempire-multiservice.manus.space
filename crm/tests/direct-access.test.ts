@@ -97,7 +97,8 @@ describe("actions serveur appelées directement", () => {
   it("les actions de l'espace conciergerie / propriétaire refusent un lien invalide sans interroger la base", async () => {
     const mod: any = await import("../src/app/actions/nettoyeur");
     const calls: [string, unknown[]][] = [["partnerBrandAction", [new FormData()]], ["partnerCleanerPrefAction", [UUID, "block", true]], ["partnerAddCalendarAction", [UUID, new FormData()]], ["partnerRemoveCalendarAction", [UUID]],
-      ["partnerAddBlockAction", [UUID, new FormData()]], ["partnerRemoveBlockAction", [UUID]], ["partnerFeedAction", [UUID, "airbnb", false]]];
+      ["partnerAddBlockAction", [UUID, new FormData()]], ["partnerRemoveBlockAction", [UUID]], ["partnerFeedAction", [UUID, "airbnb", false]],
+      ["partnerTeamAddAction", [new FormData()]], ["partnerTeamSettingsAction", [new FormData()]], ["partnerTeamStatusAction", [UUID, true]], ["partnerTeamListingAction", [UUID, true]], ["partnerTeamDocAddAction", [UUID, new FormData()]], ["partnerTeamDocRemoveAction", [UUID]]];
     for (const [name, args] of calls) {
       h.calls = [];
       const msg = await (async () => { try { await mod[name]("pas-un-lien", ...args); return null; } catch (e) { return (e as Error).message; } })();

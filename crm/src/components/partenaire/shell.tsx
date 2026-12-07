@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { LayoutDashboard, ClipboardList, Users, Building2, CalendarDays, Shirt, Palette, Plug, LogOut, type LucideIcon } from "lucide-react";
+import { LayoutDashboard, ClipboardList, Users, Building2, CalendarDays, Shirt, Palette, Plug, LogOut, UserPlus, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const ICONS: Record<string, LucideIcon> = { tableau: LayoutDashboard, menages: ClipboardList, nettoyeurs: Users, logements: Building2, calendriers: CalendarDays, linge: Shirt, marque: Palette, api: Plug };
+const ICONS: Record<string, LucideIcon> = { tableau: LayoutDashboard, menages: ClipboardList, nettoyeurs: Users, equipe: UserPlus, logements: Building2, calendriers: CalendarDays, linge: Shirt, marque: Palette, api: Plug };
 
 /** #rrggbb → « H S% L% » (le format des couleurs du CRM). */
 export function hexToHsl(hex: string): string {

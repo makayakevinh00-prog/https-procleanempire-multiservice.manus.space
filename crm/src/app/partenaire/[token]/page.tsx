@@ -11,6 +11,7 @@ import { RefUpload } from "@/components/crm/ref-upload";
 import { partnerLiveAction } from "@/app/actions/nettoyeur";
 import { LiveTracking } from "@/components/live/live-map";
 import { PartnerShell } from "@/components/partenaire/shell";
+import { TeamView, type Team } from "@/components/partenaire/equipe";
 import { PageHeader } from "@/components/crm/page-header";
 import { AgendaCard, AlertsCard, KpiRow, PlanningGrid, type Plan } from "@/components/partenaire/planning";
 
@@ -83,12 +84,13 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
   const kind = profile?.kind ?? "conciergerie";
   if (profile) { const pri = readable(profile.primary); brandCss = `.agent-app{--a-pri:${pri};--a-soft:color-mix(in srgb, ${pri} 12%, white)}[data-theme="dark"].agent-app,[data-theme="dark"] .agent-app{--a-soft:color-mix(in srgb, ${pri} 25%, black)}`; }
   const VIEWS: readonly (readonly [string, string])[] = !profile ? [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["logements", "Logements"], ["linge", "Linge"], ["api", "Connexion"]]
-    : kind === "conciergerie" ? [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["nettoyeurs", "Nettoyeurs"], ["logements", "Logements"], ["calendriers", "Calendriers"], ["linge", "Linge"], ["marque", "Ma marque"], ["api", "Connexion"]]
+    : kind === "conciergerie" ? [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["nettoyeurs", "Nettoyeurs"], ["equipe", "Mon équipe"], ["logements", "Logements"], ["calendriers", "Calendriers"], ["linge", "Linge"], ["marque", "Ma marque"], ["api", "Connexion"]]
     : [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["nettoyeurs", "Nettoyeurs"], ["logements", "Logements"], ["calendriers", "Calendriers"], ["linge", "Linge"]];
   const view = VIEWS.some(([k]) => k === searchParams.v) ? searchParams.v! : "tableau";
   const cleaners = profile && (view === "nettoyeurs" || view === "tableau") ? (((await c.rpc("partner_cleaners", { p_secret: token })).data ?? []) as Cleaner[]) : [];
   const conflicts = profile && (view === "calendriers" || view === "tableau") ? (((await c.rpc("partner_conflicts", { p_secret: token })).data ?? []) as Conflict[]) : [];
   const cals = profile && view === "calendriers" ? new Map<string, Cal>(await Promise.all(o.listings.map(async (l) => [l.id, (await c.rpc("partner_calendars", { p_secret: token, p_listing: l.id })).data as Cal] as [string, Cal]))) : new Map<string, Cal>();
+  const team = profile && kind === "conciergerie" && view === "equipe" ? (((await c.rpc("partner_team", { p_secret: token })).data ?? null) as Team | null) : null;
   const plan = profile && view === "tableau" ? (((await c.rpc("partner_planning", { p_secret: token, p_days: 30 })).data ?? null) as Plan | null) : null;
   const host = headers().get("host"), site = `${headers().get("x-forwarded-proto") ?? "https"}://${host}`;
   const guides = view === "logements" ? new Map<string, any>(await Promise.all(o.listings.filter((l) => l.has_guide).map(async (l) => [l.id, (await c.rpc("partner_guide", { p_secret: token, p_listing: l.id })).data] as [string, any]))) : new Map<string, any>();
@@ -129,6 +131,7 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
     tableau: ["Tableau de bord", "Vos ménages du jour, ce qui reste à faire et vos prochains départs."],
     menages: ["Ménages", "Les ménages à venir, en cours et terminés, avec le nettoyeur et le contrôle."],
     nettoyeurs: ["Nettoyeurs", "Qui travaille chez vous, en direct. Favoris et blocage."],
+    equipe: ["Mon équipe", "Vos propres nettoyeurs (indépendants ou entreprises), leurs vérifications et leurs pièces."],
     logements: ["Logements", "Vos logements, leur référence, leurs consignes et leur calendrier."],
     calendriers: ["Calendriers", "Reliez vos plateformes, bloquez des dates et protégez vos calendriers."],
     linge: ["Linge", "Le stock de linge propre de chaque logement."],
@@ -272,6 +275,8 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
           )}
         </>
       )}
+
+      {view === "equipe" && (team ? <TeamView token={token} team={team} /> : <p className={`${card} text-center text-[15px] text-[var(--a-mute)]`}>Cette rubrique sera disponible très bientôt.</p>)}
 
       {view === "calendriers" && (
         <>

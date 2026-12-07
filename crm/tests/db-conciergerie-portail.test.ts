@@ -19,7 +19,7 @@ beforeAll(async () => {
   db = new PGlite();
   await db.exec(`create schema auth; create function auth.uid() returns uuid language sql as $$ select null::uuid $$; create function auth.jwt() returns jsonb language sql as $$ select '{}'::jsonb $$; create role authenticated; create role anon;
     grant usage on schema public to authenticated, anon; alter default privileges in schema public grant all on tables to authenticated, anon; alter default privileges in schema public grant execute on functions to authenticated, anon;`);
-  const files = readdirSync(path.join(root, "supabase/migrations")).filter((x) => x.endsWith(".sql") && !x.endsWith("_down.sql") && x <= "0105_conciergerie_planning.sql").sort();
+  const files = readdirSync(path.join(root, "supabase/migrations")).filter((x) => x.endsWith(".sql") && !x.endsWith("_down.sql") && x <= "0106_conciergerie_equipe.sql").sort();
   for (const f of files) {
     await db.exec(read(`supabase/migrations/${f}`));
     if (f === "0001_schema.sql") await db.exec(read("supabase/seed.sql").slice(0, 0));
@@ -182,5 +182,73 @@ describe("0105 — planning du tableau de bord", () => {
     const other = (await q("select partner_planning($1, 30) p", [P2]))[0].p;
     expect(JSON.stringify(other)).not.toContain("Studio Plan");
     await fails("select partner_planning($1, 30)", ["8".repeat(64)], /ACCES_REFUSE/);
+  });
+});
+
+describe("0106 — équipe propre", () => {
+  const TT = "7".repeat(64);
+  let lt: string, team: string, tcleaner: string;
+  beforeAll(async () => {
+    lt = (await q("insert into concierge_listings(name, client_id, cleaning_price_ht, platform) values ('Studio Equipe', $1, 55, 'airbnb') returning id", [c1]))[0].id;
+  });
+  it("réservé aux conciergeries ; SIRET, e-mail et doublons contrôlés ; le nettoyeur créé est privé", async () => {
+    await fails("select partner_team_add($1,$2::jsonb)", ["9".repeat(64), JSON.stringify({ kind: "independant", name: "Max", email: "max@x.test", siret: "12345678900011" })], /réservé aux conciergeries/);
+    await fails("select partner_team_add($1,$2::jsonb)", [P1, JSON.stringify({ kind: "independant", name: "Max", email: "max@x.test", siret: "123" })], /SIRET/);
+    await fails("select partner_team_add($1,$2::jsonb)", [P1, JSON.stringify({ kind: "independant", name: "Léa", email: "lea@x.test", siret: "12345678900011" })], /déjà utilisée/); // cleaner du réseau
+    await q("update clients set postal_code = '95300' where id = $1", [c1]);
+    team = (await q("select partner_team_add($1,$2::jsonb) r", [P1, JSON.stringify({ kind: "independant", name: "Max Dupont", email: "max@x.test", phone: "0600000000", siret: "12345678900011", siret_verified: true })]))[0].r.id;
+    await fails("select partner_team_add($1,$2::jsonb)", [P1, JSON.stringify({ kind: "independant", name: "Max Dupont", email: "MAX@x.test", siret: "12345678900011" })], /déjà dans votre équipe/);
+    const c = (await q("select c.* from cleaners c join concierge_team t on t.cleaner_id = c.id where t.id = $1", [team]))[0];
+    tcleaner = c.id;
+    expect(c.departments).toEqual(["95"]); // zone déduite de la conciergerie
+    await q("update cleaners set departments = '{95,75}' where id = $1", [tcleaner]);
+    expect(c).toMatchObject({ private_client_id: c1, status: "actif", identity_status: "a_verifier" });
+    await q("update cleaners set token_hash = $1, online = true where id = $2", [hash(TT), tcleaner]);
+    const list = (await q("select partner_team($1) t", [P1]))[0].t;
+    expect(list.members).toHaveLength(1);
+    expect((await q("select partner_team($1) t", [P2]))[0].t.members).toHaveLength(0); // un autre client ne voit rien
+  });
+  it("logement équipe propre : tarif réseau mis de côté, montants ProClean à 0, restitué au retour", async () => {
+    await q("select partner_team_listing($1,$2,true)", [P1, lt]);
+    expect((await q("select own_team, cleaning_price_ht, network_price_ht from concierge_listings where id = $1", [lt]))[0]).toMatchObject({ own_team: true, cleaning_price_ht: "0.00", network_price_ht: "55.00" });
+    const j = (await q(`insert into cleaning_jobs(client_id, listing_id, title, job_date, window_start, window_end, price_ht, cleaner_amount, platform_amount, status, postal_code, created_at) values ($1,$2,'Ménage équipe',$3,'10:00','12:00',55,40,15,'ouverte','95300', now() - interval '10 minutes') returning id, price_ht, cleaner_amount, platform_amount`, [c1, lt, iso(6)]))[0];
+    expect(Number(j.price_ht) + Number(j.cleaner_amount) + Number(j.platform_amount)).toBe(0);
+    await q("select partner_team_listing($1,$2,false)", [P1, lt]);
+    expect((await q("select own_team, cleaning_price_ht, network_price_ht from concierge_listings where id = $1", [lt]))[0]).toMatchObject({ own_team: false, cleaning_price_ht: "55.00", network_price_ht: null });
+    await q("select partner_team_listing($1,$2,true)", [P1, lt]);
+    await fails("select partner_team_listing($1,$2,true)", [P2, lt], /pas le vôtre/);
+  });
+  it("distribution : l'équipe ne voit que les logements équipe propre de sa conciergerie, le réseau ne les voit pas", async () => {
+    const own = (await q("select id from cleaning_jobs where listing_id = $1 order by created_at limit 1", [lt]))[0].id;
+    const net = (await q(`insert into cleaning_jobs(client_id, listing_id, title, job_date, window_start, window_end, price_ht, status, postal_code) values ($1,$2,'Ménage réseau',$3,'14:00','16:00',55,'ouverte','95300') returning id`, [c1, l1, iso(6)]))[0].id;
+    const el = async (cl: string, jb: string) => (await q("select dispatch_eligible(c, j) e from cleaners c, cleaning_jobs j where c.id = $1 and j.id = $2", [cl, jb]))[0].e;
+    expect(await el(tcleaner, own)).toBe(true);
+    expect(await el(tcleaner, net)).toBe(false);
+    expect(await el(A, own)).toBe(false);
+  });
+  it("acceptation : identité exigée par défaut ; sans exigence, ni identité ni formation ; hors réseau, pas de règle Paris", async () => {
+    const own = (await q("select id from cleaning_jobs where listing_id = $1 order by created_at limit 1", [lt]))[0].id;
+    await fails("select cleaner_accept_job($1,$2)", [TT, own], /IDENTITE/);
+    await q("select partner_team_settings($1,$2::jsonb)", [P1, JSON.stringify({ require_identity: false, require_training: true })]);
+    expect((await q("select identity_status from cleaners where id = $1", [tcleaner]))[0].identity_status).toBe("non_requis");
+    await fails("select cleaner_accept_job($1,$2)", [TT, own], /FORMATION/);
+    await q("select partner_team_settings($1,$2::jsonb)", [P1, JSON.stringify({ require_identity: false, require_training: false })]);
+    await q("update cleaning_jobs set postal_code = '75016' where id = $1", [own]); // Paris : règle du réseau non appliquée à l'équipe
+    const r = (await q("select cleaner_accept_job($1,$2) r", [TT, own]))[0].r;
+    expect(r.ok).toBe(true);
+    expect(Number(r.amount)).toBe(0);
+    expect((await q("select status, cleaner_id from cleaning_jobs where id = $1", [own]))[0]).toMatchObject({ status: "acceptee", cleaner_id: tcleaner });
+  });
+  it("suspension, pièces et alertes d'expiration", async () => {
+    await q("select partner_team_doc_add($1,$2,'urssaf','Attestation de vigilance',$3)", [P1, team, iso(10)]);
+    await q("select partner_team_doc_add($1,$2,'rc',null,$3)", [P1, team, iso(-3)]);
+    const d = (await q("select partner_team($1) t", [P1]))[0].t.members[0].docs;
+    expect(d.find((x: any) => x.kind === "urssaf").soon).toBe(true);
+    expect(d.find((x: any) => x.kind === "rc").expired).toBe(true);
+    await fails("select partner_team_doc_remove($1,$2)", [P2, d[0].id], /pas la vôtre/);
+    await q("select partner_team_doc_remove($1,$2)", [P1, d[0].id]);
+    await q("select partner_team_status($1,$2,false)", [P1, team]);
+    expect((await q("select status from cleaners where id = $1", [tcleaner]))[0].status).toBe("suspendu");
+    await fails("select partner_team_status($1,$2,true)", [P2, team], /pas dans votre équipe/);
   });
 });
