@@ -4,7 +4,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Brush, CalendarDays, Shirt, Building2, LayoutDashboard, ChevronRight, Hourglass } from "lucide-react";
-import { agentPrefs } from "@/lib/agent";
+import { agentClient, agentPrefs } from "@/lib/agent";
 import { loginStartAction, loginVerifyAction, loginPasswordAction, logoutAction } from "@/app/actions/nettoyeur";
 import { FIELD_CSS } from "@/components/agent/theme";
 import { ForgetLocal } from "@/components/nettoyeur/live";
@@ -25,10 +25,23 @@ const KIND: Record<string, { title: string; sub: string; icon: typeof Brush }> =
 const input = "h-14 w-full rounded-2xl border border-[var(--a-line)] bg-[var(--a-bg)] px-4 text-[18px]";
 
 /** Entrée unique de l'application : une adresse e-mail, un code, puis son ou ses espaces. */
-export default function LoginPage({ searchParams }: { searchParams: { etape?: string; error?: string; choisir?: string; bye?: string; autre?: string; mode?: string } }) {
+export default async function LoginPage({ searchParams }: { searchParams: { etape?: string; error?: string; choisir?: string; bye?: string; autre?: string; mode?: string } }) {
   const jar = cookies();
   let session: { email: string; spaces: Space[] } | null = null;
   try { const v = JSON.parse(jar.get("pc_spaces")?.value ?? "null"); if (v && Array.isArray(v.spaces) && v.spaces.length) session = v; } catch { session = null; }
+  // Un lien nettoyeur mémorisé mais périmé (désactivé ou expiré) ne doit ni être proposé ni renvoyer vers « Accès impossible » en boucle.
+  if (session) {
+    const c = agentClient();
+    const checked = await Promise.all(session.spaces.map(async (sp) => {
+      if (sp.kind !== "nettoyeur") return true;
+      const t = sp.path.split("/").pop() ?? "";
+      if (!/^[0-9a-f]{64}$/.test(t)) return false;
+      const { error } = await c.rpc("cleaner_overview", { p_token: t });
+      return !error;
+    }));
+    const spaces = session.spaces.filter((_, i) => checked[i]);
+    session = spaces.length ? { email: session.email, spaces } : null;
+  }
   // Un seul espace de terrain : on y va directement. L'espace de gestion demande son mot de passe : on laisse toujours le choix (et la déconnexion) visibles.
   const pending = jar.get("pc_login_email")?.value ?? "";
   const step = searchParams.etape === "code" && pending ? "code" : searchParams.mode === "mdp" ? "mdp" : session && !searchParams.autre ? "espaces" : "email";
