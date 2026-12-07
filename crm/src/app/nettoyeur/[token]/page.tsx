@@ -34,7 +34,8 @@ export default async function CleanerToday({ params, searchParams }: { params: {
   const [ov, openRes, mineRes, pushRes] = await Promise.all([c.rpc("cleaner_overview", { p_token: token }), c.rpc("cleaner_open_jobs", { p_token: token }), c.rpc("cleaner_my_jobs", { p_token: token }), c.rpc("cleaner_push_status", { p_token: token })]);
   if (ov.error) return <Gate text={agentMessage(ov.error.message)} back={{ href: "/connexion", label: "Me connecter" }} />;
   const o = ov.data as CleanerOverview;
-  const open = ((openRes.data as { jobs: CleanerJob[] } | null)?.jobs ?? []);
+  // Hors ligne : aucune demande visible.
+  const open = o.online ? ((openRes.data as { jobs: CleanerJob[] } | null)?.jobs ?? []) : [];
   const mine = ((mineRes.data as { jobs: CleanerJob[] } | null)?.jobs ?? []);
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
   const missions = `/nettoyeur/${token}/missions`;
