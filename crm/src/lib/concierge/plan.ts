@@ -56,7 +56,9 @@ export function desiredCleanings(
   const limit = addDays(today, horizonDays);
   return mine
     .filter((s) => !s.cancelled && s.check_out >= today && s.check_out <= limit)
-    .sort((a, b) => a.check_out.localeCompare(b.check_out))
+    .sort((a, b) => a.check_out.localeCompare(b.check_out) || Number(!a.intervention_id) - Number(!b.intervention_id) || a.id.localeCompare(b.id))
+    // Un seul ménage par départ : deux calendriers qui annoncent le même départ (écho d'une plateforme) ne doublent pas le ménage.
+    .filter((s, i, all) => all.findIndex((o) => o.check_out === s.check_out) === i)
     .map((s) => {
       const urgent = sameDayArrival(s, mine);
       return {

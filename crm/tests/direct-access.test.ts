@@ -94,6 +94,17 @@ describe("actions serveur appelées directement", () => {
       expect(h.calls, name).toEqual([]);
     }
   });
+  it("les actions de l'espace conciergerie / propriétaire refusent un lien invalide sans interroger la base", async () => {
+    const mod: any = await import("../src/app/actions/nettoyeur");
+    const calls: [string, unknown[]][] = [["partnerBrandAction", [new FormData()]], ["partnerCleanerPrefAction", [UUID, "block", true]], ["partnerAddCalendarAction", [UUID, new FormData()]], ["partnerRemoveCalendarAction", [UUID]],
+      ["partnerAddBlockAction", [UUID, new FormData()]], ["partnerRemoveBlockAction", [UUID]], ["partnerFeedAction", [UUID, "airbnb", false]]];
+    for (const [name, args] of calls) {
+      h.calls = [];
+      const msg = await (async () => { try { await mod[name]("pas-un-lien", ...args); return null; } catch (e) { return (e as Error).message; } })();
+      expect(msg, name).toBe("REDIRECT:/connexion");
+      expect(h.calls, name).toEqual([]);
+    }
+  });
   it("les actions de signature en ligne refusent un lien invalide sans interroger la base", async () => {
     const mod: any = await import("../src/app/actions/signer");
     h.calls = [];

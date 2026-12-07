@@ -729,3 +729,113 @@ export async function cleanerDeleteRequestAction(token: string, fd: FormData) {
   } catch { c.delete({ name: "pc_spaces", path: "/connexion" }); }
   redirect("/connexion?bye=1");
 }
+
+// ───────────────────────── Conciergeries et propriétaires : comptes, marque, nettoyeurs, calendriers (migration 0104) ─────────────────────────
+const P_SIGNUP = "/partenaire/inscription";
+const pGuard = (t: string) => { if (!isToken(t)) redirect("/connexion"); };
+const pAdmin = () => process.env.MAIL_ADMIN ?? "contact@procleanempire.com";
+
+/** Inscription publique d'une conciergerie ou d'un propriétaire : le compte est créé tout de suite, le lien personnel est envoyé par e-mail. Sans tarif fixé par ProClean, aucun ménage n'est publié. */
+export async function partnerSignupAction(fd: FormData) {
+  if (String(fd.get("website") ?? "") !== "") redirect(`${P_SIGNUP}?ok=1`); // piège anti-robot
+  const kind = fd.get("kind") === "proprietaire" ? "proprietaire" : "conciergerie";
+  const fail = (msg: string): never => redirect(`${P_SIGNUP}?type=${kind}&error=${encodeURIComponent(msg)}`);
+  const name = String(fd.get("name") ?? "").trim(), email = String(fd.get("email") ?? "").trim().toLowerCase(), postal = String(fd.get("postal_code") ?? "").replace(/\s/g, "");
+  const siret = String(fd.get("siret") ?? "").replace(/\s/g, "");
+  if (name.length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) fail("Indiquez votre nom et une adresse e-mail valide.");
+  if (!/^\d{5}$/.test(postal)) fail("Indiquez le code postal (5 chiffres).");
+  let verified = false;
+  if (kind === "conciergerie") {
+    if (!siretValid(siret)) fail("Le SIRET de votre société doit comporter 14 chiffres valides.");
+    const check = await checkSiret(siret);
+    if (check.status === "cesse") fail("Ce SIRET correspond à une activité cessée.");
+    if (check.status === "inconnu") fail("Ce SIRET n'existe pas dans l'annuaire officiel des entreprises : vérifiez les chiffres.");
+    verified = check.status === "actif";
+  }
+  const token = randomBytes(32).toString("hex");
+  const { data, error } = await automationClient().rpc("automation_partner_register", {
+    p_secret: automationSecret(), p_token_hash: sha(token),
+    p: { kind, name, email, postal_code: postal, siret: kind === "conciergerie" ? siret : "", city: String(fd.get("city") ?? ""), address: String(fd.get("address") ?? ""), phone: String(fd.get("phone") ?? ""), contact: String(fd.get("contact") ?? "") }
+  });
+  if (error) fail(agentMessage(error.message));
+  if (data === "deja") redirect(`/connexion?error=${encodeURIComponent("Un compte existe déjà avec cette adresse e-mail : connectez-vous avec un code reçu par e-mail.")}`);
+  const url = `${origin()}/partenaire/${token}`;
+  if (mailConfigured()) {
+    await sendMail({ to: email, subject: "Bienvenue chez ProClean Empire — votre espace", text: `Bonjour,\n\nVotre espace ${kind === "conciergerie" ? "conciergerie" : "propriétaire"} est créé.\n\nVotre lien personnel : ${url}\n\nGardez-le pour vous. Pour revenir plus tard sans lien : ${origin()}/connexion (un code est envoyé à cette adresse).\n\nÉtapes : ajoutez vos logements et reliez leurs calendriers ; ProClean fixe le tarif du ménage, puis les ménages se créent tout seuls à chaque départ.\n\nProClean Empire` }).catch(() => undefined);
+    await sendMail({ to: pAdmin(), subject: `Nouveau compte ${kind === "conciergerie" ? "conciergerie" : "propriétaire"} : ${name}`, text: `${name} (${email}, ${postal}) vient de créer son espace ${kind}.${kind === "conciergerie" ? ` SIRET ${siret}${verified ? " vérifié dans l'annuaire." : " : annuaire indisponible, à vérifier à la main."}` : ""}\nRien n'est publié tant que vous n'avez pas fixé un tarif de ménage sur ses logements (CRM › Conciergerie).` }).catch(() => undefined);
+  }
+  cookies().set("partner_welcome", url, { httpOnly: true, secure: true, sameSite: "strict", path: P_SIGNUP, maxAge: 600 });
+  redirect(`${P_SIGNUP}?ok=cree`);
+}
+
+/** Marque : nom affiché, couleurs et logo de la conciergerie (PNG, JPEG ou WebP, 300 Ko au plus). */
+export async function partnerBrandAction(token: string, fd: FormData) {
+  pGuard(token);
+  const p: Record<string, unknown> = { display_name: String(fd.get("display_name") ?? ""), primary_color: String(fd.get("primary_color") ?? ""), accent_color: String(fd.get("accent_color") ?? ""), remove_logo: fd.get("remove_logo") === "on" };
+  const f = fd.get("logo");
+  if (f instanceof File && f.size > 0) {
+    if (!["image/png", "image/jpeg", "image/webp"].includes(f.type)) pBack(token, "error", "Le logo doit être une image PNG, JPEG ou WebP.", "marque");
+    if (f.size > 300_000) pBack(token, "error", "Le logo est trop lourd (300 Ko au plus).", "marque");
+    p.logo_b64 = Buffer.from(await f.arrayBuffer()).toString("base64"); p.logo_type = f.type;
+  }
+  const { error } = await agentClient().rpc("partner_set_brand", { p_secret: token, p });
+  if (error) pBack(token, "error", agentMessage(error.message), "marque");
+  revalidatePath(`/partenaire/${token}`);
+  pBack(token, "ok", "Votre marque est enregistrée.", "marque");
+}
+
+/** Favori (ménages en priorité) ou bloqué (ne reçoit plus vos ménages). Un blocage prévient ProClean. */
+export async function partnerCleanerPrefAction(token: string, cleaner: string, kind: "favorite" | "block", on: boolean) {
+  pGuard(token);
+  const { error } = await agentClient().rpc("partner_set_cleaner_pref", { p_secret: token, p_cleaner: cleaner, p_kind: kind, p_on: on });
+  if (error) pBack(token, "error", agentMessage(error.message), "nettoyeurs");
+  if (kind === "block" && on && mailConfigured()) await sendMail({ to: pAdmin(), subject: "Un client a bloqué un nettoyeur", text: `Un espace conciergerie/propriétaire vient de bloquer un nettoyeur (id ${cleaner}).\nIl ne recevra plus les ménages de ce client ; ses ménages déjà acceptés restent à vérifier : CRM › Nettoyeurs.` }).catch(() => undefined);
+  revalidatePath(`/partenaire/${token}`);
+  pBack(token, "ok", kind === "favorite" ? (on ? "Nettoyeur ajouté à vos favoris : il reçoit vos ménages en priorité." : "Favori retiré.") : on ? "Nettoyeur bloqué : il ne recevra plus vos ménages. Ses ménages déjà acceptés restent prévus : prévenez ProClean pour les remplacer." : "Nettoyeur débloqué.", "nettoyeurs");
+}
+
+export async function partnerAddCalendarAction(token: string, listing: string, fd: FormData) {
+  pGuard(token);
+  const c = checkIcalUrl(String(fd.get("ical_url") ?? ""));
+  if (!c.ok) pBack(token, "error", c.reason, "calendriers");
+  else {
+    const { error } = await agentClient().rpc("partner_add_calendar", { p_secret: token, p_listing: listing, p_platform: String(fd.get("platform") ?? "autre"), p_url: c.url });
+    if (error) pBack(token, "error", agentMessage(error.message), "calendriers");
+  }
+  revalidatePath(`/partenaire/${token}`);
+  pBack(token, "ok", "Calendrier relié. Ses réservations arrivent à la prochaine synchronisation (quelques minutes).", "calendriers");
+}
+
+export async function partnerRemoveCalendarAction(token: string, calendar: string) {
+  pGuard(token);
+  const { error } = await agentClient().rpc("partner_remove_calendar", { p_secret: token, p_calendar: calendar });
+  if (error) pBack(token, "error", agentMessage(error.message), "calendriers");
+  revalidatePath(`/partenaire/${token}`);
+  pBack(token, "ok", "Calendrier retiré : ses réservations à venir sont annulées.", "calendriers");
+}
+
+export async function partnerAddBlockAction(token: string, listing: string, fd: FormData) {
+  pGuard(token);
+  const { data, error } = await agentClient().rpc("partner_add_block", { p_secret: token, p_listing: listing, p_start: String(fd.get("start") ?? ""), p_end: String(fd.get("end") ?? ""), p_reason: String(fd.get("reason") ?? "") });
+  if (error) pBack(token, "error", agentMessage(error.message), "calendriers");
+  revalidatePath(`/partenaire/${token}`);
+  const n = Number((data as { overlaps_stays?: number } | null)?.overlaps_stays ?? 0);
+  pBack(token, "ok", n > 0 ? `Dates bloquées, mais ${n} réservation(s) existent déjà sur cette période : vérifiez-les.` : "Dates bloquées. Elles apparaissent dans les liens d'export dès la prochaine lecture par la plateforme (jusqu'à quelques heures).", "calendriers");
+}
+
+export async function partnerRemoveBlockAction(token: string, block: string) {
+  pGuard(token);
+  const { error } = await agentClient().rpc("partner_remove_block", { p_secret: token, p_block: block });
+  if (error) pBack(token, "error", agentMessage(error.message), "calendriers");
+  revalidatePath(`/partenaire/${token}`);
+  pBack(token, "ok", "Blocage retiré.", "calendriers");
+}
+
+/** Crée (ou remplace) le lien d'export d'un logement vers une plateforme. */
+export async function partnerFeedAction(token: string, listing: string, platform: string, regenerate: boolean) {
+  pGuard(token);
+  const { error } = await agentClient().rpc("partner_feed_link", { p_secret: token, p_listing: listing, p_platform: platform, p_regenerate: regenerate });
+  if (error) pBack(token, "error", agentMessage(error.message), "calendriers");
+  revalidatePath(`/partenaire/${token}`);
+  pBack(token, "ok", regenerate ? "Nouveau lien créé : l'ancien ne fonctionne plus, recollez le nouveau dans la plateforme." : "Lien créé : collez-le dans la plateforme (« importer un calendrier »).", "calendriers");
+}

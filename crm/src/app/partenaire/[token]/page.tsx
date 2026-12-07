@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { agentClient, agentMessage, agentPrefs, isToken } from "@/lib/agent";
-import { partnerAnalyzeAction, partnerApiKeyAction, partnerAttentionAction, partnerLinenAction, partnerRoomsAction, partnerSaveListingAction } from "@/app/actions/nettoyeur";
+import { partnerAddBlockAction, partnerAddCalendarAction, partnerAnalyzeAction, partnerApiKeyAction, partnerAttentionAction, partnerBrandAction, partnerCleanerPrefAction, partnerFeedAction, partnerLinenAction, partnerRemoveBlockAction, partnerRemoveCalendarAction, partnerRoomsAction, partnerSaveListingAction } from "@/app/actions/nettoyeur";
 import Link from "next/link";
 import { JOB_STATUS, dayFr, eur, slot } from "@/lib/cleaner-ui";
 import { PLATFORMS } from "@/lib/concierge/ical";
@@ -18,6 +18,22 @@ export const metadata: Metadata = { title: "Espace conciergerie — ProClean", r
 type Stats = { upcoming: number; searching: number; in_progress: number; done_month: number; spend_month: number; done_total: number; redo_month: number };
 type Listing = { rooms: string[] | null; stays: number; id: string; name: string; platform: string; has_ical: boolean; last_sync_at: string | null; last_sync_error: string | null; price: number | null; checkout_time: string; address: string | null; postal_code: string | null; city: string | null; access_notes: string | null; linen_clean: number; linen_dirty: number; linen_per_stay: number; has_guide: boolean; ref_photos: number; next_checkout: string | null };
 type Job = { price: number | null; window_start: string; window_end: string; redo: boolean; tasks_done: number; tasks: number; photos: number; id: string; title: string; date: string; status: string; city: string | null; cleaner: string | null; arrived: boolean; ai_status: string | null; summary: string | null; validated_by: string | null };
+
+type Profile = { kind: "conciergerie" | "proprietaire"; name: string; display_name: string; primary: string; accent: string; logo: string | null };
+type Cleaner = { id: string; name: string; state: string; online: boolean; last_seen_at: string | null; today: { job: string; title: string; window_start: string; window_end: string; arrived_at: string | null; eta_at: string | null } | null; jobs_done: number; redo: number; rating: number | null; ratings: number; upcoming: number; next_date: string | null; favorite: boolean; blocked: boolean; certified: boolean; identity_ok: boolean };
+type Cal = { primary: { platform: string; has_ical: boolean; host: string | null; last_sync_at: string | null; last_sync_error: string | null }; extras: { id: string; platform: string; host: string | null; last_sync_at: string | null; last_sync_error: string | null }[]; blocks: { id: string; start: string; end: string; reason: string | null }[]; feeds: { platform: string; token: string }[] };
+type Conflict = { listing_id: string; listing: string; a_start: string; a_end: string; a_source: string; b_start: string; b_end: string; b_source: string };
+
+/** Couleur de marque lisible avec du texte blanc : on fonce tant que le contraste est insuffisant (4,5 : seuil d'accessibilité). */
+function readable(hex: string): string {
+  const lum = (h: string) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0]! + 0.7152 * v[1]! + 0.0722 * v[2]!; };
+  let h = /^#[0-9a-f]{6}$/i.test(hex) ? hex.toLowerCase() : "#1d6fe0";
+  for (let i = 0; i < 12 && 1.05 / (lum(h) + 0.05) < 4.5; i++) h = "#" + [1, 3, 5].map((k) => Math.round(parseInt(h.slice(k, k + 2), 16) * 0.88).toString(16).padStart(2, "0")).join("");
+  return h;
+}
+const STATE: Record<string, [string, string]> = { en_route: ["En route", "bg-[var(--a-soft)] text-[var(--a-pri)]"], sur_place: ["Sur place", "bg-[var(--a-okbg)] text-[var(--a-ok)]"], en_controle: ["Contrôle en cours", "bg-[var(--a-warnbg)] text-[var(--a-warn)]"], a_venir: ["Ménage aujourd'hui", "bg-[var(--a-soft)] text-[var(--a-pri)]"], en_ligne: ["En ligne", "bg-[var(--a-okbg)] text-[var(--a-ok)]"], hors_ligne: ["Hors ligne", "bg-[var(--a-bg)] text-[var(--a-mute)]"], suspendu: ["Suspendu", "bg-[var(--a-badbg)] text-[var(--a-bad)]"] };
+const hm = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" }).replace(":", " h ");
+const ago = (iso: string | null) => { if (!iso) return "jamais"; const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 2 ? "à l'instant" : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} j`; };
 
 const input = "h-11 w-full rounded-xl border border-[var(--a-line)] bg-[var(--a-bg)] px-3 text-[15px]";
 const label = "mb-1 block text-[13px] font-bold";
@@ -46,9 +62,10 @@ function ListingForm({ token, l }: { token: string; l?: Listing }) {
 /** Espace des conciergeries partenaires : tableau de bord, ménages, logements (calendriers, référence, pièces), linge, et connexion par clé d'API. */
 export default async function PartnerPage({ params, searchParams }: { params: { token: string }; searchParams: { ok?: string; error?: string; v?: string } }) {
   const token = params.token;
+  let brandCss = "";
   const shell = (children: React.ReactNode) => (
     <div className="agent-app min-h-screen bg-[var(--a-bg)] text-[var(--a-ink)]" data-theme={agentPrefs().theme} lang="fr">
-      <style dangerouslySetInnerHTML={{ __html: FIELD_CSS }} />
+      <style dangerouslySetInnerHTML={{ __html: FIELD_CSS + brandCss }} />
       <div className="mx-auto max-w-3xl px-4 pb-16 pt-5">{children}</div>
     </div>
   );
@@ -57,11 +74,22 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
   const { data, error } = await c.rpc("partner_overview", { p_secret: token });
   if (error) return shell(<Gate text={agentMessage(error.message)} />);
   const o = data as { name: string; today: string; has_api_key: boolean; stats: Stats; listings: Listing[]; jobs: Job[] };
-  const VIEWS = [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["logements", "Logements"], ["linge", "Linge"], ["api", "Connexion"]] as const;
+  // Profil et marque : tant que la migration 0104 n'est pas appliquée, l'espace reste celui d'avant.
+  const pr = await c.rpc("partner_profile", { p_secret: token });
+  const profile = (pr.error ? null : pr.data) as Profile | null;
+  const kind = profile?.kind ?? "conciergerie";
+  if (profile) { const pri = readable(profile.primary); brandCss = `.agent-app{--a-pri:${pri};--a-soft:color-mix(in srgb, ${pri} 12%, white)}[data-theme="dark"].agent-app,[data-theme="dark"] .agent-app{--a-soft:color-mix(in srgb, ${pri} 25%, black)}`; }
+  const VIEWS: readonly (readonly [string, string])[] = !profile ? [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["logements", "Logements"], ["linge", "Linge"], ["api", "Connexion"]]
+    : kind === "conciergerie" ? [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["nettoyeurs", "Nettoyeurs"], ["logements", "Logements"], ["calendriers", "Calendriers"], ["linge", "Linge"], ["marque", "Ma marque"], ["api", "Connexion"]]
+    : [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["nettoyeurs", "Nettoyeurs"], ["logements", "Logements"], ["calendriers", "Calendriers"], ["linge", "Linge"]];
   const view = VIEWS.some(([k]) => k === searchParams.v) ? searchParams.v! : "tableau";
+  const cleaners = profile && (view === "nettoyeurs" || view === "tableau") ? (((await c.rpc("partner_cleaners", { p_secret: token })).data ?? []) as Cleaner[]) : [];
+  const conflicts = profile && (view === "calendriers" || view === "tableau") ? (((await c.rpc("partner_conflicts", { p_secret: token })).data ?? []) as Conflict[]) : [];
+  const cals = profile && view === "calendriers" ? new Map<string, Cal>(await Promise.all(o.listings.map(async (l) => [l.id, (await c.rpc("partner_calendars", { p_secret: token, p_listing: l.id })).data as Cal] as [string, Cal]))) : new Map<string, Cal>();
+  const host = headers().get("host"), site = `${headers().get("x-forwarded-proto") ?? "https"}://${host}`;
   const guides = view === "logements" ? new Map<string, any>(await Promise.all(o.listings.filter((l) => l.has_guide).map(async (l) => [l.id, (await c.rpc("partner_guide", { p_secret: token, p_listing: l.id })).data] as [string, any]))) : new Map<string, any>();
   const fresh = cookies().get("partner_key")?.value ?? null;
-  const live = view === "tableau" || view === "menages" ? await partnerLiveAction(token) : [];
+  const live = view === "tableau" || view === "menages" || view === "nettoyeurs" ? await partnerLiveAction(token) : [];
   const liveBlock = live.length > 0 ? <div className="mb-4"><h2 className="mb-2 px-1 text-[13px] font-extrabold uppercase tracking-wider text-[var(--a-mute)]">En direct aujourd&apos;hui</h2><LiveTracking mode="partner" token={token} initial={live} /></div> : null;
   const today = o.today, s = o.stats;
   const href = (v: string) => `/partenaire/${token}?v=${v}`;
@@ -91,11 +119,17 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
     if (l.linen_per_stay > 0 && l.linen_clean < l.linen_per_stay) todo.push({ text: `${l.name} : pas assez de linge propre (${l.linen_clean} sur ${l.linen_per_stay})`, v: "linge" });
     if (!l.has_guide) todo.push({ text: `${l.name} : faites la référence du logement (photos ou vidéo)`, v: "logements" });
   }
+  for (const x of conflicts.slice(0, 3)) todo.unshift({ text: `${x.listing} : double réservation possible (${dayFr(x.a_start)} → ${dayFr(x.a_end)} chevauche ${dayFr(x.b_start)} → ${dayFr(x.b_end)})`, v: "calendriers" });
+  const brand = profile?.display_name ?? o.name;
   return shell(
     <>
-      <header className="mb-3">
-        <span className="text-[26px] font-extrabold tracking-tight text-[var(--a-pri)]">ProClean</span>
-        <h1 className="mt-1 text-[28px] font-extrabold leading-tight tracking-tight">{o.name}</h1>
+      <header className="mb-3 flex items-center gap-3">
+        {profile?.logo ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={profile.logo} alt="" className="h-14 w-auto max-w-[120px] rounded-lg object-contain" /> : null}
+        <div className="min-w-0">
+          {!profile?.logo && <span className="text-[26px] font-extrabold tracking-tight text-[var(--a-pri)]">{profile ? "" : "ProClean"}</span>}
+          <h1 className="text-[28px] font-extrabold leading-tight tracking-tight">{brand}</h1>
+          {profile && kind === "proprietaire" && <span className="text-[13px] font-bold text-[var(--a-mute)]">Espace propriétaire</span>}
+        </div>
       </header>
       <nav aria-label="Rubriques" className="-mx-1 mb-4 flex gap-1 overflow-x-auto pb-1">
         {VIEWS.map(([k, label]) => <Link key={k} href={href(k)} aria-current={view === k ? "page" : undefined} className={`shrink-0 rounded-full px-4 py-2 text-[14px] font-extrabold ${view === k ? "bg-[var(--a-pri)] text-white" : "bg-[var(--a-card)] text-[var(--a-mute)]"}`}>{label}</Link>)}
@@ -116,6 +150,8 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
             <Link href={href("menages")} className={card}><div className={`num text-[20px] font-extrabold ${s.searching ? "text-[var(--a-warn)]" : ""}`}>{s.searching}</div><div className="text-[12px] text-[var(--a-mute)]">en recherche d&apos;un nettoyeur</div></Link>
             <Link href={href("menages")} className={card}><div className={`num text-[20px] font-extrabold ${s.redo_month ? "text-[var(--a-bad)]" : ""}`}>{s.redo_month}</div><div className="text-[12px] text-[var(--a-mute)]">reprise(s) ce mois-ci</div></Link>
           </div>
+
+          {profile && cleaners.length > 0 && <Link href={href("nettoyeurs")} className={`${card} mt-2 flex items-center justify-between text-[14px] font-bold`}><span>{cleaners.filter((x) => ["en_route", "sur_place", "a_venir", "en_controle"].includes(x.state)).length} nettoyeur(s) sur vos ménages aujourd&apos;hui · {cleaners.filter((x) => x.online).length} en ligne</span><span className="text-[13px] font-extrabold text-[var(--a-pri)]">Gérer</span></Link>}
 
           <h2 className={h2}>À faire</h2>
           {!todo.length ? <p className={`${card} text-[15px] font-bold text-[var(--a-ok)]`}>Tout est en place : vos ménages se créent et se suivent tout seuls. ✔</p> : (
@@ -191,6 +227,104 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
         </div>
       )}
 
+      {view === "nettoyeurs" && (
+        <>
+          {liveBlock}
+          <p className="mb-3 text-[14px] text-[var(--a-mute)]">Les nettoyeurs venus chez vous. Leur position n&apos;est visible que pendant leur trajet vers votre logement. <b>Favori</b> : il reçoit vos ménages en priorité. <b>Bloquer</b> : il ne reçoit plus vos ménages.</p>
+          {cleaners.length > 0 && <div className="mb-3 flex flex-wrap gap-2 text-[13px] font-extrabold">{(["en_route", "sur_place", "en_controle", "en_ligne"] as const).map((k) => { const n = cleaners.filter((x) => x.state === k).length; return n ? <span key={k} className={`rounded-full px-3 py-1 ${STATE[k]![1]}`}>{n} {STATE[k]![0].toLowerCase()}</span> : null; })}</div>}
+          {!cleaners.length ? <p className={`${card} text-center text-[15px] text-[var(--a-mute)]`}>Aucun nettoyeur pour l&apos;instant : ils apparaissent ici dès qu&apos;un ménage de vos logements est accepté.</p> : (
+            <div className="space-y-2">{cleaners.map((x) => (
+              <div key={x.id} className={card}>
+                <div className="flex items-start gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2"><b className="text-[17px]">{x.name}</b>{x.favorite && <span title="Favori">⭐</span>}{x.blocked && <span className="rounded-full bg-[var(--a-badbg)] px-2 py-0.5 text-[11px] font-extrabold text-[var(--a-bad)]">Bloqué</span>}</div>
+                    <div className="mt-0.5 text-[13px] text-[var(--a-mute)]">{x.rating != null ? `${x.rating} ★ (${x.ratings} avis) · ` : ""}{x.jobs_done} ménage{x.jobs_done > 1 ? "s" : ""} fait{x.jobs_done > 1 ? "s" : ""}{x.redo ? ` · ${x.redo} reprise${x.redo > 1 ? "s" : ""}` : ""}{x.next_date ? ` · prochain ${dayFr(x.next_date)}` : ""}{x.state === "en_ligne" || x.state === "hors_ligne" ? ` · vu ${ago(x.last_seen_at)}` : ""}</div>
+                    <div className="mt-1 flex flex-wrap gap-1.5 text-[11px] font-extrabold">{x.certified && <span className="rounded-full bg-[var(--a-okbg)] px-2 py-0.5 text-[var(--a-ok)]">Certifié</span>}{x.identity_ok && <span className="rounded-full bg-[var(--a-okbg)] px-2 py-0.5 text-[var(--a-ok)]">Identité vérifiée</span>}</div>
+                    {x.today && <div className="mt-2 rounded-2xl bg-[var(--a-bg)] p-2.5 text-[13px]"><b>{x.today.title}</b> · {slot(x.today.window_start, x.today.window_end)}{x.today.arrived_at ? ` · arrivé à ${hm(x.today.arrived_at)}` : x.today.eta_at ? ` · arrivée estimée ${hm(x.today.eta_at)}` : ""}</div>}
+                  </div>
+                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-extrabold ${STATE[x.state]?.[1] ?? ""}`}>{STATE[x.state]?.[0] ?? x.state}</span>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {!x.blocked && <form action={partnerCleanerPrefAction.bind(null, token, x.id, "favorite", !x.favorite)}><button className="h-10 rounded-xl border border-[var(--a-pri)] px-3 text-[13px] font-extrabold text-[var(--a-pri)]">{x.favorite ? "Retirer des favoris" : "⭐ Favori"}</button></form>}
+                  {x.blocked ? <form action={partnerCleanerPrefAction.bind(null, token, x.id, "block", false)}><button className="h-10 rounded-xl border border-[var(--a-line)] px-3 text-[13px] font-extrabold">Débloquer</button></form> : (
+                    <details className="relative"><summary className="flex h-10 cursor-pointer list-none items-center rounded-xl border border-[var(--a-line)] px-3 text-[13px] font-extrabold text-[var(--a-bad)]">Bloquer</summary>
+                      <form action={partnerCleanerPrefAction.bind(null, token, x.id, "block", true)} className="mt-2 space-y-2 rounded-2xl bg-[var(--a-bg)] p-3 text-[13px]"><p>{x.name} ne recevra plus vos ménages. {x.upcoming ? `Ses ${x.upcoming} ménage(s) déjà accepté(s) restent prévus : ProClean les remplace sur demande.` : ""}</p><button className="h-10 rounded-xl bg-[var(--a-bad)] px-3 font-extrabold text-white">Confirmer le blocage</button></form></details>
+                  )}
+                </div>
+              </div>))}</div>
+          )}
+        </>
+      )}
+
+      {view === "calendriers" && (
+        <>
+          <p className="mb-3 text-[14px] text-[var(--a-mute)]">Reliez tous les calendriers d&apos;un logement, bloquez des dates, et collez nos liens dans Airbnb, Abritel ou Booking : une réservation prise sur l&apos;une bloque les autres. Airbnb relit un lien toutes les 3 h environ, Abritel jusqu&apos;à 24 h : la protection n&apos;est pas instantanée.</p>
+          {conflicts.length > 0 && <div role="alert" className="mb-3 space-y-1 rounded-2xl bg-[var(--a-badbg)] p-3 text-[13px] font-semibold text-[var(--a-bad)]"><b className="block text-[14px]">Double réservation possible</b>{conflicts.map((x, i) => <p key={i}>{x.listing} : {x.a_source} {dayFr(x.a_start)} → {dayFr(x.a_end)} et {x.b_source} {dayFr(x.b_start)} → {dayFr(x.b_end)}</p>)}</div>}
+          {!o.listings.length ? <p className={`${card} text-center text-[15px] text-[var(--a-mute)]`}>Ajoutez d&apos;abord un logement (rubrique Logements).</p> : (
+            <div className="space-y-3">{o.listings.map((l) => { const k = cals.get(l.id); return (
+              <details key={l.id} className={card}>
+                <summary className="flex cursor-pointer list-none items-center gap-3"><div className="min-w-0 flex-1"><div className="truncate text-[17px] font-extrabold">{l.name}</div><div className="text-[13px] text-[var(--a-mute)]">{1 + (k?.extras.length ?? 0) - (l.has_ical ? 0 : 1)} calendrier(s) relié(s) · {k?.blocks.length ?? 0} blocage(s){k?.feeds.length ? ` · ${k.feeds.length} lien(s) d'export` : ""}</div></div><span className="text-[13px] font-extrabold text-[var(--a-pri)]">Ouvrir</span></summary>
+                {k && (
+                  <div className="mt-4 space-y-5 border-t border-[var(--a-line)] pt-4">
+                    <section>
+                      <b className="mb-2 block text-[15px]">1. Calendriers reliés (réservations reçues)</b>
+                      <ul className="space-y-1.5 text-[13px]">
+                        <li className="flex items-center gap-2 rounded-xl bg-[var(--a-bg)] p-2.5"><span className="min-w-0 flex-1"><b>{PLATFORMS[k.primary.platform as keyof typeof PLATFORMS] ?? k.primary.platform}</b> (principal) · {k.primary.has_ical ? (k.primary.last_sync_error ? <span className="text-[var(--a-bad)]">erreur : {k.primary.last_sync_error}</span> : `${k.primary.host ?? ""} · ${ago(k.primary.last_sync_at)}`) : "non relié : rubrique Logements"}</span></li>
+                        {k.extras.map((e) => (<li key={e.id} className="flex items-center gap-2 rounded-xl bg-[var(--a-bg)] p-2.5"><span className="min-w-0 flex-1"><b>{PLATFORMS[e.platform as keyof typeof PLATFORMS] ?? e.platform}</b> · {e.last_sync_error ? <span className="text-[var(--a-bad)]">erreur : {e.last_sync_error}</span> : `${e.host ?? ""} · ${ago(e.last_sync_at)}`}</span><form action={partnerRemoveCalendarAction.bind(null, token, e.id)}><button className="h-9 rounded-lg border border-[var(--a-line)] px-2.5 text-[12px] font-extrabold text-[var(--a-bad)]">Retirer</button></form></li>))}
+                      </ul>
+                      {k.extras.length < 4 && (
+                        <form action={partnerAddCalendarAction.bind(null, token, l.id)} className="mt-3 grid grid-cols-[130px_1fr] gap-2">
+                          <select name="platform" defaultValue="abritel" className={input}>{Object.entries(PLATFORMS).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select>
+                          <input name="ical_url" type="url" required placeholder="https://… lien iCal à importer" className={input} />
+                          <button className="col-span-2 h-11 rounded-xl border border-[var(--a-pri)] text-sm font-extrabold text-[var(--a-pri)]">Relier ce calendrier</button>
+                        </form>
+                      )}
+                    </section>
+                    <section>
+                      <b className="mb-1 block text-[15px]">2. Dates bloquées</b>
+                      <p className="mb-2 text-[13px] text-[var(--a-mute)]">Propriétaire sur place, travaux… Le motif reste chez vous : les plateformes ne reçoivent que « Indisponible ».</p>
+                      {k.blocks.length > 0 && <ul className="mb-2 space-y-1.5 text-[13px]">{k.blocks.map((b) => (<li key={b.id} className="flex items-center gap-2 rounded-xl bg-[var(--a-bg)] p-2.5"><span className="min-w-0 flex-1"><b>{dayFr(b.start)} → {dayFr(b.end)}</b>{b.reason ? ` · ${b.reason}` : ""}</span><form action={partnerRemoveBlockAction.bind(null, token, b.id)}><button className="h-9 rounded-lg border border-[var(--a-line)] px-2.5 text-[12px] font-extrabold">Retirer</button></form></li>))}</ul>}
+                      <form action={partnerAddBlockAction.bind(null, token, l.id)} className="grid grid-cols-2 gap-2">
+                        <label className="block"><span className="text-[12px] font-bold">Du</span><input name="start" type="date" required className={input} /></label>
+                        <label className="block"><span className="text-[12px] font-bold">Au (jour où il se libère)</span><input name="end" type="date" required className={input} /></label>
+                        <input name="reason" maxLength={80} placeholder="Motif (privé, facultatif)" className={`${input} col-span-2`} />
+                        <button className="col-span-2 h-11 rounded-xl border border-[var(--a-pri)] text-sm font-extrabold text-[var(--a-pri)]">Bloquer ces dates</button>
+                      </form>
+                    </section>
+                    <section>
+                      <b className="mb-1 block text-[15px]">3. Bloquer les autres plateformes (liens d&apos;export)</b>
+                      <p className="mb-2 text-[13px] text-[var(--a-mute)]">Collez le lien dans la plateforme : Airbnb › Calendrier › Disponibilité › Synchroniser les calendriers › Importer ; Abritel › Calendrier › Importer ; Booking › Tarifs et disponibilités › Synchroniser le calendrier. Le lien d&apos;une plateforme ne contient pas ses propres réservations.</p>
+                      <div className="space-y-2">{(["airbnb", "abritel", "booking", "autre"] as const).map((pf) => { const f = k.feeds.find((x) => x.platform === pf); return (
+                        <div key={pf} className="rounded-xl bg-[var(--a-bg)] p-2.5 text-[13px]">
+                          <div className="flex items-center justify-between gap-2"><b>Pour {PLATFORMS[pf]}</b>{f ? <form action={partnerFeedAction.bind(null, token, l.id, pf, true)}><button className="h-8 rounded-lg border border-[var(--a-line)] px-2 text-[11px] font-extrabold">Nouveau lien</button></form> : <form action={partnerFeedAction.bind(null, token, l.id, pf, false)}><button className="h-9 rounded-lg bg-[var(--a-pri)] px-3 text-[12px] font-extrabold text-white">Créer le lien</button></form>}</div>
+                          {f && <input readOnly value={`${site}/api/calendrier/conciergerie/${f.token}.ics`} aria-label={`Lien d'export pour ${PLATFORMS[pf]}`} className="mt-2 w-full select-all rounded-lg border border-[var(--a-line)] bg-[var(--a-card)] px-2 py-2 font-mono text-[11px]" />}
+                        </div>); })}</div>
+                    </section>
+                  </div>
+                )}
+              </details>
+            ); })}</div>
+          )}
+        </>
+      )}
+
+      {view === "marque" && profile && kind === "conciergerie" && (
+        <form action={partnerBrandAction.bind(null, token)} className={`${card} space-y-4`}>
+          <b className="block text-[16px]">Votre marque</b>
+          <p className="text-[13px] text-[var(--a-mute)]">Votre logo, votre nom et vos couleurs remplacent ceux de ProClean sur cet espace. Vos propriétaires et vos équipes voient votre marque.</p>
+          {profile.logo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={profile.logo} alt="Logo actuel" className="h-16 w-auto max-w-[200px] rounded-lg border border-[var(--a-line)] bg-white object-contain p-1" />}
+          <label className="block"><span className={label}>Nom affiché</span><input name="display_name" maxLength={60} defaultValue={profile.display_name} className={input} /></label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block"><span className={label}>Couleur principale</span><input name="primary_color" type="color" defaultValue={profile.primary} className="h-11 w-full rounded-xl border border-[var(--a-line)] bg-[var(--a-bg)] p-1" /></label>
+            <label className="block"><span className={label}>Couleur d&apos;accent</span><input name="accent_color" type="color" defaultValue={profile.accent} className="h-11 w-full rounded-xl border border-[var(--a-line)] bg-[var(--a-bg)] p-1" /></label>
+          </div>
+          <label className="block"><span className={label}>Logo (PNG, JPEG ou WebP, 300 Ko au plus)</span><input name="logo" type="file" accept="image/png,image/jpeg,image/webp" className="w-full text-[14px]" /></label>
+          {profile.logo && <label className="flex items-center gap-2 text-[13px] text-[var(--a-mute)]"><input type="checkbox" name="remove_logo" /> Retirer le logo actuel</label>}
+          <button className="h-12 w-full rounded-2xl bg-[var(--a-pri)] text-base font-extrabold text-white">Enregistrer ma marque</button>
+          <p className="text-xs text-[var(--a-mute)]">Une couleur trop claire est assombrie automatiquement pour que le texte reste lisible.</p>
+        </form>
+      )}
+
       {view === "linge" && (
         <>
           <p className="mb-3 text-[14px] text-[var(--a-mute)]">Le stock baisse à chaque ménage et remonte quand le livreur dépose du linge propre. Corrigez le nombre si vous déposez du linge vous-même.</p>
@@ -231,7 +365,7 @@ Le ménage du jour du départ est créé, déplacé ou annulé.`}</pre>
         </div>
       )}
       <a href="/connexion?choisir=1" className="mt-6 block text-center text-[14px] font-bold text-[var(--a-mute)]">Changer d&apos;espace ou me déconnecter</a>
-      <p className="px-2 pt-6 text-center text-xs text-[var(--a-mute)]">Ce lien est privé : il donne accès à vos logements et à vos consignes d&apos;accès. Ne le partagez pas.</p>
+      <p className="px-2 pt-6 text-center text-xs text-[var(--a-mute)]">Ce lien est privé : il donne accès à vos logements et à vos consignes d&apos;accès. Ne le partagez pas.{profile ? " Espace propulsé par ProClean Empire." : ""}</p>
     </>
   );
 }

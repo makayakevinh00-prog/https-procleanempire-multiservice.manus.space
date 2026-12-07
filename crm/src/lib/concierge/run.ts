@@ -37,7 +37,7 @@ export async function syncListing(sb: SupabaseClient, listing: { id: string; ica
     }
     const seen = new Set(events.map((e) => e.uid));
     const { data: future } = await sb.from("concierge_stays").select("id, uid").eq("listing_id", listing.id).eq("cancelled", false).gte("check_out", today);
-    const gone = (future ?? []).filter((s: any) => !seen.has(s.uid)).map((s: any) => s.id);
+    const gone = (future ?? []).filter((s: any) => !seen.has(s.uid) && !isExtraUid(s.uid)).map((s: any) => s.id);
     if (gone.length) await sb.from("concierge_stays").update({ cancelled: true, updated_at: now }).in("id", gone);
     await sb.from("concierge_listings").update({ last_sync_at: now, last_sync_error: null }).eq("id", listing.id);
     return { stays: events.length };
@@ -47,11 +47,39 @@ export async function syncListing(sb: SupabaseClient, listing: { id: string; ica
   }
 }
 
+/** Les séjours d'un calendrier ajouté portent un UID préfixé « x<id du calendrier>: » : ils ne se mélangent pas à ceux du calendrier principal. */
+export const isExtraUid = (uid: string) => /^x[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:/.test(uid);
+
+/** Importe un calendrier ajouté (Abritel, Booking…) : mêmes règles que le calendrier principal, annulation limitée à ses propres séjours. */
+export async function syncExtraCalendar(sb: SupabaseClient, cal: { id: string; listing_id: string; ical_url: string; platform: Platform }, today: string) {
+  const prefix = `x${cal.id}:`;
+  try {
+    const events = parseIcal(await fetchIcal(cal.ical_url), cal.platform).filter((e) => e.checkOut >= addDays(today, -60));
+    const now = new Date().toISOString();
+    if (events.length) {
+      const { error } = await sb.from("concierge_stays").upsert(events.map((e) => ({ listing_id: cal.listing_id, uid: `${prefix}${e.uid.slice(0, 150)}`, check_in: e.checkIn, check_out: e.checkOut, summary: e.summary || null, cancelled: false, updated_at: now })), { onConflict: "listing_id,uid" });
+      if (error) throw new Error(error.message);
+    }
+    const seen = new Set(events.map((e) => `${prefix}${e.uid.slice(0, 150)}`));
+    const { data: future } = await sb.from("concierge_stays").select("id, uid").eq("listing_id", cal.listing_id).eq("cancelled", false).gte("check_out", today).like("uid", `${prefix}%`);
+    const gone = (future ?? []).filter((s: any) => !seen.has(s.uid)).map((s: any) => s.id);
+    if (gone.length) await sb.from("concierge_stays").update({ cancelled: true, updated_at: now }).in("id", gone);
+    await sb.from("concierge_calendars").update({ last_sync_at: now, last_sync_error: null }).eq("id", cal.id);
+    return { stays: events.length };
+  } catch (e) {
+    await sb.from("concierge_calendars").update({ last_sync_at: new Date().toISOString(), last_sync_error: (e as Error).message.slice(0, 160) }).eq("id", cal.id);
+    return { stays: 0, error: (e as Error).message };
+  }
+}
+
 export async function syncAll(sb: SupabaseClient, today: string) {
   const { data, error } = await sb.from("concierge_listings").select("id, ical_url, platform").not("ical_url", "is", null);
   if (error) throw new Error(error.message);
   let stays = 0, errors = 0;
   for (const l of (data ?? []) as any[]) { const r = await syncListing(sb, l, today); stays += r.stays; if (r.error) errors++; }
+  // Calendriers ajoutés : ignorés tant que la migration 0104 n'est pas appliquée (la requête échoue, rien ne casse).
+  const extra = await sb.from("concierge_calendars").select("id, listing_id, ical_url, platform");
+  if (!extra.error) for (const c of (extra.data ?? []) as any[]) { const r = await syncExtraCalendar(sb, c, today); stays += r.stays; if (r.error) errors++; }
   return { listings: (data ?? []).length, stays, errors };
 }
 

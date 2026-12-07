@@ -19,7 +19,7 @@ const KIND: Record<string, { title: string; sub: string; icon: typeof Brush }> =
   attente: { title: "Nettoyeur — compte en attente", sub: "Créer mon entreprise et saisir mon SIRET", icon: Hourglass },
   agent: { title: "Agent ProClean", sub: "Mon planning et mes missions", icon: CalendarDays },
   linge: { title: "Livreur de linge", sub: "Mes tournées", icon: Shirt },
-  partenaire: { title: "Conciergerie", sub: "Mes logements et mes ménages", icon: Building2 },
+  partenaire: { title: "Conciergerie ou propriétaire", sub: "Mes logements, mes ménages, mes nettoyeurs", icon: Building2 },
   gestion: { title: "Espace de gestion", sub: "Le CRM ou l'espace comptable (mot de passe demandé)", icon: LayoutDashboard }
 };
 const input = "h-14 w-full rounded-2xl border border-[var(--a-line)] bg-[var(--a-bg)] px-4 text-[18px]";
@@ -72,6 +72,7 @@ export default function LoginPage({ searchParams }: { searchParams: { etape?: st
             <Link href="/connexion?mode=mdp" className="mt-3 flex h-12 items-center justify-center rounded-2xl border border-[var(--a-pri)] text-[15px] font-extrabold text-[var(--a-pri)]">J&apos;ai un mot de passe</Link>
             <div className="mt-8 space-y-2 text-center text-[15px]">
               <Link href="/nettoyeur/inscription" className="block font-extrabold text-[var(--a-pri)]">Devenir nettoyeur : créer mon compte</Link>
+              <Link href="/partenaire/inscription" className="block font-extrabold text-[var(--a-pri)]">Conciergerie ou propriétaire : créer mon espace</Link>
               {session && <Link href="/connexion?choisir=1" className="block text-[var(--a-mute)]">Revenir à mes espaces mémorisés</Link>}
             </div>
           </>
