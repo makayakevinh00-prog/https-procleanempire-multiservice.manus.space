@@ -4,9 +4,9 @@ import { buildMetadata, siteConfig } from "@/lib/site";
 
 export const metadata = buildMetadata({
   title:
-    "Espace partenaires : conciergeries, propriétaires, sociétés de nettoyage",
+    "Application de gestion des ménages pour conciergeries et propriétaires",
   description:
-    "Conciergeries, propriétaires et sociétés de nettoyage : connectez-vous à votre espace ProClean Empire ou créez votre compte.",
+    "Conciergeries et propriétaires : gérez les ménages de vos logements en location courte durée avec l'application ProClean Empire. Missions envoyées aux nettoyeurs, suivi et contrôle de chaque ménage.",
   path: "/espace-partenaires",
 });
 
@@ -30,6 +30,25 @@ const spaces = [
     text: "Recevez des missions de ménage et suivez vos interventions.",
     login: `${CRM}/nettoyeur`,
     signup: `${CRM}/nettoyeur`,
+  },
+];
+
+const appPoints = [
+  {
+    title: "Tous vos ménages au même endroit",
+    text: "Vos logements, vos calendriers et les ménages à venir sont réunis dans votre espace : plus besoin de tout organiser par messages.",
+  },
+  {
+    title: "Des nettoyeurs qui reçoivent vos missions",
+    text: "Chaque ménage est envoyé aux nettoyeurs dans leur application. Ils l'acceptent, puis vous suivez l'intervention.",
+  },
+  {
+    title: "Un contrôle à chaque passage",
+    text: "Le nettoyeur filme le logement avant et après son passage. Vous retrouvez le résultat dans votre espace, sans vous déplacer.",
+  },
+  {
+    title: "Les propriétaires tenus informés",
+    text: "Une conciergerie peut inviter ses propriétaires : chacun suit les ménages de son logement depuis son propre compte.",
   },
 ];
 
@@ -75,6 +94,35 @@ export default function EspacePartenairesPage() {
               </div>
             </Reveal>
           ))}
+        </div>
+
+        <div className="mt-20">
+          <h2 className="lp-serif text-3xl leading-tight text-[#101828] sm:text-4xl">
+            Une application pour gérer les ménages de vos logements.
+          </h2>
+          <p className="mt-4 max-w-2xl text-lg text-[#475467]">
+            ProClean Empire a créé sa propre application pour les
+            conciergeries, les propriétaires et les nettoyeurs. Nous pouvons
+            organiser, suivre et contrôler les ménages de vos locations courte
+            durée avec vous.
+          </p>
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
+            {appPoints.map((point, i) => (
+              <Reveal
+                key={point.title}
+                y={16}
+                delay={0.06 * i}
+                className="rounded-2xl border border-[#101828]/10 bg-white p-6"
+              >
+                <h3 className="text-lg font-semibold tracking-tight text-[#101828]">
+                  {point.title}
+                </h3>
+                <p className="mt-2 text-base leading-relaxed text-[#475467]">
+                  {point.text}
+                </p>
+              </Reveal>
+            ))}
+          </div>
         </div>
 
         <p className="mt-10 text-sm text-[#667085]">

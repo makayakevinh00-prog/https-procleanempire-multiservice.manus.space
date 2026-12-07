@@ -659,6 +659,216 @@ export const localPages: LocalPage[] = [
       ]
     }
   },
+  // Val-d'Oise : pages départementales (entreprise de nettoyage, flotte de véhicules, remise en état).
+  {
+    slug: "entreprise-de-nettoyage-val-d-oise",
+    city: "Val-d'Oise",
+    postalCode: "95300",
+    label: "Entreprise de nettoyage dans le Val-d'Oise (95)",
+    serviceName: "Entreprise de nettoyage dans le Val-d'Oise (95)",
+    serviceType: "Nettoyage de bureaux, commerces et parties communes, remise en état, nettoyage de véhicules",
+    metaTitle: "Entreprise de nettoyage dans le Val-d'Oise (95) – Devis sous 24 h",
+    metaDescription:
+      "Entreprise de nettoyage basée à Pontoise, pour tout le Val-d'Oise (95) : bureaux, commerces, parties communes, remise en état et flottes de véhicules. De Cergy à Argenteuil, devis gratuit sous 24 h.",
+    related: [
+      { href: "/nettoyage-bureaux", label: "Nettoyage de bureaux" },
+      { href: "/nettoyage-commerces", label: "Nettoyage de commerces" },
+      { href: "/remise-en-etat-val-d-oise", label: "Remise en état dans le Val-d'Oise" },
+      { href: "/nettoyage-flotte-vehicules-val-d-oise", label: "Nettoyage de flotte de véhicules" },
+      { href: "/nettoyage-pontoise", label: "Pontoise" },
+      { href: "/entreprise-de-nettoyage-cergy", label: "Cergy" }
+    ],
+    districts: {
+      heading: "Les communes du Val-d'Oise où nous intervenons.",
+      intro: "Notre équipe part de Pontoise et se déplace dans tout le département, pour un contrat régulier comme pour une intervention ponctuelle.",
+      highlight: "Pontoise",
+      list: [
+        "Pontoise", "Cergy", "Osny", "Éragny", "Saint-Ouen-l'Aumône", "Vauréal", "Jouy-le-Moutier", "Herblay-sur-Seine",
+        "Argenteuil", "Bezons", "Cormeilles-en-Parisis", "Franconville", "Ermont", "Eaubonne", "Taverny", "Saint-Gratien",
+        "Enghien-les-Bains", "Montmorency", "Sarcelles", "Garges-lès-Gonesse", "Gonesse", "Goussainville", "L'Isle-Adam", "Persan"
+      ]
+    },
+    props: {
+      eyebrow: "Entreprise de nettoyage · Val-d'Oise (95)",
+      title: "Entreprise de nettoyage dans le Val-d'Oise.",
+      lead: "Bureaux, commerces, halls d'immeuble, locaux à remettre en état et véhicules de société : ProClean Empire est installée à Pontoise et intervient dans tout le Val-d'Oise, avec un seul interlocuteur et un devis clair avant toute intervention.",
+      image: { src: "/media/photos/landing/boutique-presentoirs.webp", alt: "Boutique entretenue par ProClean Empire, entreprise de nettoyage du Val-d'Oise" },
+      serviceId: "bureaux",
+      ctaLabel: "Demander un devis dans le Val-d'Oise",
+      intro: [
+        { title: "Basés à Pontoise", text: "Notre siège est dans le Val-d'Oise : nous nous déplaçons dans tout le département, de l'agglomération de Cergy-Pontoise à la vallée de Montmorency et à l'est du 95." },
+        { title: "Un seul prestataire", text: "Vos locaux, vos parties communes et vos véhicules de société entretenus par la même équipe, avec une seule facture." },
+        { title: "À vos horaires", text: "Tôt le matin, en soirée ou le samedi, pour ne pas gêner vos équipes ni vos clients." }
+      ],
+      blocks: [
+        {
+          heading: "Ce que nous nettoyons dans le Val-d'Oise.",
+          items: [
+            { title: "Bureaux", text: "Postes de travail, salles de réunion, sanitaires et espace pause, à la fréquence qui vous convient." },
+            { title: "Commerces et boutiques", text: "Surface de vente, comptoir, présentoirs et vitrine intérieure prêts avant l'ouverture." },
+            { title: "Parties communes", text: "Halls, escaliers, ascenseurs et locaux poubelles des immeubles et des copropriétés." },
+            { title: "Remise en état", text: "Après travaux, à la fin d'un bail ou avant une mise en location." },
+            { title: "Flottes de véhicules", text: "Voitures de service et utilitaires nettoyés sur votre parking." },
+            { title: "Vitres et vitrines", text: "Vitrerie accessible, cloisons vitrées et vitrines de magasin." }
+          ]
+        },
+        {
+          heading: "Notre façon de travailler.",
+          items: [
+            { title: "Une liste de tâches écrite", text: "Définie avec vous au démarrage, pièce par pièce : chacun sait ce qui est fait et quand." },
+            { title: "Du matériel professionnel", text: "Un produit par usage, dosé correctement, et du matériel adapté à vos sols et à vos surfaces." },
+            { title: "Un contrôle régulier", text: "Nous vérifions le résultat et vous signalons ce que nous remarquons sur place : ampoule grillée, fuite, consommable en rupture." }
+          ]
+        }
+      ],
+      steps: [
+        { title: "Votre demande", text: "Votre ville, le type de locaux, la surface et la fréquence souhaitée : deux minutes avec le formulaire." },
+        { title: "Votre devis", text: "Gratuit, sous 24 h, après une visite si vos locaux sont grands ou sur plusieurs niveaux." },
+        { title: "Votre planning", text: "Des jours et des horaires fixes, et une facture mensuelle." }
+      ],
+      faq: [
+        { question: "Intervenez-vous dans tout le Val-d'Oise ?", answer: "Oui. Nous partons de Pontoise et nous nous déplaçons dans tout le département : Cergy, Argenteuil, Franconville, Sarcelles, Herblay-sur-Seine, Taverny et les communes voisines." },
+        { question: "Travaillez-vous pour les petites structures ?", answer: "Oui : cabinets, agences, boutiques et petites entreprises, autant que les sites plus grands." },
+        { question: "Proposez-vous des interventions ponctuelles ?", answer: "Oui : grand nettoyage, remise en état après travaux ou avant un événement, sans contrat régulier." },
+        { question: "Sous quel délai recevons-nous le devis ?", answer: "Sous 24 h après votre demande. Il est gratuit et sans engagement." },
+        { question: "Pouvez-vous aussi nettoyer nos véhicules de société ?", answer: "Oui, sur votre parking, en complément de l'entretien de vos locaux." }
+      ]
+    }
+  },
+  {
+    slug: "nettoyage-flotte-vehicules-val-d-oise",
+    city: "Val-d'Oise",
+    postalCode: "95300",
+    label: "Nettoyage de flotte de véhicules (95)",
+    serviceName: "Nettoyage de flotte de véhicules dans le Val-d'Oise",
+    serviceType: "Nettoyage de véhicules de société et d'utilitaires sur site",
+    metaTitle: "Nettoyage de flotte de véhicules dans le Val-d'Oise (95)",
+    metaDescription:
+      "Nettoyage de flotte de véhicules dans le Val-d'Oise (95) : voitures de service et utilitaires nettoyés sur votre parking, à Cergy-Pontoise, Herblay, Argenteuil et dans tout le département. Devis gratuit sous 24 h.",
+    related: [
+      { href: "/nettoyage-automobile", label: "Nettoyage auto & avion" },
+      { href: "/lavage-auto-domicile-cergy-pontoise", label: "Lavage auto à Cergy-Pontoise" },
+      { href: "/entreprise-de-nettoyage-val-d-oise", label: "Entreprise de nettoyage dans le Val-d'Oise" },
+      { href: "/conciergerie-entreprise", label: "Conciergerie d'entreprise" }
+    ],
+    props: {
+      eyebrow: "Flottes de véhicules · Val-d'Oise (95)",
+      title: "Votre flotte de véhicules nettoyée, sur votre parking.",
+      lead: "Voitures de service, véhicules de commerciaux et utilitaires : nous venons nettoyer votre flotte là où elle est garée, dans tout le Val-d'Oise. Vos véhicules ne quittent pas le site et vos équipes ne perdent pas de temps en station de lavage.",
+      image: { src: "/media/photos/interieur-mercedes-apres.webp", alt: "Intérieur d'un véhicule de société nettoyé par ProClean Empire dans le Val-d'Oise" },
+      serviceId: "vehicules",
+      ctaLabel: "Demander un devis pour ma flotte",
+      intro: [
+        { title: "Sur votre site", text: "Nous nous déplaçons sur votre parking ou dans votre dépôt, avec notre matériel et nos produits." },
+        { title: "Plusieurs véhicules à la suite", text: "Toute la flotte en un passage, ou par roulement selon les véhicules disponibles ce jour-là." },
+        { title: "Une seule facture", text: "Une facture professionnelle pour l'ensemble des véhicules, et un seul interlocuteur." }
+      ],
+      blocks: [
+        {
+          heading: "Les véhicules que nous nettoyons.",
+          items: [
+            { title: "Voitures de service", text: "Véhicules de fonction et véhicules partagés entre plusieurs conducteurs." },
+            { title: "Véhicules de commerciaux", text: "Des voitures nettes pour vos rendez-vous clients." },
+            { title: "Utilitaires légers", text: "Cabine et zone de chargement des fourgonnettes et des fourgons." },
+            { title: "Véhicules des salariés", text: "Un service proposé à vos collaborateurs pendant leur journée de travail, avec notre conciergerie d'entreprise." }
+          ]
+        },
+        {
+          heading: "Ce que comprend le nettoyage.",
+          items: [
+            { title: "Habitacle", text: "Aspiration des sièges, tapis, moquettes et coffre, y compris sous les sièges et dans les rangements." },
+            { title: "Plastiques et tableau de bord", text: "Tableau de bord, console, contre-portes et volant nettoyés avec un produit adapté à chaque matière." },
+            { title: "Vitres", text: "Vitres et rétroviseurs nettoyés à l'intérieur et à l'extérieur, sans traces." },
+            { title: "Sièges", text: "Taches des sièges en tissu traitées ; cuir nettoyé avec un produit dédié." },
+            { title: "Carrosserie", text: "Lavage extérieur de la carrosserie, des jantes et des bas de caisse, selon la formule choisie." }
+          ]
+        },
+        {
+          heading: "Un rythme adapté à votre flotte.",
+          items: [
+            { title: "Passage régulier", text: "Chaque semaine, chaque quinzaine ou chaque mois, aux jours convenus." },
+            { title: "Opération ponctuelle", text: "Avant une restitution de véhicules, un changement de conducteur ou un contrôle." },
+            { title: "Partout dans le 95", text: "Cergy-Pontoise, Saint-Ouen-l'Aumône, Herblay-sur-Seine, Argenteuil, Franconville, Sarcelles et le reste du département ; ailleurs en Île-de-France sur devis." }
+          ]
+        }
+      ],
+      steps: [
+        { title: "Votre demande", text: "Nombre de véhicules, modèles, adresse du site et fréquence souhaitée." },
+        { title: "Votre devis", text: "Gratuit, sous 24 h, avec un prix par véhicule et le créneau proposé." },
+        { title: "Le nettoyage", text: "Nous venons sur votre parking aux jours convenus." }
+      ],
+      faq: [
+        { question: "À partir de combien de véhicules intervenez-vous ?", answer: "Il n'y a pas de minimum : nous établissons un devis selon le nombre de véhicules et leur emplacement." },
+        { question: "De quoi avez-vous besoin sur place ?", answer: "Nous venons avec notre matériel et nos produits. Les conditions d'accès (stationnement, point d'eau, prise électrique) sont vérifiées avec vous au moment du devis." },
+        { question: "Les véhicules doivent-ils être immobilisés toute la journée ?", answer: "Non. Nous organisons le passage avec vous pour nettoyer chaque véhicule pendant qu'il est disponible." },
+        { question: "Nettoyez-vous les utilitaires ?", answer: "Oui. Les grands véhicules et les véhicules très sales font l'objet d'un devis adapté." },
+        { question: "Pouvez-vous aussi entretenir nos bureaux ?", answer: "Oui : le même interlocuteur s'occupe de vos locaux et de vos véhicules." }
+      ]
+    }
+  },
+  {
+    slug: "remise-en-etat-val-d-oise",
+    city: "Val-d'Oise",
+    postalCode: "95300",
+    label: "Remise en état dans le Val-d'Oise (95)",
+    serviceName: "Remise en état dans le Val-d'Oise",
+    serviceType: "Remise en état de locaux et de logements : après travaux, fin de bail, avant mise en location",
+    metaTitle: "Remise en état dans le Val-d'Oise (95) – Après travaux, fin de bail",
+    metaDescription:
+      "Remise en état de locaux et de logements dans le Val-d'Oise (95) : après travaux, à la fin d'un bail ou avant une mise en location. Équipe basée à Pontoise, devis gratuit sous 24 h.",
+    related: [
+      { href: "/remise-en-etat", label: "Remise en état" },
+      { href: "/apres-chantier", label: "Nettoyage après chantier" },
+      { href: "/entreprise-de-nettoyage-val-d-oise", label: "Entreprise de nettoyage dans le Val-d'Oise" },
+      { href: "/nettoyage-vitrerie", label: "Vitres et vitrines" }
+    ],
+    props: {
+      eyebrow: "Remise en état · Val-d'Oise (95)",
+      title: "Remise en état de vos locaux dans le Val-d'Oise.",
+      lead: "Après des travaux, à la fin d'un bail ou avant une mise en location : nous rendons vos locaux ou votre logement propres et prêts à être utilisés, à Pontoise, Cergy et dans tout le Val-d'Oise.",
+      image: { src: "/media/photos/landing/sol-chambre.webp", alt: "Pièce remise en état par ProClean Empire dans le Val-d'Oise" },
+      serviceId: "remise",
+      ctaLabel: "Demander un devis de remise en état",
+      intro: [
+        { title: "Après travaux", text: "Poussières, traces et résidus de chantier retirés avant l'emménagement ou l'ouverture." },
+        { title: "Fin de bail", text: "Un nettoyage complet avant l'état des lieux de sortie ou l'arrivée d'un nouveau locataire." },
+        { title: "Avant une mise en location", text: "Un bien propre pour les visites, les photos et la remise des clés." }
+      ],
+      blocks: [
+        {
+          heading: "Ce que comprend une remise en état.",
+          items: [
+            { title: "Sols", text: "Aspiration, lavage et traitement adapté au revêtement." },
+            { title: "Surfaces et menuiseries", text: "Plinthes, portes, poignées, interrupteurs, placards et étagères dépoussiérés et nettoyés." },
+            { title: "Sanitaires et cuisine", text: "Détartrage, dégraissage et désinfection des points d'eau, des équipements et des plans de travail." },
+            { title: "Vitres", text: "Vitres accessibles, encadrements et rebords de fenêtres." },
+            { title: "Finitions", text: "Un contrôle pièce par pièce avant de vous rendre les lieux." }
+          ]
+        },
+        {
+          heading: "Pour qui ?",
+          items: [
+            { title: "Entreprises et commerces", text: "Bureaux, boutiques et locaux professionnels, avant une installation ou après un départ." },
+            { title: "Propriétaires et bailleurs", text: "Appartements et maisons entre deux locataires." },
+            { title: "Agences et gestionnaires", text: "Un prestataire réactif pour remettre un bien en état entre deux occupants." },
+            { title: "Artisans et entreprises du bâtiment", text: "Le nettoyage de fin de chantier avant la livraison à votre client." }
+          ]
+        }
+      ],
+      steps: [
+        { title: "Votre demande", text: "Adresse, surface, état des lieux et date souhaitée ; quelques photos nous aident à chiffrer." },
+        { title: "Votre devis", text: "Gratuit, sous 24 h, après une visite si la surface est grande ou le chantier important." },
+        { title: "L'intervention", text: "À la date convenue, avec notre matériel et nos produits professionnels." }
+      ],
+      faq: [
+        { question: "Dans quelles villes du Val-d'Oise intervenez-vous ?", answer: "Dans tout le département : Pontoise, Cergy, Osny, Éragny, Saint-Ouen-l'Aumône, Herblay-sur-Seine, Argenteuil, Franconville, Sarcelles et les communes voisines." },
+        { question: "Combien de temps dure une remise en état ?", answer: "Cela dépend de la surface et de l'état des lieux. La durée prévue est indiquée dans le devis." },
+        { question: "Faut-il être présent ?", answer: "Pas forcément : les clés ou les accès peuvent nous être confiés selon ce qui est convenu avec vous." },
+        { question: "Fournissez-vous le matériel et les produits ?", answer: "Oui, nous venons avec tout le nécessaire." },
+        { question: "Pouvez-vous intervenir rapidement ?", answer: "Contactez-nous : nous cherchons le créneau le plus proche de votre date." }
+      ]
+    }
+  },
   // Communes voisines de Cergy-Pontoise : priorité du référencement local.
   {"slug": "nettoyage-osny", "city": "Osny", "postalCode": "95520", "label": "Nettoyage à Osny", "serviceName": "Nettoyage de bureaux et de commerces à Osny", "serviceType": "Nettoyage de bureaux, commerces et parties communes", "metaTitle": "Entreprise de nettoyage à Osny (95520) – Bureaux et commerces", "metaDescription": "Entreprise de nettoyage à Osny (95520) : entretien de bureaux, commerces, cabinets et parties communes, passages à vos horaires depuis Pontoise. Devis gratuit sous 24 h.", "related": [{"href": "/nettoyage-bureaux", "label": "Bureaux & commerces"}, {"href": "/entreprise-de-nettoyage-cergy", "label": "Entreprise de nettoyage à Cergy"}, {"href": "/nettoyage-bureaux-pontoise", "label": "Nettoyage de bureaux à Pontoise"}, {"href": "/nettoyage-saint-ouen-l-aumone", "label": "Nettoyage à Saint-Ouen-l'Aumône"}, {"href": "/nettoyage-eragny", "label": "Nettoyage à Éragny"}], "article": [{"heading": "Le nettoyage professionnel à Osny", "paragraphs": ["À Osny, l'activité se partage entre les zones commerciales, les parcs d'activités et un centre plus résidentiel autour du château de Grouchy. Les besoins ne sont pas les mêmes : une enseigne veut un magasin net à l'ouverture, une entreprise un passage discret en dehors des heures de travail.", "Nous adaptons donc les horaires à chaque lieu, avec une liste de tâches écrite et le même intervenant d'un passage à l'autre. Pour un chiffrage, décrivez vos locaux dans la [demande de devis](/devis) ; pour Pontoise, voir aussi le [nettoyage de bureaux à Pontoise](/nettoyage-bureaux-pontoise)."]}], "props": {"eyebrow": "Osny · Agglomération de Cergy-Pontoise", "title": "Entreprise de nettoyage à Osny.", "lead": "Commerces de l'Oseraie, entreprises des Beaux Soleils, cabinets du centre : à Osny, nous entretenons vos locaux depuis Pontoise, la commune voisine.", "image": {"src": "/media/photos/landing/boutique-accueil.webp", "alt": "Accueil d'un commerce entretenu par ProClean Empire"}, "serviceId": "bureaux", "ctaLabel": "Demander un devis à Osny", "intro": [{"title": "À côté de chez vous", "text": "Osny touche Pontoise, où se trouve notre siège : quelques minutes de route suffisent."}, {"title": "Zones commerciales", "text": "Boutiques et moyennes surfaces prêtes avant l'ouverture, sols et vitrines compris."}, {"title": "Locaux d'activité", "text": "Bureaux, ateliers et showrooms des parcs d'activités, à la fréquence qui vous convient."}], "blocks": [{"heading": "Ce que nous faisons à Osny.", "items": [{"title": "Boutiques et enseignes", "text": "Surface de vente, réserve, cabines et vitrine intérieure nettoyées avant l'arrivée des clients."}, {"title": "Bureaux et sièges", "text": "Postes de travail, salles de réunion, sanitaires et espace pause, sans déranger vos équipes."}, {"title": "Cabinets médicaux et paramédicaux", "text": "Salle d'attente et salles de soins entretenues avec des produits adaptés."}, {"title": "Parties communes", "text": "Halls, escaliers et locaux poubelles des résidences et immeubles de bureaux."}, {"title": "Remise en état", "text": "Après travaux, avant une ouverture ou à la fin d'un bail commercial."}]}], "steps": [{"title": "Vous décrivez vos locaux", "text": "Adresse à Osny, type de locaux, surface et fréquence : deux minutes avec le formulaire."}, {"title": "Devis sous 24 h", "text": "Gratuit et sans engagement, après une visite si le site est grand."}, {"title": "Planning fixe", "text": "Mêmes jours, mêmes horaires, et une facture mensuelle."}], "faq": [{"question": "Intervenez-vous dans les zones commerciales d'Osny ?", "answer": "Oui, notamment autour de l'Oseraie et dans les parcs d'activités, avant l'ouverture ou après la fermeture."}, {"question": "En combien de temps pouvez-vous venir ?", "answer": "Osny est limitrophe de Pontoise : nous trouvons le plus souvent un créneau dans la semaine."}, {"question": "Faut-il s'engager sur un contrat ?", "answer": "Non : un passage ponctuel est possible, puis un entretien régulier si le résultat vous convient."}]}},
   {"slug": "nettoyage-saint-ouen-l-aumone", "city": "Saint-Ouen-l'Aumône", "postalCode": "95310", "label": "Nettoyage à Saint-Ouen-l'Aumône", "serviceName": "Nettoyage de bureaux et de commerces à Saint-Ouen-l'Aumône", "serviceType": "Nettoyage de bureaux, commerces et parties communes", "metaTitle": "Entreprise de nettoyage à Saint-Ouen-l'Aumône (95310) – Bureaux et commerces", "metaDescription": "Entreprise de nettoyage à Saint-Ouen-l'Aumône (95310) : entretien de bureaux, commerces, cabinets et parties communes, passages à vos horaires depuis Pontoise. Devis gratuit sous 24 h.", "related": [{"href": "/nettoyage-bureaux", "label": "Bureaux & commerces"}, {"href": "/entreprise-de-nettoyage-cergy", "label": "Entreprise de nettoyage à Cergy"}, {"href": "/nettoyage-bureaux-pontoise", "label": "Nettoyage de bureaux à Pontoise"}, {"href": "/nettoyage-osny", "label": "Nettoyage à Osny"}, {"href": "/nettoyage-eragny", "label": "Nettoyage à Éragny"}], "article": [{"heading": "Le nettoyage professionnel à Saint-Ouen-l'Aumône", "paragraphs": ["Saint-Ouen-l'Aumône accueille l'un des grands ensembles de parcs d'activités du Val-d'Oise. On y trouve des sièges, des entrepôts et des ateliers dont les bureaux et les locaux sociaux servent tous les jours à des équipes nombreuses : vestiaires, réfectoires et sanitaires demandent un entretien régulier et sérieux.", "Nous établissons la liste des tâches avec le responsable du site, zone par zone, puis nous tenons un planning fixe. Voir aussi notre page [bureaux et commerces](/nettoyage-bureaux) et le [nettoyage après travaux](/apres-chantier)."]}], "props": {"eyebrow": "Saint-Ouen-l'Aumône · Agglomération de Cergy-Pontoise", "title": "Entreprise de nettoyage à Saint-Ouen-l'Aumône.", "lead": "Entrepôts, bureaux et ateliers des parcs d'activités, commerces du centre : à Saint-Ouen-l'Aumône, nous intervenons de l'autre côté de l'Oise, à quelques minutes de notre base de Pontoise.", "image": {"src": "/media/photos/landing/boutique-presentoirs.webp", "alt": "Espace de vente entretenu par ProClean Empire"}, "serviceId": "bureaux", "ctaLabel": "Demander un devis à Saint-Ouen-l'Aumône", "intro": [{"title": "Parcs d'activités", "text": "Vert-Galant, Béthunes, Épluches : bureaux, locaux sociaux et sanitaires des sites industriels et logistiques."}, {"title": "Avant ou après le travail", "text": "Passages tôt le matin, le soir ou le samedi, selon les horaires de vos équipes."}, {"title": "Un seul interlocuteur", "text": "Entretien, vitres, remise en état : une même équipe pour l'ensemble du site."}], "blocks": [{"heading": "Ce que nous faisons à Saint-Ouen-l'Aumône.", "items": [{"title": "Bureaux d'entreprise", "text": "Open spaces, bureaux de direction et salles de réunion des sièges et agences."}, {"title": "Locaux sociaux", "text": "Vestiaires, réfectoires et sanitaires des entrepôts et ateliers, là où l'hygiène compte le plus."}, {"title": "Showrooms et accueils", "text": "Hall d'entrée, comptoir et espace d'exposition présentables pour vos visiteurs."}, {"title": "Commerces", "text": "Boutiques et agences du centre-ville et du quartier de la gare."}, {"title": "Vitres", "text": "Baies vitrées, cloisons et portes d'entrée, à l'intérieur comme à l'extérieur accessibles."}, {"title": "Fin de chantier", "text": "Nettoyage après travaux d'aménagement, avant l'installation de vos équipes."}]}], "steps": [{"title": "Vous décrivez vos locaux", "text": "Adresse à Saint-Ouen-l'Aumône, type de locaux, surface et fréquence : deux minutes avec le formulaire."}, {"title": "Devis sous 24 h", "text": "Gratuit et sans engagement, après une visite si le site est grand."}, {"title": "Planning fixe", "text": "Mêmes jours, mêmes horaires, et une facture mensuelle."}], "faq": [{"question": "Intervenez-vous dans les parcs d'activités de Saint-Ouen-l'Aumône ?", "answer": "Oui : Vert-Galant, Béthunes et Épluches, pour les bureaux, les locaux sociaux et les accueils."}, {"question": "Nettoyez-vous les zones de stockage ?", "answer": "Nous entretenons les bureaux, sanitaires, vestiaires et réfectoires ; pour les surfaces de stockage, décrivez-nous le site et nous vous dirons ce que nous pouvons prendre."}, {"question": "Pouvez-vous passer avant l'arrivée des équipes ?", "answer": "Oui, les passages tôt le matin sont les plus demandés sur les sites d'activité."}]}},
