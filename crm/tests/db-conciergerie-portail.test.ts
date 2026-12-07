@@ -19,7 +19,7 @@ beforeAll(async () => {
   db = new PGlite();
   await db.exec(`create schema auth; create function auth.uid() returns uuid language sql as $$ select null::uuid $$; create function auth.jwt() returns jsonb language sql as $$ select '{}'::jsonb $$; create role authenticated; create role anon;
     grant usage on schema public to authenticated, anon; alter default privileges in schema public grant all on tables to authenticated, anon; alter default privileges in schema public grant execute on functions to authenticated, anon;`);
-  const files = readdirSync(path.join(root, "supabase/migrations")).filter((x) => x.endsWith(".sql") && !x.endsWith("_down.sql") && x <= "0104_conciergerie_marque_blanche.sql").sort();
+  const files = readdirSync(path.join(root, "supabase/migrations")).filter((x) => x.endsWith(".sql") && !x.endsWith("_down.sql") && x <= "0105_conciergerie_planning.sql").sort();
   for (const f of files) {
     await db.exec(read(`supabase/migrations/${f}`));
     if (f === "0001_schema.sql") await db.exec(read("supabase/seed.sql").slice(0, 0));
@@ -161,5 +161,26 @@ describe("0104 — calendriers", () => {
     await q("select partner_remove_calendar($1,$2)", [P1, cal]);
     expect((await q("select count(*)::int n from concierge_stays where listing_id = $1 and uid like 'x%' and not cancelled", [l1]))[0].n).toBe(0);
     expect((await q("select count(*)::int n from concierge_stays where listing_id = $1 and uid = 'abnb-1' and not cancelled", [l1]))[0].n).toBe(1);
+  });
+});
+
+describe("0105 — planning du tableau de bord", () => {
+  it("arrivées/départs, blocages, ménages, alertes et chiffres du mois ; rien d'un autre client ni de sensible", async () => {
+    const l = (await q("insert into concierge_listings(name, client_id, cleaning_price_ht, platform) values ('Studio Plan', $1, 55, 'airbnb') returning id", [c1]))[0].id;
+    await q("insert into concierge_stays(listing_id, uid, check_in, check_out, summary) values ($1,'p1',$2,$3,'R'), ($1,'p2',$3,$4,'R')", [l, iso(1), iso(4), iso(7)]); // départ et arrivée le même jour (serré)
+    await q("insert into concierge_blocks(listing_id, start_date, end_date) values ($1,$2,$3)", [l, iso(10), iso(12)]);
+    await q("insert into cleaning_jobs(client_id, listing_id, title, job_date, window_start, window_end, price_ht, cleaner_amount, platform_amount, status, postal_code) values ($1,$2,'Ménage',$3,'10:00','12:00',55,40,15,'ouverte','95300')", [c1, l, iso(2)]);
+    const p = (await q("select partner_planning($1, 30) p", [P1]))[0].p;
+    expect(p.listings.map((x: any) => x.name)).toContain("Studio Plan");
+    expect(p.stays.filter((x: any) => x.l === l)).toHaveLength(2);
+    expect(p.blocks.filter((x: any) => x.l === l)).toHaveLength(1);
+    expect(p.alerts.unassigned.some((x: any) => x.listing === "Studio Plan")).toBe(true);
+    expect(p.alerts.tight.some((x: any) => x.listing === "Studio Plan" && x.date === iso(4))).toBe(true);
+    expect(p.kpi.occupancy_pct).toBeGreaterThan(0);
+    const raw = JSON.stringify(p);
+    for (const forbidden of ["cleaner_amount", "platform_amount", "iban", "siret", "email", "phone"]) expect(raw.toLowerCase()).not.toContain(forbidden);
+    const other = (await q("select partner_planning($1, 30) p", [P2]))[0].p;
+    expect(JSON.stringify(other)).not.toContain("Studio Plan");
+    await fails("select partner_planning($1, 30)", ["8".repeat(64)], /ACCES_REFUSE/);
   });
 });

@@ -12,6 +12,7 @@ import { partnerLiveAction } from "@/app/actions/nettoyeur";
 import { LiveTracking } from "@/components/live/live-map";
 import { PartnerShell } from "@/components/partenaire/shell";
 import { PageHeader } from "@/components/crm/page-header";
+import { AgendaCard, AlertsCard, KpiRow, PlanningGrid, type Plan } from "@/components/partenaire/planning";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -88,6 +89,7 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
   const cleaners = profile && (view === "nettoyeurs" || view === "tableau") ? (((await c.rpc("partner_cleaners", { p_secret: token })).data ?? []) as Cleaner[]) : [];
   const conflicts = profile && (view === "calendriers" || view === "tableau") ? (((await c.rpc("partner_conflicts", { p_secret: token })).data ?? []) as Conflict[]) : [];
   const cals = profile && view === "calendriers" ? new Map<string, Cal>(await Promise.all(o.listings.map(async (l) => [l.id, (await c.rpc("partner_calendars", { p_secret: token, p_listing: l.id })).data as Cal] as [string, Cal]))) : new Map<string, Cal>();
+  const plan = profile && view === "tableau" ? (((await c.rpc("partner_planning", { p_secret: token, p_days: 30 })).data ?? null) as Plan | null) : null;
   const host = headers().get("host"), site = `${headers().get("x-forwarded-proto") ?? "https"}://${host}`;
   const guides = view === "logements" ? new Map<string, any>(await Promise.all(o.listings.filter((l) => l.has_guide).map(async (l) => [l.id, (await c.rpc("partner_guide", { p_secret: token, p_listing: l.id })).data] as [string, any]))) : new Map<string, any>();
   const fresh = cookies().get("partner_key")?.value ?? null;
@@ -154,6 +156,7 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
       {view === "tableau" && (
         <>
           {liveBlock}
+          {plan && <div className="mb-6 space-y-4"><KpiRow plan={plan} /><div className="grid gap-4 xl:grid-cols-2"><AlertsCard plan={plan} href={href} /><AgendaCard plan={plan} /></div><PlanningGrid plan={plan} /></div>}
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {([["Aujourd'hui", String(s.in_progress), "ménage(s) en cours", "menages"], ["7 prochains jours", String(s.upcoming), "ménage(s) prévus", "menages"], ["Ce mois-ci", String(s.done_month), "ménage(s) faits", "menages"], ["Ce mois-ci", eur(s.spend_month), "HT de ménages", "menages"]] as [string, string, string, string][]).map(([l, v, sub, to], i) => (
               <Link key={i} href={href(to)} className={card}><div className="text-[12px] font-bold text-[var(--a-mute)]">{l}</div><div className="num mt-1 text-[26px] font-extrabold leading-none text-[var(--a-pri)]">{v}</div><div className="mt-1 text-[12px] text-[var(--a-mute)]">{sub}</div></Link>
