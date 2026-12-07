@@ -168,18 +168,18 @@ export function GpsButton() {
 }
 
 /** Réduit une image (1280 px, JPEG) avant envoi. */
-export const toJpeg = (src: CanvasImageSource, w: number, h: number) => new Promise<Blob>((ok, ko) => {
-  const scale = Math.min(1, 1280 / Math.max(w, h)), c = document.createElement("canvas");
+export const toJpeg = (src: CanvasImageSource, w: number, h: number, maxPx = 1280, quality = 0.7) => new Promise<Blob>((ok, ko) => {
+  const scale = Math.min(1, maxPx / Math.max(w, h)), c = document.createElement("canvas");
   c.width = Math.round(w * scale); c.height = Math.round(h * scale);
   c.getContext("2d")!.drawImage(src, 0, 0, c.width, c.height);
-  c.toBlob((b) => (b ? ok(b) : ko(new Error("Image illisible"))), "image/jpeg", 0.7);
+  c.toBlob((b) => (b ? ok(b) : ko(new Error("Image illisible"))), "image/jpeg", quality);
 });
 
 /**
  * Tire `n` images réparties sur toute la durée d'une vidéo (dans le téléphone : la vidéo elle-même n'est jamais envoyée).
  * L'élément vidéo est posé dans la page (invisible) : sur iPhone, un film hors page ne se charge pas, d'où « trop longue à ouvrir ».
  */
-export async function videoFrames(file: File, n: number, onStep: (i: number) => void): Promise<Blob[]> {
+export async function videoFrames(file: File, n: number, onStep: (i: number) => void, maxPx = 1280, quality = 0.7): Promise<Blob[]> {
   const url = URL.createObjectURL(file), v = document.createElement("video");
   v.muted = true; v.playsInline = true; v.preload = "auto"; v.setAttribute("playsinline", ""); v.setAttribute("muted", "");
   v.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none";
@@ -198,7 +198,7 @@ export async function videoFrames(file: File, n: number, onStep: (i: number) => 
     const out: Blob[] = [];
     for (let i = 0; i < n; i++) {
       await new Promise<void>((ok, ko) => { const t = setTimeout(() => ok(), 8000); v.onseeked = () => { clearTimeout(t); ok(); }; v.onerror = () => { clearTimeout(t); ko(new Error("Vidéo illisible.")); }; v.currentTime = Math.min(d - 0.05, (d * (i + 0.5)) / n); });
-      out.push(await toJpeg(v, v.videoWidth, v.videoHeight)); onStep(i + 1);
+      out.push(await toJpeg(v, v.videoWidth, v.videoHeight, maxPx, quality)); onStep(i + 1);
     }
     return out;
   } finally { v.removeAttribute("src"); v.load(); v.remove(); URL.revokeObjectURL(url); }

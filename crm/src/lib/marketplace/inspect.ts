@@ -6,6 +6,7 @@ import { isMemory, memoryPrompt, updateMemory } from "@/lib/marketplace/memory";
 import { outcomeNotice, startNotice, type JobBrief } from "@/lib/marketplace/job-notices";
 import { mailConfigured, sendMail } from "@/lib/mail";
 import { parisToday } from "@/lib/domain/dates";
+import { capReprises, pickEvenly, profilOf } from "@/lib/verif-profil";
 
 const admin = () => process.env.MAIL_ADMIN ?? "contact@procleanempire.com";
 const files = (photos: Img[], prefix: string, max = 6) => photos.slice(0, max).map((p, i) => ({ filename: `${prefix}-${i + 1}${p.room ? `-${p.room.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}` : ""}.${p.content_type === "image/png" ? "png" : p.content_type === "image/webp" ? "webp" : "jpg"}`, bytes: new Uint8Array(Buffer.from(p.b64, "base64")) }));
@@ -67,13 +68,16 @@ export async function runBeforeAnalysis(jobId: string): Promise<string | null> {
   const [{ data }, briefRes] = await Promise.all([a.rpc("automation_job_photos", { p_secret: secret, p_job: jobId, p_kind: "avant" }), a.rpc("automation_job_brief", { p_secret: secret, p_job: jobId })]);
   const photos = (data ?? []) as Img[], brief = (briefRes.error ? null : briefRes.data) as JobBrief | null;
   const memory = brief && isMemory(brief.memory) ? brief.memory : null;
-  const r = await analyzeBefore(photos, memoryPrompt(memory, today), placePrompt(brief?.rooms, brief?.guide));
+  // Type de lieu : bureaux et commerces = essentiel seulement et moins d'images ; inconnu ou logement = comportement d'origine.
+  const profil = profilOf({ siteType: brief?.site_type, hasListing: brief?.has_listing, title: brief?.title, client: brief?.client });
+  const used = profil.tolerant ? pickEvenly(photos, profil.beforeImages) : photos;
+  const r = await analyzeBefore(used, memoryPrompt(memory, today), placePrompt(brief?.rooms, brief?.guide), profil);
   if (!r.report) return r.error;
   await a.rpc("automation_set_job_analysis", { p_secret: secret, p_job: jobId, p_kind: "avant", p_report: r.report, p_verdict: null });
   await flagObjects(jobId, "arrivee", r.report.absent ?? [], []).catch(() => undefined);
   // La liste des tâches du nettoyeur devient celle de l'IA, dans l'ordre (sans effet si le ménage a déjà des tâches cochées ou si la base n'est pas à jour).
   if (r.report.tasks?.length) await a.rpc("automation_set_job_tasks", { p_secret: secret, p_job: jobId, p_tasks: r.report.tasks });
-  const labelled = photos.map((p, i) => ({ ...p, room: p.room ?? (r.report!.frame_rooms?.length === photos.length ? r.report!.frame_rooms[i] || null : null) }));
+  const labelled = used.map((p, i) => ({ ...p, room: p.room ?? (r.report!.frame_rooms?.length === used.length ? r.report!.frame_rooms[i] || null : null) }));
   if (!brief) return r.error; // base pas encore à jour : relevé enregistré, sans mémoire ni message
   await a.rpc("automation_set_before_extras", { p_secret: secret, p_job: jobId, p_minutes: r.report.minutes ?? null, p_memory: brief.has_listing ? updateMemory(memory, r.report, today) : null });
   const claimed = await a.rpc("automation_claim_start_notice", { p_secret: secret, p_job: jobId });
@@ -94,29 +98,41 @@ export async function notifyOutcome(jobId: string, o: AfterOutcome, cleanerName:
   const head = o.by === "regles" ? "Validé automatiquement par les règles (pointage, tâches, photos, durée, nettoyeur de confiance) : le nettoyeur est autorisé à partir. Les photos n'ont pas été analysées par l'IA." : o.status === "validee" ? "Validé automatiquement : le contrôle par l'IA ne relève rien, le nettoyeur est autorisé à partir." : o.verdict === "reprise" ? "Reprise demandée automatiquement : des points restent à nettoyer." : o.verdict === "ok" ? "Le contrôle automatique ne relève rien : à vous de valider." : `À vous de vérifier${o.reason ? ` : ${o.reason}` : ""}.`;
   const where = `${o.status === "validee" ? "Photos et détail" : "À vérifier"} dans le CRM : Nettoyeurs › Demandes.`;
   const brief = (briefRes.error ? null : briefRes.data) as JobBrief | null;
+  const noted = ((brief?.ai_report as AfterReport | null)?.noted ?? []).slice(0, 8);
+  const notes = noted.length ? `\nÀ noter, sans reprise demandée :\n${noted.map((n) => `- ${n.zone}${n.why ? ` : ${n.why}` : ""}`).join("\n")}` : "";
   if (!brief) { // base pas encore à jour : message à la direction seule, comme avant
     await sendMail({ to: admin(), subject: o.status === "validee" ? "Ménage validé automatiquement" : o.verdict === "reprise" ? "Ménage à reprendre — contrôle automatique" : "Ménage terminé à vérifier", text: `${cleanerName} a terminé un ménage.\n\n${head}\n${o.summary}\n\n${where}` }).catch(() => undefined);
     return;
   }
   const att = files((photos.data ?? []) as Img[], "fin");
   const owner = outcomeNotice(brief, o, att.length);
-  const direction = outcomeNotice(brief, o, 0, `${crmLink(jobId, att.length)}\n` + `${brief.client ? `Client : ${brief.client}. ` : ""}Nettoyeur : ${cleanerName}.\n${head}\n${where}`);
+  const direction = outcomeNotice(brief, o, 0, `${crmLink(jobId, att.length)}\n` + `${brief.client ? `Client : ${brief.client}. ` : ""}Nettoyeur : ${cleanerName}.\n${head}${notes}\n${where}`);
   await tell(brief, owner, direction, att);
 }
 
 /** Contrôle « après » : photos du nettoyeur, relevé avant, et référence du logement si elle existe. Applique le verdict (validation automatique, reprise ou attente de la direction). */
-export async function runAfterAnalysis(jobId: string): Promise<AfterOutcome> {
+export async function runAfterAnalysis(jobId: string, opts: { latest?: number } = {}): Promise<AfterOutcome> {
   const a = automationClient(), secret = automationSecret();
   let verdict: AfterOutcome["verdict"] = "indisponible", summary = "", report: unknown, rework: number | null = null;
   if (!aiConfigured()) summary = "Analyse automatique impossible : clé d'API absente du serveur (ANTHROPIC_API_KEY).";
   else {
-    const [ctx, photos, ref, beforePhotos] = await Promise.all([a.rpc("automation_job_context", { p_secret: secret, p_job: jobId }), a.rpc("automation_job_photos", { p_secret: secret, p_job: jobId, p_kind: "apres" }), a.rpc("automation_job_ref_photos", { p_secret: secret, p_job: jobId }), a.rpc("automation_job_photos", { p_secret: secret, p_job: jobId, p_kind: "avant" })]);
+    const [ctx, photos, ref, beforePhotos, briefRes] = await Promise.all([a.rpc("automation_job_context", { p_secret: secret, p_job: jobId }), a.rpc("automation_job_photos", { p_secret: secret, p_job: jobId, p_kind: "apres" }), a.rpc("automation_job_ref_photos", { p_secret: secret, p_job: jobId }), a.rpc("automation_job_photos", { p_secret: secret, p_job: jobId, p_kind: "avant" }), a.rpc("automation_job_brief", { p_secret: secret, p_job: jobId })]);
+    const brief = (briefRes.error ? null : briefRes.data) as JobBrief | null;
+    const profil = profilOf({ siteType: brief?.site_type, hasListing: brief?.has_listing, title: brief?.title, client: brief?.client });
+    // Après une reprise, les images de l'ancien film restent en base : on ne garde que celles du dernier film (nombre donné par le téléphone) pour ne pas re-juger ce qui est déjà corrigé.
+    let after = (photos.data ?? []) as Img[];
+    if (opts.latest && opts.latest > 0 && after.length > opts.latest) after = after.slice(-opts.latest);
     const c = (ctx.data ?? {}) as { before_report?: BeforeReport | null; guide?: Guide | null };
     // Les images d'arrivée portent la pièce reconnue par l'IA au relevé : elle les retrouve sous le même angle sur la vidéo de fin.
     const before = (beforePhotos.data ?? []) as Img[], rooms = c.before_report?.frame_rooms;
     const beforeLabelled = before.map((p, i) => ({ ...p, room: p.room ?? (rooms && rooms.length === before.length ? rooms[i] || null : null) })).slice(0, 12);
-    const r = await analyzeAfter((photos.data ?? []) as Img[], c.before_report ?? null, { guide: c.guide ?? null, images: (ref.data ?? []) as Img[] }, beforeLabelled);
-    if (r.report) { verdict = r.report.verdict; summary = r.report.summary; report = r.report; rework = (r.report as AfterReport).rework_minutes ?? null; }
+    const r = await analyzeAfter(after, c.before_report ?? null, { guide: c.guide ?? null, images: (ref.data ?? []) as Img[] }, beforeLabelled, profil);
+    if (r.report) {
+      // Plafond de reprises : 1 pour un lieu professionnel, 2 pour un logement Airbnb, aucun pour un lieu inconnu. Au-delà, les points restants sont seulement notés.
+      const prev = Number((brief?.ai_report as { reprises?: number } | null)?.reprises ?? 0);
+      const rep = capReprises(r.report, prev, profil); // sans plafond (lieu inconnu) : rapport inchangé
+      verdict = rep.verdict; summary = rep.summary; report = rep; rework = rep.rework_minutes ?? null;
+    }
     else summary = `Analyse automatique impossible : ${r.error ?? "raison inconnue"}.`;
   }
   await a.rpc("automation_set_job_analysis", { p_secret: secret, p_job: jobId, p_kind: "apres", p_report: report ?? { summary }, p_verdict: verdict });
@@ -133,4 +149,15 @@ export async function runAfterAnalysis(jobId: string): Promise<AfterOutcome> {
   const st = (after.data as { status?: string } | null)?.status;
   const status = st === "validee" || st === "a_reprendre" ? st : "a_verifier";
   return { status, verdict, summary, by: status === "validee" ? (byRules ? "regles" : "ia") : null, reason };
+}
+
+/**
+ * Contrôle de fin de ménage : analyse, puis prévient la direction et le propriétaire. Ne bloque jamais le nettoyeur : en cas d'erreur, le ménage part à la direction.
+ * `latest` = nombre de captures du dernier film (le téléphone le connaît) pour ne juger que ce film après une reprise.
+ */
+export async function finishControl(jobId: string, cleanerName: string, opts: { latest?: number } = {}): Promise<AfterOutcome["status"]> {
+  let o: AfterOutcome = { status: "a_verifier", verdict: "indisponible", summary: "Analyse automatique impossible : erreur du serveur.", by: null, reason: null };
+  try { o = await runAfterAnalysis(jobId, opts); } catch { /* le contrôle automatique est un plus */ }
+  await notifyOutcome(jobId, o, cleanerName).catch(() => undefined);
+  return o.status;
 }

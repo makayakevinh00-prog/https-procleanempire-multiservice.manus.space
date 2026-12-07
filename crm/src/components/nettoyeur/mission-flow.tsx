@@ -1,7 +1,7 @@
 "use client";
 
 import { StockCard, type StockStatus } from "@/components/agent/stock";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MapPin, KeyRound, Clock } from "lucide-react";
 import {
@@ -11,6 +11,8 @@ import {
 } from "@/app/actions/nettoyeur";
 import { TripPanel } from "@/components/nettoyeur/trip-panel";
 import { VideoCapture } from "@/components/nettoyeur/video-capture";
+import { withRetry } from "@/lib/net-retry";
+import { profilOf } from "@/lib/verif-profil";
 
 export type MissionJob = {
   id: string;
@@ -30,6 +32,9 @@ export type MissionJob = {
   photos_after: number;
   review_note: string | null;
   departure: "rester" | "partir" | null;
+  /** Type de lieu connu (logement rattaché à une conciergerie, ou type déclaré) : règle les captures et la tolérance du contrôle. */
+  listing?: boolean;
+  site_type?: string | null;
   before_report: {
     summary?: string;
     state?: string;
@@ -58,7 +63,8 @@ const dur = (m: number) =>
   m >= 60
     ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`
     : `${m} min`;
-const WAIT_AI_MS = 75_000;
+const WAIT_AI_MS = 90_000; // l'analyse est lancée tout de suite après le film ; la liste standard ne prend le relais qu'après ce délai
+const RETRY_AI_MS = 62_000; // relance automatique, une fois la première analyse (60 s au plus côté serveur) terminée ou perdue
 
 /** Cache la barre du bas : pendant une mission, le nettoyeur ne voit rien d'autre que sa mission. */
 const FOCUS_CSS = 'nav[aria-label="Navigation"]{display:none!important}';
@@ -80,7 +86,11 @@ export function MissionFlow({
   tasks: MissionTask[];
 }) {
   const router = useRouter();
+  // Bureaux et commerces : captures plus légères et contrôle « essentiel seulement » ; logement ou lieu inconnu : réglage d'origine.
+  const profil = profilOf({ siteType: job.site_type, hasListing: job.listing, title: job.title });
   const [cam, setCam] = useState<"avant" | "apres" | null>(null);
+  const [resend, setResend] = useState<number | null>(null); // film de fin envoyé mais ménage pas encore enregistré (réseau coupé) : nombre de captures
+  const controlled = useRef(false);
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
   const [waited, setWaited] = useState(false);
@@ -117,17 +127,31 @@ export function MissionFlow({
                 ? "analyse"
                 : "menage";
 
-  // L'écran se met à jour tout seul tant que l'IA travaille ou que la direction vérifie.
+  // L'écran se met à jour tout seul tant que l'IA travaille (relevé ou contrôle de fin) ou que la direction vérifie.
+  const controlling = phase === "attente" && !job.ai_report;
   useEffect(() => {
     if (phase !== "analyse" && phase !== "attente") return;
     const id = setInterval(
       () => {
         if (document.visibilityState === "visible") router.refresh();
       },
-      phase === "analyse" ? 2000 : 8000,
+      phase === "analyse" || controlling ? 2500 : 8000,
     );
     return () => clearInterval(id);
-  }, [phase, router]);
+  }, [phase, controlling, router]);
+  // Contrôle de fin : lancé juste après l'envoi du film, sans attente. S'il s'est perdu (réseau, appli fermée), il est relancé ici (sans risque : déjà fait = sans effet).
+  const control = (frames = 0) => {
+    controlled.current = true;
+    void fetch("/api/nettoyeur/controle", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, job: job.id, latest: frames }) })
+      .then(() => router.refresh())
+      .catch(() => undefined);
+  };
+  useEffect(() => {
+    if (!controlling) return;
+    const t = setTimeout(() => control(), controlled.current ? 70_000 : 4_000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [controlling]);
   // L'analyse peut échouer (IA indisponible) : après un moment, la liste de tâches standard prend le relais.
   useEffect(() => {
     if (phase !== "analyse") return;
@@ -136,11 +160,11 @@ export function MissionFlow({
   }, [phase]);
 
   // Relance du relevé par l'IA (une fois toute seule après 20 s, puis sur demande) ; la raison de l'échec est affichée telle quelle.
-  const analyse = async () => {
+  const analyse = async (force = false) => {
     setRetrying(true);
     setAiErr("");
     try {
-      const r = await fetch("/api/nettoyeur/analyse", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, job: job.id }) });
+      const r = await fetch("/api/nettoyeur/analyse", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, job: job.id, force }) });
       const j = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string | null };
       if (!j.ok) setAiErr(j.error ?? "l'IA n'a pas répondu");
       else router.refresh();
@@ -151,7 +175,7 @@ export function MissionFlow({
   };
   useEffect(() => {
     if (phase !== "analyse") return;
-    const t = setTimeout(() => void analyse(), 20_000);
+    const t = setTimeout(() => void analyse(), RETRY_AI_MS);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
@@ -159,23 +183,38 @@ export function MissionFlow({
   const arrive = async () => {
     setBusy("Vous êtes arrivé. La caméra s'ouvre…");
     setErr("");
-    const r = await cleanerArriveFlowAction(token, job.id);
-    setBusy("");
-    if (!r.ok) {
-      setErr(r.error ?? "Impossible de pointer l'arrivée.");
-      return;
+    try {
+      const r = await withRetry(() => cleanerArriveFlowAction(token, job.id));
+      if (!r.ok) {
+        setErr(r.error ?? "Impossible de pointer l'arrivée.");
+        router.refresh(); // si le pointage est déjà passé, l'écran se remet à jour
+        return;
+      }
+      router.refresh();
+      setCam("avant");
+    } catch {
+      setErr("Pas de réseau : réessayez dans un instant.");
+    } finally {
+      setBusy("");
     }
-    router.refresh();
-    setCam("avant");
   };
-  const finish = async () => {
+  // Fin de ménage : le film est parti, on marque le ménage terminé (réponse immédiate) puis le contrôle tourne en arrière-plan ; l'écran se met à jour tout seul.
+  const finish = async (frames = 0) => {
     setCam(null);
-    setBusy("L'IA vérifie votre travail…");
+    setBusy("Envoi de votre film…");
     setErr("");
-    const r = await cleanerFinishFlowAction(token, job.id);
-    setBusy("");
-    if (!r.ok) setErr(r.error ?? "Impossible de terminer pour le moment.");
-    router.refresh();
+    setResend(null);
+    try {
+      const r = await withRetry(() => cleanerFinishFlowAction(token, job.id, true));
+      if (!r.ok) setErr(r.error ?? "Impossible de terminer pour le moment.");
+      else control(frames);
+    } catch {
+      setResend(frames || 1);
+      setErr("Pas de réseau : votre film est bien envoyé, il reste à terminer le ménage.");
+    } finally {
+      setBusy("");
+      router.refresh();
+    }
   };
   const toggle = async (i: number) => {
     const next = !items[i]!.done;
@@ -252,6 +291,11 @@ export function MissionFlow({
           {err}
         </p>
       )}
+      {resend !== null && !busy && (
+        <button type="button" onClick={() => void finish(resend)} className={`${big} bg-[var(--a-pri)] text-white`}>
+          Terminer le ménage (réessayer)
+        </button>
+      )}
       {busy && (
         <p
           role="status"
@@ -302,7 +346,7 @@ export function MissionFlow({
             L&apos;IA analyse le logement…
           </p>
           <p className="mt-1 text-[14px] text-[var(--a-mute)]">
-            {retrying ? "Nouvel essai en cours…" : "Vos tâches arrivent dans un instant."}
+            {retrying ? "Analyse en cours, quelques secondes…" : "Vos tâches arrivent dans un instant."}
           </p>
           {aiErr && <p className="mt-2 text-[13px] font-semibold text-[var(--a-bad)]">L&apos;IA n&apos;a pas pu analyser : {aiErr}.</p>}
         </div>
@@ -465,9 +509,11 @@ export function MissionFlow({
           role="status"
           className="space-y-1 rounded-3xl bg-[var(--a-warnbg)] p-5 text-center text-[var(--a-warn)]"
         >
-          <p className="text-[18px] font-extrabold">Envoyé pour vérification</p>
+          <p className="text-[18px] font-extrabold">{controlling ? "Film reçu. Contrôle en cours…" : "Envoyé pour vérification"}</p>
           <p className="text-[14px]">
-            {job.departure === "partir"
+            {controlling
+              ? "Quelques secondes : cet écran se met à jour tout seul. Ne fermez pas l'application."
+              : job.departure === "partir"
               ? "Vous pouvez partir. Merci !"
               : "Restez sur place jusqu'à l'accord de la direction. Vous serez payé après validation."}
           </p>
@@ -512,11 +558,18 @@ export function MissionFlow({
               : "Refaites le même tour, sous les mêmes angles, pour que l'IA valide vos tâches."
           }
           onCancel={() => setCam(null)}
-          onDone={() => {
-            if (cam === "apres") void finish();
+          capture={profil.capture}
+          batchEndpoint="/api/nettoyeur/photos"
+          onDone={(frames) => {
+            if (cam === "apres") void finish(frames);
             else {
               setCam(null);
               router.refresh();
+              // L'analyse part tout de suite, sans faire attendre dans la caméra. Un film refait pour compléter le relevé le met à jour (sans bloquer l'écran plus de quelques secondes).
+              if (job.before_report) {
+                setBusy("L'IA met à jour votre relevé…");
+                void analyse(true).finally(() => setBusy(""));
+              } else void analyse();
             }
           }}
         />

@@ -12,7 +12,7 @@ import { checkIcalUrl } from "@/lib/concierge/ical";
 import { analyzeReference, type Img } from "@/lib/ai-inspect";
 import { sendMail, mailConfigured } from "@/lib/mail";
 import { automationClient, automationSecret } from "@/lib/automation/deps";
-import { notifyOutcome, runAfterAnalysis, type AfterOutcome } from "@/lib/marketplace/inspect";
+import { finishControl } from "@/lib/marketplace/inspect";
 import { autoAcceptBookings, trackUrl } from "@/lib/marketplace/auto-accept";
 import { hashPassword, passwordOk, verifyPassword } from "@/lib/password";
 import { createClient, createAdmin } from "@/lib/supabase/server";
@@ -51,10 +51,7 @@ export async function cleanerReleaseAction(token: string, jobId: string) {
 
 /** Après l'envoi : contrôle automatique des photos. Selon le verdict et le réglage : validé tout de suite, à reprendre, ou envoyé à la direction. Ne bloque jamais le nettoyeur. */
 async function afterFinish(jobId: string, name: string): Promise<"validee" | "a_reprendre" | "a_verifier"> {
-  let o: AfterOutcome = { status: "a_verifier", verdict: "indisponible", summary: "Analyse automatique impossible : erreur du serveur.", by: null, reason: null };
-  try { o = await runAfterAnalysis(jobId); } catch { /* le contrôle automatique est un plus */ }
-  await notifyOutcome(jobId, o, name).catch(() => undefined); // direction et propriétaire prévenus, avec les captures de fin
-  return o.status;
+  return finishControl(jobId, name); // direction et propriétaire prévenus, avec les captures de fin
 }
 
 export async function cleanerFinishAction(token: string, jobId: string, fd: FormData) {
@@ -79,8 +76,12 @@ export async function cleanerArriveFlowAction(token: string, jobId: string): Pro
   return { ok: true };
 }
 
-/** Mission guidée : la vidéo de fin est envoyée, le ménage est terminé et l'IA contrôle tout de suite. Renvoie le résultat sans changer d'écran. */
-export async function cleanerFinishFlowAction(token: string, jobId: string): Promise<{ ok: boolean; status?: "validee" | "a_reprendre" | "a_verifier"; error?: string }> {
+/**
+ * Mission guidée : la vidéo de fin est envoyée, le ménage est terminé et l'IA contrôle tout de suite. Renvoie le résultat sans changer d'écran.
+ * `defer` : le ménage est seulement marqué terminé (réponse immédiate, statut « à vérifier ») ; le téléphone lance ensuite le contrôle (/api/nettoyeur/controle)
+ * et l'écran se met à jour tout seul, au lieu de faire attendre le nettoyeur pendant l'analyse.
+ */
+export async function cleanerFinishFlowAction(token: string, jobId: string, defer = false): Promise<{ ok: boolean; status?: "validee" | "a_reprendre" | "a_verifier"; error?: string }> {
   if (!isToken(token)) return { ok: false, error: "Lien invalide." };
   const c = agentClient();
   const { data: lists } = await c.rpc("cleaner_checklists", { p_token: token });
@@ -88,6 +89,7 @@ export async function cleanerFinishFlowAction(token: string, jobId: string): Pro
   // Les tâches sont contrôlées par l'IA d'après la vidéo de fin : le nettoyeur n'a pas à toutes les cocher.
   const { error } = await c.rpc("cleaner_finish_job", { p_token: token, p_job: jobId, p_note: left ? "Fin filmée : tâches contrôlées par l'IA d'après la vidéo." : "" });
   if (error) return { ok: false, error: agentMessage(error.message) };
+  if (defer) { revalidatePath(base(token), "layout"); return { ok: true, status: "a_verifier" }; }
   const { data: ov } = await c.rpc("cleaner_overview", { p_token: token });
   const status = await afterFinish(jobId, String((ov as any)?.name ?? "Un nettoyeur"));
   revalidatePath(base(token), "layout");
