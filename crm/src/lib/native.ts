@@ -13,6 +13,7 @@ type Plugin = {
   requestPermissions?: () => Promise<PermissionState>;
   register?: () => Promise<void>;
   addListener?: (event: string, cb: (data: { value?: string }) => void) => Promise<Listener> | Listener;
+  getPhoto?: (o: Record<string, unknown>) => Promise<{ base64String?: string }>;
 };
 type Bridge = { isNativePlatform?: () => boolean; getPlatform?: () => string; Plugins?: Record<string, Plugin | undefined> };
 
@@ -65,5 +66,27 @@ export async function nativePushEndpoint(timeoutMs = 12_000): Promise<string | n
       handles.push(push.addListener!("registrationError", () => finish(null)));
       void push.register!().catch(() => finish(null));
     });
+  } catch { return null; }
+}
+
+/** Le sélecteur de photo natif est-il disponible (application installée avec le plugin Caméra) ? */
+export const hasNativePhoto = () => isNativeApp() && !!bridge()?.Plugins?.Camera?.getPhoto;
+
+/**
+ * Photo prise ou choisie avec le sélecteur natif de l'iPhone (plugin Caméra) : le téléphone propose « Prendre une photo » ou « Choisir dans mes photos ».
+ * Renvoie l'image en JPEG (base64) ou `null` si l'utilisateur annule, si l'accès est refusé ou hors application (le site garde alors son sélecteur habituel).
+ */
+export async function pickNativePhoto(): Promise<File | null> {
+  const cam = bridge()?.Plugins?.Camera;
+  if (!isNativeApp() || !cam?.getPhoto) return null;
+  try {
+    const r = await cam.getPhoto({
+      quality: 85, width: 1280, resultType: "base64", source: "PROMPT", correctOrientation: true, allowEditing: false, saveToGallery: false,
+      promptLabelHeader: "Photo de profil", promptLabelPhoto: "Choisir dans mes photos", promptLabelPicture: "Prendre une photo", promptLabelCancel: "Annuler",
+    });
+    if (!r.base64String) return null;
+    const bin = atob(r.base64String), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new File([bytes], "profil.jpg", { type: "image/jpeg" });
   } catch { return null; }
 }

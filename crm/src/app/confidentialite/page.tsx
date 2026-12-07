@@ -5,7 +5,7 @@ import { COMPANY } from "@/lib/legal";
 export const metadata: Metadata = {
   title: "Confidentialité — ProClean Empire",
   description:
-    "Quelles données ProClean Empire recueille lors d'une réservation de ménage ou d'une inscription comme nettoyeur, pourquoi, et quels sont vos droits.",
+    "Quelles données ProClean Empire recueille (position, caméra et films, photos, notifications, analyse par IA), pourquoi, qui y accède et quels sont vos droits.",
   robots: { index: true, follow: true },
 };
 
@@ -26,30 +26,65 @@ export default function Privacy() {
         {
           h: "Quand vous vous inscrivez comme nettoyeur",
           p: [
-            "Nom, e-mail, téléphone (facultatif), situation professionnelle, SIRET, adresse et rayon de déplacement ; puis, dans votre profil, votre IBAN.",
+            "Nom, e-mail, téléphone (facultatif), situation professionnelle, SIRET, adresse, code postal, ville et rayon de déplacement ; puis, dans votre profil, votre IBAN et, si vous le souhaitez, une photo de profil.",
             "Ces informations servent à créer votre compte, à vérifier votre SIRET dans l'annuaire officiel des entreprises, à vous proposer les ménages proches de chez vous et à vous payer par virement.",
-            "Votre position n'est relevée que si vous choisissez de l'utiliser dans l'application, pour situer votre point de départ.",
+            "Votre accès se fait par un lien personnel : il n'y a ni mot de passe obligatoire ni compte sur un réseau social.",
+          ],
+        },
+        {
+          h: "Votre position",
+          p: [
+            "L'application demande l'autorisation de position (« quand l'app est active »). Elle n'est utilisée que lorsque l'application est ouverte à l'écran : rien n'est relevé quand le téléphone est verrouillé ou l'application fermée.",
+            "Quand vous vous mettez « En ligne », votre position est envoyée au plus toutes les 30 secondes pour vous proposer les ménages proches. Après « Je pars », elle est envoyée toutes les 15 secondes environ pour calculer votre heure d'arrivée et détecter votre arrivée sur place. Elle s'arrête quand vous vous mettez « Hors ligne » ou que le trajet est terminé.",
+            "Pour calculer le temps de trajet, votre position et l'adresse du logement sont transmises à un service de calcul d'itinéraire (TomTom, ou OSRM à défaut). Le client voit seulement votre heure d'arrivée, pas votre position. La direction de ProClean Empire voit votre dernière position sur la carte en direct.",
+            "Vous pouvez retirer l'autorisation à tout moment dans les réglages de l'iPhone.",
           ],
         },
         {
           h: "Le film du ménage et l'analyse par intelligence artificielle",
           p: [
-            "Pour chaque ménage, le nettoyeur filme le logement à son arrivée et à la fin. L'application utilise pour cela la caméra du téléphone, uniquement quand le nettoyeur lance le film. Aucune photo n'est demandée.",
-            "Des images extraites de ces films sont analysées par un service d'intelligence artificielle pour contrôler le nettoyage et repérer un objet non retrouvé ou abîmé. Le résultat est un signalement à vérifier : il n'est jamais une accusation, et une personne de ProClean Empire le relit.",
-            "Les films ne montrent que le logement. Ils sont réservés à ProClean Empire, au propriétaire ou à la conciergerie concernés, et au nettoyeur qui les a tournés.",
+            "Pour chaque ménage, le nettoyeur filme le logement à son arrivée et à la fin. L'application utilise pour cela la caméra du téléphone, uniquement quand le nettoyeur appuie sur « Filmer ». Le film n'est pas envoyé : l'application en tire environ une image toutes les 2,5 secondes (14 au plus) et n'envoie que ces images. Aucun son n'est enregistré ni envoyé.",
+            "Ces images sont analysées par un service d'intelligence artificielle (Anthropic) pour contrôler le nettoyage et repérer un objet non retrouvé ou abîmé. Le résultat est un signalement à vérifier : il n'est jamais une accusation, et une personne de ProClean Empire le relit.",
+            "Les images ne doivent montrer que le logement. Elles sont réservées à ProClean Empire, au propriétaire ou à la conciergerie concernés (des captures peuvent leur être jointes dans un e-mail) et au nettoyeur qui les a tournées.",
+          ],
+        },
+        {
+          h: "Photo de profil",
+          p: [
+            "Si vous choisissez une photo de profil, l'application ouvre le sélecteur de l'iPhone (appareil photo ou photothèque). Seule la photo que vous choisissez est lue, réduite à 320 pixels sur votre téléphone, puis envoyée. Elle est visible de la direction de ProClean Empire.",
+          ],
+        },
+        {
+          h: "Notifications",
+          p: [
+            "Si vous les acceptez, l'application reçoit des notifications (nouvelle demande de ménage, rappels). Pour cela, le jeton de votre téléphone, fourni par Apple, est enregistré avec votre compte et utilisé pour vous envoyer ces notifications par le service d'Apple. Il est supprimé si Apple indique que l'application n'est plus installée. Sans notification, vous êtes prévenu par e-mail.",
+          ],
+        },
+        {
+          h: "Vérification d'identité",
+          p: [
+            "Si elle vous est demandée, la vérification (pièce d'identité et selfie) est faite par notre prestataire Stripe. ProClean Empire ne conserve ni la pièce ni la photo, seulement le résultat de la vérification.",
+          ],
+        },
+        {
+          h: "Messages et signalements",
+          p: [
+            "Les messages que vous échangez à propos d'un ménage et les problèmes que vous signalez sont conservés avec ce ménage. Ils sont lus par la direction et, selon le cas, par le propriétaire ou la conciergerie.",
           ],
         },
         {
           h: "Qui y accède",
           p: [
-            "La direction de ProClean Empire et, pour ce qui est nécessaire à une intervention, le nettoyeur concerné. Nos prestataires techniques (hébergement, envoi des e-mails) y accèdent uniquement pour faire fonctionner le service.",
-            "Aucune donnée n'est vendue ni utilisée à des fins publicitaires.",
+            "La direction de ProClean Empire et, pour ce qui est nécessaire à une intervention, le nettoyeur concerné, le propriétaire ou la conciergerie.",
+            "Nos prestataires techniques n'y accèdent que pour faire fonctionner le service : hébergement du site (Vercel), base de données (Supabase), envoi des e-mails (Resend), analyse des images (Anthropic), vérification d'identité et paiements (Stripe), calcul d'itinéraire (TomTom, OSRM) et notifications de l'iPhone (Apple).",
+            "Aucune donnée n'est vendue ni utilisée à des fins publicitaires, et l'application ne suit pas ses utilisateurs d'un service ou d'un site à l'autre.",
           ],
         },
         {
           h: "Durée de conservation",
           p: [
             "Vos données sont conservées le temps nécessaire au traitement de votre demande ou à la vie de votre compte, puis pendant la durée imposée par nos obligations légales, notamment comptables.",
+            "Nettoyeur : vous pouvez supprimer votre compte dans l'application (Profil › Supprimer mon compte). Votre compte et vos données personnelles sont alors supprimés sous 30 jours ; les factures et virements déjà faits sont conservés aussi longtemps que la loi l'impose.",
           ],
         },
         {
