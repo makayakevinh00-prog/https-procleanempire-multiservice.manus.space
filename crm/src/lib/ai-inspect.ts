@@ -34,7 +34,7 @@ export function parseBefore(text: string): BeforeReport | null {
 export function parseAfter(text: string, labels: string[] = []): AfterReport | null {
   const j = json(text);
   if (!j || (j.verdict !== "ok" && j.verdict !== "reprise")) return null;
-  const remaining = (Array.isArray(j.remaining) ? j.remaining : []).map((x: any) => ({ zone: str(x?.zone, 80), why: str(x?.why, 200) })).filter((x: any) => x.zone || x.why).slice(0, 12);
+  let remaining = (Array.isArray(j.remaining) ? j.remaining : []).map((x: any) => ({ zone: str(x?.zone, 80), why: str(x?.why, 200) })).filter((x: any) => x.zone || x.why).slice(0, 12);
   // Zones filmées avant mais absentes de la vidéo d'après : le nettoyeur doit les refilmer (3 au plus, pour ne pas le bloquer sur un détail).
   const missing = (Array.isArray(j.missing) ? j.missing : []).map((x: any) => str(x, 60)).filter(Boolean).slice(0, 3);
   for (const z of missing) if (remaining.length < 12) remaining.push({ zone: z, why: "zone filmée à l'arrivée mais absente de la vidéo de fin : refilmez-la sous le même angle" });
@@ -45,6 +45,12 @@ export function parseAfter(text: string, labels: string[] = []): AfterReport | n
     const zone = labels[n - 1] ? str(labels[n - 1], 80) : `Tâche ${n}`;
     if (!remaining.some((r: any) => r.zone === zone)) remaining.push({ zone, why: str(t?.why, 200) || "pas faite d'après la vidéo de fin" });
   }
+  // Doublons : un point général (« Lit (Chambre) ») est retiré quand la tâche précise du même endroit (« Lit : refaire… ») figure déjà dans la liste.
+  const lead = (z: string) => z.split(/[:(]/)[0]!.trim().toLowerCase();
+  const detailed = new Set(remaining.filter((r: any) => r.zone.includes(":")).map((r: any) => lead(r.zone)));
+  remaining = remaining.filter((r: any) => r.zone.includes(":") || !detailed.has(lead(r.zone)));
+  const seenKeys = new Set<string>();
+  remaining = remaining.filter((r: any) => { const k = `${r.zone.toLowerCase()}|${r.why.toLowerCase()}`; if (seenKeys.has(k)) return false; seenKeys.add(k); return true; });
   const rw = Number(j.rework_minutes);
   // Cohérence : une « reprise » sans aucun point restant n'a pas de sens ; des points restants sans verdict « reprise » non plus.
   const verdict: "ok" | "reprise" = remaining.length ? "reprise" : "ok";
@@ -89,6 +95,14 @@ export type AiPart = Part;
 export const aiImages = imgs;
 const CLEANING_SYSTEM = "Tu contrôles la propreté de lieux (logements, bureaux, commerces, parties communes) pour une entreprise de ménage. Tu regardes attentivement chaque image et tu décris uniquement ce que tu y vois réellement ; tu n'inventes rien et tu ne supposes jamais l'existence d'une pièce ou d'un objet qui n'apparaît sur aucune image. Réponds uniquement par un objet JSON valide, en français.";
 async function ask(content: Part[]) { return askWith(CLEANING_SYSTEM, content, 4000); }
+/** Modèle rapide pour le relevé d'arrivée (le nettoyeur attend devant l'écran) ; en cas d'échec, on retombe sur le modèle habituel. Réglable par ANTHROPIC_MODEL_FAST. */
+const FAST_MODEL = process.env.ANTHROPIC_MODEL_FAST?.trim() || "claude-haiku-5-5";
+async function askFast(content: Part[]) {
+  const r = await askWith(CLEANING_SYSTEM, content, 3000, FAST_MODEL);
+  if (r.text) return r;
+  console.error("[ia] modèle rapide en échec, repli sur le modèle habituel", { erreur: r.error });
+  return ask(content);
+}
 
 /** Appel Anthropic générique (photos + consigne) : même clé, mêmes messages d'erreur que le contrôle des ménages. */
 export async function askWith(system: string, content: Part[], maxTokens: number, model?: string): Promise<{ text: string | null; error: string | null }> {
@@ -132,7 +146,7 @@ export async function analyzeBefore(images: Img[], memory = "", place = ""): Pro
   const shots: Part[] = images.flatMap((im, i): Part[] => [{ type: "text", text: `Image ${i + 1}${im.room ? ` (pièce : ${str(im.room, 60)})` : ""}` }, { type: "image", source: { type: "base64", media_type: im.content_type, data: im.b64 } }]);
   const content: Part[] = [...shots, { type: "text", text: `Ces ${images.length} images, tirées dans l'ordre de la vidéo du nettoyeur, montrent le lieu À SON ARRIVÉE, avant le ménage.${memory}${place} Regarde chaque image en détail avant de répondre. RÈGLE ABSOLUE : tout ce que tu écris doit venir de ces images. Ne cite aucune pièce, aucun meuble, aucun objet qui n'apparaît pas sur une image (pas de cuisine, de lit, de salle de bain ou de WC s'ils ne sont pas filmés) et ne donne aucune tâche « habituelle » ou générique : seulement ce que ces images justifient. Fais le compte rendu : (0) "seen" : en UNE phrase de 25 mots au plus, ce que tu vois précisément — le type de lieu (bureau, chambre, salon, cuisine…), les meubles et objets reconnaissables avec leur nombre et leur position, et ce qui est en désordre (par exemple « Un bureau avec deux écrans et quatre chaises, dont deux écartées de la table ; des papiers et une tasse sur le plateau ; un carton au sol près de la fenêtre ») ; (1) "items" : ce qu'il faut nettoyer ou ranger (l'élément précis vu à l'image, et quoi faire), au maximum 8 points courts, du plus sale au moins sale ; (2) "tasks" : la liste des tâches à donner au nettoyeur, DANS L'ORDRE où il doit les faire (3 à 10 tâches à l'impératif, de 10 mots au plus chacune, sans parenthèses ni explication, chacune nommant un élément visible sur les images et ce qu'il faut en faire, par exemple « Bureau : replacer les quatre chaises autour de la table » ou « Plan de travail : jeter les emballages et essuyer les traces ») ; s'il y a peu à faire, donne peu de tâches ; (3) "frame_rooms" : pour CHAQUE image, dans l'ordre, la pièce ou le lieu (Bureau, Cuisine, Salon, Chambre, Salle de bain, WC, Entrée, Autre) — exactement ${images.length} valeurs ; (4) un niveau de saleté global de 1 (propre) à 5 (très sale), l'état général en une phrase, le rangement en une phrase (ce qui traîne, ce qui est déplacé), la liste des zones réellement visibles, et le temps de ménage estimé pour une personne pour ces seules zones, en minutes. (5) "tips" : 2 à 6 conseils de nettoyage adaptés aux sols et matériaux RÉELLEMENT visibles (carrelage, parquet, stratifié, moquette, tapis, bois verni ou brut, verre, inox, marbre ou pierre, tissu, cuir, écrans…) : pour chacun, la surface vue, le type de produit à utiliser (sans marque : par exemple « nettoyant sol neutre dilué », « microfibre humide sans produit », « vinaigre blanc dilué », « aspirateur brosse douce ») et le geste ou la précaution (par exemple « serpillière bien essorée, jamais d'eau stagnante sur du parquet », « pas de vinaigre ni d'anticalcaire sur le marbre », « pas de produit sur un écran : microfibre sèche »). Ne recommande jamais de mélanger des produits (jamais javel avec un autre produit). Si tu n'es pas sûr du matériau, dis-le et propose le geste le plus doux. (6) "refilm" : les zones que le nettoyeur doit filmer à nouveau pour que le relevé soit précis, 5 au plus, chacune avec la raison en 10 mots au plus : une image floue, trop sombre ou filmée trop vite ; une zone vue seulement en partie (le sol, un coin, un meuble coupé) ; une pièce qu'on devine par une porte ouverte mais qui n'est pas filmée ; une zone connue des visites précédentes absente des images d'aujourd'hui. Nomme la zone clairement (« Coin canapé », « Sol sous la table », « Pièce derrière la porte du fond »). Si tout est bien filmé, renvoie une liste vide : ne demande jamais de refilmer sans raison. Si les images sont floues, trop sombres ou ne montrent presque rien, dis-le dans "seen" et ne donne que les tâches dont tu es sûr. STYLE : le nettoyeur lit sur son téléphone, debout, en quelques secondes. Écris des points clés, des mots simples, aucune phrase longue : "todo" en 8 mots au plus, "product" en 5 mots au plus, "how" en 10 mots au plus, "state" et "tidy" en 12 mots au plus chacun, "summary" en une phrase de 15 mots au plus. Réponds : {"seen":"...","items":[{"zone":"...","todo":"..."}],"tasks":["..."],"refilm":[{"zone":"...","why":"..."}],"tips":[{"surface":"Sol carrelé","product":"...","how":"..."}],"frame_rooms":["Bureau"],"level":3,"state":"...","tidy":"...","zones":["Bureau"],"minutes":30,"summary":"une ou deux phrases"}` }];
   if (place.includes("INVENTAIRE DU LOGEMENT")) content.push({ type: "text", text: ` OBJETS : compare les images à l'INVENTAIRE DU LOGEMENT. Ajoute au même JSON la clé "absent_arrivee" : [{"object":"nom","room":"pièce","why":"pourquoi, 12 mots au plus"}], uniquement pour un objet de l'inventaire dont la pièce est clairement filmée et qui n'apparaît sur aucune image alors qu'il devrait être visible. Si la pièce n'est pas filmée ou si tu hésites, ne le cite pas. Sinon [].` });
-  const r = await ask(content);
+  const r = await askFast(content);
   if (!r.text) return { report: null, error: r.error };
   let report = parseBefore(r.text);
   if (!report) {

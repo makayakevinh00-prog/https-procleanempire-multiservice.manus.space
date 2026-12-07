@@ -124,12 +124,9 @@ export function VideoCapture({
     async (list: Blob[]) => {
       setMsg("");
       try {
-        for (let i = 0; i < list.length; i++) {
-          setSending(
-            i === list.length - 1
-              ? lastLabel ?? (kind === "avant" ? "L'IA analyse le lieu…" : "L'IA contrôle votre travail…")
-              : `Envoi ${i + 1}/${list.length}…`,
-          );
+        // Les images partent par groupes de 4 en parallèle ; la dernière, qui déclenche l'analyse, part en dernier.
+        const send = async (i: number) => {
+          const last = i === list.length - 1;
           const fd = new FormData();
           fd.set("token", token);
           fd.set("job", job);
@@ -137,17 +134,17 @@ export function VideoCapture({
           fd.set("file", list[i]!, "image.jpg");
           fd.set("film", "1");
           fd.set("index", String(i));
-          if (i < list.length - 1) fd.set("defer", "1"); // l'analyse se fait une seule fois, sur la dernière image
-          const r = await fetch(endpoint, {
-            method: "POST",
-            body: fd,
-          });
-          if (!r.ok)
-            throw new Error(
-              ((await r.json().catch(() => ({}))) as { error?: string })
-                .error ?? "Envoi impossible.",
-            );
+          if (!last) fd.set("defer", "1"); // l'analyse se fait une seule fois, sur la dernière image
+          const r = await fetch(endpoint, { method: "POST", body: fd });
+          if (!r.ok) throw new Error(((await r.json().catch(() => ({}))) as { error?: string }).error ?? "Envoi impossible.");
+        };
+        for (let i = 0; i < list.length - 1; i += 4) {
+          setSending(`Envoi ${Math.min(i + 4, list.length - 1)}/${list.length}…`);
+          const group = Array.from({ length: Math.min(4, list.length - 1 - i) }, (_, k) => i + k);
+          await Promise.all(group.map((n) => send(n)));
         }
+        setSending(lastLabel ?? (kind === "avant" ? "L'IA analyse le lieu…" : "L'IA contrôle votre travail…"));
+        await send(list.length - 1);
         setSending("");
         onDone();
       } catch (e) {

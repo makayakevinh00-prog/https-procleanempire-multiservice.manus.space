@@ -215,14 +215,19 @@ export function CleanerVideoButton({ token, job, kind, label }: { token: string;
     setMsg(""); setBusy("Lecture de la vidéo…");
     try {
       const frames = await videoFrames(f, 8, (i) => setBusy(`Images ${i}/8…`));
-      for (let i = 0; i < frames.length; i++) {
-        setBusy(`Envoi ${i + 1}/${frames.length}…`);
+      const send = async (i: number) => {
         const fd = new FormData();
         fd.set("token", token); fd.set("job", job); fd.set("kind", kind); fd.set("file", frames[i]!, "image.jpg");
         if (i < frames.length - 1) fd.set("defer", "1");                 // l'analyse se fait une seule fois, sur la dernière image
         const r = await fetch("/api/nettoyeur/photo", { method: "POST", body: fd });
         if (!r.ok) throw new Error(((await r.json().catch(() => ({}))) as { error?: string }).error ?? "Envoi impossible.");
+      };
+      for (let i = 0; i < frames.length - 1; i += 4) {
+        setBusy(`Envoi ${Math.min(i + 4, frames.length - 1)}/${frames.length}…`);
+        await Promise.all(Array.from({ length: Math.min(4, frames.length - 1 - i) }, (_, k) => send(i + k)));
       }
+      setBusy("Analyse en cours…");
+      await send(frames.length - 1);
       router.refresh();
     } catch (e) { setMsg((e as Error).message || "Vidéo non lue : prenez des photos à la place."); }
     finally { setBusy(""); if (input.current) input.current.value = ""; }

@@ -113,27 +113,26 @@ export function MissionFlow({
             ? "depart"
             : !hasBefore
               ? "film_avant"
-              : !report && !waited
-                ? "analyse"
-                : "menage";
+              : "menage";
 
   // L'écran se met à jour tout seul tant que l'IA travaille ou que la direction vérifie.
   useEffect(() => {
-    if (phase !== "analyse" && phase !== "attente") return;
+    const aiPending = phase === "menage" && !report && !waited;
+    if (phase !== "attente" && !aiPending) return;
     const id = setInterval(
       () => {
         if (document.visibilityState === "visible") router.refresh();
       },
-      phase === "analyse" ? 2000 : 8000,
+      aiPending || (phase === "attente" && !job.ai_report) ? 3000 : 8000,
     );
     return () => clearInterval(id);
-  }, [phase, router]);
+  }, [phase, report, waited, job.ai_report, router]);
   // L'analyse peut échouer (IA indisponible) : après un moment, la liste de tâches standard prend le relais.
   useEffect(() => {
-    if (phase !== "analyse") return;
+    if (phase !== "menage" || report) return;
     const t = setTimeout(() => setWaited(true), WAIT_AI_MS);
     return () => clearTimeout(t);
-  }, [phase]);
+  }, [phase, report]);
 
   // Relance du relevé par l'IA (une fois toute seule après 20 s, puis sur demande) ; la raison de l'échec est affichée telle quelle.
   const analyse = async () => {
@@ -150,11 +149,11 @@ export function MissionFlow({
     setRetrying(false);
   };
   useEffect(() => {
-    if (phase !== "analyse") return;
+    if (phase !== "menage" || report) return;
     const t = setTimeout(() => void analyse(), 20_000);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase]);
+  }, [phase, report]);
 
   const arrive = async () => {
     setBusy("Vous êtes arrivé. La caméra s'ouvre…");
@@ -170,11 +169,13 @@ export function MissionFlow({
   };
   const finish = async () => {
     setCam(null);
-    setBusy("L'IA vérifie votre travail…");
+    setBusy("Envoi de votre fin de ménage…");
     setErr("");
-    const r = await cleanerFinishFlowAction(token, job.id);
+    const r = await cleanerFinishFlowAction(token, job.id, true);
     setBusy("");
-    if (!r.ok) setErr(r.error ?? "Impossible de terminer pour le moment.");
+    if (!r.ok) { setErr(r.error ?? "Impossible de terminer pour le moment."); router.refresh(); return; }
+    // Le contrôle de l'IA continue en arrière-plan : l'écran passe tout de suite à « vérification en cours ».
+    void fetch("/api/nettoyeur/verifier", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ token, job: job.id }) }).catch(() => undefined).finally(() => router.refresh());
     router.refresh();
   };
   const toggle = async (i: number) => {
@@ -292,25 +293,15 @@ export function MissionFlow({
         </>
       )}
 
-      {!busy && phase === "analyse" && (
-        <div
-          role="status"
-          className="rounded-3xl bg-[var(--a-soft)] p-6 text-center"
-        >
-          <span className="mx-auto mb-3 block h-4 w-4 animate-pulse rounded-full bg-[var(--a-pri)]" />
-          <p className="text-[18px] font-extrabold text-[var(--a-pri)]">
-            L&apos;IA analyse le logement…
-          </p>
-          <p className="mt-1 text-[14px] text-[var(--a-mute)]">
-            {retrying ? "Nouvel essai en cours…" : "Vos tâches arrivent dans un instant."}
-          </p>
-          {aiErr && <p className="mt-2 text-[13px] font-semibold text-[var(--a-bad)]">L&apos;IA n&apos;a pas pu analyser : {aiErr}.</p>}
-        </div>
-      )}
-
       {!busy && phase === "menage" && (
         <>
-          {!report && (
+          {!report && !waited && !useStd && (
+            <section role="status" className="flex items-center gap-3 rounded-3xl bg-[var(--a-soft)] p-4 text-[14px]">
+              <span className="h-3 w-3 shrink-0 animate-pulse rounded-full bg-[var(--a-pri)]" />
+              <p><b className="text-[var(--a-pri)]">L&apos;IA personnalise votre liste.</b> {retrying ? "Nouvel essai en cours… " : ""}En attendant, voici la liste standard : elle sera remplacée dès que l&apos;IA a vu votre vidéo.</p>
+            </section>
+          )}
+          {!report && (waited || useStd) && (
             <section role="alert" className="space-y-2 rounded-3xl bg-[var(--a-warnbg)] p-4 text-[14px]">
               <b className="block text-[15px] text-[var(--a-warn)]">L&apos;IA n&apos;a pas pu analyser le logement{aiErr ? ` : ${aiErr}` : ""}.</b>
               <p>{useStd ? "La liste ci-dessous est la liste standard : elle ne vient pas de votre vidéo." : "Aucune tâche n'est inventée : relancez l'analyse pour recevoir les tâches tirées de votre vidéo."}</p>
@@ -379,7 +370,7 @@ export function MissionFlow({
               </ul>
             </details>
           )}
-          {(report || useStd) && (<>
+          {(report || useStd || !waited) && (<>
           <section className="rounded-3xl bg-[var(--a-card)] p-4">
             <div className="mb-2 flex items-center justify-between">
               <b className="text-[17px]">À faire, dans l&apos;ordre</b>
@@ -465,9 +456,11 @@ export function MissionFlow({
           role="status"
           className="space-y-1 rounded-3xl bg-[var(--a-warnbg)] p-5 text-center text-[var(--a-warn)]"
         >
-          <p className="text-[18px] font-extrabold">Envoyé pour vérification</p>
+          <p className="text-[18px] font-extrabold">{job.ai_report ? "Envoyé pour vérification" : "Vérification en cours…"}</p>
           <p className="text-[14px]">
-            {job.departure === "partir"
+            {!job.ai_report
+              ? "L'IA compare votre vidéo de fin à celle de l'arrivée. Le résultat s'affiche ici dans quelques secondes."
+              : job.departure === "partir"
               ? "Vous pouvez partir. Merci !"
               : "Restez sur place jusqu'à l'accord de la direction. Vous serez payé après validation."}
           </p>

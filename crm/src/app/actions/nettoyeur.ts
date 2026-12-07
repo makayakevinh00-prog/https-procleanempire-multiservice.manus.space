@@ -80,7 +80,7 @@ export async function cleanerArriveFlowAction(token: string, jobId: string): Pro
 }
 
 /** Mission guidée : la vidéo de fin est envoyée, le ménage est terminé et l'IA contrôle tout de suite. Renvoie le résultat sans changer d'écran. */
-export async function cleanerFinishFlowAction(token: string, jobId: string): Promise<{ ok: boolean; status?: "validee" | "a_reprendre" | "a_verifier"; error?: string }> {
+export async function cleanerFinishFlowAction(token: string, jobId: string, quick = false): Promise<{ ok: boolean; status?: "validee" | "a_reprendre" | "a_verifier"; error?: string }> {
   if (!isToken(token)) return { ok: false, error: "Lien invalide." };
   const c = agentClient();
   const { data: lists } = await c.rpc("cleaner_checklists", { p_token: token });
@@ -88,6 +88,8 @@ export async function cleanerFinishFlowAction(token: string, jobId: string): Pro
   // Les tâches sont contrôlées par l'IA d'après la vidéo de fin : le nettoyeur n'a pas à toutes les cocher.
   const { error } = await c.rpc("cleaner_finish_job", { p_token: token, p_job: jobId, p_note: left ? "Fin filmée : tâches contrôlées par l'IA d'après la vidéo." : "" });
   if (error) return { ok: false, error: agentMessage(error.message) };
+  // quick : le contrôle de l'IA est lancé à part (/api/nettoyeur/verifier) pour que le nettoyeur n'attende pas.
+  if (quick) { revalidatePath(base(token), "layout"); return { ok: true, status: "a_verifier" }; }
   const { data: ov } = await c.rpc("cleaner_overview", { p_token: token });
   const status = await afterFinish(jobId, String((ov as any)?.name ?? "Un nettoyeur"));
   revalidatePath(base(token), "layout");
