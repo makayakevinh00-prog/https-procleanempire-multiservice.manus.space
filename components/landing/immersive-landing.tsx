@@ -70,12 +70,10 @@ function Fact({ mark, title, text, delay = 0 }: { mark: string; title: string; t
 }
 
 const gallery: GalleryPhoto[] = [
-  { src: `${P}/salon-haussmannien.webp`, alt: "Salon d'un appartement parisien : canapé en cuir, table basse en verre et parquet entretenu", label: "Logements · salon" },
-  { src: `${P}/boutique-presentoirs.webp`, alt: "Présentoirs de lunettes d'une boutique, étagères et vitres nettoyées", label: "Boutiques · vitrines" },
-  { src: `${P}/chambre-serviettes.webp`, alt: "Chambre préparée pour l'arrivée des voyageurs : lit blanc, serviettes roulées, fenêtres sur les arbres", label: "Logements · chambre prête" },
-  { src: "/media/photos/cockpit-avion-detailing.webp", alt: "Écran du tableau de bord d'un avion léger essuyé à la microfibre", label: "Aviation · cockpit", position: "object-[50%_30%]" },
-  { src: "/media/photos/interieur-mercedes-apres.webp", alt: "Intérieur d'un véhicule nettoyé : sièges, tableau de bord et tapis", label: "Véhicules de société", position: "object-[50%_45%]" },
-  { src: "/media/photos/canape-velours-apres.webp", alt: "Canapé en velours vert nettoyé dans un salon", label: "Canapés et textiles" }
+  { src: "/media/photos/terrain/avion-polissage.webp", alt: "Polissage du fuselage d'un avion léger dans un hangar", label: "Aviation · carrosserie", position: "object-[50%_40%]" },
+  { src: "/media/photos/terrain/siege-auto-aspiration.webp", alt: "Nettoyage de la banquette arrière d'un véhicule à l'injecteur-extracteur", label: "Véhicules · sièges" },
+  { src: "/media/photos/terrain/tapis-coffre-brossage.webp", alt: "Brossage d'un tapis de coffre à la brosse électrique", label: "Véhicules · tapis" },
+  { src: "/media/photos/terrain/entretien-jardin.webp", alt: "Entretien d'un jardin au souffleur et à la débroussailleuse", label: "Espaces extérieurs" }
 ];
 
 const steps = [
@@ -194,12 +192,12 @@ export function ImmersiveLanding() {
           <div className="relative flex items-center px-6 pb-16 md:px-12 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:py-12 lg:pl-4 lg:pr-12">
             <div className="relative w-full">
               <ParallaxPhoto
-                src="/media/photos/proclean-hangar.webp"
-                alt="Hangar lumineux avec sol brillant, salon d'accueil et comptoir en marbre : microfibre et spray ProClean Empire"
+                src="/media/photos/terrain/proclean-empire-3d.webp"
+                alt="Ménage et entretien ProClean Empire : aviation, auto, canapé, vitres et bureaux"
                 priority
                 curtain
                 sizes="(min-width: 1024px) 46vw, 100vw"
-                className="aspect-[4/5] w-full rounded-[2rem] shadow-[0_40px_70px_-30px_rgba(16,24,40,0.45)]"
+                className="aspect-square w-full rounded-[2rem] shadow-[0_40px_70px_-30px_rgba(16,24,40,0.45)]"
               />
             </div>
           </div>
@@ -240,10 +238,10 @@ export function ImmersiveLanding() {
           <div className="flex items-center px-6 pt-16 md:px-12 lg:sticky lg:top-16 lg:h-[calc(100svh-4rem)] lg:py-12 lg:pr-4">
             <ParallaxPhoto
               curtain
-              src={`${P}/salon-haussmannien.webp`}
-              alt="Salon d'un appartement parisien prêt pour l'arrivée des voyageurs : canapé en cuir, table basse et parquet entretenu"
+              src="/media/photos/landing/salon-haussmannien.webp"
+              alt="Salon d'un appartement parisien prêt pour les voyageurs après le ménage Airbnb"
               sizes="(min-width: 1024px) 46vw, 100vw"
-              className="aspect-[3/2] w-full rounded-[2rem] shadow-[0_40px_70px_-30px_rgba(16,24,40,0.45)]"
+              className="aspect-[4/5] w-full rounded-[2rem] shadow-[0_40px_70px_-30px_rgba(16,24,40,0.45)]"
             />
           </div>
           <div className="px-6 py-16 md:px-12 md:py-24 lg:px-16 lg:py-36 xl:px-24">
@@ -372,7 +370,7 @@ export function ImmersiveLanding() {
 
       {/* CHAPITRE 3 : NOËL */}
       <section className="bg-white">
-        <div className="grid lg:grid-cols-2">
+        <div className="mx-auto grid max-w-[1680px]">
           <div className="px-6 py-16 md:px-12 md:py-24 lg:px-16 lg:py-36 xl:px-24">
             <ChapterHead
               index="03"
@@ -391,15 +389,6 @@ export function ImmersiveLanding() {
                 Lire notre guide
               </Link>
             </div>
-          </div>
-          <div className="max-lg:order-first lg:sticky lg:top-16 lg:h-[calc(100svh-4rem)]">
-            <ParallaxPhoto
-              curtain
-              src={`${P}/decoration-salon.webp`}
-              alt="Espace d'accueil décoré et entretenu : console blanche, tableau et sol brillant"
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="aspect-[4/5] w-full lg:aspect-auto lg:h-full"
-            />
           </div>
         </div>
       </section>

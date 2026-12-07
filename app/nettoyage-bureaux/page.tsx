@@ -15,7 +15,7 @@ export default function OfficeCleaningPage() {
       eyebrow="Bureaux · Commerces · Halls d'immeuble"
       title="Des locaux impeccables, sans y penser."
       lead="Bureaux, boutiques, cabinets et parties communes : nous entretenons vos locaux à la fréquence et aux horaires qui conviennent à votre activité, pour que vos équipes et vos clients entrent dans un lieu net, chaque jour."
-      image={{ src: "/media/photos/landing/boutique-accueil.webp", alt: "Accueil d'une boutique d'optique entretenu par ProClean Empire : fauteuils, vitrines et parquet impeccables" }}
+      image={{ src: "/media/photos/terrain/proclean-empire-3d.webp", alt: "Ménage et entretien ProClean Empire : aviation, auto, canapé, vitres et bureaux" }}
       serviceId="bureaux"
       ctaLabel="Demander un devis pour mes locaux"
       intro={[
