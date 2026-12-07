@@ -171,6 +171,10 @@ export default function EspacePartenairesPage() {
               logements en location courte durée avec des nettoyeurs vérifiés.
               Réservations synchronisées, ménages planifiés, suivi en direct.
             </p>
+            <p className="inline-flex w-fit items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#1e3a6e] shadow-sm">
+              <span aria-hidden className="h-2 w-2 rounded-full bg-[#1d6fe0]" />
+              Devis en 30 min
+            </p>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
               <Cta href={SIGNUP}>Créer mon espace</Cta>
               <a
@@ -282,8 +286,8 @@ export default function EspacePartenairesPage() {
               Une question avant de vous lancer ?
             </h2>
             <p className="mt-4 max-w-xl text-lg text-[#475467]">
-              Écrivez-nous : nous vous répondons sous 24 h et nous pouvons vous
-              montrer l&apos;outil.
+              Écrivez-nous : devis en 30 min, et nous pouvons vous montrer
+              l&apos;outil.
             </p>
           </div>
           <a
