@@ -3,7 +3,7 @@
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import { adminLiveAction } from "@/app/actions/live";
-import { bookingLiveAction, partnerLiveAction } from "@/app/actions/nettoyeur";
+import { bookingLiveAction, ownerLiveAction, partnerLiveAction } from "@/app/actions/nettoyeur";
 import type { LiveJob } from "@/lib/live";
 
 const hm = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" }).replace(":", " h ");
@@ -94,13 +94,13 @@ function JobMap({ j }: { j: LiveJob }) {
  * Suivi en direct des ménages du jour : phrase d'état, heure d'arrivée estimée et carte du trajet.
  * Se met à jour toutes les 10 secondes tant que l'onglet est visible. La position n'est montrée que pendant le trajet.
  */
-export function LiveTracking({ mode, token, initial, showClient = false }: { mode: "booking" | "partner" | "admin"; token?: string; initial: LiveJob[]; showClient?: boolean }) {
+export function LiveTracking({ mode, token, initial, showClient = false }: { mode: "booking" | "partner" | "owner" | "admin"; token?: string; initial: LiveJob[]; showClient?: boolean }) {
   const [jobs, setJobs] = useState<LiveJob[]>(initial);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const load = async () => {
       if (document.visibilityState !== "visible") return;
-      const next = mode === "admin" ? await adminLiveAction() : mode === "partner" ? await partnerLiveAction(token ?? "") : await bookingLiveAction(token ?? "");
+      const next = mode === "admin" ? await adminLiveAction() : mode === "partner" ? await partnerLiveAction(token ?? "") : mode === "owner" ? await ownerLiveAction(token ?? "") : await bookingLiveAction(token ?? "");
       setJobs(next); setNow(Date.now());
     };
     const t = setInterval(load, 10_000);

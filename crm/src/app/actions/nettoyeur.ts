@@ -898,3 +898,105 @@ export async function partnerTeamDocRemoveAction(token: string, doc: string) {
   revalidatePath(`/partenaire/${token}`);
   pBack(token, "ok", "Pièce retirée.", "equipe");
 }
+
+// ───────────────────────── Propriétaires invités par la conciergerie (migration 0107) ─────────────────────────
+export async function ownerLiveAction(token: string): Promise<LiveJob[]> {
+  if (!isToken(token)) return [];
+  const { data, error } = await agentClient().rpc("partner_owner_live", { p_secret: token });
+  return error ? [] : ((data ?? []) as LiveJob[]);
+}
+
+const ownerMail = (to: string, name: string, brand: string, url: string) => mailConfigured() ? sendMail({ to, subject: `${brand} : votre espace propriétaire`, text: `Bonjour ${name.split(" ")[0]},\n\n${brand} vous ouvre votre espace propriétaire : vous y suivez en direct les ménages de votre logement, vos arrivées et départs, et le contrôle de chaque ménage.\n\nVotre lien personnel : ${url}\n\nGardez-le pour vous. Pour revenir plus tard : ${origin()}/connexion (un code est envoyé à cette adresse e-mail).\n\n${brand}` }).catch(() => undefined) : Promise.resolve();
+
+/** La conciergerie invite un propriétaire : un lien personnel est envoyé par e-mail, son espace est en lecture seule et ne montre que les logements choisis. */
+export async function partnerOwnerInviteAction(token: string, fd: FormData) {
+  pGuard(token);
+  const name = String(fd.get("name") ?? "").trim(), email = String(fd.get("email") ?? "").trim().toLowerCase(), listings = fd.getAll("listings").map(String);
+  if (name.length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) pBack(token, "error", "Indiquez le nom et une adresse e-mail valide.", "proprietaires");
+  if (!listings.length) pBack(token, "error", "Choisissez au moins un logement.", "proprietaires");
+  const t = randomBytes(32).toString("hex");
+  const c = agentClient();
+  const { error } = await c.rpc("partner_owner_invite", { p_secret: token, p: { name, email, listings }, p_token_hash: sha(t) });
+  if (error) pBack(token, "error", agentMessage(error.message), "proprietaires");
+  const prof = await c.rpc("partner_profile", { p_secret: token });
+  await ownerMail(email, name, String((prof.data as { display_name?: string } | null)?.display_name ?? "Votre conciergerie"), `${origin()}/partenaire/${t}`);
+  revalidatePath(`/partenaire/${token}`);
+  pBack(token, "ok", `${name} est invité(e) : son lien personnel lui a été envoyé par e-mail.`, "proprietaires");
+}
+
+export async function partnerOwnerListingsAction(token: string, owner: string, fd: FormData) {
+  pGuard(token);
+  const { error } = await agentClient().rpc("partner_owner_set_listings", { p_secret: token, p_owner: owner, p_listings: fd.getAll("listings").map(String) });
+  if (error) pBack(token, "error", agentMessage(error.message), "proprietaires");
+  revalidatePath(`/partenaire/${token}`);
+  pBack(token, "ok", "Logements du propriétaire mis à jour.", "proprietaires");
+}
+
+export async function partnerOwnerActiveAction(token: string, owner: string, active: boolean) {
+  pGuard(token);
+  const { error } = await agentClient().rpc("partner_owner_active", { p_secret: token, p_owner: owner, p_active: active });
+  if (error) pBack(token, "error", agentMessage(error.message), "proprietaires");
+  revalidatePath(`/partenaire/${token}`);
+  pBack(token, "ok", active ? "Accès rétabli." : "Accès coupé : son lien ne fonctionne plus.", "proprietaires");
+}
+
+/** Nouveau lien : l'ancien cesse de fonctionner ; le nouveau est envoyé par e-mail au propriétaire. */
+export async function partnerOwnerNewLinkAction(token: string, owner: string) {
+  pGuard(token);
+  const c = agentClient();
+  const list = await c.rpc("partner_owners", { p_secret: token });
+  const o = ((list.data as { owners?: { id: string; name: string; email: string }[] } | null)?.owners ?? []).find((x) => x.id === owner);
+  if (!o) pBack(token, "error", "Ce propriétaire n'est pas le vôtre.", "proprietaires");
+  else {
+    const t = randomBytes(32).toString("hex");
+    const { error } = await c.rpc("partner_owner_new_link", { p_secret: token, p_owner: owner, p_token_hash: sha(t) });
+    if (error) pBack(token, "error", agentMessage(error.message), "proprietaires");
+    const prof = await c.rpc("partner_profile", { p_secret: token });
+    await ownerMail(o.email, o.name, String((prof.data as { display_name?: string } | null)?.display_name ?? "Votre conciergerie"), `${origin()}/partenaire/${t}`);
+  }
+  revalidatePath(`/partenaire/${token}`);
+  pBack(token, "ok", "Nouveau lien envoyé par e-mail : l'ancien ne fonctionne plus.", "proprietaires");
+}
+
+// ───────────────────────── Partenaire de linge de la conciergerie (migration 0108) ─────────────────────────
+export async function partnerLaundrySaveAction(token: string, id: string | null, fd: FormData) {
+  pGuard(token);
+  const f = (k: string) => String(fd.get(k) ?? "");
+  const { error } = await agentClient().rpc("partner_laundry_save", { p_secret: token, p_id: id, p: { name: f("name"), kind: f("kind"), address: f("address"), postal_code: f("postal_code").replace(/\s/g, ""), city: f("city"), phone: f("phone"), email: f("email"), hours: f("hours"), notes: f("notes"), turnaround_days: f("turnaround_days") || "2" } });
+  if (error) pBack(token, "error", agentMessage(error.message), "linge");
+  revalidatePath(`/partenaire/${token}`);
+  pBack(token, "ok", id ? "Partenaire de linge enregistré." : "Partenaire de linge ajouté : le planning du linge se calcule à chaque départ.", "linge");
+}
+
+export async function partnerLaundryDeleteAction(token: string, id: string) {
+  pGuard(token);
+  const { error } = await agentClient().rpc("partner_laundry_delete", { p_secret: token, p_id: id });
+  if (error) pBack(token, "error", agentMessage(error.message), "linge");
+  revalidatePath(`/partenaire/${token}`);
+  pBack(token, "ok", "Partenaire retiré.", "linge");
+}
+
+export async function partnerListingLaundryAction(token: string, listing: string, fd: FormData) {
+  pGuard(token);
+  const v = String(fd.get("laundry") ?? "");
+  const { error } = await agentClient().rpc("partner_listing_laundry", { p_secret: token, p_listing: listing, p_laundry: v || null });
+  if (error) pBack(token, "error", agentMessage(error.message), "linge");
+  revalidatePath(`/partenaire/${token}`);
+  pBack(token, "ok", "Partenaire du logement enregistré.", "linge");
+}
+
+/** Envoie au partenaire de linge le planning des 14 prochains jours (dépôts et retours). Action volontaire de la conciergerie. */
+export async function partnerLaundrySendAction(token: string, laundry: string) {
+  pGuard(token);
+  const c = agentClient();
+  const [l, plan, prof] = await Promise.all([c.rpc("partner_laundry", { p_secret: token }), c.rpc("partner_laundry_plan", { p_secret: token, p_days: 14 }), c.rpc("partner_profile", { p_secret: token })]);
+  const partner = ((l.data as { partners?: { id: string; name: string; email: string | null }[] } | null)?.partners ?? []).find((x) => x.id === laundry);
+  if (!partner?.email) pBack(token, "error", "Ce partenaire n'a pas d'adresse e-mail : ajoutez-la d'abord.", "linge");
+  const brand = String((prof.data as { display_name?: string } | null)?.display_name ?? "Votre conciergerie");
+  const fr = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  const rows = ((plan.data ?? []) as { listing: string; out: string; back_by: string | null; drop_by: string | null; partner_id: string | null; per_stay: number | null }[]).filter((x) => x.partner_id === laundry);
+  if (!rows.length) pBack(token, "error", "Aucun passage de linge prévu dans les 14 prochains jours pour ce partenaire.", "linge");
+  const lines = rows.map((x) => `• ${x.listing} : linge sale disponible le ${fr(x.out)}${x.per_stay ? ` (${x.per_stay} parure${x.per_stay > 1 ? "s" : ""})` : ""}${x.drop_by ? `, à nous déposer au plus tard le ${fr(x.drop_by)}` : ""}${x.back_by ? `, linge propre à récupérer avant le ${fr(x.back_by)}` : ""}.`);
+  if (mailConfigured()) await sendMail({ to: partner!.email!, subject: `${brand} : planning du linge des 14 prochains jours`, text: `Bonjour,\n\nVoici le planning du linge de ${brand} :\n\n${lines.join("\n")}\n\nMerci de nous confirmer par retour si un délai ne peut pas être tenu.\n\n${brand}` }).catch(() => undefined);
+  pBack(token, "ok", `Planning envoyé à ${partner!.name}.`, "linge");
+}

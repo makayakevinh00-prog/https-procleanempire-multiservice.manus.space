@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { agentClient, agentMessage, agentPrefs, isToken } from "@/lib/agent";
-import { partnerAddBlockAction, partnerAddCalendarAction, partnerAnalyzeAction, partnerApiKeyAction, partnerAttentionAction, partnerBrandAction, partnerCleanerPrefAction, partnerFeedAction, partnerLinenAction, partnerRemoveBlockAction, partnerRemoveCalendarAction, partnerRoomsAction, partnerSaveListingAction } from "@/app/actions/nettoyeur";
+import { ownerLiveAction, partnerAddBlockAction, partnerAddCalendarAction, partnerAnalyzeAction, partnerApiKeyAction, partnerAttentionAction, partnerBrandAction, partnerCleanerPrefAction, partnerFeedAction, partnerLinenAction, partnerRemoveBlockAction, partnerRemoveCalendarAction, partnerRoomsAction, partnerSaveListingAction } from "@/app/actions/nettoyeur";
 import Link from "next/link";
 import { JOB_STATUS, dayFr, eur, slot } from "@/lib/cleaner-ui";
 import { PLATFORMS } from "@/lib/concierge/ical";
@@ -12,6 +12,10 @@ import { partnerLiveAction } from "@/app/actions/nettoyeur";
 import { LiveTracking } from "@/components/live/live-map";
 import { PartnerShell } from "@/components/partenaire/shell";
 import { TeamView, type Team } from "@/components/partenaire/equipe";
+import { LaundryView, type Laundry, type LaundryStep } from "@/components/partenaire/linge";
+import { nearbyLaundries, type Laundromat } from "@/lib/laveries";
+import { geocode } from "@/lib/zone";
+import { OwnerSpace, OwnersView, type OwnerView, type Owners } from "@/components/partenaire/proprietaires";
 import { PageHeader } from "@/components/crm/page-header";
 import { AgendaCard, AlertsCard, KpiRow, PlanningGrid, type Plan } from "@/components/partenaire/planning";
 
@@ -23,7 +27,7 @@ type Stats = { upcoming: number; searching: number; in_progress: number; done_mo
 type Listing = { rooms: string[] | null; stays: number; id: string; name: string; platform: string; has_ical: boolean; last_sync_at: string | null; last_sync_error: string | null; price: number | null; checkout_time: string; address: string | null; postal_code: string | null; city: string | null; access_notes: string | null; linen_clean: number; linen_dirty: number; linen_per_stay: number; has_guide: boolean; ref_photos: number; next_checkout: string | null };
 type Job = { price: number | null; window_start: string; window_end: string; redo: boolean; tasks_done: number; tasks: number; photos: number; id: string; title: string; date: string; status: string; city: string | null; cleaner: string | null; arrived: boolean; ai_status: string | null; summary: string | null; validated_by: string | null };
 
-type Profile = { kind: "conciergerie" | "proprietaire"; name: string; display_name: string; primary: string; accent: string; logo: string | null };
+type Profile = { kind: "conciergerie" | "proprietaire"; managed?: boolean; name: string; display_name: string; primary: string; accent: string; logo: string | null };
 type Cleaner = { id: string; name: string; state: string; online: boolean; last_seen_at: string | null; today: { job: string; title: string; window_start: string; window_end: string; arrived_at: string | null; eta_at: string | null } | null; jobs_done: number; redo: number; rating: number | null; ratings: number; upcoming: number; next_date: string | null; favorite: boolean; blocked: boolean; certified: boolean; identity_ok: boolean };
 type Cal = { primary: { platform: string; has_ical: boolean; host: string | null; last_sync_at: string | null; last_sync_error: string | null }; extras: { id: string; platform: string; host: string | null; last_sync_at: string | null; last_sync_error: string | null }[]; blocks: { id: string; start: string; end: string; reason: string | null }[]; feeds: { platform: string; token: string }[] };
 type Conflict = { listing_id: string; listing: string; a_start: string; a_end: string; a_source: string; b_start: string; b_end: string; b_source: string };
@@ -83,19 +87,27 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
   const profile = (pr.error ? null : pr.data) as Profile | null;
   const kind = profile?.kind ?? "conciergerie";
   if (profile) { const pri = readable(profile.primary); brandCss = `.agent-app{--a-pri:${pri};--a-soft:color-mix(in srgb, ${pri} 12%, white)}[data-theme="dark"].agent-app,[data-theme="dark"] .agent-app{--a-soft:color-mix(in srgb, ${pri} 25%, black)}`; }
-  const VIEWS: readonly (readonly [string, string])[] = !profile ? [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["logements", "Logements"], ["linge", "Linge"], ["api", "Connexion"]]
-    : kind === "conciergerie" ? [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["nettoyeurs", "Nettoyeurs"], ["equipe", "Mon équipe"], ["logements", "Logements"], ["calendriers", "Calendriers"], ["linge", "Linge"], ["marque", "Ma marque"], ["api", "Connexion"]]
+  const managed = !!profile?.managed;
+  const VIEWS: readonly (readonly [string, string])[] = managed ? [["tableau", "Tableau de bord"], ["menages", "Ménages"]] : !profile ? [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["logements", "Logements"], ["linge", "Linge"], ["api", "Connexion"]]
+    : kind === "conciergerie" ? [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["nettoyeurs", "Nettoyeurs"], ["equipe", "Mon équipe"], ["proprietaires", "Propriétaires"], ["logements", "Logements"], ["calendriers", "Calendriers"], ["linge", "Linge"], ["marque", "Ma marque"], ["api", "Connexion"]]
     : [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["nettoyeurs", "Nettoyeurs"], ["logements", "Logements"], ["calendriers", "Calendriers"], ["linge", "Linge"]];
   const view = VIEWS.some(([k]) => k === searchParams.v) ? searchParams.v! : "tableau";
-  const cleaners = profile && (view === "nettoyeurs" || view === "tableau") ? (((await c.rpc("partner_cleaners", { p_secret: token })).data ?? []) as Cleaner[]) : [];
-  const conflicts = profile && (view === "calendriers" || view === "tableau") ? (((await c.rpc("partner_conflicts", { p_secret: token })).data ?? []) as Conflict[]) : [];
-  const cals = profile && view === "calendriers" ? new Map<string, Cal>(await Promise.all(o.listings.map(async (l) => [l.id, (await c.rpc("partner_calendars", { p_secret: token, p_listing: l.id })).data as Cal] as [string, Cal]))) : new Map<string, Cal>();
-  const team = profile && kind === "conciergerie" && view === "equipe" ? (((await c.rpc("partner_team", { p_secret: token })).data ?? null) as Team | null) : null;
-  const plan = profile && view === "tableau" ? (((await c.rpc("partner_planning", { p_secret: token, p_days: 30 })).data ?? null) as Plan | null) : null;
+  const ownerView = managed ? (((await c.rpc("partner_owner_view", { p_secret: token })).data ?? null) as OwnerView | null) : null;
+  const ownerLive = managed && view === "tableau" ? (await ownerLiveAction(token)) : [];
+  const owners = profile && kind === "conciergerie" && !managed && view === "proprietaires" ? (((await c.rpc("partner_owners", { p_secret: token })).data ?? null) as Owners | null) : null;
+  const cleaners = profile && !managed && (view === "nettoyeurs" || view === "tableau") ? (((await c.rpc("partner_cleaners", { p_secret: token })).data ?? []) as Cleaner[]) : [];
+  const conflicts = profile && !managed && (view === "calendriers" || view === "tableau") ? (((await c.rpc("partner_conflicts", { p_secret: token })).data ?? []) as Conflict[]) : [];
+  const cals = profile && !managed && view === "calendriers" ? new Map<string, Cal>(await Promise.all(o.listings.map(async (l) => [l.id, (await c.rpc("partner_calendars", { p_secret: token, p_listing: l.id })).data as Cal] as [string, Cal]))) : new Map<string, Cal>();
+  const team = profile && !managed && kind === "conciergerie" && view === "equipe" ? (((await c.rpc("partner_team", { p_secret: token })).data ?? null) as Team | null) : null;
+  const laundry = profile && !managed && view === "linge" ? (((await c.rpc("partner_laundry", { p_secret: token })).data ?? null) as Laundry | null) : null;
+  const laundryPlan = laundry ? (((await c.rpc("partner_laundry_plan", { p_secret: token, p_days: 21 })).data ?? []) as LaundryStep[]) : [];
+  const nearby: Record<string, Laundromat[]> = {};
+  if (laundry) await Promise.all(laundry.listings.slice(0, 6).map(async (l) => { const pt = await geocode({ address: l.address, postal_code: l.postal_code, city: l.city }).catch(() => null); nearby[l.id] = pt ? await nearbyLaundries(pt.lat, pt.lng) : []; }));
+  const plan = profile && !managed && view === "tableau" ? (((await c.rpc("partner_planning", { p_secret: token, p_days: 30 })).data ?? null) as Plan | null) : null;
   const host = headers().get("host"), site = `${headers().get("x-forwarded-proto") ?? "https"}://${host}`;
   const guides = view === "logements" ? new Map<string, any>(await Promise.all(o.listings.filter((l) => l.has_guide).map(async (l) => [l.id, (await c.rpc("partner_guide", { p_secret: token, p_listing: l.id })).data] as [string, any]))) : new Map<string, any>();
   const fresh = cookies().get("partner_key")?.value ?? null;
-  const live = view === "tableau" || view === "menages" || view === "nettoyeurs" ? await partnerLiveAction(token) : [];
+  const live = managed ? [] : view === "tableau" || view === "menages" || view === "nettoyeurs" ? await partnerLiveAction(token) : [];
   const liveBlock = live.length > 0 ? <div className="mb-4"><h2 className="mb-2 px-1 text-[13px] font-extrabold uppercase tracking-wider text-[var(--a-mute)]">En direct aujourd&apos;hui</h2><LiveTracking mode="partner" token={token} initial={live} /></div> : null;
   const today = o.today, s = o.stats;
   const href = (v: string) => `/partenaire/${token}?v=${v}`;
@@ -131,6 +143,7 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
     tableau: ["Tableau de bord", "Vos ménages du jour, ce qui reste à faire et vos prochains départs."],
     menages: ["Ménages", "Les ménages à venir, en cours et terminés, avec le nettoyeur et le contrôle."],
     nettoyeurs: ["Nettoyeurs", "Qui travaille chez vous, en direct. Favoris et blocage."],
+    proprietaires: ["Propriétaires", "Invitez vos propriétaires : un espace en lecture seule, à votre marque."],
     equipe: ["Mon équipe", "Vos propres nettoyeurs (indépendants ou entreprises), leurs vérifications et leurs pièces."],
     logements: ["Logements", "Vos logements, leur référence, leurs consignes et leur calendrier."],
     calendriers: ["Calendriers", "Reliez vos plateformes, bloquez des dates et protégez vos calendriers."],
@@ -144,6 +157,7 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
         {children}
       </PartnerShell>
     : shell(children);
+  if (managed && ownerView) return frame(<OwnerSpace token={token} view={view} data={ownerView} live={ownerLive} name={profile?.name ?? ""} />);
   return frame(
     <>
       {!profile && <header className="mb-3">
@@ -276,6 +290,8 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
         </>
       )}
 
+      {view === "proprietaires" && (owners ? <OwnersView token={token} data={owners} /> : <p className={`${card} text-center text-[15px] text-[var(--a-mute)]`}>Cette rubrique sera disponible très bientôt.</p>)}
+
       {view === "equipe" && (team ? <TeamView token={token} team={team} /> : <p className={`${card} text-center text-[15px] text-[var(--a-mute)]`}>Cette rubrique sera disponible très bientôt.</p>)}
 
       {view === "calendriers" && (
@@ -346,6 +362,8 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
           <p className="text-xs text-[var(--a-mute)]">Une couleur trop claire est assombrie automatiquement pour que le texte reste lisible.</p>
         </form>
       )}
+
+      {view === "linge" && laundry && <div className="mb-8"><LaundryView token={token} data={laundry} plan={laundryPlan} nearby={nearby} /></div>}
 
       {view === "linge" && (
         <>

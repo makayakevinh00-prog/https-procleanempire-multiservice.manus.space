@@ -19,7 +19,7 @@ beforeAll(async () => {
   db = new PGlite();
   await db.exec(`create schema auth; create function auth.uid() returns uuid language sql as $$ select null::uuid $$; create function auth.jwt() returns jsonb language sql as $$ select '{}'::jsonb $$; create role authenticated; create role anon;
     grant usage on schema public to authenticated, anon; alter default privileges in schema public grant all on tables to authenticated, anon; alter default privileges in schema public grant execute on functions to authenticated, anon;`);
-  const files = readdirSync(path.join(root, "supabase/migrations")).filter((x) => x.endsWith(".sql") && !x.endsWith("_down.sql") && x <= "0106_conciergerie_equipe.sql").sort();
+  const files = readdirSync(path.join(root, "supabase/migrations")).filter((x) => x.endsWith(".sql") && !x.endsWith("_down.sql") && x <= "0108_conciergerie_linge_partenaire.sql").sort();
   for (const f of files) {
     await db.exec(read(`supabase/migrations/${f}`));
     if (f === "0001_schema.sql") await db.exec(read("supabase/seed.sql").slice(0, 0));
@@ -250,5 +250,77 @@ describe("0106 — équipe propre", () => {
     await q("select partner_team_status($1,$2,false)", [P1, team]);
     expect((await q("select status from cleaners where id = $1", [tcleaner]))[0].status).toBe("suspendu");
     await fails("select partner_team_status($1,$2,true)", [P2, team], /pas dans votre équipe/);
+  });
+});
+
+describe("0107 — propriétaires invités", () => {
+  const PO = "6".repeat(64);
+  let owner: string, lo: string;
+  beforeAll(async () => { lo = (await q("insert into concierge_listings(name, client_id, cleaning_price_ht, platform) values ('Studio Proprio', $1, 55, 'airbnb') returning id", [c1]))[0].id; });
+  it("invitation : logements de la conciergerie seulement, e-mail unique, accès actif avec la marque de la conciergerie", async () => {
+    await q("select partner_set_brand($1,$2::jsonb)", [P1, JSON.stringify({ display_name: "Maison Un", primary_color: "#112233" })]);
+    await fails("select partner_owner_invite($1,$2::jsonb,$3)", [P1, JSON.stringify({ name: "Mme Proprio", email: "proprio@x.test", listings: [l2] }), hash(PO)], /pas le vôtre/);
+    await fails("select partner_owner_invite($1,$2::jsonb,$3)", [P1, JSON.stringify({ name: "Mme Proprio", email: "proprio@x.test", listings: [] }), hash(PO)], /au moins un logement/);
+    await fails("select partner_owner_invite($1,$2::jsonb,$3)", ["9".repeat(64), JSON.stringify({ name: "Mme Proprio", email: "proprio@x.test", listings: [lo] }), hash(PO)], /réservé aux conciergeries/);
+    owner = (await q("select partner_owner_invite($1,$2::jsonb,$3) r", [P1, JSON.stringify({ name: "Mme Proprio", email: "proprio@x.test", listings: [lo] }), hash(PO)]))[0].r.id;
+    await fails("select partner_owner_invite($1,$2::jsonb,$3)", [P1, JSON.stringify({ name: "Autre", email: "PROPRIO@x.test", listings: [lo] }), hash("5".repeat(64))], /déjà un espace/);
+    const prof = (await q("select partner_profile($1) p", [PO]))[0].p;
+    expect(prof).toMatchObject({ kind: "proprietaire", managed: true, display_name: "Maison Un", primary: "#112233" });
+    expect((await q("select jsonb_path_exists(login_roles('proprio@x.test'), '$[*] ? (@.kind == \"partenaire\")') ok"))[0].ok).toBe(true);
+  });
+  it("vue en lecture seule : seulement ses logements, jamais de prix ni d'équipe ; une conciergerie ne voit pas les propriétaires d'une autre", async () => {
+    await q("insert into concierge_stays(listing_id, uid, check_in, check_out, summary) values ($1,'po1',$2,$3,'R')", [lo, iso(2), iso(5)]);
+    await q("insert into concierge_stays(listing_id, uid, check_in, check_out, summary) values ($1,'po2',$2,$3,'R')", [l1, iso(2), iso(5)]); // logement non attribué
+    await q("insert into cleaning_jobs(client_id, listing_id, title, job_date, window_start, window_end, price_ht, cleaner_amount, platform_amount, status, postal_code) values ($1,$2,'Ménage',$3,'10:00','12:00',55,40,15,'ouverte','95300')", [c1, lo, iso(5)]);
+    const v = (await q("select partner_owner_view($1) v", [PO]))[0].v;
+    expect(v.listings.map((x: any) => x.name)).toEqual(["Studio Proprio"]);
+    expect(v.stays).toHaveLength(1);
+    expect(v.jobs).toHaveLength(1);
+    const raw = JSON.stringify(v).toLowerCase();
+    for (const forbidden of ["price", "cleaner_amount", "platform_amount", "email", "phone", "iban", "siret", "equipe"]) expect(raw).not.toContain(forbidden);
+    await fails("select partner_owner_view($1)", [P1], /espace propriétaire invité uniquement/);
+    await fails("select partner_owners($1)", [PO], /réservé aux conciergeries/);
+    expect((await q("select partner_owners($1) o", [P2]))[0].o.owners).toHaveLength(0);
+    expect(Array.isArray((await q("select partner_owner_live($1) l", [PO]))[0].l)).toBe(true);
+  });
+  it("logements modifiables, accès coupé puis nouveau lien : l'ancien cesse de marcher", async () => {
+    await fails("select partner_owner_set_listings($1,$2,$3::uuid[])", [P2, owner, [l2]], /pas le vôtre/);
+    await q("select partner_owner_set_listings($1,$2,$3::uuid[])", [P1, owner, [lo, l1]]);
+    expect((await q("select partner_owner_view($1) v", [PO]))[0].v.listings).toHaveLength(2);
+    await q("select partner_owner_active($1,$2,false)", [P1, owner]);
+    await fails("select partner_owner_view($1)", [PO], /ACCES_REFUSE/);
+    const NEW = "4".repeat(64);
+    await q("select partner_owner_new_link($1,$2,$3)", [P1, owner, hash(NEW)]);
+    await fails("select partner_owner_view($1)", [PO], /ACCES_REFUSE/);
+    expect((await q("select partner_owner_view($1) v", [NEW]))[0].v.listings).toHaveLength(2);
+  });
+});
+
+describe("0108 — partenaire de linge", () => {
+  let w: string, ll: string;
+  it("ajouter, modifier, supprimer : jamais celui d'un autre client ; plafond et formats contrôlés", async () => {
+    await fails("select partner_laundry_save($1,null,$2::jsonb)", [P1, JSON.stringify({ name: "X" })], /nom au partenaire/);
+    await fails("select partner_laundry_save($1,null,$2::jsonb)", [P1, JSON.stringify({ name: "Laverie Test", postal_code: "123" })], /code postal/);
+    w = (await q("select partner_laundry_save($1,null,$2::jsonb) id", [P1, JSON.stringify({ name: "Blanchisserie Pontoise", kind: "blanchisserie", address: "2 rue du Lin", postal_code: "95300", city: "Pontoise", turnaround_days: 2, hours: "8h-19h" })]))[0].id;
+    await fails("select partner_laundry_save($1,$2,$3::jsonb)", [P2, w, JSON.stringify({ name: "Piratage" })], /pas le vôtre/);
+    await q("select partner_laundry_save($1,$2,$3::jsonb)", [P1, w, JSON.stringify({ name: "Blanchisserie Pontoise", turnaround_days: 3 })]);
+    expect((await q("select partner_laundry($1) l", [P1]))[0].l.partners[0].turnaround_days).toBe(3);
+    expect((await q("select partner_laundry($1) l", [P2]))[0].l.partners).toHaveLength(0);
+    await fails("select partner_laundry_delete($1,$2)", [P2, w], /pas le vôtre/);
+  });
+  it("planning : linge propre revenu la veille de l'arrivée, dépôt au plus tard = veille − délai ; en retard signalé", async () => {
+    ll = (await q("insert into concierge_listings(name, client_id, cleaning_price_ht, platform, linen_per_stay) values ('Studio Linge', $1, 55, 'airbnb', 2) returning id", [c1]))[0].id;
+    await q("insert into concierge_stays(listing_id, uid, check_in, check_out, summary) values ($1,'lg1',$2,$3,'R'), ($1,'lg2',$4,$5,'R')", [ll, iso(8), iso(10), iso(12), iso(15)]);
+    await q("select partner_listing_laundry($1,$2,$3)", [P1, ll, w]);
+    const plan = (await q("select partner_laundry_plan($1, 21) p", [P1]))[0].p.filter((x: any) => x.listing === "Studio Linge");
+    const first = plan.find((x: any) => x.out === iso(10));
+    expect(first).toMatchObject({ next_in: iso(12), back_by: iso(11), partner: "Blanchisserie Pontoise", turnaround: 3 });
+    expect(first.drop_by).toBe(iso(10)); // veille (11) − 3 jours = 8, mais pas avant le départ (10)
+    expect(first.late).toBe(false);
+    expect(first.too_short).toBe(true); // 3 jours de lavage pour 1 jour disponible : délai trop court
+    expect(plan.find((x: any) => x.out === iso(15)).next_in).toBeNull();
+    await fails("select partner_listing_laundry($1,$2,$3)", [P2, ll, w], /pas le vôtre/);
+    await q("select partner_laundry_delete($1,$2)", [P1, w]);
+    expect((await q("select laundry_id from concierge_listings where id = $1", [ll]))[0].laundry_id).toBeNull();
   });
 });

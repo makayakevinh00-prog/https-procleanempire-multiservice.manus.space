@@ -98,7 +98,9 @@ describe("actions serveur appelées directement", () => {
     const mod: any = await import("../src/app/actions/nettoyeur");
     const calls: [string, unknown[]][] = [["partnerBrandAction", [new FormData()]], ["partnerCleanerPrefAction", [UUID, "block", true]], ["partnerAddCalendarAction", [UUID, new FormData()]], ["partnerRemoveCalendarAction", [UUID]],
       ["partnerAddBlockAction", [UUID, new FormData()]], ["partnerRemoveBlockAction", [UUID]], ["partnerFeedAction", [UUID, "airbnb", false]],
-      ["partnerTeamAddAction", [new FormData()]], ["partnerTeamSettingsAction", [new FormData()]], ["partnerTeamStatusAction", [UUID, true]], ["partnerTeamListingAction", [UUID, true]], ["partnerTeamDocAddAction", [UUID, new FormData()]], ["partnerTeamDocRemoveAction", [UUID]]];
+      ["partnerTeamAddAction", [new FormData()]], ["partnerTeamSettingsAction", [new FormData()]], ["partnerTeamStatusAction", [UUID, true]], ["partnerTeamListingAction", [UUID, true]], ["partnerTeamDocAddAction", [UUID, new FormData()]], ["partnerTeamDocRemoveAction", [UUID]],
+      ["partnerOwnerInviteAction", [new FormData()]], ["partnerOwnerListingsAction", [UUID, new FormData()]], ["partnerOwnerActiveAction", [UUID, true]], ["partnerOwnerNewLinkAction", [UUID]],
+      ["partnerLaundrySaveAction", [null, new FormData()]], ["partnerLaundryDeleteAction", [UUID]], ["partnerListingLaundryAction", [UUID, new FormData()]], ["partnerLaundrySendAction", [UUID]]];
     for (const [name, args] of calls) {
       h.calls = [];
       const msg = await (async () => { try { await mod[name]("pas-un-lien", ...args); return null; } catch (e) { return (e as Error).message; } })();
