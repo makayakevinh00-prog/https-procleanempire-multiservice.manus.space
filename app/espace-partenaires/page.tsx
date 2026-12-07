@@ -1,6 +1,11 @@
 import "@/components/landing/landing.css";
 import { ReactNode } from "react";
 import { Reveal } from "@/components/home/reveal";
+import {
+  ConciergerieMock,
+  NettoyeurMock,
+  ProprietaireMock,
+} from "@/components/partenaires/phone-mocks";
 import { FadeIn, LineRise } from "@/components/landing/motion";
 import {
   Cta,
@@ -33,6 +38,7 @@ type Audience = {
   cta: { label: string; href: string };
   link?: { label: string; href: string };
   tone: string;
+  mock: ReactNode;
 };
 
 const audiences: Audience[] = [
@@ -66,6 +72,7 @@ const audiences: Audience[] = [
     cta: { label: "Créer mon espace conciergerie", href: SIGNUP },
     link: { label: "Se connecter", href: `${CRM}/connexion` },
     tone: PAPER,
+    mock: <ConciergerieMock />,
   },
   {
     index: "02",
@@ -93,6 +100,7 @@ const audiences: Audience[] = [
     cta: { label: "Accéder à mon espace propriétaire", href: SIGNUP },
     link: { label: "Se connecter", href: `${CRM}/connexion` },
     tone: NAVY,
+    mock: <ProprietaireMock />,
   },
   {
     index: "03",
@@ -120,6 +128,7 @@ const audiences: Audience[] = [
     cta: { label: "Espace nettoyeurs et sociétés de nettoyage", href: `${CRM}/nettoyeur` },
     link: { label: "Se connecter", href: `${CRM}/nettoyeur` },
     tone: SOFT,
+    mock: <NettoyeurMock />,
   },
 ];
 
@@ -207,7 +216,9 @@ export default function EspacePartenairesPage() {
                 ) : null}
               </div>
             </Reveal>
-            <ul className="lg:col-span-7">
+            <div className="grid items-start gap-10 lg:col-span-7 xl:grid-cols-[270px_1fr]">
+              <Reveal y={24}>{a.mock}</Reveal>
+              <ul>
               {a.points.map((point, i) => (
                 <Reveal
                   as="li"
@@ -224,7 +235,8 @@ export default function EspacePartenairesPage() {
                   </span>
                 </Reveal>
               ))}
-            </ul>
+              </ul>
+            </div>
           </div>
         </section>
       ))}
