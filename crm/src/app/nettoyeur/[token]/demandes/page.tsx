@@ -31,6 +31,13 @@ export default async function CleanerRequests({ params, searchParams }: { params
       <TrainingBanner token={token} />
       {searchParams.error && <div role="alert" className="mb-3 rounded-2xl bg-[var(--a-badbg)] p-3 text-sm font-semibold text-[var(--a-bad)]">{searchParams.error}</div>}
       {searchParams.ok && <div role="status" className="mb-3 rounded-2xl bg-[var(--a-okbg)] p-3 text-sm font-semibold text-[var(--a-ok)]">{searchParams.ok}</div>}
+      {jobs.length > 0 && (
+        <section className="fx-hero fx-in mb-4 rounded-[28px] p-5 text-white shadow-[0_20px_40px_-20px_rgba(30,58,110,0.75)]">
+          <p className="text-[12px] font-extrabold uppercase tracking-wider text-white/75">Disponible près de vous</p>
+          <p className="num mt-1 text-[40px] font-extrabold leading-none">{eur(jobs.reduce((n, j) => n + Number(j.amount), 0))}</p>
+          <p className="mt-1 text-[15px] font-semibold text-white/85">{jobs.length} ménage{jobs.length > 1 ? "s" : ""} à saisir · le premier qui accepte le garde</p>
+        </section>
+      )}
       {!jobs.length && <p className="mb-4 rounded-3xl bg-[var(--a-card)] p-6 text-center text-[16px] text-[var(--a-mute)]">{o.online ? "Aucun ménage pour le moment. Restez en ligne : dès qu'un voyageur réserve près de vous, la demande apparaît ici et sur votre téléphone." : "Aucun ménage visible. Mettez-vous en ligne (bouton GO, onglet Aujourd'hui) : les nouvelles demandes vous arrivent en priorité."}</p>}
       {days.map((d) => (
         <section key={d} className="mb-4">
@@ -46,7 +53,8 @@ export default async function CleanerRequests({ params, searchParams }: { params
             <div key={z.postal_code} className="flex items-center gap-3 rounded-2xl bg-[var(--a-card)] p-3">
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[16px] font-extrabold">{z.city ?? z.postal_code} <span className="font-semibold text-[var(--a-mute)]">{z.postal_code}</span></div>
-                <div className="text-[13px] text-[var(--a-mute)]">{z.open_jobs} ménage{z.open_jobs > 1 ? "s" : ""} en attente{z.avg_amount ? ` · environ ${eur(z.avg_amount)}` : ""}{z.listings ? ` · ${z.listings} logement${z.listings > 1 ? "s" : ""}` : ""}{z.km != null ? ` · à ${String(z.km).replace(".", ",")} km` : ""}</div>
+                {z.avg_amount ? <div className="num text-[22px] font-extrabold leading-none text-[var(--a-ok)]">{eur(z.avg_amount)}<span className="ml-1 text-[12px] font-bold text-[var(--a-mute)]">en moyenne</span></div> : null}
+                <div className="mt-1 text-[13px] text-[var(--a-mute)]">{z.open_jobs} ménage{z.open_jobs > 1 ? "s" : ""} en attente{z.listings ? ` · ${z.listings} logement${z.listings > 1 ? "s" : ""}` : ""}{z.km != null ? ` · à ${String(z.km).replace(".", ",")} km` : ""}</div>
                 <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-extrabold ${l.c}`}>{l.t}</span>
               </div>
               <form action={cleanerZoneAction.bind(null, token, z.postal_code, z.city ?? z.postal_code)}><button className="rounded-xl border border-[var(--a-pri)] px-3 py-2 text-[13px] font-extrabold text-[var(--a-pri)]">Y aller</button></form>

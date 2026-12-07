@@ -7,7 +7,7 @@ import { dayFr, eur, slot } from "@/lib/cleaner-ui";
 import { AgentHeader } from "@/components/agent/header";
 import { Gate } from "@/components/agent/gate";
 import { LiveRefresh, Remember } from "@/components/nettoyeur/live";
-import { NextMissionHero, OnlineHero, OnlineSwitch, type HeroJob } from "@/components/nettoyeur/home";
+import { NextMissionHero, OnlineHero, OnlineSwitch, WeekGoal, type HeroJob } from "@/components/nettoyeur/home";
 import { Onboarding } from "@/components/nettoyeur/onboarding";
 import { WeekStrip } from "@/components/nettoyeur/week-strip";
 import { JobRequest } from "@/components/nettoyeur/job-request";
@@ -92,6 +92,7 @@ export default async function CleanerToday({ params, searchParams }: { params: {
         <OnlineHero token={token} online={o.online} hasPush={hasPush} zone={zone} openCount={open.length} openTotal={openTotal} />
       )}
 
+      <WeekGoal earned={Number(o.week_amount)} />
       <Onboarding token={token} o={o} />
       <WeekStrip today={today} href={missions} jobs={mine.filter((j) => j.status === "acceptee" || j.status === "a_reprendre" || j.status === "a_verifier")} />
 

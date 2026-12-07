@@ -311,3 +311,27 @@ export function OnlineSwitch({
     </div>
   );
 }
+
+/** Objectif de gains de la semaine par défaut (en euros) : sert de repère tant que le nettoyeur n'en a pas choisi un. */
+export const WEEK_GOAL_EUR = 300;
+
+/** Jauge de la semaine : ce qui est gagné, ce qu'il reste pour atteindre l'objectif. Le message change à chaque palier. */
+export function WeekGoal({ earned, goal = WEEK_GOAL_EUR }: { earned: number; goal?: number }) {
+  const pct = Math.max(0, Math.min(100, Math.round((earned / goal) * 100)));
+  const left = Math.max(0, Math.round(goal - earned));
+  const msg = pct >= 100 ? "Objectif atteint, bravo !" : pct >= 75 ? `Plus que ${left} € : vous y êtes presque` : pct >= 50 ? `Déjà la moitié. Encore ${left} €` : pct > 0 ? `Bon début : encore ${left} € pour l'objectif` : `Objectif de la semaine : ${goal} €`;
+  return (
+    <section className="fx-in mt-3 rounded-3xl bg-[var(--a-card)] p-4" aria-label="Objectif de la semaine">
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 className="text-[12px] font-bold uppercase tracking-wider text-[var(--a-mute)]">Cette semaine</h2>
+        <span className="num text-[20px] font-extrabold">
+          {Math.round(earned)} € <span className="text-[14px] font-bold text-[var(--a-mute)]">/ {goal} €</span>
+        </span>
+      </div>
+      <div className="mt-2 h-3 overflow-hidden rounded-full bg-[var(--a-soft)]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+        <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${pct}%`, background: pct >= 100 ? "#1f9d6b" : BRAND }} />
+      </div>
+      <p className="mt-2 text-[14px] font-semibold text-[var(--a-mute)]">{msg}</p>
+    </section>
+  );
+}
