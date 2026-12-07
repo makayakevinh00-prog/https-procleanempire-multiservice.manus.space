@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 import { STANDALONE_PAGES } from "./lib/standalone-pages";
 
 const nextConfig: NextConfig = {
+  // Ne pas annoncer la technologie et ne jamais publier le code source lisible (cartes de code)
+  poweredByHeader: false,
+  productionBrowserSourceMaps: false,
   // Une seule page par prestation (audit P0-6) : /services/<slug> renvoie vers la page principale /<slug>.
   async redirects() {
     return [
