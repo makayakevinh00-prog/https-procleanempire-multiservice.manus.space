@@ -89,5 +89,14 @@ export async function GET(req: Request) {
       premiers = r.error ? { error: r.error.message } : { created: r.data };
     } catch (e) { premiers = { error: (e as Error).message }; }
   }
-  return Response.json({ automation, qonto, concierge, nettoyeurs, photos, premiers });
+  // Tâches des agents : fermeture automatique de celles dont la cause est réglée (facture payée, devis refusé…) ou périmées.
+  // Sans effet tant que la migration 0101 n'est pas appliquée (la fonction n'existe pas : on le signale, sans erreur).
+  let taches: unknown = "ignoré";
+  if (!opts.dryRun && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    try {
+      const r = await createAdmin().rpc("jarvis_close_resolved_tasks");
+      taches = r.error ? (/jarvis_close_resolved_tasks|does not exist|schema cache/i.test(r.error.message) ? "migration 0101 non appliquée" : { error: r.error.message }) : r.data;
+    } catch (e) { taches = { error: (e as Error).message }; }
+  }
+  return Response.json({ automation, qonto, concierge, nettoyeurs, photos, premiers, taches });
 }
