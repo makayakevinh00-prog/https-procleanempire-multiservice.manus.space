@@ -238,10 +238,10 @@ export function ImmersiveLanding() {
           <div className="flex items-center px-6 pt-16 md:px-12 lg:sticky lg:top-16 lg:h-[calc(100svh-4rem)] lg:py-12 lg:pr-4">
             <ParallaxPhoto
               curtain
-              src="/media/photos/terrain/proclean-empire-3d.webp"
-              alt="Ménage et entretien ProClean Empire : aviation, auto, canapé, vitres et bureaux"
+              src="/media/photos/landing/salon-haussmannien.webp"
+              alt="Salon d'un appartement parisien prêt pour les voyageurs après le ménage Airbnb"
               sizes="(min-width: 1024px) 46vw, 100vw"
-              className="aspect-square w-full rounded-[2rem] shadow-[0_40px_70px_-30px_rgba(16,24,40,0.45)]"
+              className="aspect-[4/5] w-full rounded-[2rem] shadow-[0_40px_70px_-30px_rgba(16,24,40,0.45)]"
             />
           </div>
           <div className="px-6 py-16 md:px-12 md:py-24 lg:px-16 lg:py-36 xl:px-24">
