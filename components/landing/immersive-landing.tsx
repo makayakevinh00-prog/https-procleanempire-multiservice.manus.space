@@ -6,15 +6,13 @@ import { QuoteForm } from "@/components/forms/quote-form";
 import {
   CountUp,
   FadeIn,
-  HorizontalGallery,
   LineRise,
-  ParallaxPhoto,
   ScrollBand,
   ScrollProgress,
   Statement,
   TimelineRail,
-  type GalleryPhoto
 } from "@/components/landing/motion";
+import { Visual } from "@/components/landing/visual";
 import { PartnersMarquee } from "@/components/phase1/partners-marquee";
 import { commitments } from "@/lib/content/phase1";
 import { siteConfig } from "@/lib/site";
@@ -22,7 +20,6 @@ import { Cta, FOCUS, H2, LABEL, LINK, NAVY, PAPER, SOFT } from "@/components/lan
 import { SeoText } from "@/components/landing/seo-text";
 import { ReviewsPremiumSection } from "@/components/phase1/reviews-premium-section";
 
-const P = "/media/photos/landing";
 /** En-tête de chapitre : numéro, rubrique, grand titre serif, chapeau. */
 function ChapterHead({ index, label, title, lead, dark }: { index: string; label: string; title: ReactNode; lead: string; dark?: boolean }) {
   return (
@@ -69,14 +66,6 @@ function Fact({ mark, title, text, delay = 0 }: { mark: string; title: string; t
   );
 }
 
-const gallery: GalleryPhoto[] = [
-  { src: `${P}/salon-haussmannien.webp`, alt: "Salon d'un appartement parisien : canapé en cuir, table basse en verre et parquet entretenu", label: "Logements · salon" },
-  { src: `${P}/boutique-presentoirs.webp`, alt: "Présentoirs de lunettes d'une boutique, étagères et vitres nettoyées", label: "Boutiques · vitrines" },
-  { src: `${P}/chambre-serviettes.webp`, alt: "Chambre préparée pour l'arrivée des voyageurs : lit blanc, serviettes roulées, fenêtres sur les arbres", label: "Logements · chambre prête" },
-  { src: "/media/photos/cockpit-avion-detailing.webp", alt: "Écran du tableau de bord d'un avion léger essuyé à la microfibre", label: "Aviation · cockpit", position: "object-[50%_30%]" },
-  { src: "/media/photos/interieur-mercedes-apres.webp", alt: "Intérieur d'un véhicule nettoyé : sièges, tableau de bord et tapis", label: "Véhicules de société", position: "object-[50%_45%]" },
-  { src: "/media/photos/canape-velours-apres.webp", alt: "Canapé en velours vert nettoyé dans un salon", label: "Canapés et textiles" }
-];
 
 const steps = [
   {
@@ -193,14 +182,7 @@ export function ImmersiveLanding() {
 
           <div className="relative flex items-center px-6 pb-16 md:px-12 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:py-12 lg:pl-4 lg:pr-12">
             <div className="relative w-full">
-              <ParallaxPhoto
-                src="/media/photos/proclean-hangar.webp"
-                alt="Hangar lumineux avec sol brillant, salon d'accueil et comptoir en marbre : microfibre et spray ProClean Empire"
-                priority
-                curtain
-                sizes="(min-width: 1024px) 46vw, 100vw"
-                className="aspect-[4/5] w-full rounded-[2rem] shadow-[0_40px_70px_-30px_rgba(16,24,40,0.45)]"
-              />
+              <Visual kind="sparkle" label="Entretien professionnel" className="aspect-[4/5] w-full rounded-[2rem]" />
             </div>
           </div>
         </div>
@@ -238,13 +220,7 @@ export function ImmersiveLanding() {
       <section className="bg-white">
         <div className="grid lg:grid-cols-2">
           <div className="flex items-center px-6 pt-16 md:px-12 lg:sticky lg:top-16 lg:h-[calc(100svh-4rem)] lg:py-12 lg:pr-4">
-            <ParallaxPhoto
-              curtain
-              src={`${P}/salon-haussmannien.webp`}
-              alt="Salon d'un appartement parisien prêt pour l'arrivée des voyageurs : canapé en cuir, table basse et parquet entretenu"
-              sizes="(min-width: 1024px) 46vw, 100vw"
-              className="aspect-[3/2] w-full rounded-[2rem] shadow-[0_40px_70px_-30px_rgba(16,24,40,0.45)]"
-            />
+            <Visual kind="home" label="Logements prêts pour l'arrivée des voyageurs" className="aspect-[3/2] w-full rounded-[2rem]" />
           </div>
           <div className="px-6 py-16 md:px-12 md:py-24 lg:px-16 lg:py-36 xl:px-24">
             <ChapterHead
@@ -309,34 +285,30 @@ export function ImmersiveLanding() {
           </div>
           <div className="lg:col-span-4 lg:col-start-9">
             <div className="lg:sticky lg:top-28">
-              <ParallaxPhoto
-                curtain
-                src={`${P}/boutique-presentoirs.webp`}
-                alt="Présentoirs de lunettes d'une boutique d'optique, étagères et vitrines nettoyées"
-                sizes="(min-width: 1024px) 32vw, 100vw"
-                className="aspect-[3/4] w-full"
-              />
+              <Visual kind="shop" label="Boutiques et vitrines entretenues" className="aspect-[3/4] w-full" />
               <p className={`${LABEL} mt-4 text-[#667085]`}>Boutique d&apos;optique · présentoirs</p>
             </div>
           </div>
         </div>
 
-        {/* GALERIE */}
+        {/* DOMAINES */}
         <div className="border-t border-[#101828]/15">
-          <HorizontalGallery
-            photos={gallery}
-            intro={
-              <div>
-                <p className={`${LABEL} text-[#667085]`}>Sur le terrain</p>
-                <h2 className={`${H2} mt-6`}>
-                  Ce que nous laissons <em>derrière nous.</em>
-                </h2>
-                <Link href="/realisations" className={`${LINK} mt-8 text-[#101828] focus-visible:outline-[#1e3a6e]`}>
-                  Toutes nos réalisations
-                </Link>
-              </div>
-            }
-          />
+          <div className="mx-auto max-w-[1680px] px-6 py-20 md:px-12 md:py-28">
+            <p className={`${LABEL} text-[#667085]`}>Sur le terrain</p>
+            <h2 className={`${H2} mt-6`}>
+              Ce que nous entretenons <em>au quotidien.</em>
+            </h2>
+            <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {["Logements et salons", "Boutiques et vitrines", "Chambres prêtes pour les voyageurs", "Aviation et cockpits", "Véhicules de société", "Canapés et textiles"].map((item) => (
+                <li key={item} className="rounded-2xl border border-[#101828]/10 bg-[#f5f8fd] px-6 py-6 text-lg font-semibold tracking-tight text-[#101828]">
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <Link href="/realisations" className={`${LINK} mt-10 text-[#101828] focus-visible:outline-[#1e3a6e]`}>
+              Toutes nos réalisations
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -393,13 +365,7 @@ export function ImmersiveLanding() {
             </div>
           </div>
           <div className="max-lg:order-first lg:sticky lg:top-16 lg:h-[calc(100svh-4rem)]">
-            <ParallaxPhoto
-              curtain
-              src={`${P}/decoration-salon.webp`}
-              alt="Espace d'accueil décoré et entretenu : console blanche, tableau et sol brillant"
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="aspect-[4/5] w-full lg:aspect-auto lg:h-full"
-            />
+            <Visual kind="star" label="Espaces d'accueil décorés et entretenus" className="aspect-[4/5] w-full lg:aspect-auto lg:h-full" />
           </div>
         </div>
       </section>
