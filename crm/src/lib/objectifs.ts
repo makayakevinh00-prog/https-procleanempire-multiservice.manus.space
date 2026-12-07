@@ -209,7 +209,7 @@ export function buildPlan(i: {
   if (i.pending.n) add({ key: "devis_envoyes", title: `Relancez ${i.pending.n} devis envoyé${plural(i.pending.n, "", "s")} sans réponse`, why: "Un appel ou un message transforme souvent un devis en vente.", names: i.pending.names, amount: i.pending.amount, href: "/devis", cta: "Voir les devis", gain: 0 });
   if (i.unmatched) add({ key: "paiements", title: `Rapprochez ${i.unmatched} virement${plural(i.unmatched, "", "s")} reçu${plural(i.unmatched, "", "s")}`, why: "Tant qu'ils ne sont pas reliés à une facture, l'encaissé du mois est faux.", names: [], amount: null, href: "/paiements", cta: "Rapprocher", gain: 0 });
   if (i.requests) add({ key: "demandes", title: `Répondez à ${i.requests} demande${plural(i.requests, "", "s")} reçue${plural(i.requests, "", "s")} sur le site`, why: "De nouveaux clients possibles : plus on répond vite, plus on signe.", names: [], amount: null, href: "/demandes", cta: "Voir les demandes", gain: 0 });
-  if (i.prospects) add({ key: "prospects", title: `Rappelez ${i.prospects} prospect${plural(i.prospects, "", "s")}`, why: "Ils ont montré de l'intérêt mais ne sont pas encore clients.", names: [], amount: null, href: "/clients?statut=prospect", cta: "Voir les prospects", gain: 0 });
+  if (i.prospects) add({ key: "prospects", title: `Rappelez ${i.prospects} prospect${plural(i.prospects, "", "s")}`, why: "Ils ont montré de l'intérêt mais ne sont pas encore clients.", names: [], amount: null, href: "/prospection", cta: "Voir les prospects", gain: 0 });
   return steps.sort((a, b) => b.gain - a.gain || (b.amount ?? -1) - (a.amount ?? -1)).slice(0, 5).map((s) => ({ ...s, why: s.why, names: s.names }));
 }
 export const stepNames = list;

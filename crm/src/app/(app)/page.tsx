@@ -229,7 +229,7 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
             <Donut center={String(activeClients.length)} sub="clients actifs"
               parts={[{ label: "Entreprises", value: activeClients.filter((c) => c.kind === "entreprise").length }, { label: "Particuliers", value: activeClients.filter((c) => c.kind !== "entreprise").length }]} />
             <div className="flex gap-4 border-t border-border/70 pt-3 text-xs text-muted-foreground">
-              <span>Prospects : <b className="num font-medium text-foreground">{cl.filter((c) => c.status === "prospect").length}</b></span>
+              <Link href="/prospection" className="hover:text-foreground hover:underline">Prospects : <b className="num font-medium text-foreground">{cl.filter((c) => c.status === "prospect").length}</b></Link>
               <span>Inactifs : <b className="num font-medium text-foreground">{cl.filter((c) => c.status === "inactif").length}</b></span>
             </div>
           </CardContent>

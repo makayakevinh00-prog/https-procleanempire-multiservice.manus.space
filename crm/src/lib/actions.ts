@@ -107,7 +107,7 @@ export async function loadActions(supabase: SupabaseClient): Promise<ActionItem[
 
   // À traiter
   add({ key: "req_new", tone: "orange", count: reqCount, label: "nouvelle(s) demande(s) de devis du site", href: "/demandes", menu: "/clients" });
-  add({ key: "to_contact", tone: "orange", count: toContact.count ?? 0, label: "prospect(s) à contacter", href: "/clients?etape=a_contacter", menu: "/clients" });
+  add({ key: "to_contact", tone: "orange", count: toContact.count ?? 0, label: "prospect(s) à contacter", href: "/prospection", menu: "/prospection" });
   add({ key: "quote_accepted", tone: "orange", count: toInvoice.length, label: "devis accepté(s) à facturer ou à mettre en contrat", href: "/devis?statut=accepte", menu: "/devis" });
   add({ key: "quote_noanswer", tone: "orange", count: noAnswerCount, label: `devis envoyé(s) sans réponse depuis plus de ${settings.quote_followup_days} jours`, href: "/devis?statut=envoye", menu: "/devis" });
   add({ key: "draft_inv", tone: "orange", count: drafts.length, label: "facture(s) brouillon à relire et valider", href: "/factures?statut=a_valider", menu: "/factures" });

@@ -8,7 +8,7 @@ export type Section = { key: string; label: string; icon: LucideIcon; tabs: Tab[
 export const SECTIONS_NAV: Section[] = [
   { key: "accueil", label: "Accueil", icon: Home, tabs: [{ href: "/", label: "Accueil" }, { href: "/calendrier", label: "Calendrier" }, { href: "/actions", label: "Actions à faire" }] },
   { key: "clients", label: "Clients & contrats", icon: Users, tabs: [
-    { href: "/clients", label: "Clients" }, { href: "/prospection", label: "Prospection" }, { href: "/demandes", label: "Demandes du site" }, { href: "/devis", label: "Devis" }, { href: "/contrats", label: "Contrats" },
+    { href: "/clients", label: "Clients" }, { href: "/demandes", label: "Demandes du site" }, { href: "/devis", label: "Devis" }, { href: "/contrats", label: "Contrats" },
     { href: "/activites", label: "Activités" }, { href: "/catalogue", label: "Catalogue" }, { href: "/conciergerie", label: "Conciergerie" }
   ] },
   { key: "terrain", label: "Terrain & équipe", icon: ClipboardList, tabs: [
@@ -20,7 +20,7 @@ export const SECTIONS_NAV: Section[] = [
     { href: "/comptabilite", label: "Comptabilité" }, { href: "/fournisseurs", label: "Fournisseurs" }, { href: "/analyses", label: "Analyses" }
   ] },
   { key: "croissance", label: "Croissance", icon: TrendingUp, tabs: [
-    { href: "/croissance", label: "Croissance" }, { href: "/veille/territoire", label: "Territoire", also: ["/sites"] }, { href: "/veille", label: "Veille concurrentielle" }, { href: "/croissance/aides", label: "Aides publiques" }
+    { href: "/croissance", label: "Croissance" }, { href: "/prospection", label: "Prospection" }, { href: "/veille/territoire", label: "Territoire", also: ["/sites"] }, { href: "/veille", label: "Veille concurrentielle" }, { href: "/croissance/aides", label: "Aides publiques" }
   ] },
   { key: "media", label: "Média", icon: Clapperboard, tabs: [{ href: "/media", label: "Média" }] },
   { key: "messages", label: "Messages", icon: MessageCircle, tabs: [{ href: "/boite", label: "Mails clients" }, { href: "/messages", label: "Agents" }] }
