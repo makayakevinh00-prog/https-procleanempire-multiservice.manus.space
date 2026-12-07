@@ -15,10 +15,10 @@ import {
 import { buildMetadata, siteConfig } from "@/lib/site";
 
 export const metadata = buildMetadata({
-  title: "La plateforme des conciergeries, propriétaires et nettoyeurs",
+  title: "Espace partenaires : conciergeries, propriétaires, sociétés de nettoyage",
   description:
     "ProClean met en relation les conciergeries et les propriétaires de logements en location courte durée avec des nettoyeurs vérifiés : calendriers synchronisés, ménages planifiés, suivi en direct.",
-  path: "/plateforme",
+  path: "/espace-partenaires",
 });
 
 const CRM = "https://proclean-crm.vercel.app";
@@ -90,7 +90,7 @@ const audiences: Audience[] = [
         text: "Votre conciergerie reste aux commandes. Vous consultez, elle gère, et seuls vos logements sont visibles.",
       },
     ],
-    cta: { label: "Créer mon espace propriétaire", href: SIGNUP },
+    cta: { label: "Accéder à mon espace propriétaire", href: SIGNUP },
     tone: NAVY,
   },
   {
@@ -116,7 +116,7 @@ const audiences: Audience[] = [
         text: "Pièce d'identité, SIRET et documents à jour : conciergeries et propriétaires savent à qui ils confient leurs clés.",
       },
     ],
-    cta: { label: "Devenir nettoyeur", href: `${CRM}/nettoyeur` },
+    cta: { label: "Espace nettoyeurs et sociétés de nettoyage", href: `${CRM}/nettoyeur` },
     tone: SOFT,
   },
 ];
@@ -139,19 +139,19 @@ const steps = [
   },
 ];
 
-export default function PlateformePage() {
+export default function EspacePartenairesPage() {
   return (
     <>
       {/* HÉRO */}
-      <section className={NAVY} aria-label="La plateforme ProClean">
+      <section className={NAVY} aria-label="Espace partenaires ProClean">
         <div className="mx-auto max-w-[1680px] px-6 py-20 md:px-12 md:py-32">
-          <p className={`${LABEL} text-[#667085]`}>La plateforme ProClean</p>
+          <p className={`${LABEL} text-[#667085]`}>Espace partenaires</p>
           <h1 className="lp-serif mt-8 max-w-5xl text-[2.75rem] leading-[0.98] sm:text-7xl xl:text-[5.5rem]">
             <LineRise delay={0.1}>
               Conciergeries, propriétaires, nettoyeurs.
             </LineRise>
             <LineRise delay={0.24} className="text-[#1d6fe0]">
-              <em>Un seul endroit.</em>
+              <em>Conciergeries, propriétaires, nettoyage.</em>
             </LineRise>
           </h1>
           <FadeIn delay={0.5} className="mt-10 grid max-w-2xl gap-8">
@@ -273,7 +273,7 @@ export default function PlateformePage() {
             </p>
           </div>
           <a
-            href={`mailto:${siteConfig.email}?subject=Plateforme%20ProClean`}
+            href={`mailto:${siteConfig.email}?subject=Espace%20partenaires%20ProClean`}
             className={`${LINK} self-start text-[#101828] focus-visible:outline-[#1e3a6e] md:self-auto ${FOCUS}`}
           >
             {siteConfig.email}

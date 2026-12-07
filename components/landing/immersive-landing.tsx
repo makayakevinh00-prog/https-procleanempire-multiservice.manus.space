@@ -208,22 +208,6 @@ export function ImmersiveLanding() {
 
       <PartnersMarquee />
 
-      {/* PLATEFORME : conciergeries, propriétaires, nettoyeurs */}
-      <section className={SOFT} aria-label="La plateforme ProClean">
-        <div className="mx-auto flex max-w-[1680px] flex-col gap-8 px-6 py-16 md:flex-row md:items-center md:justify-between md:px-12 md:py-20">
-          <div className="max-w-3xl">
-            <p className={`${LABEL} text-[#667085]`}>Conciergeries · Propriétaires · Nettoyeurs</p>
-            <h2 className="lp-serif mt-5 text-4xl leading-[1.02] sm:text-5xl">
-              Un logiciel pour gérer vos ménages, <em>à votre nom.</em>
-            </h2>
-            <p className="mt-5 text-lg leading-relaxed text-[#475467]">
-              Calendriers synchronisés, suivi des nettoyeurs en direct, espace propriétaire : créez votre espace en quelques minutes.
-            </p>
-          </div>
-          <Cta href="/plateforme">Découvrir la plateforme</Cta>
-        </div>
-      </section>
-
       {/* MANIFESTE ET REPÈRES */}
       <section className={PAPER} aria-label="Notre manière de travailler">
         <div className="mx-auto max-w-[1680px] px-6 py-24 md:px-12 md:py-40">
