@@ -192,12 +192,12 @@ export function ImmersiveLanding() {
           <div className="relative flex items-center px-6 pb-16 md:px-12 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:py-12 lg:pl-4 lg:pr-12">
             <div className="relative w-full">
               <ParallaxPhoto
-                src="/media/photos/terrain/autolaveuse-couloir.webp"
-                alt="Agent ProClean Empire passant l'autolaveuse dans un couloir de bureaux"
+                src="/media/photos/terrain/proclean-empire-3d.webp"
+                alt="Ménage et entretien ProClean Empire : aviation, auto, canapé, vitres et bureaux"
                 priority
                 curtain
                 sizes="(min-width: 1024px) 46vw, 100vw"
-                className="aspect-[4/5] w-full rounded-[2rem] shadow-[0_40px_70px_-30px_rgba(16,24,40,0.45)]"
+                className="aspect-square w-full rounded-[2rem] shadow-[0_40px_70px_-30px_rgba(16,24,40,0.45)]"
               />
             </div>
           </div>
@@ -238,8 +238,8 @@ export function ImmersiveLanding() {
           <div className="flex items-center px-6 pt-16 md:px-12 lg:sticky lg:top-16 lg:h-[calc(100svh-4rem)] lg:py-12 lg:pr-4">
             <ParallaxPhoto
               curtain
-              src="/media/photos/terrain/miroir-vitres.webp"
-              alt="Agent ProClean Empire nettoyant le miroir d'une salle de bain"
+              src="/media/photos/terrain/proclean-empire-3d.webp"
+              alt="Ménage et entretien ProClean Empire : aviation, auto, canapé, vitres et bureaux"
               sizes="(min-width: 1024px) 46vw, 100vw"
               className="aspect-square w-full rounded-[2rem] shadow-[0_40px_70px_-30px_rgba(16,24,40,0.45)]"
             />
