@@ -370,7 +370,7 @@ export function ImmersiveLanding() {
 
       {/* CHAPITRE 3 : NOËL */}
       <section className="bg-white">
-        <div className="grid lg:grid-cols-2">
+        <div className="mx-auto grid max-w-[1680px]">
           <div className="px-6 py-16 md:px-12 md:py-24 lg:px-16 lg:py-36 xl:px-24">
             <ChapterHead
               index="03"
@@ -389,15 +389,6 @@ export function ImmersiveLanding() {
                 Lire notre guide
               </Link>
             </div>
-          </div>
-          <div className="max-lg:order-first lg:sticky lg:top-16 lg:h-[calc(100svh-4rem)]">
-            <ParallaxPhoto
-              curtain
-              src={`${P}/decoration-salon.webp`}
-              alt="Espace d'accueil décoré et entretenu : console blanche, tableau et sol brillant"
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="aspect-[4/5] w-full lg:aspect-auto lg:h-full"
-            />
           </div>
         </div>
       </section>
