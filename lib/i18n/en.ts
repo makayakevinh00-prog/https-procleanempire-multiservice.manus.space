@@ -7,6 +7,7 @@ import type { Dictionary } from "./fr";
 export const en: Dictionary = {
   nav: {
     home: "Home",
+    platform: "Platform",
     airbnb: "Airbnb cleaning",
     offices: "Offices & shops",
     concierge: "Corporate concierge",

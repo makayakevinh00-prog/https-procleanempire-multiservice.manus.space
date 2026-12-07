@@ -2,6 +2,7 @@
 export const fr = {
   nav: {
     home: "Accueil",
+    platform: "Plateforme",
     airbnb: "Ménage Airbnb",
     offices: "Bureaux & commerces",
     concierge: "Conciergerie d'entreprise",

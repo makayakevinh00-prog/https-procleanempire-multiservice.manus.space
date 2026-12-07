@@ -16,6 +16,7 @@ export function getNavLinks(locale: Locale = defaultLocale) {
   const t = getDictionary(locale).nav;
   return [
     { label: t.home, href: "/" },
+    { label: t.platform, href: "/plateforme" },
     { label: t.airbnb, href: "/menage-airbnb" },
     { label: t.offices, href: "/nettoyage-bureaux" },
     { label: t.concierge, href: "/conciergerie-entreprise" },

@@ -11,6 +11,7 @@ const LAST_UPDATE = new Date("2026-11-23");
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     "",
+    "/plateforme",
     "/menage-airbnb",
     "/conciergerie-entreprise",
     "/a-propos",
