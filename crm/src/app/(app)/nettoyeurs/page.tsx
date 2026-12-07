@@ -550,6 +550,7 @@ export default async function CleanersPage({ searchParams }: { searchParams: { t
             {!((pay.data ?? []) as any[]).length ? <Empty>Aucun paiement créé.</Empty> : (
               <ul className="divide-y text-sm">{((pay.data ?? []) as any[]).map((p) => (
                 <li key={p.id} className="flex flex-wrap items-center gap-3 px-5 py-2.5"><span className="min-w-0 flex-1"><b className="font-medium">{p.cleaners?.full_name}</b><span className="block text-xs text-muted-foreground">{formatDate(p.period_start)} → {formatDate(p.period_end)} · {p.jobs} ménage{p.jobs > 1 ? "s" : ""}{!p.cleaners?.iban && p.status === "a_payer" ? " · IBAN manquant" : ""}</span></span>
+                  {p.invoice_no && <a href={`/api/nettoyeurs/factures/${p.id}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"><Download className="h-3.5 w-3.5" /> {p.invoice_no}</a>}
                   <b className="num">{eur(p.amount)}</b>
                   {p.status === "a_payer" ? <ConfirmAction action={markPayoutPaidAction.bind(null, p.id)} label="Marquer payé" size="sm" variant="outline" title="Marquer comme payé ?" description={`Confirmez que le virement de ${eur(p.amount)} à ${p.cleaners?.full_name} est parti.`} confirmLabel="Payé" /> : <Badge tone="green">Payé le {formatDate(p.paid_on)}</Badge>}</li>
               ))}</ul>
