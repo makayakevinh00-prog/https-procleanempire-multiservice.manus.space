@@ -1,6 +1,11 @@
 import "@/components/landing/landing.css";
 import { ReactNode } from "react";
 import { Reveal } from "@/components/home/reveal";
+import {
+  ConciergerieMock,
+  NettoyeurMock,
+  ProprietaireMock,
+} from "@/components/partenaires/phone-mocks";
 import { FadeIn, LineRise } from "@/components/landing/motion";
 import {
   Cta,
@@ -33,6 +38,7 @@ type Audience = {
   cta: { label: string; href: string };
   link?: { label: string; href: string };
   tone: string;
+  mock: ReactNode;
 };
 
 const audiences: Audience[] = [
@@ -66,6 +72,7 @@ const audiences: Audience[] = [
     cta: { label: "Créer mon espace conciergerie", href: SIGNUP },
     link: { label: "Se connecter", href: `${CRM}/connexion` },
     tone: PAPER,
+    mock: <ConciergerieMock />,
   },
   {
     index: "02",
@@ -93,6 +100,7 @@ const audiences: Audience[] = [
     cta: { label: "Accéder à mon espace propriétaire", href: SIGNUP },
     link: { label: "Se connecter", href: `${CRM}/connexion` },
     tone: NAVY,
+    mock: <ProprietaireMock />,
   },
   {
     index: "03",
@@ -120,6 +128,7 @@ const audiences: Audience[] = [
     cta: { label: "Espace nettoyeurs et sociétés de nettoyage", href: `${CRM}/nettoyeur` },
     link: { label: "Se connecter", href: `${CRM}/nettoyeur` },
     tone: SOFT,
+    mock: <NettoyeurMock />,
   },
 ];
 
@@ -161,6 +170,10 @@ export default function EspacePartenairesPage() {
               ProClean met en relation les conciergeries et les propriétaires de
               logements en location courte durée avec des nettoyeurs vérifiés.
               Réservations synchronisées, ménages planifiés, suivi en direct.
+            </p>
+            <p className="inline-flex w-fit items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#1e3a6e] shadow-sm">
+              <span aria-hidden className="h-2 w-2 rounded-full bg-[#1d6fe0]" />
+              Devis en 30 min
             </p>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
               <Cta href={SIGNUP}>Créer mon espace</Cta>
@@ -207,7 +220,9 @@ export default function EspacePartenairesPage() {
                 ) : null}
               </div>
             </Reveal>
-            <ul className="lg:col-span-7">
+            <div className="grid items-start gap-10 lg:col-span-7 xl:grid-cols-[270px_1fr]">
+              <Reveal y={24}>{a.mock}</Reveal>
+              <ul>
               {a.points.map((point, i) => (
                 <Reveal
                   as="li"
@@ -224,7 +239,8 @@ export default function EspacePartenairesPage() {
                   </span>
                 </Reveal>
               ))}
-            </ul>
+              </ul>
+            </div>
           </div>
         </section>
       ))}
@@ -270,8 +286,8 @@ export default function EspacePartenairesPage() {
               Une question avant de vous lancer ?
             </h2>
             <p className="mt-4 max-w-xl text-lg text-[#475467]">
-              Écrivez-nous : nous vous répondons sous 24 h et nous pouvons vous
-              montrer l&apos;outil.
+              Écrivez-nous : devis en 30 min, et nous pouvons vous montrer
+              l&apos;outil.
             </p>
           </div>
           <a
