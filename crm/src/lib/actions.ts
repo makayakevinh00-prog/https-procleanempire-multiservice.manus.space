@@ -5,9 +5,10 @@ import { contractIssues } from "@/lib/domain/contract-check";
 import { addDays, monthOf, parisToday } from "@/lib/domain/dates";
 import { classifyAssignment } from "@/lib/jarvis/assignment";
 import { spamScore } from "@/lib/request-spam";
-import { daysBetween, formatEUR } from "@/lib/utils";
+import { sortActions, type ActionKind, type ActionTone } from "@/lib/actions-order";
+import { daysBetween, formatEUR, round2 } from "@/lib/utils";
 
-export type ActionTone = "red" | "orange" | "blue";
+export type { ActionTone } from "@/lib/actions-order";
 
 /** Une ligne de la liste « Actions à faire ». `count` = compteur agrégé ; sans `count` = élément précis. */
 export type HiddenAction = { key: string; count_at: number | null; dismissed_at: string };
@@ -19,6 +20,10 @@ export type ActionItem = {
   count?: number;
   /** Rubrique du menu à laquelle rattacher le compteur. */
   menu?: string;
+  /** Sert au tri (voir actions-order.ts). */
+  kind?: ActionKind;
+  days?: number;
+  amount?: number;
 };
 
 /**
@@ -34,7 +39,7 @@ export async function loadActions(supabase: SupabaseClient): Promise<ActionItem[
   const [settings, contracts, invoices, quotes, payments, requests, dismissals, toConfirm, unassigned, unbilledDone, noAnswer, noEmail, mailFail, unsent, claims, anomalies, toCheck, toValidate, toContact, todayRowsRes, unfilledJobs] = await Promise.all([
     getSettings(supabase),
     supabase.from("contracts").select("*").eq("status", "actif"),
-    supabase.from("invoices").select("id, number, status, due_date, total_ht, clients(id, name, is_reserved)").neq("status", "annule").in("status", ["brouillon", "envoye", "en_retard"]),
+    supabase.from("invoices").select("id, number, status, due_date, total_ht, total_ttc, paid_amount, clients(id, name, is_reserved)").neq("status", "annule").in("status", ["brouillon", "envoye", "en_retard"]),
     supabase.from("quotes").select("id, number, total_ht, invoice_id, contract_id, clients(name, is_reserved), invoices:invoice_id(status)").eq("status", "accepte"),
     supabase.from("payments").select("id", head).in("match_status", ["non_rapproche", "propose"]),
     supabase.from("quote_requests").select("id, received_at, name, company, email, phone, service, message, details").eq("status", "nouvelle"),
@@ -89,30 +94,38 @@ export async function loadActions(supabase: SupabaseClient): Promise<ActionItem[
   const toInvoice = ((quotes.data ?? []) as any[]).filter((q) => !q.invoice_id || q.invoices?.status === "annule");
 
   for (const q of toInvoice) {
-    if (q.clients.is_reserved) out.push({ key: `rq_${q.id}`, tone: "red", label: `🔒 ${q.number} (${q.clients.name}) accepté, en attente de facturation — traitement patron uniquement`, href: `/devis/${q.id}` });
+    if (q.clients.is_reserved) out.push({ key: `rq_${q.id}`, tone: "red", kind: "item", amount: num(q.total_ht), menu: "/devis", label: `🔒 ${q.number} (${q.clients.name}) accepté, en attente de facturation — traitement patron uniquement`, href: `/devis/${q.id}` });
   }
+  // Les lignes précises portent le menu de leur rubrique et sont retirées du compteur générique correspondant :
+  // une facture n'est plus comptée deux fois (une fois en ligne, une fois dans « facture(s) en retard »).
+  let lateShown = 0, draftShown = 0, quoteShown = 0;
   for (const i of late) {
     const days = i.due_date ? daysBetween(i.due_date) : 0;
     const manual = days >= settings.reminder_manual_days;
-    if (days >= settings.unpaid_alert_days) out.push({ key: `late_${i.id}`, tone: i.clients.is_reserved || manual ? "red" : "orange",
-      label: `${i.clients.is_reserved ? "🔒 " : ""}${i.number} (${i.clients.name}) impayée depuis ${days} jours${manual ? " — action manuelle à faire (appel, courrier)" : ""}${i.clients.is_reserved ? " — aucune relance automatique" : ""}`, href: `/factures/${i.id}` });
+    const due = Math.max(0, round2(num(i.total_ttc) - num(i.paid_amount)));
+    if (days >= settings.unpaid_alert_days) {
+      lateShown++;
+      out.push({ key: `late_${i.id}`, tone: i.clients.is_reserved || manual ? "red" : "orange", kind: "late_payment", days, amount: due, menu: "/factures",
+        label: `${i.clients.is_reserved ? "🔒 " : ""}${i.number} (${i.clients.name}) impayée depuis ${days} jours — ${formatEUR(due)} TTC à encaisser${manual ? " — action manuelle à faire (appel, courrier)" : ""}${i.clients.is_reserved ? " — aucune relance automatique" : ""}`, href: `/factures/${i.id}` });
+    }
   }
   for (const i of drafts) {
     const big = isLargeAmount(num(i.total_ht), settings);
-    if (i.clients.is_reserved || big) out.push({ key: `draft_${i.id}`, tone: i.clients.is_reserved ? "red" : "orange", label: `Brouillon de ${formatEUR(i.total_ht)} HT (${i.clients.name})${big ? ` — au-dessus du seuil de ${formatEUR(settings.large_amount_threshold_ht)}` : ""}${i.clients.is_reserved ? " — contact réservé" : ""} : validation manuelle requise`, href: `/factures/${i.id}` });
+    if (i.clients.is_reserved || big) { draftShown++; out.push({ key: `draft_${i.id}`, tone: i.clients.is_reserved ? "red" : "orange", kind: "item", amount: num(i.total_ht), menu: "/factures", label: `Brouillon de ${formatEUR(i.total_ht)} HT (${i.clients.name})${big ? ` — au-dessus du seuil de ${formatEUR(settings.large_amount_threshold_ht)}` : ""}${i.clients.is_reserved ? " — contact réservé" : ""} : validation manuelle requise`, href: `/factures/${i.id}` }); }
   }
   for (const q of toInvoice) {
-    if (!q.clients.is_reserved && isLargeAmount(num(q.total_ht), settings)) out.push({ key: `bigq_${q.id}`, tone: "orange", label: `${q.number} : ${formatEUR(q.total_ht)} HT à facturer — montant au-dessus du seuil`, href: `/devis/${q.id}` });
+    if (!q.clients.is_reserved && isLargeAmount(num(q.total_ht), settings)) { quoteShown++; out.push({ key: `bigq_${q.id}`, tone: "orange", kind: "item", amount: num(q.total_ht), menu: "/devis", label: `${q.number} : ${formatEUR(q.total_ht)} HT à facturer — montant au-dessus du seuil`, href: `/devis/${q.id}` }); }
   }
+  quoteShown += toInvoice.filter((q) => q.clients.is_reserved).length;
 
   // À traiter
   add({ key: "req_new", tone: "orange", count: reqCount, label: "nouvelle(s) demande(s) de devis du site", href: "/demandes", menu: "/clients" });
   add({ key: "to_contact", tone: "orange", count: toContact.count ?? 0, label: "prospect(s) à contacter", href: "/clients?etape=a_contacter", menu: "/clients" });
-  add({ key: "quote_accepted", tone: "orange", count: toInvoice.length, label: "devis accepté(s) à facturer ou à mettre en contrat", href: "/devis?statut=accepte", menu: "/devis" });
+  add({ key: "quote_accepted", tone: "orange", count: toInvoice.length - quoteShown, label: "autre(s) devis accepté(s) à facturer ou à mettre en contrat", href: "/devis?statut=accepte", menu: "/devis" });
   add({ key: "quote_noanswer", tone: "orange", count: noAnswerCount, label: `devis envoyé(s) sans réponse depuis plus de ${settings.quote_followup_days} jours`, href: "/devis?statut=envoye", menu: "/devis" });
-  add({ key: "draft_inv", tone: "orange", count: drafts.length, label: "facture(s) brouillon à relire et valider", href: "/factures?statut=a_valider", menu: "/factures" });
+  add({ key: "draft_inv", tone: "orange", count: drafts.length - draftShown, label: "autre(s) facture(s) brouillon à relire et valider", href: "/factures?statut=a_valider", menu: "/factures" });
   add({ key: "unsent", tone: "orange", count: unsent.count ?? 0, label: "facture(s) émise(s) automatiquement en attente d'envoi", href: "/factures?statut=a_envoyer", menu: "/factures" });
-  add({ key: "late_inv", tone: "orange", count: late.length, label: "facture(s) en retard de paiement", href: "/factures?statut=en_retard", menu: "/factures" });
+  add({ key: "late_inv", tone: "orange", count: late.length - lateShown, label: "autre(s) facture(s) en retard de paiement (échéance récente)", href: "/factures?statut=en_retard", menu: "/factures" });
   add({ key: "pay", tone: "orange", count: payments.count ?? 0, label: "paiement(s) bancaire(s) à rapprocher", href: "/paiements", menu: "/factures" });
   add({ key: "anomalies", tone: "orange", count: anomalies.count ?? 0, label: "anomalie(s) signalée(s) sur des missions, à régler", href: "/missions/problemes", menu: "/missions" });
   add({ key: "to_check", tone: "orange", count: toCheck.count ?? 0, label: "mission(s) « à vérifier » avant validation", href: "/missions?vue=statut&etape=a_verifier", menu: "/missions" });
@@ -133,8 +146,7 @@ export async function loadActions(supabase: SupabaseClient): Promise<ActionItem[
 
   // Actions masquées par le patron : pour toujours (élément précis) ou tant que le nombre ne dépasse pas celui du masquage (compteur).
   const visible = out.filter((a) => !hidden.has(a.key) || (a.count !== undefined && hidden.get(a.key) != null && a.count > (hidden.get(a.key) as number)));
-  const order = { red: 0, orange: 1, blue: 2 } as const;
-  return visible.sort((a, b) => order[a.tone] - order[b.tone]);
+  return sortActions(visible);
 }
 
 /** Compteurs par rubrique du menu + total. */
