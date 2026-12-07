@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { cleanerAvatarAction } from "@/app/actions/nettoyeur";
 import { agentAvatarAction } from "@/app/actions/agent";
+import { hasNativePhoto, pickNativePhoto } from "@/lib/native";
 
 /** Recadre au carré et réduit à 320 px dans le téléphone : seule une petite image part vers le serveur. */
 async function square(file: File): Promise<string> {
@@ -44,7 +45,7 @@ export function AvatarPicker({ token, initials, current, base = "nettoyeur" }: {
   };
   return (
     <div className="mx-auto w-fit text-center">
-      <button type="button" onClick={() => input.current?.click()} disabled={busy} aria-label="Changer ma photo" className="relative block h-24 w-24 overflow-hidden rounded-full border-4 border-[var(--a-soft)] bg-[var(--a-card)] text-[34px] font-extrabold text-[var(--a-pri)]">
+      <button type="button" onClick={() => { if (hasNativePhoto()) void pickNativePhoto().then((f) => f && onFile(f)); else input.current?.click(); }} disabled={busy} aria-label="Changer ma photo" className="relative block h-24 w-24 overflow-hidden rounded-full border-4 border-[var(--a-soft)] bg-[var(--a-card)] text-[34px] font-extrabold text-[var(--a-pri)]">
         {src ? <img src={src} alt="Ma photo" className="h-full w-full object-cover" /> : initials}
         <span className="absolute inset-x-0 bottom-0 bg-black/45 py-0.5 text-[11px] font-bold text-white">{busy ? "…" : "Modifier"}</span>
       </button>

@@ -48,11 +48,13 @@
 	<key>NSCameraUsageDescription</key>
 	<string>La caméra sert à filmer le logement à l'arrivée et à la fin du ménage, pour le contrôle de qualité.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Le micro est utilisé pendant l'enregistrement du film du logement.</string>
+	<string>Le micro peut s'activer quand vous filmez le logement avec l'appareil du téléphone. Le son n'est jamais envoyé : seules des images du film sont transmises.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Votre position sert à vous proposer les ménages près de vous, à calculer votre trajet et à pointer votre arrivée.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>L'accès aux photos sert à choisir votre photo de profil.</string>
+	<string>L'accès à vos photos sert uniquement à choisir votre photo de profil.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>L'application n'enregistre rien dans vos photos. Cette autorisation n'est demandée que si vous choisissez d'enregistrer une image.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>

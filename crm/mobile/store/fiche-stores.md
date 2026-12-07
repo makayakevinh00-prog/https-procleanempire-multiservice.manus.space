@@ -27,7 +27,7 @@ Inscription sur invitation : votre compte est validé par ProClean Empire.
 - Chiffrement en transit : oui (HTTPS).
 - Suppression : demande dans l'application, traitée sous 30 jours.
 - Public : adultes, professionnels (18 ans et plus).
-- Autorisations demandées : caméra, position, notifications.
+- Autorisations demandées : caméra, micro (seulement si le film est tourné avec l'appareil du téléphone ; le son n'est jamais envoyé), position (application ouverte), photos (photo de profil), notifications.
 
 ## Accès de test pour les relecteurs (à créer par Kevinh avant l'envoi)
 Créer un compte nettoyeur de démonstration et fournir son lien d'accès aux relecteurs Apple et Google.
