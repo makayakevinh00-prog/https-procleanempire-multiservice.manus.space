@@ -6,13 +6,15 @@ import { QuoteForm } from "@/components/forms/quote-form";
 import {
   CountUp,
   FadeIn,
+  HorizontalGallery,
   LineRise,
+  ParallaxPhoto,
   ScrollBand,
   ScrollProgress,
   Statement,
   TimelineRail,
+  type GalleryPhoto
 } from "@/components/landing/motion";
-import { Visual } from "@/components/landing/visual";
 import { PartnersMarquee } from "@/components/phase1/partners-marquee";
 import { commitments } from "@/lib/content/phase1";
 import { siteConfig } from "@/lib/site";
@@ -20,6 +22,7 @@ import { Cta, FOCUS, H2, LABEL, LINK, NAVY, PAPER, SOFT } from "@/components/lan
 import { SeoText } from "@/components/landing/seo-text";
 import { ReviewsPremiumSection } from "@/components/phase1/reviews-premium-section";
 
+const P = "/media/photos/landing";
 /** En-tête de chapitre : numéro, rubrique, grand titre serif, chapeau. */
 function ChapterHead({ index, label, title, lead, dark }: { index: string; label: string; title: ReactNode; lead: string; dark?: boolean }) {
   return (
@@ -66,6 +69,12 @@ function Fact({ mark, title, text, delay = 0 }: { mark: string; title: string; t
   );
 }
 
+const gallery: GalleryPhoto[] = [
+  { src: "/media/photos/terrain/avion-polissage.webp", alt: "Polissage du fuselage d'un avion léger dans un hangar", label: "Aviation · carrosserie", position: "object-[50%_40%]" },
+  { src: "/media/photos/terrain/siege-auto-aspiration.webp", alt: "Nettoyage de la banquette arrière d'un véhicule à l'injecteur-extracteur", label: "Véhicules · sièges" },
+  { src: "/media/photos/terrain/tapis-coffre-brossage.webp", alt: "Brossage d'un tapis de coffre à la brosse électrique", label: "Véhicules · tapis" },
+  { src: "/media/photos/terrain/entretien-jardin.webp", alt: "Entretien d'un jardin au souffleur et à la débroussailleuse", label: "Espaces extérieurs" }
+];
 
 const steps = [
   {
@@ -182,7 +191,14 @@ export function ImmersiveLanding() {
 
           <div className="relative flex items-center px-6 pb-16 md:px-12 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:py-12 lg:pl-4 lg:pr-12">
             <div className="relative w-full">
-              <Visual kind="sparkle" label="Entretien professionnel" className="aspect-[4/5] w-full rounded-[2rem]" />
+              <ParallaxPhoto
+                src="/media/photos/terrain/autolaveuse-couloir.webp"
+                alt="Agent ProClean Empire passant l'autolaveuse dans un couloir de bureaux"
+                priority
+                curtain
+                sizes="(min-width: 1024px) 46vw, 100vw"
+                className="aspect-[4/5] w-full rounded-[2rem] shadow-[0_40px_70px_-30px_rgba(16,24,40,0.45)]"
+              />
             </div>
           </div>
         </div>
@@ -220,7 +236,13 @@ export function ImmersiveLanding() {
       <section className="bg-white">
         <div className="grid lg:grid-cols-2">
           <div className="flex items-center px-6 pt-16 md:px-12 lg:sticky lg:top-16 lg:h-[calc(100svh-4rem)] lg:py-12 lg:pr-4">
-            <Visual kind="home" label="Logements prêts pour l'arrivée des voyageurs" className="aspect-[3/2] w-full rounded-[2rem]" />
+            <ParallaxPhoto
+              curtain
+              src="/media/photos/terrain/miroir-vitres.webp"
+              alt="Agent ProClean Empire nettoyant le miroir d'une salle de bain"
+              sizes="(min-width: 1024px) 46vw, 100vw"
+              className="aspect-square w-full rounded-[2rem] shadow-[0_40px_70px_-30px_rgba(16,24,40,0.45)]"
+            />
           </div>
           <div className="px-6 py-16 md:px-12 md:py-24 lg:px-16 lg:py-36 xl:px-24">
             <ChapterHead
@@ -285,30 +307,34 @@ export function ImmersiveLanding() {
           </div>
           <div className="lg:col-span-4 lg:col-start-9">
             <div className="lg:sticky lg:top-28">
-              <Visual kind="shop" label="Boutiques et vitrines entretenues" className="aspect-[3/4] w-full" />
+              <ParallaxPhoto
+                curtain
+                src={`${P}/boutique-presentoirs.webp`}
+                alt="Présentoirs de lunettes d'une boutique d'optique, étagères et vitrines nettoyées"
+                sizes="(min-width: 1024px) 32vw, 100vw"
+                className="aspect-[3/4] w-full"
+              />
               <p className={`${LABEL} mt-4 text-[#667085]`}>Boutique d&apos;optique · présentoirs</p>
             </div>
           </div>
         </div>
 
-        {/* DOMAINES */}
+        {/* GALERIE */}
         <div className="border-t border-[#101828]/15">
-          <div className="mx-auto max-w-[1680px] px-6 py-20 md:px-12 md:py-28">
-            <p className={`${LABEL} text-[#667085]`}>Sur le terrain</p>
-            <h2 className={`${H2} mt-6`}>
-              Ce que nous entretenons <em>au quotidien.</em>
-            </h2>
-            <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {["Logements et salons", "Boutiques et vitrines", "Chambres prêtes pour les voyageurs", "Aviation et cockpits", "Véhicules de société", "Canapés et textiles"].map((item) => (
-                <li key={item} className="rounded-2xl border border-[#101828]/10 bg-[#f5f8fd] px-6 py-6 text-lg font-semibold tracking-tight text-[#101828]">
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <Link href="/realisations" className={`${LINK} mt-10 text-[#101828] focus-visible:outline-[#1e3a6e]`}>
-              Toutes nos réalisations
-            </Link>
-          </div>
+          <HorizontalGallery
+            photos={gallery}
+            intro={
+              <div>
+                <p className={`${LABEL} text-[#667085]`}>Sur le terrain</p>
+                <h2 className={`${H2} mt-6`}>
+                  Ce que nous laissons <em>derrière nous.</em>
+                </h2>
+                <Link href="/realisations" className={`${LINK} mt-8 text-[#101828] focus-visible:outline-[#1e3a6e]`}>
+                  Toutes nos réalisations
+                </Link>
+              </div>
+            }
+          />
         </div>
       </section>
 
@@ -365,7 +391,13 @@ export function ImmersiveLanding() {
             </div>
           </div>
           <div className="max-lg:order-first lg:sticky lg:top-16 lg:h-[calc(100svh-4rem)]">
-            <Visual kind="star" label="Espaces d'accueil décorés et entretenus" className="aspect-[4/5] w-full lg:aspect-auto lg:h-full" />
+            <ParallaxPhoto
+              curtain
+              src={`${P}/decoration-salon.webp`}
+              alt="Espace d'accueil décoré et entretenu : console blanche, tableau et sol brillant"
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="aspect-[4/5] w-full lg:aspect-auto lg:h-full"
+            />
           </div>
         </div>
       </section>
