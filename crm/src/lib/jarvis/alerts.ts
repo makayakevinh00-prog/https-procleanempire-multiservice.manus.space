@@ -332,7 +332,7 @@ function finalise(
       entity_id: p.id,
       entity_label: p.name,
       proposal: "Préparer un message de premier contact (brouillon à valider).",
-      href: "/clients?etape=a_contacter",
+      href: "/prospection",
     });
   for (const q of s.quotesAccepted.filter(
     (x) => !x.invoice_id || x.invoice_status === "annule",

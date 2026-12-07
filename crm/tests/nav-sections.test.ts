@@ -34,4 +34,15 @@ describe("navigation en 7 rubriques", () => {
     expect(sectionOfPath("/actions")?.key).toBe("accueil");
     expect(sectionOfPath("/parametres")).toBeNull();
   });
+  it("la prospection est dans Croissance (juste après l'onglet Croissance), plus dans Clients & contrats, même adresse", () => {
+    const croissance = SECTIONS_NAV.find((s) => s.key === "croissance")!.tabs.map((t) => t.href);
+    const clients = SECTIONS_NAV.find((s) => s.key === "clients")!.tabs.map((t) => t.href);
+    expect(croissance.indexOf("/prospection")).toBe(croissance.indexOf("/croissance") + 1);
+    expect(clients).not.toContain("/prospection");
+    expect(clients).toContain("/clients");
+    expect(sectionOfPath("/prospection")?.key).toBe("croissance");
+    expect(sectionOfPath("/prospection/carte")?.key).toBe("croissance");
+    expect(sectionOfPath("/clients/abc")?.key).toBe("clients");
+    expect(allPages().filter((p) => p.href === "/prospection")).toHaveLength(1);
+  });
 });

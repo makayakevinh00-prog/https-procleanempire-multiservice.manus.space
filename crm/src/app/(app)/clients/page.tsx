@@ -22,7 +22,10 @@ export default async function ClientsPage({ searchParams }: { searchParams: { q?
     owner ? supabase.from("jarvis_actions").select("payload").eq("kind", "send_email").eq("status", "proposed") : Promise.resolve(null)
   ]);
   if (error) throw new Error(error.message);
-  const rows = (all ?? []) as any[];
+  const everyone = (all ?? []) as any[];
+  // Les prospects vivent dans Croissance > Prospection : ici, seulement les vrais clients (un contact réservé reste visible pour ne jamais disparaître).
+  const prospectsOpen = everyone.filter((c) => c.status === "prospect" && !c.is_reserved).length;
+  const rows = everyone.filter((c) => c.status !== "prospect" || c.is_reserved);
   const mailsBy = new Map<string, number>();
   for (const a of ((pending?.data ?? []) as any[])) if (a.payload?.client_id && a.payload?.subject) mailsBy.set(a.payload.client_id, (mailsBy.get(a.payload.client_id) ?? 0) + 1);
   const mailsTotal = Array.from(mailsBy.values()).reduce((t, v) => t + v, 0);
@@ -35,7 +38,6 @@ export default async function ClientsPage({ searchParams }: { searchParams: { q?
   if (searchParams.filtre === "sans_email") shown = live.filter((c) => c.status === "actif" && !c.email);
   if (q) shown = shown.filter((c) => [c.name, c.city, c.email, c.phone].some((v) => (v ?? "").toLowerCase().includes(q)));
 
-  const prospects = live.filter((c) => c.status === "prospect").length;
   const tabs = [
     { href: "/clients", label: "Tous", count: live.length, active: !etape },
     ...PIPELINE.map(([v, l]) => ({ href: `/clients?etape=${v}`, label: l, count: live.filter((c) => c.pipeline === v).length, active: etape === v })),
@@ -44,14 +46,16 @@ export default async function ClientsPage({ searchParams }: { searchParams: { q?
 
   return (
     <>
-      <PageHeader title="Clients" subtitle="Vos clients et vos prospects, avec leur étape commerciale. Cliquez sur une fiche pour tout voir : contrats, devis, factures, historique."
+      <PageHeader title="Clients" subtitle="Vos vrais clients, avec leur étape commerciale. Cliquez sur une fiche pour tout voir : contrats, devis, factures, historique."
         actions={<Link href="/clients/new" className={cn(buttonVariants({}))}><Plus className="h-5 w-5" /> Nouveau client</Link>} />
 
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         <Stat label="Clients actifs" value={live.filter((c) => c.status === "actif").length} tone="green" icon={UserCheck} />
-        <Stat label="Prospects" value={prospects} sub="à transformer en clients" tone="violet" icon={Sparkles} href="/clients?etape=nouveau_prospect" />
+        <Stat label="Prospects" value={prospectsOpen} sub="dans Croissance > Prospection" tone="violet" icon={Sparkles} href="/prospection" />
         <Stat label="Archivés" value={archived.length} tone="slate" icon={Archive} href="/clients?etape=archives" />
       </div>
+
+      <p className="mb-4 text-sm text-muted-foreground">Prospects : <Link href="/prospection" className="font-semibold text-primary hover:underline">Croissance &gt; Prospection</Link> (appeler, compléter la fiche, puis les passer en client).</p>
 
       {mailsTotal > 0 && <div className="mb-4 rounded-xl border border-border bg-secondary/50 px-4 py-3 text-sm"><b>{mailsTotal} e-mail(s) préparé(s)</b> attendent votre envoi : repérez la pastille orange sur la ligne du client, ouvrez sa fiche et cliquez sur Envoyer.</div>}
 

@@ -8,7 +8,8 @@ import { Stat } from "@/components/ui/stat";
 import { Tabs } from "@/components/ui/tabs";
 import { Field, Input, Select } from "@/components/ui/form";
 import { ProspectFilters } from "@/components/crm/prospect-filters";
-import { addProspectAction, logCallAction } from "@/app/actions/prospection";
+import { addProspectAction, logCallAction, setProspectStageAction, updateProspectAction } from "@/app/actions/prospection";
+import { PIPELINE, PIPELINE_LABEL, PIPELINE_TONE, type Pipeline } from "@/lib/request-type";
 import { CALLBACK_PRESETS, OUTCOMES, OUTCOME_LABEL, OUTCOME_TONE, SEGMENTS, SEGMENT_LABEL, bucketOf, cityKey, isSegment, type Outcome, type Segment } from "@/lib/prospection";
 import { cn } from "@/lib/utils";
 
@@ -120,6 +121,7 @@ export default async function ProspectionPage({ searchParams }: { searchParams: 
                     <Link href={`/clients/${c.id}`} className="block truncate text-[16px] font-semibold text-slate-900 hover:underline">{c.name}</Link>
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
                       {c.segment && <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold">{SEGMENT_LABEL[c.segment]}</span>}
+                      {c.pipeline && PIPELINE_LABEL[c.pipeline as Pipeline] && <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", PIPELINE_TONE[c.pipeline as Pipeline])}>{PIPELINE_LABEL[c.pipeline as Pipeline]}</span>}
                       {(c.city || c.postal_code) && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{[c.postal_code, c.city].filter(Boolean).join(" ")}</span>}
                       {c.contact_name && <span>{c.contact_name}{c.contact_role ? ` · ${c.contact_role}` : ""}</span>}
                     </div>
@@ -183,6 +185,38 @@ export default async function ProspectionPage({ searchParams }: { searchParams: 
                     </details>
                     <div><Button>Enregistrer l&apos;appel</Button></div>
                   </form>
+                </details>
+
+                <details className="group mt-2">
+                  <summary className="flex h-11 cursor-pointer list-none items-center justify-between rounded-lg border border-slate-300 px-4 text-sm font-semibold hover:bg-secondary/50">
+                    <span>Compléter la fiche / faire avancer vers « client »</span><ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
+                  </summary>
+                  <div className="mt-3 grid gap-4 rounded-xl bg-secondary/40 p-4">
+                    <form action={updateProspectAction.bind(null, c.id)} className="grid gap-3 sm:grid-cols-2">
+                      <input type="hidden" name="back" value={here} />
+                      <Field label="Nom du décideur"><Input name="contact_name" defaultValue={c.contact_name ?? ""} placeholder="Prénom Nom" /></Field>
+                      <Field label="Rôle"><Input name="contact_role" defaultValue={c.contact_role ?? ""} placeholder="Gérant, responsable ménage…" /></Field>
+                      <Field label="E-mail"><Input name="email" type="email" defaultValue={c.email ?? ""} /></Field>
+                      <Field label="Téléphone"><Input name="phone" type="tel" defaultValue={c.phone ?? ""} /></Field>
+                      <Field label="Type de structure">
+                        <Select name="segment" defaultValue={c.segment ?? ""}><option value="">—</option>{SEGMENTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>
+                      </Field>
+                      <Field label="Remarque" hint="Ajoutée à l'historique de la fiche."><Input name="remarque" placeholder="Ce qu'il faut retenir…" /></Field>
+                      <div className="sm:col-span-2"><Button>Enregistrer la fiche</Button></div>
+                    </form>
+                    <form action={setProspectStageAction.bind(null, c.id)} className="grid gap-3 border-t border-slate-300 pt-4 sm:grid-cols-[1fr_auto] sm:items-end">
+                      <input type="hidden" name="back" value={here} />
+                      <Field label="Étape" hint="« Actif » : le prospect devient client et passe dans la page Clients.">
+                        <Select name="pipeline" defaultValue={c.pipeline ?? "nouveau_prospect"}>{PIPELINE.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>
+                      </Field>
+                      <Button>Changer l&apos;étape</Button>
+                    </form>
+                    <form action={setProspectStageAction.bind(null, c.id)}>
+                      <input type="hidden" name="back" value={here} />
+                      <input type="hidden" name="pipeline" value="client_actif" />
+                      <Button variant="outline">Il devient client</Button>
+                    </form>
+                  </div>
                 </details>
               </Card>
             );
