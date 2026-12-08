@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { isToken } from "@/lib/agent";
+import { AboError } from "@/components/partenaire/abo-error";
 import { partnerBilling } from "@/lib/partner-billing";
 import {
   partnerCheckoutAction,
@@ -23,11 +25,9 @@ const dayFr = (iso: string | null) =>
 export default async function PartnerLayout({
   children,
   params,
-  searchParams,
 }: {
   children: React.ReactNode;
   params: { token: string };
-  searchParams?: { abo_error?: string };
 }) {
   if (!isToken(params.token)) return <>{children}</>;
   const b = await partnerBilling(params.token).catch(() => null);
@@ -40,8 +40,8 @@ export default async function PartnerLayout({
             role="status"
             className="bg-emerald-50 px-4 py-2 text-center text-sm text-emerald-900"
           >
-            Essai gratuit en cours jusqu&apos;au {dayFr(b.trial_ends_at)}. Ensuite 99
-            € TTC par mois, résiliable à tout moment.
+            Essai gratuit en cours jusqu&apos;au {dayFr(b.trial_ends_at)}.
+            Ensuite 99 € TTC par mois, résiliable à tout moment.
           </div>
         )}
         {children}
@@ -71,14 +71,9 @@ export default async function PartnerLayout({
         <p className="mt-3 text-[15px] leading-relaxed text-slate-600">
           {text}
         </p>
-        {searchParams?.abo_error && (
-          <p
-            role="alert"
-            className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-800"
-          >
-            {searchParams.abo_error}
-          </p>
-        )}
+        <Suspense fallback={null}>
+          <AboError />
+        </Suspense>
         {failed && b.has_customer ? (
           <form
             action={partnerPortalAction.bind(null, params.token)}
