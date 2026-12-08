@@ -1,0 +1,68 @@
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/headers", () => ({ headers: () => new Map<string, string>() }));
+vi.mock("@/lib/agent", () => ({ agentClient: () => ({}) }));
+
+import {
+  checkoutBody,
+  periodEnd,
+  statusFromStripe,
+  trialEnd,
+} from "@/lib/partner-billing";
+
+const base = {
+  priceId: "price_1",
+  clientId: "c-1",
+  email: "a@b.fr",
+  customerId: null as string | null,
+  successUrl: "https://x/ok",
+  cancelUrl: "https://x/no",
+};
+
+describe("checkoutBody", () => {
+  it("offre 7 jours d'essai avec carte demandée au départ", () => {
+    const b = checkoutBody(base);
+    expect(b.mode).toBe("subscription");
+    expect(b.payment_method_collection).toBe("always");
+    expect(b.subscription_data.trial_period_days).toBe(7);
+    expect(b).toHaveProperty("customer_email", "a@b.fr");
+    expect(b.subscription_data.metadata.client_id).toBe("c-1");
+  });
+  it("n'offre pas un second essai à un compte déjà client Stripe", () => {
+    const b = checkoutBody({ ...base, customerId: "cus_1" });
+    expect(b.subscription_data).not.toHaveProperty("trial_period_days");
+    expect(b).toHaveProperty("customer", "cus_1");
+    expect(b).not.toHaveProperty("customer_email");
+  });
+});
+
+describe("statusFromStripe", () => {
+  it.each([
+    ["trialing", "essai"],
+    ["active", "actif"],
+    ["past_due", "impaye"],
+    ["unpaid", "impaye"],
+    ["canceled", "annule"],
+    ["incomplete_expired", "annule"],
+  ])("%s → %s", (s, e) => expect(statusFromStripe(s)).toBe(e));
+  it("ignore un état inconnu", () =>
+    expect(statusFromStripe("paused")).toBeNull());
+});
+
+describe("dates Stripe", () => {
+  it("lit la fin de période sur l'abonnement ou sur sa première ligne", () => {
+    expect(periodEnd({ current_period_end: 1_800_000_000 })).toBe(
+      new Date(1_800_000_000_000).toISOString(),
+    );
+    expect(
+      periodEnd({ items: { data: [{ current_period_end: 1_800_000_000 }] } }),
+    ).toBe(new Date(1_800_000_000_000).toISOString());
+    expect(periodEnd({})).toBeNull();
+  });
+  it("lit la fin d'essai", () => {
+    expect(trialEnd({ trial_end: 1_800_000_000 })).toBe(
+      new Date(1_800_000_000_000).toISOString(),
+    );
+    expect(trialEnd({ trial_end: null })).toBeNull();
+  });
+});
