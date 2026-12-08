@@ -100,7 +100,7 @@ describe("actions serveur appelées directement", () => {
       ["partnerAddBlockAction", [UUID, new FormData()]], ["partnerRemoveBlockAction", [UUID]], ["partnerFeedAction", [UUID, "airbnb", false]],
       ["partnerTeamAddAction", [new FormData()]], ["partnerTeamSettingsAction", [new FormData()]], ["partnerTeamStatusAction", [UUID, true]], ["partnerTeamListingAction", [UUID, true]], ["partnerTeamDocAddAction", [UUID, new FormData()]], ["partnerTeamDocRemoveAction", [UUID]],
       ["partnerOwnerInviteAction", [new FormData()]], ["partnerOwnerListingsAction", [UUID, new FormData()]], ["partnerOwnerActiveAction", [UUID, true]], ["partnerOwnerNewLinkAction", [UUID]],
-      ["partnerLaundrySaveAction", [null, new FormData()]], ["partnerLaundryDeleteAction", [UUID]], ["partnerListingLaundryAction", [UUID, new FormData()]], ["partnerLaundrySendAction", [UUID]]];
+      ["partnerLaundrySaveAction", [null, new FormData()]], ["partnerLaundryDeleteAction", [UUID]], ["partnerListingLaundryAction", [UUID, new FormData()]], ["partnerLaundrySendAction", [UUID]], ["partnerCheckoutAction", []], ["partnerPortalAction", []]];
     for (const [name, args] of calls) {
       h.calls = [];
       const msg = await (async () => { try { await mod[name]("pas-un-lien", ...args); return null; } catch (e) { return (e as Error).message; } })();

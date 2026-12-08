@@ -3,7 +3,7 @@ import { partnerBilling } from "@/lib/partner-billing";
 import {
   partnerCheckoutAction,
   partnerPortalAction,
-} from "@/app/actions/partner-billing";
+} from "@/app/actions/nettoyeur";
 
 export const dynamic = "force-dynamic";
 

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { createPartnerCheckout, partnerBilling } from "@/lib/partner-billing";
+import { createPartnerCheckout, createPartnerPortal, partnerBilling } from "@/lib/partner-billing";
 import { agentClient, agentMessage, isToken } from "@/lib/agent";
 import { ibanValid } from "@/lib/cleaner-ui";
 import { geocode, inFrance } from "@/lib/zone";
@@ -2340,4 +2340,37 @@ export async function partnerLaundrySendAction(token: string, laundry: string) {
       text: `Bonjour,\n\nVoici le planning du linge de ${brand} :\n\n${lines.join("\n")}\n\nMerci de nous confirmer par retour si un délai ne peut pas être tenu.\n\n${brand}`,
     }).catch(() => undefined);
   pBack(token, "ok", `Planning envoyé à ${partner!.name}.`, "linge");
+}
+
+// ───────────────────────── Abonnement (migration 0110) : 7 jours d'essai avec carte, puis 99 € TTC par mois ─────────────────────────
+const aboBack = (token: string, msg: string): never => redirect(`/partenaire/${token}?abo_error=${encodeURIComponent(msg)}`);
+
+/** Démarre l'essai (ou reprend l'abonnement) : envoie vers la page de paiement sécurisée de Stripe. */
+export async function partnerCheckoutAction(token: string) {
+  pGuard(token);
+  let url: string | null = null;
+  try {
+    const b = await partnerBilling(token);
+    if (!b) return aboBack(token, "Compte introuvable.");
+    url = await createPartnerCheckout(token, b);
+  } catch (e) {
+    console.error("[abonnement] page de paiement", e instanceof Error ? e.message : e);
+    return aboBack(token, "Le paiement n'est pas disponible pour le moment. Réessayez dans quelques minutes ou écrivez-nous.");
+  }
+  redirect(url ?? `/partenaire/${token}`);
+}
+
+/** Ouvre l'espace Stripe pour changer de carte, voir les factures ou résilier. */
+export async function partnerPortalAction(token: string) {
+  pGuard(token);
+  let url: string | null = null;
+  try {
+    const b = await partnerBilling(token);
+    if (!b) return aboBack(token, "Compte introuvable.");
+    url = await createPartnerPortal(token, b);
+  } catch (e) {
+    console.error("[abonnement] espace de gestion", e instanceof Error ? e.message : e);
+    return aboBack(token, "L'espace de gestion n'est pas disponible pour le moment. Écrivez-nous.");
+  }
+  redirect(url ?? `/partenaire/${token}`);
 }
