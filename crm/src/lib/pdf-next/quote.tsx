@@ -12,18 +12,20 @@ const nb = (n: number) => String(n).replace(".", ",");
 
 function SignBox({ title, name, tone, hint }: { title: string; name?: string; tone: "blue" | "grey"; hint: string }) {
   return (
-    <View style={{ flex: 1, borderWidth: 1, borderColor: tone === "blue" ? C.blue : C.line, borderRadius: 8, padding: 14, minHeight: 124, backgroundColor: tone === "blue" ? C.white : C.light }}>
+    <View style={{ flex: 1, borderWidth: 1, borderColor: tone === "blue" ? C.blue : C.line, borderRadius: 8, padding: 12, minHeight: 100, backgroundColor: tone === "blue" ? C.white : C.light }}>
       <Text style={[s.label, tone === "blue" ? { color: C.blue } : {}]}>{title}</Text>
       <Text style={{ fontSize: 9, marginTop: 2 }}>{name ?? "Nom du signataire : ________________________"}</Text>
       <Text style={{ fontSize: 9, marginTop: 8 }}>Fait à : ______________   Le : ____ / ____ / ______</Text>
-      <View style={{ marginTop: 10, height: 44, borderWidth: 0.8, borderStyle: "dashed", borderColor: "#9AA1B1", borderRadius: 4, justifyContent: "center", alignItems: "center" }}><Text style={{ fontSize: 8, color: "#9AA1B1" }}>{hint}</Text></View>
+      <View style={{ marginTop: 8, height: 38, borderWidth: 0.8, borderStyle: "dashed", borderColor: "#9AA1B1", borderRadius: 4, justifyContent: "center", alignItems: "center" }}><Text style={{ fontSize: 8, color: "#9AA1B1" }}>{hint}</Text></View>
     </View>
   );
 }
 
 export function QuoteDoc({ doc, co, paymentDays }: { doc: PdfDoc; co: Company; paymentDays: number }) {
   const label = `Devis ${doc.number ?? "(brouillon)"}`;
-  const first = doc.client.name.split(" ")[0];
+  // Une société (SIRET renseigné) n'a pas de prénom : « Bonjour Groupe, » n'a pas de sens.
+  const first = doc.client.siret ? "" : doc.client.name.split(" ")[0];
+  const greeting = doc.client.siret ? "Madame, Monsieur," : `Bonjour${first ? ` ${first}` : ""},`;
   return (
     <PageShell co={co} title={label}>
       <Page size="A4" style={s.page}>
@@ -40,7 +42,7 @@ export function QuoteDoc({ doc, co, paymentDays }: { doc: PdfDoc; co: Company; p
 
         <View style={{ marginTop: 6, marginBottom: 4 }}>
           <Text style={[s.h2, { fontSize: 15, marginBottom: 6 }]}>{doc.subject ?? "Notre proposition"}</Text>
-          <Text style={{ fontSize: 10, lineHeight: 1.6 }}>Bonjour{first ? ` ${first}` : ""},</Text>
+          <Text style={{ fontSize: 10, lineHeight: 1.6 }}>{greeting}</Text>
           <Text style={{ fontSize: 10, lineHeight: 1.6, marginTop: 5 }}>Nous vous remercions pour l'intérêt porté à ProClean Empire. Nous avons le plaisir de vous présenter notre proposition commerciale : une équipe dédiée, des produits professionnels et un suivi de la qualité à chaque intervention.</Text>
         </View>
 
@@ -53,16 +55,22 @@ export function QuoteDoc({ doc, co, paymentDays }: { doc: PdfDoc; co: Company; p
         </View>
         {doc.lines.map((l, i) => {
           const { title, detail } = splitLine(l.description);
+          // Un détail long (périmètre d'un contrat) passe sous la ligne, sur toute la largeur :
+          // dans la colonne étroite il faisait sauter toute la ligne à la page suivante.
+          const long = detail.split("\n").length > 4 || detail.length > 260;
           return (
-            <View key={i} wrap={false} style={{ flexDirection: "row", paddingVertical: 10, borderBottomWidth: 0.6, borderBottomColor: C.line }}>
-              <View style={{ width: cols.desc, paddingRight: 12 }}>
-                <Text style={{ fontWeight: 600, fontSize: 10, color: C.navy }}>{title}</Text>
-                {detail ? <Multi text={detail} style={{ fontSize: 8.6, color: C.grey, marginTop: 2 }} /> : null}
+            <View key={i} style={{ borderBottomWidth: 0.6, borderBottomColor: C.line }}>
+              <View wrap={false} style={{ flexDirection: "row", paddingTop: 10, paddingBottom: long ? 4 : 10 }}>
+                <View style={{ width: cols.desc, paddingRight: 12 }}>
+                  <Text style={{ fontWeight: 600, fontSize: 10, color: C.navy }}>{title}</Text>
+                  {detail && !long ? <Multi text={detail} style={{ fontSize: 8.6, color: C.grey, marginTop: 2 }} /> : null}
+                </View>
+                <Text style={{ width: cols.qty, textAlign: "right" }}>{nb(l.quantity)}</Text>
+                <Text style={{ width: cols.pu, textAlign: "right" }}>{money(l.unit_price_ht)}</Text>
+                <Text style={{ width: cols.vat, textAlign: "right", color: C.grey }}>{nb(l.vat_rate)} %</Text>
+                <Text style={{ width: cols.tot, textAlign: "right", fontWeight: 700 }}>{money(lineTotals(l).ht)}</Text>
               </View>
-              <Text style={{ width: cols.qty, textAlign: "right" }}>{nb(l.quantity)}</Text>
-              <Text style={{ width: cols.pu, textAlign: "right" }}>{money(l.unit_price_ht)}</Text>
-              <Text style={{ width: cols.vat, textAlign: "right", color: C.grey }}>{nb(l.vat_rate)} %</Text>
-              <Text style={{ width: cols.tot, textAlign: "right", fontWeight: 700 }}>{money(lineTotals(l).ht)}</Text>
+              {long ? <View style={{ paddingBottom: 10, paddingRight: 60 }}><Multi text={detail} style={{ fontSize: 8.8, color: C.grey, marginTop: 2.5 }} /></View> : null}
             </View>
           );
         })}
@@ -70,15 +78,13 @@ export function QuoteDoc({ doc, co, paymentDays }: { doc: PdfDoc; co: Company; p
         <View wrap={false} style={{ marginTop: 14 }}>
           <View style={s.row}>
             <View style={{ flex: 1, paddingRight: 28 }}>
-              <Text style={s.label}>Modalités de paiement</Text>
-              <Text style={{ fontSize: 9, marginBottom: 3 }}>Règlement par virement sous {paymentDays} jours après facturation.</Text>
-              {doc.notes ? <Multi text={doc.notes} style={{ fontSize: 9, color: C.grey }} /> : null}
+              {doc.notes ? <><Text style={s.label}>Conditions particulières</Text><Multi text={doc.notes} style={{ fontSize: 9, color: C.grey, marginTop: 1.5 }} /></> : <><Text style={s.label}>Modalités de paiement</Text><Text style={{ fontSize: 9, marginBottom: 3 }}>Règlement par virement sous {paymentDays} jours après facturation.</Text></>}
             </View>
-            <Totals ht={doc.totals.ht} byRate={vatBreakdown(doc.lines)} ttc={doc.totals.ttc} />
+            <View style={{ alignSelf: "flex-start" }}><Totals ht={doc.totals.ht} byRate={vatBreakdown(doc.lines)} ttc={doc.totals.ttc} /></View>
           </View>
         </View>
 
-        <View wrap={false} style={{ marginTop: 22 }}>
+        <View wrap={false} style={{ marginTop: 18 }}>
           <Text style={[s.h2, { fontSize: 15, marginBottom: 8 }]}>Conditions commerciales</Text>
           {[["Validité", doc.dueOrValidUntil ? `Ce devis est valable jusqu'au ${dateLong(doc.dueOrValidUntil)}.` : "Ce devis est valable 30 jours."], ["Conditions", "Factures payables par virement sous 15 jours. En cas de retard, une relance est envoyée dès le lendemain de l'échéance ; à la 3e relance, une indemnité forfaitaire de 40 € pour frais de recouvrement est ajoutée (art. L.441-10 du Code de commerce). Aucun escompte pour paiement anticipé. Les interventions sont planifiées d'un commun accord après acceptation du devis."]].map(([k, v]) => (
             <View key={k} style={{ flexDirection: "row", paddingVertical: 6, borderBottomWidth: 0.6, borderBottomColor: C.line }}>
@@ -88,10 +94,9 @@ export function QuoteDoc({ doc, co, paymentDays }: { doc: PdfDoc; co: Company; p
           ))}
         </View>
 
-        </Body>
-        <View break wrap={false} style={{ lineHeight: 1.2 }}>
-          <Text style={[s.h2, { fontSize: 18, marginBottom: 6 }]}>Acceptation du devis</Text>
-          <View style={{ flexDirection: "row", backgroundColor: C.light, borderRadius: 6, padding: 14, marginBottom: 14 }}>
+        <View wrap={false} style={{ lineHeight: 1.2, marginTop: 16 }}>
+          <Text style={[s.h2, { fontSize: 15, marginBottom: 6 }]}>Acceptation du devis</Text>
+          <View style={{ flexDirection: "row", backgroundColor: C.light, borderRadius: 6, padding: 10, marginBottom: 10 }}>
             {[["Devis", doc.number ?? "Brouillon"], ["Client", doc.client.name], ["Total TTC", money(doc.totals.ttc)]].map(([k, v], i) => (<View key={k} style={{ flex: i === 1 ? 2 : 1, paddingLeft: i ? 10 : 0 }}><Text style={s.label}>{k}</Text><Text style={{ fontWeight: 600, fontSize: 9.5 }}>{v}</Text></View>))}
           </View>
           <Text style={{ fontSize: 9, color: C.grey, marginBottom: 10 }}>« Bon pour accord » : en signant, le client accepte le présent devis et ses conditions.</Text>
@@ -101,6 +106,7 @@ export function QuoteDoc({ doc, co, paymentDays }: { doc: PdfDoc; co: Company; p
             <SignBox title={`Pour ${co.name}`} tone="grey" name={`${LEGAL_REP.name}, ${LEGAL_REP.title}`} hint="Signature électronique" />
           </View>
         </View>
+        </Body>
       </Page>
     </PageShell>
   );
