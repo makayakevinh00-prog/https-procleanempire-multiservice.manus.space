@@ -3,13 +3,13 @@ import { Plus, AlertTriangle } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader, Empty } from "@/components/crm/page-header";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Table, Td, Th, Tr } from "@/components/ui/table";
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { ClientName } from "@/components/crm/client-name";
 import { contractIssues } from "@/lib/domain/contract-check";
 import { WEEKDAYS } from "@/lib/domain/schedule";
-import { formatDate, formatEUR, formatHours } from "@/lib/utils";
+import { cn, formatDate, formatEUR, formatHours } from "@/lib/utils";
 import { numOrNull } from "@/lib/data";
 import { ActivityChip } from "@/components/crm/activity-ui";
 import { ACTIVITIES, contractActivity, isActivity, isConcierge, type Activity } from "@/lib/domain/activity";
@@ -112,9 +112,9 @@ export default async function ContractsPage({ searchParams }: { searchParams: { 
                   </Td>
                   <Td>
                     <div className="flex flex-wrap items-center gap-1">
-                      <a href={`/api/contrats/${k.id}/pdf?type=${guessCategory(k as any)}`} className="rounded-md border px-2 py-1 text-xs font-medium hover:bg-muted">PDF</a>
+                      <a href={`/api/contrats/${k.id}/pdf?type=${guessCategory(k as any)}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "border-blue-300 bg-blue-50 text-blue-800 hover:bg-blue-100")}>PDF</a>
                       {k.status === "actif" && !(sigBy.get(k.id)?.signed ?? k.signed_on) && (
-                        <ConfirmAction action={sendContractForSignatureAction.bind(null, k.id)} label={sigBy.get(k.id)?.pending ? "Renvoyer" : "Envoyer à signer"} size="sm"
+                        <ConfirmAction action={sendContractForSignatureAction.bind(null, k.id)} label={sigBy.get(k.id)?.pending ? "Renvoyer" : "Envoyer à signer"} size="sm" variant="outline" className={sigBy.get(k.id)?.pending ? "border border-violet-300 bg-violet-50 text-violet-800 hover:bg-violet-100" : "border-0 bg-violet-600 text-white hover:bg-violet-700"}
                           hidden={{ back: "/contrats", type: guessCategory(k as any) }}
                           title={`Envoyer le contrat « ${k.label} » à ${k.clients.name} ?`} description="Le client reçoit le PDF par e-mail avec un lien pour le signer en ligne."
                           confirmLabel="Envoyer" reservedName={k.clients.is_reserved ? k.clients.name : null}

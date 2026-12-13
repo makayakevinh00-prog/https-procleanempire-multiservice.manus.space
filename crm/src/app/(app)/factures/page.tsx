@@ -123,22 +123,22 @@ export default async function InvoicesPage({ searchParams }: { searchParams: { s
                         const live = ["envoye", "en_retard"].includes(i.status);
                         return (
                           <div className="flex flex-wrap items-center justify-end gap-1">
-                            {i.number && i.status !== "brouillon" && <a href={`/api/factures/${i.id}/pdf`} className="rounded-md border px-2 py-1 text-xs font-medium hover:bg-muted">PDF</a>}
+                            {i.number && i.status !== "brouillon" && <a href={`/api/factures/${i.id}/pdf`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "border-blue-300 bg-blue-50 text-blue-800 hover:bg-blue-100")}>PDF</a>}
                             {i.status === "brouillon" && <Link href={`/factures/${i.id}`} className={cn(buttonVariants({ size: "sm" }))}>Valider & envoyer</Link>}
                             {i.status !== "brouillon" && i.status !== "annule" && (
-                              <ConfirmAction action={resendInvoiceAction.bind(null, i.id)} label={i.sent_at ? "Renvoyer" : "Envoyer"} size="sm" variant={i.sent_at ? "outline" : "default"}
+                              <ConfirmAction action={resendInvoiceAction.bind(null, i.id)} label={i.sent_at ? "Renvoyer" : "Envoyer"} size="sm" variant="outline" className={i.sent_at ? "border border-violet-300 bg-violet-50 text-violet-800 hover:bg-violet-100" : "border-0 bg-violet-600 text-white hover:bg-violet-700"}
                                 hidden={{ back }} title={`Envoyer la facture ${i.number} à ${i.clients.name} ?`} description="Le PDF est joint au message (même numéro, même statut)."
                                 confirmLabel="Envoyer" reservedName={reserved}
                                 extra={<Field label="Destinataire"><Input name="to" type="email" required defaultValue={i.clients.email ?? ""} placeholder="client@exemple.fr" /></Field>} />
                             )}
                             {live && (
-                              <ConfirmAction action={markInvoicePaidAction.bind(null, i.id)} label="Payée" size="sm" variant="outline"
+                              <ConfirmAction action={markInvoicePaidAction.bind(null, i.id)} label="Payée" size="sm" variant="outline" className="border-0 bg-emerald-600 text-white hover:bg-emerald-700"
                                 hidden={{ back }} title={`Marquer la facture ${i.number} comme payée ?`}
                                 description={`Le reste dû (${formatEUR(n(i.total_ttc) - n(i.paid_amount))}) est enregistré comme réglé par virement, aujourd'hui. Pour un paiement partiel, ouvrez la facture.`}
                                 confirmLabel="Oui, payée" reservedName={reserved} />
                             )}
                             {i.status === "brouillon" && (
-                              <ConfirmAction action={deleteDraftAction.bind(null, i.id)} label="Supprimer" variant="ghost" size="sm" className="text-red-700"
+                              <ConfirmAction action={deleteDraftAction.bind(null, i.id)} label="Supprimer" variant="outline" size="sm" className="border border-red-300 bg-red-50 text-red-700 hover:bg-red-100"
                                 title="Supprimer ce brouillon ?" description={`Brouillon de ${formatEUR(i.total_ht)} HT pour ${i.clients.name}. Aucun numéro n'a été consommé : la suppression est sans conséquence comptable (trace dans le journal).`} confirmLabel="Oui, supprimer" />
                             )}
                           </div>
