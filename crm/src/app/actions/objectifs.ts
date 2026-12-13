@@ -111,3 +111,20 @@ export async function saveThresholdsAction(fd: FormData) {
   revalidatePath("/croissance");
   flash("/croissance", "ok", "Paliers enregistrés.");
 }
+
+/** Objectif de l'année : une seule fois (CA facturé HT). Les objectifs mensuels en découlent. Champ vide = on retire l'objectif. */
+export async function saveYearGoalAction(year: number, fd: FormData) {
+  await requireOwner();
+  if (!Number.isInteger(year) || year < 2020 || year > 2100) flash("/", "error", "Année invalide.");
+  const sb = createClient();
+  const v = numField(fd, "year_target");
+  if (v != null && v > 0) {
+    const { error } = await sb.from("yearly_goals").upsert({ year, target: v, updated_at: new Date().toISOString() }, { onConflict: "year" });
+    if (error) flash("/", "error", dbMessage(error));
+  } else {
+    const { error } = await sb.from("yearly_goals").delete().eq("year", year);
+    if (error) flash("/", "error", dbMessage(error));
+  }
+  revalidatePath("/");
+  flash("/", "ok", v != null && v > 0 ? `Objectif ${year} enregistré.` : `Objectif ${year} retiré.`);
+}

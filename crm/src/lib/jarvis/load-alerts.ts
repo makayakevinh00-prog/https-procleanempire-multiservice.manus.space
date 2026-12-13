@@ -26,7 +26,7 @@ export async function loadAlerts(sb: Supa, now: Date = new Date()): Promise<Aler
     q<any>("réclamations", sb.from("mission_issues").select("id, severity, description, clients(name)").eq("status", "ouverte").eq("kind", "reclamation").limit(200)),
     q<any>("anomalies", sb.from("mission_issues").select("id, severity, description, clients(name)").eq("status", "ouverte").eq("kind", "anomalie").limit(200)),
     q<any>("demandes", sb.from("quote_requests").select("id, name, received_at").eq("status", "nouvelle").limit(200)),
-    q<any>("prospects", sb.from("clients").select("id, name").eq("pipeline", "a_contacter").limit(200)),
+    q<any>("prospects", sb.from("clients").select("id, name").eq("status", "prospect").gt("call_count", 0).not("next_call_at", "is", null).lte("next_call_at", new Date(`${today}T23:59:59+01:00`).toISOString()).limit(200)),
     q<any>("devis acceptés", sb.from("quotes").select("id, number, total_ht, invoice_id, clients(name, is_reserved), invoices:invoice_id(status)").eq("status", "accepte").limit(300)),
     q<any>("devis envoyés", sb.from("quotes").select("id, number, sent_at, clients(name)").eq("status", "envoye").lt("sent_at", cut).limit(300)),
     q<any>("factures", sb.from("invoices").select("id, number, status, due_date, total_ht, total_ttc, billing_month, sent_at, clients(name, is_reserved)").in("status", ["brouillon", "envoye", "en_retard"]).limit(1000)),

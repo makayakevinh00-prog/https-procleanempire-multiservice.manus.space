@@ -8,6 +8,7 @@ import { checked, dbMessage, flash, str } from "@/lib/data";
 import { parseLines, requireReservedAck } from "@/lib/action-helpers";
 import { buildPdf } from "@/lib/pdf/load";
 import { sendMail } from "@/lib/mail";
+import { sendQuoteCore } from "@/lib/send-docs";
 import { quoteEmail } from "@/lib/mail-templates";
 import { getSettings, num } from "@/lib/data";
 import { isLargeAmount } from "@/lib/domain/billing";
@@ -89,32 +90,20 @@ export async function convertQuoteAction(id: string, fd: FormData) {
   flash(`/factures/${data}`, "ok", "Facture brouillon créée — à relire puis valider manuellement.");
 }
 
-/** Envoie le devis (PDF joint) par e-mail puis le passe en « envoyé ». */
+/** Retour limité aux pages du CRM (jamais une adresse extérieure). */
+const safeBack = (fd: FormData, fallback: string) => { const b = String(fd.get("back") ?? ""); return /^\/[a-z0-9/_?=&-]*$/i.test(b) ? b : fallback; };
+
+/**
+ * Envoie le devis (PDF joint) par e-mail puis le passe en « envoyé ». Utilisable depuis la fiche du devis ou depuis la liste (champ « back »).
+ * Cases « replaces » : les anciens devis du même client que celui-ci remplace passent en « expiré » et le mail le dit au client.
+ */
 export async function sendQuoteEmailAction(id: string, fd: FormData) {
   await requireOwner();
-  const back = `/devis/${id}`;
-  const supabase = createClient();
-  const { data: q } = await supabase.from("quotes").select("*, clients(name, email, is_reserved)").eq("id", id).maybeSingle();
-  if (!q) flash("/devis", "error", "Devis introuvable.");
-  const settings = await getSettings(supabase);
-  if (q.clients.is_reserved && !checked(fd, "ack_reserved")) flash(back, "error", `Contact réservé (${q.clients.name}) : confirmation explicite du patron requise.`);
-  if (isLargeAmount(num(q.total_ht), settings) && !checked(fd, "ack_large")) flash(back, "error", `Montant ${formatEUR(q.total_ht)} HT au-dessus du seuil d'alerte : confirmation requise.`);
-  const to = str(fd, "to") ?? q.clients.email;
-  if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) flash(back, "error", "Adresse e-mail du destinataire manquante ou invalide.");
-  // Double clic ou page relancée : le client ne reçoit pas deux fois le même devis.
-  if (sentJustNow(q.sent_at, null, [to!])) flash(back, "ok", `Devis ${q.number} déjà envoyé il y a moins de deux minutes : pas de second envoi.`);
-  const pdf = await buildPdf("devis", id, { sent: true });
-  if (!pdf) flash(back, "error", "PDF introuvable.");
-  // Signature en ligne : un lien personnel est ajouté au mail (si la préparation échoue, le devis part quand même, à signer à l'ancienne).
-  const sig = await createSignatureRequest("devis", id, to!).catch(() => null);
-  const mail = quoteEmail({ company: settings.company_name, phone: settings.company_phone, clientName: q.clients.name, number: q.number, subject: q.subject, totalTtc: formatEUR(q.total_ttc), validUntil: q.valid_until ? formatDate(q.valid_until) : null, signUrl: sig && "url" in sig ? sig.url : null });
-  const res = await sendMail({ to: to!, subject: mail.subject, text: mail.text, html: mail.html, fromName: mail.fromName, attachment: { filename: pdf!.filename, bytes: pdf!.bytes } });
-  await logEmail(supabase, { kind: "devis", to: to!, subject: mail.subject, ok: res.sent, error: res.sent ? undefined : res.reason, entity: "quote", entityId: id });
-  if (!res.sent) flash(back, "error", `Le devis n'a PAS été envoyé : ${res.reason}.`);
-  await supabase.from("quotes").update({ status: q.status === "brouillon" ? "envoye" : q.status, sent_at: new Date().toISOString() }).eq("id", id);
-  await supabase.from("interactions").insert({ client_id: q.client_id, kind: "devis", summary: `Devis ${q.number} envoyé par e-mail à ${to}` });
+  const back = safeBack(fd, `/devis/${id}`);
+  const r = await sendQuoteCore(id, { to: str(fd, "to"), ackReserved: checked(fd, "ack_reserved"), ackLarge: checked(fd, "ack_large"), replaces: fd.getAll("replaces").map(String) });
   revalidatePath("/devis");
-  flash(back, "ok", `Devis ${q.number} envoyé à ${to}.`);
+  revalidatePath(`/devis/${id}`);
+  flash(back, r.ok ? "ok" : "error", r.message);
 }
 
 /** Relance manuelle immédiate d'un devis envoyé (ne dépend pas du délai automatique). */

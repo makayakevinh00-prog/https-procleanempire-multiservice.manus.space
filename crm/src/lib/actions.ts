@@ -50,7 +50,8 @@ export async function loadActions(supabase: SupabaseClient): Promise<ActionItem[
     supabase.from("mission_issues").select("id", head).eq("status", "ouverte").eq("kind", "anomalie"),
     supabase.from("interventions").select("id", head).eq("stage", "a_verifier"),
     supabase.from("interventions").select("id", head).eq("stage", "terminee").is("invoice_id", null),
-    supabase.from("clients").select("id", head).eq("pipeline", "a_contacter"),
+    // Un prospect n'est une action que s'il a déjà été appelé et que sa date de rappel est arrivée (jamais appelé = rien à signaler).
+    supabase.from("clients").select("id", head).eq("status", "prospect").gt("call_count", 0).not("next_call_at", "is", null).lte("next_call_at", new Date(`${today}T23:59:59+01:00`).toISOString()),
     supabase.from("interventions").select("start_time, arrived_at, staff_id, stage").eq("scheduled_date", today).not("staff_id", "is", null).is("arrived_at", null).in("stage", ["planifiee", "affectee", "en_route"]),
     supabase.from("cleaning_jobs").select("id", head).eq("status", "ouverte").gte("job_date", today).lte("job_date", addDays(today, 1))
   ]);
@@ -107,7 +108,7 @@ export async function loadActions(supabase: SupabaseClient): Promise<ActionItem[
 
   // À traiter
   add({ key: "req_new", tone: "orange", count: reqCount, label: "nouvelle(s) demande(s) de devis du site", href: "/demandes", menu: "/clients" });
-  add({ key: "to_contact", tone: "orange", count: toContact.count ?? 0, label: "prospect(s) à contacter", href: "/clients?etape=a_contacter", menu: "/clients" });
+  add({ key: "to_contact", tone: "orange", count: toContact.count ?? 0, label: "rappel(s) de prospect à faire aujourd'hui ou en retard", href: "/prospection", menu: "/clients" });
   add({ key: "quote_accepted", tone: "orange", count: toInvoice.length, label: "devis accepté(s) à facturer ou à mettre en contrat", href: "/devis?statut=accepte", menu: "/devis" });
   add({ key: "quote_noanswer", tone: "orange", count: noAnswerCount, label: `devis envoyé(s) sans réponse depuis plus de ${settings.quote_followup_days} jours`, href: "/devis?statut=envoye", menu: "/devis" });
   add({ key: "draft_inv", tone: "orange", count: drafts.length, label: "facture(s) brouillon à relire et valider", href: "/factures?statut=a_valider", menu: "/factures" });

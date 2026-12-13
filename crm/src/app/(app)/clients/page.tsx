@@ -9,7 +9,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { ReservedBadge, StatusBadge } from "@/components/ui/badge";
 import { Stat } from "@/components/ui/stat";
 import { Tabs } from "@/components/ui/tabs";
-import { PIPELINE, PIPELINE_LABEL, PIPELINE_TONE, type Pipeline } from "@/lib/request-type";
+import { PIPELINE_LABEL, PIPELINE_TONE, type Pipeline } from "@/lib/request-type";
 import { cn } from "@/lib/utils";
 import { MailBadge } from "@/components/crm/prepared-mails";
 import { isOwner } from "@/lib/auth";
@@ -29,27 +29,27 @@ export default async function ClientsPage({ searchParams }: { searchParams: { q?
   const q = searchParams.q?.trim().toLowerCase();
 
   const archived = rows.filter((c) => c.status === "inactif");
-  const live = rows.filter((c) => c.status !== "inactif");
-  const etape = searchParams.etape === "archives" ? "archives" : PIPELINE.some(([v]) => v === searchParams.etape) ? searchParams.etape : undefined;
-  let shown = etape === "archives" ? archived : etape ? live.filter((c) => c.pipeline === etape) : live;
-  if (searchParams.filtre === "sans_email") shown = live.filter((c) => c.status === "actif" && !c.email);
+  // Les prospects vivent dans « Prospection » : ici, uniquement les clients (actifs) et les archivés.
+  const live = rows.filter((c) => c.status === "actif");
+  const prospectCount = rows.filter((c) => c.status === "prospect").length;
+  const etape = searchParams.etape === "archives" ? "archives" : undefined;
+  let shown = etape === "archives" ? archived : live;
+  if (searchParams.filtre === "sans_email") shown = live.filter((c) => !c.email);
   if (q) shown = shown.filter((c) => [c.name, c.city, c.email, c.phone].some((v) => (v ?? "").toLowerCase().includes(q)));
 
-  const prospects = live.filter((c) => c.status === "prospect").length;
   const tabs = [
-    { href: "/clients", label: "Tous", count: live.length, active: !etape },
-    ...PIPELINE.map(([v, l]) => ({ href: `/clients?etape=${v}`, label: l, count: live.filter((c) => c.pipeline === v).length, active: etape === v })),
+    { href: "/clients", label: "Clients actifs", count: live.length, active: !etape },
     { href: "/clients?etape=archives", label: "Archivés", count: archived.length, active: etape === "archives" }
   ];
 
   return (
     <>
-      <PageHeader title="Clients" subtitle="Vos clients et vos prospects, avec leur étape commerciale. Cliquez sur une fiche pour tout voir : contrats, devis, factures, historique."
+      <PageHeader title="Clients" subtitle="Vos clients actifs. Les prospects sont dans Prospection. Cliquez sur une fiche pour tout voir : contrats, devis, factures, historique."
         actions={<Link href="/clients/new" className={cn(buttonVariants({}))}><Plus className="h-5 w-5" /> Nouveau client</Link>} />
 
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-        <Stat label="Clients actifs" value={live.filter((c) => c.status === "actif").length} tone="green" icon={UserCheck} />
-        <Stat label="Prospects" value={prospects} sub="à transformer en clients" tone="violet" icon={Sparkles} href="/clients?etape=nouveau_prospect" />
+        <Stat label="Clients actifs" value={live.length} tone="green" icon={UserCheck} />
+        <Stat label="Prospects" value={prospectCount} sub="voir dans Prospection" tone="violet" icon={Sparkles} href="/prospection" />
         <Stat label="Archivés" value={archived.length} tone="slate" icon={Archive} href="/clients?etape=archives" />
       </div>
 

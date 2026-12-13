@@ -54,7 +54,7 @@ export const FAMILY: Record<string, { label: string; agent: AgentKey }> = {
     agent: "relation",
   },
   request_new: { label: "Nouvelle demande de devis", agent: "relation" },
-  prospect_to_contact: { label: "Prospect à contacter", agent: "commercial" },
+  prospect_to_contact: { label: "Rappel de prospect à faire", agent: "commercial" },
   quote_accepted: {
     label: "Devis accepté à facturer ou à mettre en contrat",
     agent: "finance",
@@ -326,13 +326,13 @@ function finalise(
       dedupe_key: `prospect:${p.id}`,
       code: "prospect_to_contact",
       severity: "attention",
-      title: `Prospect à contacter : ${p.name}`,
-      reason: "Étape « à contacter » du suivi commercial.",
+      title: `Rappel de prospect à faire : ${p.name}`,
+      reason: "Prospect déjà appelé dont la date de rappel est arrivée.",
       entity_type: "client",
       entity_id: p.id,
       entity_label: p.name,
-      proposal: "Préparer un message de premier contact (brouillon à valider).",
-      href: "/clients?etape=a_contacter",
+      proposal: "Rappeler le prospect (fiche d'appel dans Prospection).",
+      href: "/prospection",
     });
   for (const q of s.quotesAccepted.filter(
     (x) => !x.invoice_id || x.invoice_status === "annule",

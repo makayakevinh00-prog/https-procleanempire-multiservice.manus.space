@@ -147,15 +147,17 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
       )}
 
       <section aria-label="À faire maintenant" className="mt-6">
-        <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="text-[17px] font-semibold tracking-tight text-foreground">À faire maintenant</h2>
-          {actionsCount > 0 && <Link href="/actions" className="text-[13px] font-medium text-primary hover:underline">Tout voir ({actionsCount})</Link>}
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 text-[22px] font-semibold tracking-tight text-foreground">À faire maintenant
+            {actionsCount > 0 && <span className="num rounded-full bg-primary px-2.5 py-0.5 text-[13px] font-semibold text-primary-foreground">{actionsCount}</span>}
+          </h2>
+          {actionsCount > 0 && <Link href="/actions" className="text-[13px] font-medium text-primary hover:underline">Tout voir</Link>}
         </div>
-        <Card className="overflow-hidden">
+        <Card className="overflow-hidden border-primary/30 shadow-md">
           <div className="py-1.5">
             {inboxTotal > 0 && <Row href="/boite" lead={inboxTotal} tone="blue" title="Mails clients à répondre" right={<ArrowRight className="h-4 w-4" />} />}
             {mails.length > 0 && <Row href={`/clients/${mails[0].clientId}#mails`} lead={mails.length} tone="blue" title="E-mails préparés à envoyer" right={<ArrowRight className="h-4 w-4" />} />}
-            {!actions.length && !inboxTotal && !mails.length ? <Empty>Rien à faire : tout est à jour.</Empty> : ordered.slice(0, 5).map((a) => (
+            {!actions.length && !inboxTotal && !mails.length ? <Empty>Rien à faire : tout est à jour.</Empty> : ordered.slice(0, 6).map((a) => (
               <Row key={a.key} href={a.href} lead={a.count !== undefined ? a.count : ""} tone={a.count !== undefined ? (a.tone === "red" ? "red" : a.tone === "orange" ? "orange" : "blue") : undefined} dot={a.count === undefined ? (a.tone === "red" ? "err" : a.tone === "orange" ? "warn" : undefined) : undefined}
                 title={a.label} right={<ArrowRight className="h-4 w-4" />} />
             ))}

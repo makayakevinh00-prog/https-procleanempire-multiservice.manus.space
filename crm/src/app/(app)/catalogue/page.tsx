@@ -39,6 +39,8 @@ const TONE: Record<MarginStatus, "green" | "orange" | "red" | "gray"> = {
   inconnu: "gray",
 };
 const eur = (n: number) => formatEUR(n);
+/** Vraies photos ProClean (pas d'images générées) ; bureaux et commerces en attendront de réelles. */
+const PHOTO: Record<string, string> = { logements: "/catalogue/logements.webp", vehicules: "/catalogue/vehicules.webp", specialites: "/catalogue/specialites.webp", options: "/catalogue/options.webp", conciergerie: "/catalogue/conciergerie.webp" };
 
 export default async function CataloguePage({
   searchParams,
@@ -498,7 +500,10 @@ export default async function CataloguePage({
             <details className="group" open={shown.length <= 12 || alerts > 0 || list.some((r) => r.s.id === edited?.id)}>
             <summary className="cursor-pointer list-none">
             <CardHeader>
-              <CardTitle>{cat ? CATEGORY[cat] : "À classer"}</CardTitle>
+              <span className="flex items-center gap-3">
+                {PHOTO[cat] && /* eslint-disable-next-line @next/next/no-img-element */ <img src={PHOTO[cat]} alt="" loading="lazy" className="h-12 w-16 rounded-md object-cover" />}
+                <CardTitle>{cat ? CATEGORY[cat] : "À classer"}</CardTitle>
+              </span>
               <span className="flex items-center gap-3 text-xs text-muted-foreground">
                 {alerts > 0 && <span className="rounded-full bg-[#f7ecdb] px-2 py-0.5 font-medium text-[#8f5a12]">{alerts} à revoir</span>}
                 {list.length} prestation{list.length > 1 ? "s" : ""}

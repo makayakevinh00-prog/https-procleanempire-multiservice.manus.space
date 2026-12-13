@@ -33,7 +33,7 @@ export function QuoteDoc({ doc, co, paymentDays }: { doc: PdfDoc; co: Company; p
         <Footer co={co} doc={label} />
         <Body>
         <Letterhead co={co} title="DEVIS" number={doc.number ?? "Brouillon"} pill={doc.status === "accepte" ? "Accepté" : doc.status === "refuse" ? "Refusé" : doc.status === "envoye" && doc.number ? "En attente de signature" : "Brouillon"} pillTone={doc.status === "accepte" ? "green" : "blue"} />
-        <Meta items={[["Date de création", dateLong(doc.issueDate)], ["Valable jusqu'au", dateLong(doc.dueOrValidUntil) || "30 jours"], ["Mode de règlement", `Virement à ${paymentDays} jours`]]} />
+        <Meta items={[["Date de création", dateLong(doc.issueDate)], ["Valable jusqu'au", dateLong(doc.dueOrValidUntil) || "30 jours"], ["Mode de règlement", `Prélèvement SEPA à ${paymentDays} jours`]]} />
         <View style={[s.row, { marginBottom: 12 }]}>
           <Party tint title="Destinataire" lines={[{ t: doc.client.name, b: true }, ...addressLines(doc.client).map((t) => ({ t }))]} />
           <View style={{ width: 12 }} />
@@ -78,7 +78,7 @@ export function QuoteDoc({ doc, co, paymentDays }: { doc: PdfDoc; co: Company; p
         <View wrap={false} style={{ marginTop: 14 }}>
           <View style={s.row}>
             <View style={{ flex: 1, paddingRight: 28 }}>
-              {doc.notes ? <><Text style={s.label}>Conditions particulières</Text><Multi text={doc.notes} style={{ fontSize: 9, color: C.grey, marginTop: 1.5 }} /></> : <><Text style={s.label}>Modalités de paiement</Text><Text style={{ fontSize: 9, marginBottom: 3 }}>Règlement par virement sous {paymentDays} jours après facturation.</Text></>}
+              {doc.notes ? <><Text style={s.label}>Conditions particulières</Text><Multi text={doc.notes} style={{ fontSize: 9, color: C.grey, marginTop: 1.5 }} /></> : <><Text style={s.label}>Modalités de paiement</Text><Text style={{ fontSize: 9, marginBottom: 3 }}>Règlement par prélèvement automatique SEPA, {paymentDays} jours après facturation.</Text></>}
             </View>
             <View style={{ alignSelf: "flex-start" }}><Totals ht={doc.totals.ht} byRate={vatBreakdown(doc.lines)} ttc={doc.totals.ttc} /></View>
           </View>
@@ -86,7 +86,7 @@ export function QuoteDoc({ doc, co, paymentDays }: { doc: PdfDoc; co: Company; p
 
         <View wrap={false} style={{ marginTop: 18 }}>
           <Text style={[s.h2, { fontSize: 15, marginBottom: 8 }]}>Conditions commerciales</Text>
-          {[["Validité", doc.dueOrValidUntil ? `Ce devis est valable jusqu'au ${dateLong(doc.dueOrValidUntil)}.` : "Ce devis est valable 30 jours."], ["Conditions", "Factures payables par virement sous 15 jours. En cas de retard, une relance est envoyée dès le lendemain de l'échéance ; à la 3e relance, une indemnité forfaitaire de 40 € pour frais de recouvrement est ajoutée (art. L.441-10 du Code de commerce). Aucun escompte pour paiement anticipé. Les interventions sont planifiées d'un commun accord après acceptation du devis."]].map(([k, v]) => (
+          {[["Validité", doc.dueOrValidUntil ? `Ce devis est valable jusqu'au ${dateLong(doc.dueOrValidUntil)}.` : "Ce devis est valable 30 jours."], ["Conditions", "Factures réglées par prélèvement automatique SEPA, 15 jours après leur émission, sur mandat signé à l'acceptation du devis. En cas de rejet ou de retard, une relance est envoyée dès le lendemain de l'échéance ; à la 3e relance, une indemnité forfaitaire de 40 € pour frais de recouvrement est ajoutée (art. L.441-10 du Code de commerce). Aucun escompte pour paiement anticipé. Les interventions sont planifiées d'un commun accord après acceptation du devis."]].map(([k, v]) => (
             <View key={k} style={{ flexDirection: "row", paddingVertical: 6, borderBottomWidth: 0.6, borderBottomColor: C.line }}>
               <Text style={{ width: 110, fontWeight: 700, color: C.navy, fontSize: 9 }}>{k}</Text>
               <Text style={{ flex: 1, fontSize: 9 }}>{v}</Text>

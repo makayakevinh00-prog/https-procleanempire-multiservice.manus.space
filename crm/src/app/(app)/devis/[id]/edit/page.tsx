@@ -21,7 +21,7 @@ export default async function EditQuotePage({ params }: { params: { id: string }
       <Card><CardContent>
         <DocumentForm action={updateQuoteAction.bind(null, q.id)} kind="devis" clients={[q.clients]} lockedClientId={q.clients.id}
           defaults={{ subject: q.subject, notes: q.notes, valid_until: q.valid_until, lines }}
-          defaultVat={Number(settings.default_vat_rate)} services={services} submitLabel="Enregistrer" />
+          defaultVat={Number(settings.default_vat_rate)} services={services} margin={{ hourly: Number(settings.indep_hourly_cost ?? 0), targetPct: Number((settings as any).default_target_margin_pct ?? 40) }} submitLabel="Enregistrer" />
       </CardContent></Card>
     </>
   );

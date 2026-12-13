@@ -25,7 +25,7 @@ export default async function NewQuotePage({ searchParams }: { searchParams: { c
       <Card><CardContent>
         <DocumentForm action={createQuoteAction} kind="devis" clients={clients ?? []} defaultClientId={searchParams.client}
           defaults={{ valid_until: addDays(parisToday(), Number(settings.quote_default_validity_days ?? 30)), ...(prefill ?? {}) }}
-          defaultVat={Number(settings.default_vat_rate)} services={services} submitLabel="Créer le devis" />
+          defaultVat={Number(settings.default_vat_rate)} services={services} margin={{ hourly: Number(settings.indep_hourly_cost ?? 0), targetPct: Number((settings as any).default_target_margin_pct ?? 40) }} submitLabel="Créer le devis" />
       </CardContent></Card>
     </>
   );

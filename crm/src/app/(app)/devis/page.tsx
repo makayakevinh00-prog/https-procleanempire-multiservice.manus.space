@@ -10,13 +10,20 @@ import { Avatar } from "@/components/ui/avatar";
 import { Stat } from "@/components/ui/stat";
 import { Tabs } from "@/components/ui/tabs";
 import { ConfirmAction } from "@/components/crm/confirm-action";
-import { deleteQuoteAction } from "@/app/actions/quotes";
+import { deleteQuoteAction, sendQuoteEmailAction } from "@/app/actions/quotes";
+import { Field, Input } from "@/components/ui/form";
+import { getSettings } from "@/lib/data";
+import { isLargeAmount } from "@/lib/domain/billing";
 import { cn, formatDate, formatEUR } from "@/lib/utils";
 
 const n = (v: unknown) => (v === null || v === undefined ? 0 : Number(v));
 
 export default async function QuotesPage({ searchParams }: { searchParams: { statut?: string } }) {
-  const { data: all, error } = await createClient().from("quotes").select("*, clients(id, name, is_reserved), invoices:invoice_id(status)").order("number", { ascending: false });
+  const supabase = createClient();
+  const [{ data: all, error }, settings] = await Promise.all([
+    supabase.from("quotes").select("*, clients(id, name, email, is_reserved), invoices:invoice_id(status)").order("number", { ascending: false }),
+    getSettings(supabase)
+  ]);
   if (error) throw new Error(error.message);
   const rows = (all ?? []) as any[];
   const KEYS = ["brouillon", "envoye", "accepte", "refuse", "expire"];
@@ -48,7 +55,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: { sta
       <Card>
         {!data.length ? <Empty icon={FileText} action={<Link href="/devis/new" className={cn(buttonVariants({ size: "sm" }))}>Créer un devis</Link>}>Aucun devis dans cette vue.</Empty> : (
           <Table>
-            <thead><tr><Th>N°</Th><Th>Client</Th><Th className="hidden xl:table-cell">Objet</Th><Th className="hidden md:table-cell">Date</Th><Th className="hidden 2xl:table-cell text-right">HT</Th><Th className="text-right">TTC</Th><Th>Statut</Th><Th /></tr></thead>
+            <thead><tr><Th>N°</Th><Th>Client</Th><Th className="hidden xl:table-cell">Objet</Th><Th className="hidden md:table-cell">Date</Th><Th className="hidden 2xl:table-cell text-right">HT</Th><Th className="text-right">TTC</Th><Th>Statut</Th><Th className="text-right">Actions</Th></tr></thead>
             <tbody>
               {data.map((q: any) => (
                 <Tr key={q.id} className={q.clients.is_reserved ? "bg-red-50/60" : ""}>
@@ -62,12 +69,25 @@ export default async function QuotesPage({ searchParams }: { searchParams: { sta
                   <Td className="hidden whitespace-nowrap text-right text-slate-600 2xl:table-cell">{formatEUR(q.total_ht)}</Td>
                   <Td className="whitespace-nowrap text-right font-bold text-slate-900">{formatEUR(q.total_ttc)}</Td>
                   <Td><div className="flex flex-wrap items-center gap-1.5"><StatusBadge status={q.status} />{toInvoice(q) && <Badge tone="orange">À facturer</Badge>}</div></Td>
-                  <Td className="text-right">{(!q.invoice_id || q.invoices?.status === "annule") && (
-                    <ConfirmAction action={deleteQuoteAction.bind(null, q.id)} label="Supprimer" variant="ghost" size="sm" className="text-red-700"
-                      title={`Supprimer le devis ${q.number} ?`}
-                      description={q.status === "accepte" ? "Ce devis est ACCEPTÉ : le supprimer efface la trace de l'acceptation (elle reste dans le journal). Définitif." : "Le devis et ses lignes seront supprimés définitivement (trace dans le journal)."}
-                      confirmLabel="Oui, supprimer" reservedName={q.clients.is_reserved ? q.clients.name : null} />
-                  )}</Td>
+                  <Td className="text-right">
+                    <div className="flex flex-wrap items-center justify-end gap-1.5">
+                      <a href={`/api/devis/${q.id}/pdf`} className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>PDF</a>
+                      {["brouillon", "envoye", "accepte"].includes(q.status) && !(q.invoice_id && q.invoices?.status !== "annule") && (
+                        <ConfirmAction action={sendQuoteEmailAction.bind(null, q.id)} label={q.status === "brouillon" ? "Envoyer" : "Renvoyer"} size="sm"
+                          hidden={{ back: current ? `/devis?statut=${current}` : "/devis" }}
+                          title={`Envoyer le devis ${q.number} à ${q.clients.name} ?`} description="Le PDF est joint au message. Le devis passe en « envoyé »."
+                          confirmLabel="Envoyer" reservedName={q.clients.is_reserved ? q.clients.name : null}
+                          largeAmount={isLargeAmount(n(q.total_ht), settings) ? { totalHt: formatEUR(q.total_ht), threshold: formatEUR(settings.large_amount_threshold_ht) } : null}
+                          extra={<Field label="Destinataire"><Input name="to" type="email" required defaultValue={q.clients.email ?? ""} placeholder="client@exemple.fr" /></Field>} />
+                      )}
+                      {(!q.invoice_id || q.invoices?.status === "annule") && (
+                        <ConfirmAction action={deleteQuoteAction.bind(null, q.id)} label="Supprimer" variant="ghost" size="sm" className="text-red-700"
+                          title={`Supprimer le devis ${q.number} ?`}
+                          description={q.status === "accepte" ? "Ce devis est ACCEPTÉ : le supprimer efface la trace de l'acceptation (elle reste dans le journal). Définitif." : "Le devis et ses lignes seront supprimés définitivement (trace dans le journal)."}
+                          confirmLabel="Oui, supprimer" reservedName={q.clients.is_reserved ? q.clients.name : null} />
+                      )}
+                    </div>
+                  </Td>
                 </Tr>
               ))}
             </tbody>

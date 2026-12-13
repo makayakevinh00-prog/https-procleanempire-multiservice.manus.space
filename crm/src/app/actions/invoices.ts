@@ -7,6 +7,7 @@ import { checked, dbMessage, flash, getSettings, str } from "@/lib/data";
 import { parseLines, requireReservedAck } from "@/lib/action-helpers";
 import { buildPdf } from "@/lib/pdf/load";
 import { sendMail } from "@/lib/mail";
+import { sendInvoiceCore } from "@/lib/send-docs";
 import { formatEUR, formatDate } from "@/lib/utils";
 import { mandateInvoiceEmail, reminderEmail } from "@/lib/mail-templates";
 import { REMINDER_FEE_EUR, REMINDER_FEE_LEVEL, feeApplies } from "@/lib/domain/reminders";
@@ -133,28 +134,19 @@ export async function validateInvoiceAction(id: string, fd: FormData) {
   flash(back, "ok", `Facture ${inv.number} validée et envoyée à ${to.join(", ")}.${paidNote}`);
 }
 
-/** Renvoyer une facture déjà émise (à une ou plusieurs adresses, ou à toutes). Ne change ni son numéro ni son statut. */
+/** Retour limité aux pages du CRM (jamais une adresse extérieure). */
+const safeBack = (fd: FormData, fallback: string) => { const b = String(fd.get("back") ?? ""); return /^\/[a-z0-9/_?=&-]*$/i.test(b) ? b : fallback; };
+
+/** Renvoyer une facture déjà émise (à une ou plusieurs adresses, ou à toutes). Ne change ni son numéro ni son statut. Depuis la fiche ou depuis la liste (champ « back »). */
 export async function resendInvoiceAction(id: string, fd: FormData) {
   await requireOwner();
-  const back = `/factures/${id}`;
-  const supabase = createClient();
+  const back = safeBack(fd, `/factures/${id}`);
   const { list: to, invalid } = pickRecipients(fd);
   if (invalid.length) flash(back, "error", `Adresse(s) invalide(s) : ${invalid.join(", ")}.`);
-  if (!to.length) flash(back, "error", "Cochez au moins une adresse e-mail.");
-  const { data: inv } = await supabase.from("invoices").select("number, total_ttc, due_date, status, paid_at, client_id, sent_at, sent_to").eq("id", id).single();
-  if (!inv || !(inv as any).number || (inv as any).status === "brouillon") flash(back, "error", "Seule une facture émise peut être renvoyée.");
-  if ((inv as any).status === "annule") flash(back, "error", "Cette facture est annulée.");
-  // Double clic ou page relancée : le client ne reçoit pas deux fois la même facture.
-  if (sentJustNow((inv as any).sent_at, (inv as any).sent_to, to)) flash(back, "ok", `Facture ${(inv as any).number} déjà envoyée à ${to.join(", ")} il y a moins de deux minutes : pas de second envoi.`);
-  await requireReservedAck((inv as any).client_id, fd, back);
-  const pdf = await buildPdf("facture", id);
-  if (!pdf) flash(back, "error", "PDF introuvable.");
-  const res = await sendMail({ to, subject: `Facture ${(inv as any).number} — ProClean Empire`, text: mailText(inv as any), fromName: BILLING_FROM, track: { entity: "invoice", entityId: id }, attachment: { filename: pdf!.filename, bytes: pdf!.bytes } });
-  await logEmail(supabase, { kind: "facture", to: to.join(", "), subject: `Facture ${(inv as any).number} (renvoi)`, ok: res.sent, error: res.sent ? undefined : res.reason, entity: "invoice", entityId: id });
-  if (!res.sent) flash(back, "error", `Facture non envoyée : ${res.reason}.`);
-  await supabase.from("invoices").update({ sent_at: new Date().toISOString(), sent_to: to.join(", ") }).eq("id", id);
-  revalidatePath(back);
-  flash(back, "ok", `Facture ${(inv as any).number} envoyée à ${to.join(", ")}.`);
+  const r = await sendInvoiceCore(id, { to, ackReserved: checked(fd, "ack_reserved") });
+  revalidatePath(`/factures/${id}`);
+  revalidatePath("/factures");
+  flash(back, r.ok ? "ok" : "error", r.message);
 }
 
 /**

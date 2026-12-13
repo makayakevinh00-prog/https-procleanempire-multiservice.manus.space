@@ -11,7 +11,7 @@ import { contractIssues } from "@/lib/domain/contract-check";
 import { WEEKDAYS } from "@/lib/domain/schedule";
 import { formatDate, formatEUR, formatHours } from "@/lib/utils";
 import { numOrNull } from "@/lib/data";
-import { ActivityChip, ActivityTabs } from "@/components/crm/activity-ui";
+import { ActivityChip } from "@/components/crm/activity-ui";
 import { ACTIVITIES, contractActivity, isActivity, isConcierge, type Activity } from "@/lib/domain/activity";
 import { monthlyOf } from "@/lib/activity-data";
 import { classifyContractsAction } from "@/app/actions/activity";
@@ -37,25 +37,35 @@ export default async function ContractsPage({ searchParams }: { searchParams: { 
   const famMonthly = (a: string) => rows.filter((r) => r.family === a && r.k.status === "actif").reduce((t, r) => t + monthlyOf(r.k), 0);
   const href = (key: string) => { const p = new URLSearchParams(); if (key) p.set("famille", key); if (searchParams.filtre) p.set("filtre", searchParams.filtre); const q = p.toString(); return `/contrats${q ? `?${q}` : ""}`; };
   const incompleteCount = rows.filter((r) => r.incomplete).length;
-  const shown = (searchParams.filtre === "incomplets" ? rows.filter((r) => r.incomplete) : rows).filter((r) => (fam ? r.family === fam : !isConcierge(r.family)));
+  const shown = (searchParams.filtre === "incomplets" ? rows.filter((r) => r.incomplete) : searchParams.filtre === "a_signer" ? rows.filter((r) => r.k.status === "actif" && !(sigBy.get(r.k.id)?.signed ?? r.k.signed_on)) : rows).filter((r) => (fam ? r.family === fam : !isConcierge(r.family)));
 
   return (
     <>
       <PageHeader title="Contrats récurrents" subtitle={`${rows.filter((r) => !isConcierge(r.family)).length} contrat(s) de nettoyage · la conciergerie a sa propre page`}
         actions={<Link href="/contrats/new"><Button><Plus className="h-4 w-4" /> Nouveau contrat</Button></Link>} />
-      <ActivityTabs pole="nettoyage" current={fam} counts={famCounts} href={href} />
-      {fam && <p className="-mt-2 mb-4 text-sm text-muted-foreground">{ACTIVITIES.find((a) => a.key === fam)!.hint} · <b className="num font-medium text-foreground">{formatEUR(famMonthly(fam))}</b> HT par mois en contrats actifs. <Link href="/activites" className="font-medium text-primary hover:underline">Voir la rentabilité</Link></p>}
+      {fam && <p className="mb-4 text-sm text-muted-foreground">{ACTIVITIES.find((a) => a.key === fam)!.hint} · <b className="num font-medium text-foreground">{formatEUR(famMonthly(fam))}</b> HT par mois en contrats actifs. <Link href="/activites" className="font-medium text-primary hover:underline">Voir la rentabilité</Link></p>}
       {unsaved > 0 && (
         <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl bg-secondary px-4 py-3 text-sm text-secondary-foreground">
           <span>{unsaved} contrat(s) n&apos;ont pas encore de famille enregistrée : elle est devinée d&apos;après l&apos;intitulé. Vérifiez les pastilles, puis enregistrez.</span>
           <form action={classifyContractsAction} className="ml-auto"><Button size="sm" variant="outline">Enregistrer les familles devinées</Button></form>
         </div>
       )}
-      <div className="mb-4 flex flex-wrap gap-2">
-        <Link href="/contrats" className={`rounded-full border px-3 py-1 text-sm ${!searchParams.filtre ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}>Tous</Link>
-        <Link href="/contrats?filtre=incomplets" className={`rounded-full border px-3 py-1 text-sm ${searchParams.filtre === "incomplets" ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}>
-          Incomplets ({incompleteCount})
-        </Link>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        {(() => {
+          const chip = (on: boolean) => `rounded-full border px-3 py-1 text-sm ${on ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`;
+          const f = searchParams.filtre ?? "";
+          const unsignedCount = rows.filter((r) => r.k.status === "actif" && !(sigBy.get(r.k.id)?.signed ?? r.k.signed_on)).length;
+          const types = ACTIVITIES.filter((a) => !isConcierge(a.key) && famCounts[a.key]);
+          const lk = (o: { famille?: string; filtre?: string }) => { const p = new URLSearchParams(); if (o.famille) p.set("famille", o.famille); if (o.filtre) p.set("filtre", o.filtre); const q = p.toString(); return `/contrats${q ? `?${q}` : ""}`; };
+          return (<>
+            <Link href="/contrats" className={chip(!fam && !f)}>Tous</Link>
+            <Link href={lk({ filtre: "a_signer" })} className={chip(f === "a_signer")}>À signer ({unsignedCount})</Link>
+            <Link href={lk({ filtre: "incomplets" })} className={chip(f === "incomplets")}>Incomplets ({incompleteCount})</Link>
+            {types.length > 1 && <span className="mx-1 text-xs text-muted-foreground">Type :</span>}
+            {types.length > 1 && types.map((a) => <Link key={a.key} href={lk({ famille: a.key })} className={chip(fam === a.key)}>{a.short} ({famCounts[a.key]})</Link>)}
+            <Link href="/conciergerie" className="ml-auto text-sm font-medium text-primary hover:underline">Contrats conciergerie →</Link>
+          </>);
+        })()}
       </div>
       {incompleteCount > 0 && !searchParams.filtre && (
         <div className="mb-4 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">

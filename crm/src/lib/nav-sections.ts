@@ -9,10 +9,10 @@ export const SECTIONS_NAV: Section[] = [
   { key: "accueil", label: "Accueil", icon: Home, tabs: [{ href: "/", label: "Accueil" }, { href: "/calendrier", label: "Calendrier" }, { href: "/actions", label: "Actions à faire" }] },
   { key: "clients", label: "Clients & contrats", icon: Users, tabs: [
     { href: "/clients", label: "Clients" }, { href: "/prospection", label: "Prospection" }, { href: "/demandes", label: "Demandes du site" }, { href: "/devis", label: "Devis" }, { href: "/contrats", label: "Contrats" },
-    { href: "/activites", label: "Activités" }, { href: "/catalogue", label: "Catalogue" }, { href: "/conciergerie", label: "Conciergerie" }
+    { href: "/catalogue", label: "Catalogue" }
   ] },
   { key: "terrain", label: "Terrain & équipe", icon: ClipboardList, tabs: [
-    { href: "/planning", label: "Planning" }, { href: "/missions", label: "Missions" }, { href: "/sur-place", label: "Sur place" },
+    { href: "/planning", label: "Planning" }, { href: "/missions", label: "Missions" }, { href: "/conciergerie", label: "Conciergerie" }, { href: "/activites", label: "Activités" }, { href: "/sur-place", label: "Sur place" },
     { href: "/equipe", label: "Équipe" }, { href: "/nettoyeurs", label: "Nettoyeurs" }, { href: "/recrutement", label: "Recrutement" }
   ] },
   { key: "argent", label: "Argent", icon: Receipt, tabs: [

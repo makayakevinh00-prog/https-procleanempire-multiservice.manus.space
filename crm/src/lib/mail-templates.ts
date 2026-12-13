@@ -14,14 +14,19 @@ ${paragraphs.map((p) => `<p style="margin:0 0 14px">${esc(p).replace(/\n/g, "<br
   return { text, html };
 }
 
+/** « A, B et C » */
+export const listFr = (l: string[]) => (l.length <= 1 ? l.join("") : `${l.slice(0, -1).join(", ")} et ${l[l.length - 1]}`);
+
 /** Signature d'un e-mail client : le service concerné, jamais le nom d'une personne. */
 const sign = (company: string, service: Service, phone?: string | null) => signatureLines(company, service, phone);
 
-export function quoteEmail(a: { company: string; phone?: string | null; clientName: string; number: string; subject?: string | null; totalTtc: string; validUntil?: string | null; signUrl?: string | null }): Mail {
+export function quoteEmail(a: { company: string; phone?: string | null; clientName: string; number: string; subject?: string | null; totalTtc: string; validUntil?: string | null; signUrl?: string | null; replaces?: string[]; intro?: string | null }): Mail {
   const subject = `Devis ${a.number}${a.subject ? ` — ${a.subject}` : ""} — ${a.company}`;
   const body = wrap(a.company, [
     "Bonjour,",
+    ...(a.intro?.trim() ? [a.intro.trim()] : []),
     `Suite à votre demande, veuillez trouver ci-joint notre devis ${a.number}${a.subject ? ` (${a.subject})` : ""}, d'un montant de ${a.totalTtc} TTC${a.validUntil ? `, valable jusqu'au ${a.validUntil}` : ""}.`,
+    ...(a.replaces?.length ? [a.replaces.length > 1 ? `Ce devis remplace les devis ${listFr(a.replaces)}, qui ne sont plus à prendre en compte.` : `Ce devis remplace le devis ${a.replaces[0]}, qui n'est plus à prendre en compte.`] : []),
     a.signUrl ? `Pour l'accepter, signez-le directement en ligne, sans impression : ${a.signUrl} (lien personnel, valable 30 jours). Nous restons à votre disposition pour toute question ou pour adapter la prestation.` : "Pour l'accepter, il vous suffit de nous le retourner signé avec la mention « bon pour accord », ou de répondre simplement à ce message. Nous restons à votre disposition pour toute question ou pour adapter la prestation.",
     "Cordialement,"
   ], sign(a.company, "commercial", a.phone));
@@ -199,4 +204,17 @@ export function signatureDoneEmail(a: { company: string; phone?: string | null; 
     "Cordialement,"
   ], sign(a.company, "commercial", a.phone));
   return { subject, ...body, fromName: senderName(a.company, "commercial") };
+}
+
+/** Envoi du compte rendu d'une intervention (PDF joint : travaux réalisés et photos). Aucun montant. */
+export function reportEmail(a: { company: string; phone?: string | null; title: string; dateLabel: string; message?: string | null }): Mail {
+  const subject = `Compte rendu d'intervention — ${a.title} — ${a.company}`;
+  const body = wrap(a.company, [
+    "Bonjour,",
+    ...(a.message?.trim() ? [a.message.trim()] : []),
+    `Veuillez trouver ci-joint le compte rendu de l'intervention réalisée le ${a.dateLabel.toLowerCase()} (${a.title}). Il détaille les travaux effectués et contient les photos prises sur place.`,
+    "Nous restons à votre disposition pour tout complément.",
+    "Cordialement,"
+  ], sign(a.company, "entreprise", a.phone));
+  return { subject, ...body, fromName: senderName(a.company, "entreprise") };
 }

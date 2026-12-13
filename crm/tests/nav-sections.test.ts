@@ -26,7 +26,7 @@ describe("navigation en 7 rubriques", () => {
     expect(sectionOfPath("/clients/abc")?.key).toBe("clients");
     expect(sectionOfPath("/missions/a-verifier")?.key).toBe("terrain");
     expect(sectionOfPath("/factures/new")?.key).toBe("argent");
-    expect(sectionOfPath("/conciergerie/veille/abc")?.key).toBe("clients");
+    expect(sectionOfPath("/conciergerie/veille/abc")?.key).toBe("terrain");
     expect(sectionOfPath("/")?.key).toBe("accueil");
     expect(sectionOfPath("/calendrier")?.key).toBe("accueil");
     expect(sectionOfPath("/sites/abc")?.key).toBe("croissance");

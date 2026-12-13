@@ -8,6 +8,7 @@ import { PayoutInvoiceDoc, type PayoutInvoice } from "./payout-invoice";
 import { buildContract, type ContractInput } from "../contracts/clauses";
 import { buildEntrepreneurContract, type EntrepreneurInput } from "../contracts/entrepreneur";
 import type { PdfDoc } from "../pdf/document";
+import { ReportDoc, type ReportData } from "./report";
 
 /** Génération PDF « haut de gamme » (react-pdf, polices intégrées). */
 export async function renderInvoiceOrQuote(doc: PdfDoc, settings: any): Promise<Uint8Array> {
@@ -32,4 +33,9 @@ export async function renderContractPdf(input: ContractInput, settings: any, cli
 /** Autofacture d'un nettoyeur indépendant (établie par ProClean Empire pour son compte). */
 export async function renderPayoutInvoicePdf(inv: PayoutInvoice, settings: any): Promise<Uint8Array> {
   return new Uint8Array(await renderToBuffer(React.createElement(PayoutInvoiceDoc, { inv, co: companyFrom(settings) }) as any));
+}
+
+/** Compte rendu d'intervention remis au client (travaux réalisés + photos). */
+export async function renderReportPdf(d: ReportData, settings: any): Promise<Uint8Array> {
+  return new Uint8Array(await renderToBuffer(React.createElement(ReportDoc, { d, co: companyFrom(settings) }) as any));
 }

@@ -43,7 +43,7 @@ export default async function AutoBillingPage() {
   const [{ data: generated }, { data: pending }, { data: clients }, { data: contracts }, { data: runs }, { data: failedMails }] = await Promise.all([
     supabase.from("invoices").select("id, number, status, total_ht, total_ttc, sent_at, clients(id, name, is_reserved)").eq("billing_month", month).neq("status", "annule"),
     supabase.from("invoices").select("id, number, clients(name)").not("billing_month", "is", null).is("sent_at", null).in("status", ["envoye", "en_retard"]),
-    supabase.from("clients").select("id, name, email, is_reserved, status, auto_send_invoices").neq("status", "inactif").order("name"),
+    supabase.from("clients").select("id, name, email, is_reserved, status, auto_send_invoices").eq("status", "actif").order("name"),
     supabase.from("contracts").select("*").eq("status", "actif"),
     supabase.from("automation_runs").select("*").order("ran_at", { ascending: false }).limit(1),
     supabase.from("email_log").select("id, sent_at, kind, to_email, error").eq("ok", false).eq("acknowledged", false).gte("sent_at", new Date(Date.now() - 7 * 86_400_000).toISOString()).order("sent_at", { ascending: false }).limit(5)
