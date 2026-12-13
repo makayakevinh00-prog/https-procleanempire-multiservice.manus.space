@@ -15,10 +15,14 @@ import { ActivityChip } from "@/components/crm/activity-ui";
 import { ACTIVITIES, contractActivity, isActivity, isConcierge, type Activity } from "@/lib/domain/activity";
 import { monthlyOf } from "@/lib/activity-data";
 import { classifyContractsAction } from "@/app/actions/activity";
+import { ConfirmAction } from "@/components/crm/confirm-action";
+import { Field, Input } from "@/components/ui/form";
+import { sendContractForSignatureAction } from "@/app/actions/signature";
+import { guessCategory } from "@/lib/contracts/clauses";
 
 export default async function ContractsPage({ searchParams }: { searchParams: { filtre?: string; famille?: string } }) {
   const { data, error } = await createClient()
-    .from("contracts").select("*, clients(id, name, is_reserved)").order("status").order("label");
+    .from("contracts").select("*, clients(id, name, email, is_reserved)").order("status").order("label");
   if (error) throw new Error(error.message);
 
   const { data: sigRows } = await createClient().from("signature_requests").select("contract_id, status, signed_at").eq("kind", "contrat");
@@ -81,7 +85,7 @@ export default async function ContractsPage({ searchParams }: { searchParams: { 
       <Card>
         {!shown.length ? <Empty>Aucun contrat.</Empty> : (
           <Table>
-            <thead><tr><Th>Client</Th><Th>Contrat</Th><Th>Tarif HT</Th><Th>Période</Th><Th>Jours · durée</Th><Th>Heures / sem</Th><Th>Statut</Th></tr></thead>
+            <thead><tr><Th>Client</Th><Th>Contrat</Th><Th>Tarif HT</Th><Th>Période</Th><Th>Jours · durée</Th><Th>Heures / sem</Th><Th>Statut</Th><Th>Actions</Th></tr></thead>
             <tbody>
               {shown.map(({ k, issues, incomplete, family }) => (
                 <Tr key={k.id}>
@@ -105,6 +109,18 @@ export default async function ContractsPage({ searchParams }: { searchParams: { 
                   <Td className="font-semibold">{numOrNull(k.weekly_hours) != null ? formatHours(numOrNull(k.weekly_hours)) : <span className="text-xs font-normal text-muted-foreground">—</span>}</Td>
                   <Td><StatusBadge status={k.status} />
                     {(() => { const sg = sigBy.get(k.id); const on = sg?.signed ?? k.signed_on; return on ? <span className="mt-1 block"><Badge tone="green">✓ Signé le {formatDate(on)}</Badge></span> : sg?.pending ? <span className="mt-1 block"><Badge tone="orange">Signature en attente</Badge></span> : k.status === "actif" ? <span className="mt-1 block"><Badge tone="red">Non signé</Badge></span> : null; })()}
+                  </Td>
+                  <Td>
+                    <div className="flex flex-wrap items-center gap-1">
+                      <a href={`/api/contrats/${k.id}/pdf?type=${guessCategory(k as any)}`} className="rounded-md border px-2 py-1 text-xs font-medium hover:bg-muted">PDF</a>
+                      {k.status === "actif" && !(sigBy.get(k.id)?.signed ?? k.signed_on) && (
+                        <ConfirmAction action={sendContractForSignatureAction.bind(null, k.id)} label={sigBy.get(k.id)?.pending ? "Renvoyer" : "Envoyer à signer"} size="sm"
+                          hidden={{ back: "/contrats", type: guessCategory(k as any) }}
+                          title={`Envoyer le contrat « ${k.label} » à ${k.clients.name} ?`} description="Le client reçoit le PDF par e-mail avec un lien pour le signer en ligne."
+                          confirmLabel="Envoyer" reservedName={k.clients.is_reserved ? k.clients.name : null}
+                          extra={<Field label="Destinataire"><Input name="to" type="email" required defaultValue={k.clients.email ?? ""} placeholder="client@exemple.fr" /></Field>} />
+                      )}
+                    </div>
                   </Td>
                 </Tr>
               ))}

@@ -13,7 +13,8 @@ import { SIGNATURE_VALID_DAYS } from "@/lib/signature";
 /** Contrat : envoi par e-mail avec lien de signature en ligne. */
 export async function sendContractForSignatureAction(id: string, fd: FormData) {
   await requireOwner();
-  const back = `/contrats/${id}`;
+  const b = String(fd.get("back") ?? "");
+  const back = /^\/[a-z0-9/_?=&-]*$/i.test(b) ? b : `/contrats/${id}`;
   const to = String(fd.get("to") ?? "").trim(), type = String(fd.get("type") ?? "");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) flash(back, "error", "Adresse e-mail du client manquante ou invalide.");
   if (!mailConfigured()) flash(back, "error", "L'envoi d'e-mails n'est pas configuré.");
@@ -24,7 +25,8 @@ export async function sendContractForSignatureAction(id: string, fd: FormData) {
   const res = await sendMail({ to, subject: m.subject, text: m.text, html: m.html, fromName: m.fromName, attachment: { filename: r.filename, bytes: r.bytes } });
   await logEmail(sb, { kind: "contrat", to, subject: m.subject, ok: res.sent, error: res.sent ? undefined : res.reason, entity: "contract", entityId: id });
   if (!res.sent) flash(back, "error", `Le contrat n'a PAS été envoyé : ${res.reason}.`);
-  revalidatePath(back);
+  revalidatePath(`/contrats/${id}`);
+  revalidatePath("/contrats");
   flash(back, "ok", `Contrat envoyé à ${to} avec un lien pour le signer en ligne.`);
 }
 
