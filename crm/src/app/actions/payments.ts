@@ -92,7 +92,8 @@ export async function reconcileFromInvoiceAction(invoiceId: string, paymentId: s
  */
 export async function markInvoicePaidAction(invoiceId: string, fd: FormData) {
   await requireAccess("finances");
-  const back = `/factures/${invoiceId}`;
+  const b = String(fd.get("back") ?? "");
+  const back = /^\/[a-z0-9/_?=&-]*$/i.test(b) ? b : `/factures/${invoiceId}`;
   const supabase = createClient();
   const { data: inv } = await supabase.from("invoices").select("id, number, total_ttc, paid_amount, status, clients(name)").eq("id", invoiceId).maybeSingle();
   if (!inv) flash(back, "error", "Facture introuvable.");

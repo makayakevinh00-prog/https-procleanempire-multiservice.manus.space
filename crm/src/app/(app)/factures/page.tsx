@@ -12,7 +12,9 @@ import { Stat } from "@/components/ui/stat";
 import { Tabs } from "@/components/ui/tabs";
 import { ReservedBadge } from "@/components/ui/badge";
 import { ConfirmAction } from "@/components/crm/confirm-action";
-import { deleteDraftAction } from "@/app/actions/invoices";
+import { deleteDraftAction, resendInvoiceAction } from "@/app/actions/invoices";
+import { markInvoicePaidAction } from "@/app/actions/payments";
+import { Field, Input } from "@/components/ui/form";
 import { cn, daysBetween, dueInfo, formatDate, formatEUR } from "@/lib/utils";
 import { ActivityChip, ActivityTabs } from "@/components/crm/activity-ui";
 import { invoiceActivity, isActivity, type Activity } from "@/lib/domain/activity";
@@ -26,7 +28,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: { s
   const overdue = Promise.resolve(supabase.rpc("refresh_overdue"));
   const [settings, { data: all, error }, model, { data: opens }] = await Promise.all([
     getSettings(supabase),
-    overdue.then(() => supabase.from("invoices").select("*, clients(id, name, is_reserved)").order("created_at", { ascending: false })),
+    overdue.then(() => supabase.from("invoices").select("*, clients(id, name, email, is_reserved)").order("created_at", { ascending: false })),
     loadActivityModel(supabase),
     supabase.from("email_opens").select("entity_id, first_opened_at").eq("entity", "invoice").not("first_opened_at", "is", null)
   ]);
@@ -114,10 +116,35 @@ export default async function InvoicesPage({ searchParams }: { searchParams: { s
                         {i.status === "en_retard" && lateDays >= settings.unpaid_alert_days && <Badge tone="red">⚠ &gt; {settings.unpaid_alert_days} j</Badge>}
                       </div>
                     </Td>
-                    <Td className="text-right">{i.status === "brouillon" && (
-                      <ConfirmAction action={deleteDraftAction.bind(null, i.id)} label="Supprimer" variant="ghost" size="sm" className="text-red-700"
-                        title="Supprimer ce brouillon ?" description={`Brouillon de ${formatEUR(i.total_ht)} HT pour ${i.clients.name}. Aucun numéro n'a été consommé : la suppression est sans conséquence comptable (trace dans le journal).`} confirmLabel="Oui, supprimer" />
-                    )}</Td>
+                    <Td className="text-right">
+                      {(() => {
+                        const back = current || famSel ? `/factures?${[current && `statut=${current}`, famSel && `famille=${famSel}`].filter(Boolean).join("&")}` : "/factures";
+                        const reserved = i.clients.is_reserved ? i.clients.name : null;
+                        const live = ["envoye", "en_retard"].includes(i.status);
+                        return (
+                          <div className="flex flex-wrap items-center justify-end gap-1">
+                            {i.number && i.status !== "brouillon" && <a href={`/api/factures/${i.id}/pdf`} className="rounded-md border px-2 py-1 text-xs font-medium hover:bg-muted">PDF</a>}
+                            {i.status === "brouillon" && <Link href={`/factures/${i.id}`} className={cn(buttonVariants({ size: "sm" }))}>Valider & envoyer</Link>}
+                            {i.status !== "brouillon" && i.status !== "annule" && (
+                              <ConfirmAction action={resendInvoiceAction.bind(null, i.id)} label={i.sent_at ? "Renvoyer" : "Envoyer"} size="sm" variant={i.sent_at ? "outline" : "default"}
+                                hidden={{ back }} title={`Envoyer la facture ${i.number} à ${i.clients.name} ?`} description="Le PDF est joint au message (même numéro, même statut)."
+                                confirmLabel="Envoyer" reservedName={reserved}
+                                extra={<Field label="Destinataire"><Input name="to" type="email" required defaultValue={i.clients.email ?? ""} placeholder="client@exemple.fr" /></Field>} />
+                            )}
+                            {live && (
+                              <ConfirmAction action={markInvoicePaidAction.bind(null, i.id)} label="Payée" size="sm" variant="outline"
+                                hidden={{ back }} title={`Marquer la facture ${i.number} comme payée ?`}
+                                description={`Le reste dû (${formatEUR(n(i.total_ttc) - n(i.paid_amount))}) est enregistré comme réglé par virement, aujourd'hui. Pour un paiement partiel, ouvrez la facture.`}
+                                confirmLabel="Oui, payée" reservedName={reserved} />
+                            )}
+                            {i.status === "brouillon" && (
+                              <ConfirmAction action={deleteDraftAction.bind(null, i.id)} label="Supprimer" variant="ghost" size="sm" className="text-red-700"
+                                title="Supprimer ce brouillon ?" description={`Brouillon de ${formatEUR(i.total_ht)} HT pour ${i.clients.name}. Aucun numéro n'a été consommé : la suppression est sans conséquence comptable (trace dans le journal).`} confirmLabel="Oui, supprimer" />
+                            )}
+                          </div>
+                        );
+                      })()}
+                    </Td>
                   </Tr>
                 );
               })}
