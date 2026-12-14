@@ -26,7 +26,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/blog/menage-airbnb-paris-entre-deux-voyageurs",
     "/blog/nettoyage-bureaux-cergy-pontoise-frequence",
     "/devis",
-    "/proprietaires",
     "/contact",
     "/mentions-legales",
     "/politique-confidentialite",
