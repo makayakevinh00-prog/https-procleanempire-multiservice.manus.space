@@ -1,9 +1,26 @@
 {
-  "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
   "build": {
-    "production": { "autoIncrement": true, "ios": { "resourceClass": "m-medium" } }
+    "production": {
+      "autoIncrement": true,
+      "ios": {
+        "resourceClass": "m-medium"
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://vzorysyetiqdsiktkwtq.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ6b3J5c3lldGlxZHNpa3Rrd3RxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4MDk2NzIsImV4cCI6MjEwOTM4NTY3Mn0.diXgVgKpI2ue68ObFHOCYhWY9s8W4F_lgPcfzg7dqvI",
+        "EXPO_PUBLIC_SITE_URL": "https://proclean-crm.vercel.app"
+      }
+    }
   },
   "submit": {
-    "production": { "ios": { "ascAppId": "6841475742" } }
+    "production": {
+      "ios": {
+        "ascAppId": "6841475742"
+      }
+    }
   }
 }

@@ -1,10 +1,16 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
 const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "";
 
 /** Même base et mêmes fonctions que le site : le lien personnel du nettoyeur sert de clé à chaque appel. */
-const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+/** Créé à la demande : sans clés, l'app s'ouvre et affiche une erreur lisible au lieu de se fermer au démarrage. */
+let client: SupabaseClient | null = null;
+const getClient = () => {
+  if (!url || !key) throw new Error("Configuration manquante : l'application n'est pas reliée au serveur.");
+  client ??= createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  return client;
+};
 
 /** « INDISPONIBLE: ce ménage… » devient « Ce ménage… » : le préfixe technique n'est pas pour l'utilisateur. */
 export const cleanMessage = (m: string) => {
@@ -15,7 +21,9 @@ export const cleanMessage = (m: string) => {
 export class ApiError extends Error {}
 
 export async function rpc<T = unknown>(fn: string, args: Record<string, unknown>): Promise<T> {
-  const { data, error } = await client.rpc(fn, args);
+  let res;
+  try { res = await getClient().rpc(fn, args); } catch (e) { throw new ApiError(e instanceof Error ? e.message : "Une erreur est survenue."); }
+  const { data, error } = res;
   if (error) throw new ApiError(cleanMessage(error.message));
   return data as T;
 }
