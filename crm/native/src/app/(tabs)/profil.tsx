@@ -2,7 +2,8 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, ScrollView, Text } from "react-native";
 import { Button, Card, ErrorBox } from "../../components/ui";
-import { Overview } from "../../lib/api";
+import { Identity, Overview } from "../../lib/api";
+import { TrainingState } from "../../lib/formation";
 import { enablePush } from "../../lib/push";
 import { useSession } from "../../lib/session";
 import { colors } from "../../lib/theme";
@@ -13,8 +14,16 @@ export default function Profil() {
   const [ov, setOv] = useState<Overview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [train, setTrain] = useState<TrainingState | null>(null);
+  const [ident, setIdent] = useState<Identity | null>(null);
 
-  useFocusEffect(useCallback(() => { api?.overview().then(setOv).catch((e: Error) => setError(e.message)); }, [api]));
+  useFocusEffect(useCallback(() => {
+    api?.overview().then(setOv).catch((e: Error) => setError(e.message));
+    api?.training().then(setTrain).catch(() => undefined);
+    api?.identity().then(setIdent).catch(() => undefined);
+  }, [api]));
+  const certified = !!train?.certified_at;
+  const verified = ident?.status === "verifie" || ident?.status === "non_requis";
 
   const push = async () => {
     if (!api) return;
@@ -36,6 +45,14 @@ export default function Profil() {
           <Text style={{ color: colors.text }}>{ov.done} ménage{ov.done > 1 ? "s" : ""} réalisé{ov.done > 1 ? "s" : ""}</Text>
         </Card>
       ) : null}
+      <Card>
+        <Text style={{ fontWeight: "800", color: colors.navy }}>Pour accepter des ménages</Text>
+        <Text style={{ color: certified ? colors.ok : colors.warn }}>{certified ? `✓ Formation réussie (certificat ${train?.certificate_no})` : "Formation à terminer (3 modules)"}</Text>
+        <Text style={{ color: verified ? colors.ok : colors.warn }}>{verified ? "✓ Identité vérifiée" : ident?.status === "en_cours" ? "Identité : vérification en cours" : "Identité à vérifier"}</Text>
+        {!certified && <Button label="Ma formation" onPress={() => router.push("/formation")} />}
+        {certified && <Button label="Revoir la formation" kind="ghost" onPress={() => router.push("/formation")} />}
+        {!verified && <Button label="Vérifier mon identité" onPress={() => router.push("/identite")} />}
+      </Card>
       <Button label="Activer les notifications" onPress={() => void push()} busy={busy} />
       <Button label="Me déconnecter" kind="danger" onPress={() => Alert.alert("Se déconnecter ?", "Vous pourrez vous reconnecter avec votre lien.", [{ text: "Annuler", style: "cancel" }, { text: "Me déconnecter", style: "destructive", onPress: () => { void signOut().then(() => router.replace("/connexion")); } }])} />
     </ScrollView>

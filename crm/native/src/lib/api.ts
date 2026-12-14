@@ -37,7 +37,13 @@ export type MyJob = Job & {
   photos_before: number; photos_after: number; ai_status: string | null;
 };
 
+export type Identity = { id: string; name: string; email: string; status: "a_verifier" | "en_cours" | "verifie" | "echec" | "non_requis"; session_id: string | null; verified_at: string | null };
+
 export const api = (token: string) => ({
+  training: () => rpc<import("./formation").TrainingState>("cleaner_training", { p_token: token }),
+  trainingQuestions: (module: string) => rpc<import("./formation").TrainingQuestion[]>("cleaner_training_questions", { p_token: token, p_module: module }),
+  trainingSubmit: (module: string, answers: Record<string, number>) => rpc<import("./formation").TrainingResult>("cleaner_training_submit", { p_token: token, p_module: module, p_answers: answers }),
+  identity: () => rpc<Identity>("cleaner_identity", { p_token: token }),
   overview: () => rpc<Overview>("cleaner_overview", { p_token: token }),
   openJobs: async () => (await rpc<{ jobs: Job[] }>("cleaner_open_jobs", { p_token: token })).jobs ?? [],
   myJobs: async () => (await rpc<{ jobs: MyJob[]; require_photos: boolean }>("cleaner_my_jobs", { p_token: token })),
