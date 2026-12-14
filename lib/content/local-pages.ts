@@ -98,6 +98,7 @@ export const localPages: LocalPage[] = [
       "Nettoyage de bureaux et de commerces à Cergy et dans l'agglomération de Cergy-Pontoise : passages réguliers ou ponctuels, produits professionnels, devis sous 24 h.",
     related: [
       { href: "/entreprise-de-nettoyage-cergy", label: "Entreprise de nettoyage à Cergy" },
+      { href: "/nettoyage-bureaux-cergy", label: "Nettoyage de bureaux à Cergy" },
       { href: "/nettoyage-bureaux-pontoise", label: "Nettoyage de bureaux à Pontoise" },
       { href: "/nettoyage-bureaux", label: "Bureaux & commerces" },
       { href: "/conciergerie-entreprise", label: "Conciergerie d'entreprise" }
@@ -776,6 +777,78 @@ export const localPages: LocalPage[] = [
       highlight: "Pontoise et Cergy : notre zone principale, à quelques minutes de notre siège.",
       list: ["Pontoise", "Cergy", "Osny", "Saint-Ouen-l'Aumône", "Éragny", "Vauréal", "Jouy-le-Moutier"]
     }
+  },
+  {
+    slug: "nettoyage-bureaux-cergy",
+    city: "Cergy",
+    postalCode: "95000",
+    label: "Bureaux à Cergy",
+    serviceName: "Nettoyage de bureaux à Cergy",
+    serviceType: "Nettoyage de bureaux et de locaux professionnels",
+    metaTitle: "Nettoyage de bureaux à Cergy (95) – Devis sous 24 h",
+    metaDescription:
+      "Nettoyage de bureaux à Cergy : plateaux, cabinets, agences et coworkings, avant l'ouverture ou après la fermeture. Équipe de Pontoise, devis sous 24 h.",
+    related: [
+      { href: "/entreprise-de-nettoyage-cergy", label: "Entreprise de nettoyage à Cergy" },
+      { href: "/nettoyage-cergy", label: "Tous nos services à Cergy" },
+      { href: "/nettoyage-bureaux-pontoise", label: "Nettoyage de bureaux à Pontoise" },
+      { href: "/nettoyage-copropriete-val-d-oise", label: "Copropriétés et parties communes" }
+    ],
+    props: {
+      eyebrow: "Nettoyage de bureaux · Cergy (95)",
+      title: "Des bureaux propres à Cergy, avant l'arrivée de vos équipes.",
+      lead: "Plateaux, cabinets, agences, coworkings : nous entretenons vos bureaux de Cergy depuis notre base de Pontoise, à quelques minutes. Vous recevez un devis sous 24 h.",
+      image: { src: "/media/photos/proclean-hangar.webp", alt: "Bureaux lumineux entretenus par ProClean Empire à Cergy" },
+      serviceId: "bureaux",
+      ctaLabel: "Demander un devis pour mes bureaux",
+      intro: [
+        { title: "À côté de Cergy", text: "Notre siège est à Pontoise, dans la même agglomération : peu de trajet, donc des horaires tenus." },
+        { title: "Hors des heures de travail", text: "Les passages peuvent avoir lieu tôt le matin ou en fin de journée, selon l'accès à vos locaux." },
+        { title: "Un devis clair", text: "Vous décrivez surface et fréquence, nous vous répondons sous 24 h, sans engagement." }
+      ],
+      blocks: [
+        {
+          heading: "Ce que nous entretenons dans vos bureaux.",
+          items: [
+            { title: "Postes de travail", text: "Bureaux dépoussiérés, écrans et téléphones essuyés, corbeilles vidées." },
+            { title: "Sols", text: "Aspiration des moquettes et lavage des sols durs avec un produit adapté au revêtement." },
+            { title: "Sanitaires", text: "Nettoyés et désinfectés à chaque passage ; savon et papier contrôlés." },
+            { title: "Espace pause", text: "Kitchenette, plan de travail, évier et tables remis en état." },
+            { title: "Salles de réunion", text: "Tables, chaises et cloisons vitrées prêtes avant vos rendez-vous." }
+          ]
+        },
+        {
+          heading: "Les quartiers de Cergy que nous desservons.",
+          items: [
+            { title: "Cergy-Préfecture", text: "Bureaux, agences et cabinets du centre de Cergy." },
+            { title: "Cergy-Saint-Christophe", text: "Plateaux de bureaux et locaux administratifs." },
+            { title: "Cergy-le-Haut", text: "Cabinets, commerces et petites structures du quartier." },
+            { title: "Port-Cergy", text: "Bureaux et locaux professionnels près des bords d'Oise." }
+          ]
+        }
+      ],
+      steps: [
+        { title: "Vous décrivez vos bureaux", text: "Surface approximative, nombre de pièces et de sanitaires, fréquence souhaitée." },
+        { title: "Nous chiffrons", text: "Un devis sous 24 h, avec visite sur place si le plateau l'exige." },
+        { title: "Premier passage", text: "Aux jour et heure convenus, avec une liste de tâches validée ensemble." }
+      ],
+      faq: [
+        { question: "Intervenez-vous dans tous les quartiers de Cergy ?", answer: "Oui : Cergy-Préfecture, Saint-Christophe, Cergy-le-Haut et Port-Cergy, ainsi que les communes voisines de l'agglomération." },
+        { question: "Les passages peuvent-ils avoir lieu hors des heures de bureau ?", answer: "Oui, tôt le matin ou après la fermeture, selon l'accès à vos locaux." },
+        { question: "Faut-il être présent pendant le nettoyage ?", answer: "Non. Une clé, un badge ou un code d'accès suffit ; les modalités sont convenues avec vous." },
+        { question: "Fournissez-vous les produits et le matériel ?", answer: "Oui, produits professionnels et matériel sont apportés par nos soins. Si vous avez des produits imposés, nous les utilisons." },
+        { question: "Le devis est-il gratuit ?", answer: "Oui, gratuit et sans engagement, envoyé sous 24 h." }
+      ]
+    },
+    article: [
+      {
+        heading: "Une entreprise de nettoyage de bureaux proche de Cergy",
+        paragraphs: [
+          "Pour des bureaux, la régularité compte autant que la qualité : mêmes jours, mêmes horaires, mêmes tâches. Notre équipe, basée à Pontoise, intervient à Cergy sans long trajet, ce qui limite les retards et permet d'ajuster un passage si besoin.",
+          "Pour les locaux d'entreprise de Cergy, voir aussi notre page [entreprise de nettoyage à Cergy](/entreprise-de-nettoyage-cergy). Pour la fin d'un bail ou après des travaux, notre [remise en état](/remise-en-etat) prépare les lieux, et nos [vitres](/nettoyage-vitrerie) sont traitées à part."
+        ]
+      }
+    ]
   }
 ];
 
