@@ -2,6 +2,8 @@
 export const colors = {
   navy: "#10244F",
   blue: "#1B6EF3",
+  /** Bleu de marque : fond de l'écran de démarrage et de l'en-tête de connexion. */
+  brand: "#1250BE",
   bg: "#F5F7FB",
   card: "#FFFFFF",
   line: "#E3E8F1",

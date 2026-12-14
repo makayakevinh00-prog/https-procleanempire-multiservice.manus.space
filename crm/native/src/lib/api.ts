@@ -20,6 +20,26 @@ export const cleanMessage = (m: string) => {
 
 export class ApiError extends Error {}
 
+const SITE = (process.env.EXPO_PUBLIC_SITE_URL ?? "https://proclean-crm.vercel.app").replace(/\/$/, "");
+
+async function post<T>(path: string, body: Record<string, unknown>): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${SITE}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  } catch {
+    throw new ApiError("Impossible de joindre le serveur. Vérifiez votre connexion internet.");
+  }
+  const json = (await res.json().catch(() => null)) as (T & { error?: string }) | null;
+  if (!res.ok || !json) throw new ApiError(json?.error ?? "Une erreur est survenue. Réessayez dans un instant.");
+  return json;
+}
+
+/** Connexion par e-mail : le serveur envoie un code à l'adresse du compte (même réponse si le compte n'existe pas). */
+export const requestLoginCode = (email: string) => post<{ ok: true }>("/api/nettoyeur/connexion/demande", { email });
+
+/** Le code est bon : le serveur remet le lien personnel (la clé de tous les appels de l'application). */
+export const verifyLoginCode = async (email: string, code: string) => (await post<{ ok: true; token: string }>("/api/nettoyeur/connexion/valider", { email, code })).token;
+
 export async function rpc<T = unknown>(fn: string, args: Record<string, unknown>): Promise<T> {
   let res;
   try { res = await getClient().rpc(fn, args); } catch (e) { throw new ApiError(e instanceof Error ? e.message : "Une erreur est survenue."); }
