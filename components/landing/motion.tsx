@@ -226,18 +226,23 @@ export function HorizontalGallery({ photos, intro }: { photos: GalleryPhoto[]; i
   );
 }
 
-/** Chiffre qui défile jusqu'à sa valeur quand il entre à l'écran. */
+/**
+ * Chiffre qui défile jusqu'à sa valeur quand il entre à l'écran.
+ * La vraie valeur est dans le HTML envoyé par le serveur (lue par Google et sans JavaScript) :
+ * le compteur ne repart de zéro, côté navigateur, que si le chiffre est encore hors de l'écran.
+ */
 export function CountUp({ to, decimals = 0, suffix = "" }: { to: number; decimals?: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.6 });
   const reduce = useReducedMotion();
-  const [value, setValue] = useState(reduce ? to : 0);
+  const [value, setValue] = useState(to);
   useEffect(() => {
-    if (!inView) return;
-    if (reduce) {
-      setValue(to);
-      return;
-    }
+    if (reduce) return;
+    const r = ref.current?.getBoundingClientRect();
+    if (r && !(r.top < window.innerHeight && r.bottom > 0)) setValue(0);
+  }, [reduce]);
+  useEffect(() => {
+    if (!inView || reduce) return;
     const controls = animate(0, to, { duration: 1.2, ease: EASE, onUpdate: setValue });
     return () => controls.stop();
   }, [inView, reduce, to]);
