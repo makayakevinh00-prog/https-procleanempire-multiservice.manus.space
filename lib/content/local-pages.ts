@@ -30,7 +30,13 @@ export const localPages: LocalPage[] = [
     postalCode: "95300",
     metaTitle: "Nettoyage de bureaux et de commerces à Pontoise (95)",
     metaDescription:
-      "Entreprise de nettoyage basée à Pontoise : nettoyage de bureaux et commerces, remise en état, conciergerie d'entreprise. Intervention rapide dans tout Pontoise. Devis sous 24 h.",
+      "Entreprise de nettoyage basée à Pontoise : bureaux, commerces, remise en état, conciergerie d'entreprise. Intervention rapide, devis sous 24 h.",
+    related: [
+      { href: "/nettoyage-bureaux-pontoise", label: "Nettoyage de bureaux à Pontoise" },
+      { href: "/nettoyage-bureaux", label: "Bureaux & commerces" },
+      { href: "/entreprise-de-nettoyage-cergy", label: "Entreprise de nettoyage à Cergy" },
+      { href: "/menage-airbnb", label: "Ménage Airbnb" }
+    ],
     props: {
       eyebrow: "Pontoise · Val-d'Oise (95)",
       title: "Votre équipe de nettoyage, à Pontoise.",
@@ -65,6 +71,22 @@ export const localPages: LocalPage[] = [
         { question: "Pouvez-vous intervenir en urgence ?", answer: "Contactez-nous : à Pontoise, nous trouvons souvent un créneau rapidement." },
         { question: "Travaillez-vous aussi dans les villes voisines ?", answer: "Oui : Cergy, Saint-Ouen-l'Aumône, Osny, Éragny et tout le Val-d'Oise." }
       ]
+    },
+    article: [
+      {
+        heading: "Une entreprise de nettoyage installée à Pontoise",
+        paragraphs: [
+          "ProClean Empire est une entreprise de nettoyage dont le siège est à Pontoise. Pour les commerces du centre-ville, les cabinets et les petites entreprises de la ville, cela veut dire un interlocuteur proche, des déplacements courts et la possibilité de passer tôt le matin ou après la fermeture.",
+          "Chaque prestation commence par un échange sur vos locaux : surface, nombre de postes, fréquence souhaitée. Vous recevez un devis sous 24 h, puis les passages sont organisés à vos horaires. Pour les besoins plus larges, consultez notre page [nettoyage de bureaux à Pontoise](/nettoyage-bureaux-pontoise) et notre [remise en état](/remise-en-etat).",
+          "Nous intervenons aussi dans les communes voisines de l'agglomération, dont [Cergy](/entreprise-de-nettoyage-cergy), Osny, Saint-Ouen-l'Aumône et Éragny."
+        ]
+      }
+    ],
+    districts: {
+      heading: "Où nous intervenons à Pontoise",
+      intro: "Nous nous déplaçons dans toute la ville de Pontoise (95300) et dans les communes voisines.",
+      highlight: "Centre-ville de Pontoise : commerces, cabinets et parties communes d'immeubles entretenus à vos horaires.",
+      list: ["Centre-ville", "Saint-Martin", "Marcouville", "Les Louvrais", "Saint-Ouen-l'Aumône", "Osny", "Éragny", "Cergy"]
     }
   },
   {
@@ -74,6 +96,12 @@ export const localPages: LocalPage[] = [
     metaTitle: "Nettoyage de bureaux et de commerces à Cergy (95)",
     metaDescription:
       "Nettoyage de bureaux et de commerces à Cergy et dans l'agglomération de Cergy-Pontoise : passages réguliers ou ponctuels, produits professionnels, devis sous 24 h.",
+    related: [
+      { href: "/entreprise-de-nettoyage-cergy", label: "Entreprise de nettoyage à Cergy" },
+      { href: "/nettoyage-bureaux-pontoise", label: "Nettoyage de bureaux à Pontoise" },
+      { href: "/nettoyage-bureaux", label: "Bureaux & commerces" },
+      { href: "/conciergerie-entreprise", label: "Conciergerie d'entreprise" }
+    ],
     props: {
       eyebrow: "Cergy · Agglomération de Cergy-Pontoise",
       title: "Des locaux nets à Cergy, à vos horaires.",
@@ -108,6 +136,22 @@ export const localPages: LocalPage[] = [
         { question: "Proposez-vous des passages le soir ?", answer: "Oui, après la fermeture de vos locaux si c'est plus pratique pour vous." },
         { question: "Peut-on commencer par un passage d'essai ?", answer: "Oui, une première intervention ponctuelle permet de valider le résultat." }
       ]
+    },
+    article: [
+      {
+        heading: "Nettoyage de locaux à Cergy, depuis notre base de Pontoise",
+        paragraphs: [
+          "Notre équipe est installée à Pontoise, à quelques minutes de Cergy. Bureaux, commerces et parties communes de Cergy-Préfecture, de Cergy-le-Haut ou de Port-Cergy sont donc atteignables rapidement, y compris pour un passage tôt le matin ou en soirée.",
+          "Le principe reste le même partout : un échange sur vos locaux, un devis sous 24 h, puis des passages réguliers ou ponctuels. Le détail des prestations pour les entreprises est sur notre page [entreprise de nettoyage à Cergy](/entreprise-de-nettoyage-cergy).",
+          "Pour la fin d'un bail ou après des travaux, voir notre [remise en état](/remise-en-etat) ; pour les vitres, notre page [vitrerie](/nettoyage-vitrerie)."
+        ]
+      }
+    ],
+    districts: {
+      heading: "Les quartiers de Cergy que nous desservons",
+      intro: "Nous intervenons dans toute la commune de Cergy et dans l'agglomération de Cergy-Pontoise.",
+      highlight: "Cergy-Préfecture et Cergy-le-Haut : bureaux, commerces et parties communes entretenus à vos horaires.",
+      list: ["Cergy-Préfecture", "Cergy-le-Haut", "Port-Cergy", "Saint-Christophe", "Pontoise", "Osny", "Vauréal", "Éragny"]
     }
   },
   {
