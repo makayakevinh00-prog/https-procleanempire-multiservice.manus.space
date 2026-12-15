@@ -20,6 +20,6 @@ export async function GET(_req: Request, { params }: { params: { type: string } 
         client: { name: "", kind: null, address: null, postal_code: null, city: null, phone: null, email: null, siret: null },
         contract: { label: "", billing_mode: m.category === "airbnb" ? "passage" : "mensuel", monthly_amount_ht: null, per_visit_amount_ht: null, terms: null, start_date: null, end_date: null, visits_per_week: null, weekdays: null, start_time: null, hours_per_visit: null, notes: null }
       }, settings, "[ nom du client ]")
-    : await renderEntrepreneurContractPdf({ ref: "MODÈLE", months: 6, monthlyHt: null }, settings);
+    : await renderEntrepreneurContractPdf({ ref: "MODÈLE", months: 12, monthlyHt: null }, settings);
   return pdfResponse(bytes, `modele-contrat-${m.type}.pdf`);
 }

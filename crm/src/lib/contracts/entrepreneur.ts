@@ -48,7 +48,7 @@ const addMonths = (d: string, n: number) => {
 };
 
 export function buildEntrepreneurContract(i: EntrepreneurInput): BuiltContract {
-  const months = i.months ?? 6;
+  const months = i.months ?? 12;
   const site = i.site ?? "41-43 rue Lavoisier, 95220 Herblay-sur-Seine";
   const days = i.weekdays ?? "mercredi et samedi";
   const time = i.time ?? "de 7 h à 10 h";
