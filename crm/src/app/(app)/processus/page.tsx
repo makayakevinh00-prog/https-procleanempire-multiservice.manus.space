@@ -4,7 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PROCESSUS, processusDe, type Bloc } from "@/lib/processus";
 import { formatDate } from "@/lib/utils";
-import { Download } from "lucide-react";
+import { Download, FileSignature } from "lucide-react";
+import { MODELES } from "@/lib/processus/modeles";
 
 export const dynamic = "force-dynamic";
 
@@ -141,6 +142,34 @@ export default async function ProcessusPage({
           )}
         </div>
       </div>
+      <section className="mt-10">
+        <h2 className="pce-title text-[24px] text-foreground">
+          Modèles de contrats
+        </h2>
+        <p className="mt-1.5 max-w-3xl text-[15px] text-muted-foreground">
+          Les contrats que les clients et les indépendants signent, à lire avant
+          de les proposer. Mêmes clauses que les vrais contrats ; les champs à
+          compléter apparaissent en bleu.
+        </p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {MODELES.map((m) => (
+            <a
+              key={m.type}
+              href={`/api/processus/modeles/${m.type}`}
+              className="flex min-h-[44px] flex-col gap-2 rounded-xl border border-border/60 bg-card p-4 transition hover:bg-[#f7f9fd]"
+            >
+              <FileSignature className="h-5 w-5 text-primary" aria-hidden />
+              <span className="text-[15px] font-semibold">{m.titre}</span>
+              <span className="text-[13px] text-muted-foreground">
+                {m.pour}
+              </span>
+              <span className="mt-auto inline-flex items-center gap-1.5 text-[13px] font-semibold text-primary">
+                <Download className="h-4 w-4" aria-hidden /> Voir le PDF
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
