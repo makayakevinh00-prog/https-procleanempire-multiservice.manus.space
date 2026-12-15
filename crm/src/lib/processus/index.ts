@@ -18,48 +18,13 @@ export type Processus = {
 
 import { developpement } from "./developpement";
 import { prospection } from "./prospection";
+import { devisSignature } from "./devis";
+import { nettoyage } from "./nettoyage";
+import { comptable } from "./comptable";
+import { marketing } from "./marketing";
+import { administratif } from "./administratif";
 
-/** Les autres process (commercial, nettoyage, compta, marketing, administratif) s'ajoutent ici au fur et à mesure. */
-const A_ECRIRE: Pick<Processus, "slug" | "titre" | "resume">[] = [
-  {
-    slug: "commercial",
-    titre: "Process commercial",
-    resume:
-      "Prospecter, chiffrer, relancer, signer : bureaux, commerces, flottes.",
-  },
-  {
-    slug: "nettoyage",
-    titre: "Process nettoyage",
-    resume:
-      "Préparer, réaliser et contrôler une intervention, du film avant au film après.",
-  },
-  {
-    slug: "comptable",
-    titre: "Process comptable",
-    resume: "Facturer, relancer, rapprocher, préparer le dossier du comptable.",
-  },
-  {
-    slug: "marketing",
-    titre: "Process marketing",
-    resume: "Réseaux, fiche Google, avis, contenus.",
-  },
-  {
-    slug: "administratif",
-    titre: "Process administratif",
-    resume: "Contrats, assurances, échéances, recrutement de prestataires.",
-  },
-];
+/** Ordre d'affichage : de la stratégie à la vente, puis l'exécution et la gestion. */
+export const PROCESSUS: Processus[] = [developpement, prospection, devisSignature, nettoyage, comptable, marketing, administratif];
 
-export const PROCESSUS: Processus[] = [
-  developpement,
-  prospection,
-  ...A_ECRIRE.map((p) => ({
-    ...p,
-    statut: "a_ecrire" as const,
-    miseAJour: "",
-    sections: [],
-  })),
-];
-
-export const processusDe = (slug: string) =>
-  PROCESSUS.find((p) => p.slug === slug);
+export const processusDe = (slug: string) => PROCESSUS.find((p) => p.slug === slug);
