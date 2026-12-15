@@ -109,7 +109,7 @@ export default async function ProcessusPage({
           {courant.statut === "a_ecrire" ? (
             <Card>
               <CardContent className="text-[15px] text-muted-foreground">
-                Ce process n'est pas encore écrit. {courant.resume}
+                Ce process n&apos;est pas encore écrit. {courant.resume}
               </CardContent>
             </Card>
           ) : (
