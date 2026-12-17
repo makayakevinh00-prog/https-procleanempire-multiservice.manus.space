@@ -15,6 +15,7 @@ import { StageBadge } from "@/components/crm/mission";
 import { formatDate, formatEUR } from "@/lib/utils";
 import { ConfirmAction } from "@/components/crm/confirm-action";
 import { deleteMissionAction, updateMissionAction } from "@/app/actions/manage";
+import { publishMissionToAppAction } from "@/app/actions/missions";
 import { Field } from "@/components/ui/form";
 import { analyseMission, buildTimeline, interventionReport, type MissionFacts } from "@/lib/domain/mission-analysis";
 import { InsightsCard, ReportCard, TimelineCard } from "@/components/crm/mission-insights";
@@ -45,6 +46,8 @@ export default async function MissionPage({ params }: { params: { id: string } }
     supabase.from("sites").select("id, name").eq("client_id", m.client_id).order("name")
   ]);
 
+  const { data: appJob } = await supabase.from("cleaning_jobs").select("id, status").eq("intervention_id", m.id).maybeSingle();
+  const APP_STATUS: Record<string, string> = { ouverte: "Publié : en attente d'un nettoyeur", acceptee: "Accepté par un nettoyeur", a_verifier: "Terminé, à vérifier", a_reprendre: "À reprendre", validee: "Validé", annulee: "Annulé" };
   const settings = await getSettings(supabase);
   const hourly = Number(settings.indep_hourly_cost ?? 0);
   const photoRows = ((await supabase.from("mission_photos").select("kind, taken_at").eq("intervention_id", m.id)).data ?? []) as { kind: string; taken_at: string }[];
@@ -176,6 +179,24 @@ export default async function MissionPage({ params }: { params: { id: string } }
               <Input name="description" placeholder="Que s'est-il passé ?" required />
               <Button variant="outline">Signaler</Button>
             </form>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle>Application des nettoyeurs</CardTitle></CardHeader>
+            <CardContent className="flex flex-wrap items-center gap-3">
+              {appJob ? (
+                <p className="text-[15px]"><b>{APP_STATUS[(appJob as any).status] ?? (appJob as any).status}</b></p>
+              ) : locked || ["annulee", "terminee", "validee", "facturable", "facturee"].includes(m.stage) ? (
+                <p className="text-sm text-slate-600">Cette mission ne peut plus être publiée.</p>
+              ) : (
+                <>
+                  <p className="max-w-xl text-sm text-slate-600">Pas encore dans l&apos;application. {(m.staff_id || m.assignee) ? <>Elle est assignée à <b>{m.assignee ?? "un intervenant"}</b> : la publier retire cet intervenant.</> : "Personne n'est assigné."}</p>
+                  <ConfirmAction action={publishMissionToAppAction.bind(null, m.id)} label="Publier dans l'application"
+                    title="Publier ce ménage aux nettoyeurs ?" description="Les nettoyeurs de la zone le voient et peuvent l'accepter. Si un intervenant est assigné, il est retiré de la mission."
+                    confirmLabel="Oui, publier" reservedName={m.clients.is_reserved ? m.clients.name : null} />
+                </>
+              )}
+            </CardContent>
           </Card>
 
           <Card>

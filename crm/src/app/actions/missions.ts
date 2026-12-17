@@ -246,3 +246,24 @@ export async function deletePhotoAction(photoId: string, fd: FormData) {
   revalidatePath(back);
   flash(back, "ok", "Photo supprimée.");
 }
+
+/**
+ * Publie un ménage dans l'application des nettoyeurs : la base le publie toute seule dès que personne n'est assigné
+ * (logement Conciergerie avec prix, code postal, date dans les 60 jours, client non réservé). On retire donc l'intervenant interne.
+ */
+export async function publishMissionToAppAction(id: string) {
+  await requireOwner();
+  const back = `/missions/${id}`;
+  const sb = createClient();
+  const { data: m } = await sb.from("interventions").select("id, invoice_id").eq("id", id).maybeSingle();
+  if (!m) flash("/missions", "error", "Mission introuvable.");
+  if (m!.invoice_id) flash(back, "error", "Mission déjà facturée : elle ne peut plus être publiée.");
+  const { data: have } = await sb.from("cleaning_jobs").select("id").eq("intervention_id", id).maybeSingle();
+  if (have) flash(back, "ok", "Ce ménage est déjà dans l'application des nettoyeurs.");
+  const { error } = await sb.from("interventions").update({ staff_id: null, assignee: null }).eq("id", id);
+  if (error) flash(back, "error", dbMessage(error));
+  const { data: after } = await sb.from("cleaning_jobs").select("id").eq("intervention_id", id).maybeSingle();
+  revalidatePath(back); revalidatePath("/missions"); revalidatePath("/nettoyeurs");
+  if (!after) flash(back, "error", "Publication impossible : le ménage doit être rattaché à un logement Conciergerie avec un prix, avoir un code postal, une date dans les 60 jours et un client non réservé.");
+  flash(back, "ok", "Ménage publié : les nettoyeurs de la zone le voient dans l'application.");
+}
