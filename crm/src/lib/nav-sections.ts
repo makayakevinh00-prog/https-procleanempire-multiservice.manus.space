@@ -81,6 +81,7 @@ export const SECTIONS_NAV: Section[] = [
       { href: "/veille", label: "Veille concurrentielle" },
       { href: "/croissance/aides", label: "Aides publiques" },
       { href: "/processus", label: "Processus" },
+      { href: "/documents", label: "Documents" },
     ],
   },
   {
