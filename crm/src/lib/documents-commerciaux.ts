@@ -1,13 +1,13 @@
 /** Documents commerciaux de ProClean Empire (plaquettes et diaporamas) : liens vers les versions en ligne. */
 export type DocumentCommercial = {
   titre: string;
-  cible: "Professionnels" | "Airbnb et conciergeries" | "Appels";
+  cible: "Professionnels" | "Airbnb et conciergeries" | "Appels" | "Organisation interne";
   format: string;
   description: string;
   url: string;
 };
 
-export const MIS_A_JOUR = "2026-12-17";
+export const MIS_A_JOUR = "2026-12-22";
 
 export const DOCUMENTS_COMMERCIAUX: DocumentCommercial[] = [
   {
@@ -48,5 +48,13 @@ export const DOCUMENTS_COMMERCIAUX: DocumentCommercial[] = [
     format: "Page de travail",
     description: "Discours d'appel et numéros à appeler pour la prospection.",
     url: "https://claude.ai/artifact/97nUvaP8cKKgvtGi3sAWsp",
+  },
+  {
+    titre: "Tableau d'organisation 2027",
+    cible: "Organisation interne",
+    format: "Tableau blanc",
+    description:
+      "Pôles (Bureau, Conciergerie, Voiture, Personal branding, Application PCE), responsables, missions et objectifs de chiffre d'affaires. Base du plan 2027.",
+    url: "https://claude.ai/artifact/JjoGzPKgRPJFWxMEbSqtj3",
   },
 ];
