@@ -16,7 +16,7 @@ function fake(overrides: { settings?: any; clients?: any[]; contracts?: any[]; i
   const st = { ...settings, ...(overrides.settings ?? {}) };
   const deps: Deps = {
     secret: "S",
-    now: new Date("2026-11-30T18:00:00Z"), // dernier jour de novembre, 19 h à Paris
+    now: new Date("2026-11-27T18:00:00Z"), // le 27 novembre, 19 h à Paris : jour de facturation
     mailConfigured: () => overrides.mailConfigured ?? true,
     sendMail: async (m) => { mails.push({ ...m, to: Array.isArray(m.to) ? m.to.join(", ") : m.to }); return overrides.mailOk === false ? { sent: false, reason: "refusé" } : { sent: true }; },
     rpc: async (name, args) => {
@@ -46,7 +46,7 @@ const pendingItem = () => ({
 });
 
 describe("automatisation quotidienne", () => {
-  it("le dernier jour du mois : crée et valide la facture, N'ENVOIE PAS encore (relecture), prévient le patron", async () => {
+  it("le 27 du mois : crée et valide la facture, N'ENVOIE PAS encore (relecture), prévient le patron", async () => {
     const f = fake();
     const r = await runDaily(f.deps);
     expect(r.generated).toEqual([expect.objectContaining({ client: "SEA", number: "F-2026-001", status: "validee", totalHt: 600 })]);
@@ -64,12 +64,12 @@ describe("automatisation quotidienne", () => {
     expect(Buffer.from(m.attachment.bytes.slice(0, 5)).toString()).toBe("%PDF-");
     expect(f.calls.find((c) => c.name === "automation_mark_sent")?.args).toMatchObject({ p_invoice_id: "i1", p_to: "sea@x.fr" });
   });
-  it("le lendemain (1er du mois) : envoie les factures validées", async () => {
+  it("le lendemain du 27 (le 28) : envoie les factures validées", async () => {
     const f = fake({ pending: [pendingItem()] });
-    f.deps.now = new Date("2026-12-01T18:00:00Z");
+    f.deps.now = new Date("2026-11-28T18:00:00Z");
     const r = await runDaily(f.deps);
     expect(r.sent).toHaveLength(1);
-    expect(f.names()).not.toContain("automation_create_invoice"); // pas de génération hors fin de mois
+    expect(f.names()).not.toContain("automation_create_invoice"); // pas de génération hors du 27
   });
   it("jour ordinaire : aucune génération", async () => {
     const f = fake();

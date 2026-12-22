@@ -26,6 +26,23 @@ describe("dates", () => {
   });
 });
 
+describe("facturation le 27", () => {
+  it("les passages du 28 au dernier jour du mois précédent passent dans la facture suivante", () => {
+    const interventions = [iv({ id: "a", scheduled_date: "2026-11-29" }), iv({ id: "b", scheduled_date: "2026-12-10" })];
+    const [p] = planMonthlyInvoices(input({ month: "2026-12", today: "2026-12-27", interventions }));
+    expect(p.interventionIds).toEqual(["a", "b"]);
+  });
+  it("jamais avant le début de la facturation automatique (pas de double facturation)", () => {
+    const interventions = [iv({ id: "o", scheduled_date: "2026-10-29" }), iv({ id: "n", scheduled_date: "2026-11-05" })];
+    const [p] = planMonthlyInvoices(input({ month: "2026-11", today: "2026-11-27", interventions }));
+    expect(p.interventionIds).toEqual(["n"]);
+  });
+  it("les passages du 28 au 31 ne sont pas facturés avant leur date", () => {
+    const [p] = planMonthlyInvoices(input({ month: "2026-12", today: "2026-12-27", interventions: [iv({ id: "f", scheduled_date: "2026-12-29", status: "planifie" })] }));
+    expect(p).toBeUndefined();
+  });
+});
+
 describe("facturation mensuelle", () => {
   it("forfait mensuel actif → une facture complète, envoi auto autorisé", () => {
     const [p] = planMonthlyInvoices(input({ contracts: [contract()] }));

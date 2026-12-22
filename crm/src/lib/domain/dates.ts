@@ -18,6 +18,15 @@ export function monthBounds(month: string): { start: string; end: string } {
 
 export const isLastDayOfMonth = (date: string) => date === monthBounds(monthOf(date)).end;
 
+/** Jour du mois où partent toutes les factures (décision de Kevinh, 22/12/2026). */
+export function prevMonth(month: string): string {
+  const [y, m] = month.split("-").map(Number);
+  return m === 1 ? `${y - 1}-12` : `${y}-${pad(m - 1)}`;
+}
+
+export const INVOICE_DAY = 27;
+export const isInvoiceDay = (date: string) => Number(date.slice(8, 10)) === INVOICE_DAY;
+
 export function addDays(date: string, days: number): string {
   const d = new Date(`${date}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);

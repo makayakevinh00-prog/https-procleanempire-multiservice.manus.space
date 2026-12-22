@@ -1,6 +1,6 @@
 import { round2 } from "../utils";
 import { documentTotals } from "./billing";
-import { monthBounds, monthLabel, shortDate } from "./dates";
+import { monthBounds, monthLabel, prevMonth, shortDate } from "./dates";
 import type { Line } from "./types";
 
 export interface PlanClient {
@@ -86,6 +86,11 @@ export function planMonthlyInvoices(input: PlanInput): PlannedInvoice[] {
   const { month, today, settings } = input;
   if (month < settings.auto_invoicing_start_month) return [];
   const { start, end } = monthBounds(month);
+  // Facturation le 27 : les passages du 28 à la fin du mois précédent n'étaient pas dans sa facture, ils passent dans celle-ci.
+  // Jamais avant le début de la facturation automatique, pour ne pas refacturer ce qui l'a été hors du CRM.
+  const carryFrom = `${prevMonth(month)}-28`;
+  const firstBillable = monthBounds(settings.auto_invoicing_start_month).start;
+  const windowStart = carryFrom > firstBillable ? carryFrom : firstBillable;
   const label = monthLabel(month);
   const already = new Set(input.invoicedClientIds);
   const out: PlannedInvoice[] = [];
@@ -111,7 +116,7 @@ export function planMonthlyInvoices(input: PlanInput): PlannedInvoice[] {
     const groups = new Map<string, { title: string; price: number; vat: number; qty: number; dates: string[] }>();
     for (const i of input.interventions) {
       if (i.client_id !== client.id || i.invoice_id || !i.billable || i.status === "annule") continue;
-      if (i.scheduled_date < start || i.scheduled_date > end) continue;
+      if (i.scheduled_date < windowStart || i.scheduled_date > end) continue;
       if (settings.billing_requires_validation && i.stage) {
         if (!VALIDATED.has(i.stage)) {
           // Terminée / à vérifier / passage passé non confirmé : jamais facturé tant qu'un humain ne l'a pas validé.

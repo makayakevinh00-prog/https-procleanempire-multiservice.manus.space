@@ -1,5 +1,5 @@
 import { planMonthlyInvoices, type PlannedInvoice } from "../domain/billing-plan";
-import { isLastDayOfMonth, monthLabel, monthOf, nextMonth, parisToday } from "../domain/dates";
+import { isInvoiceDay, monthLabel, monthOf, nextMonth, parisToday } from "../domain/dates";
 import { contractIssues } from "../domain/contract-check";
 import { contractVisits, type ScheduleContract } from "../domain/schedule";
 import { autoReminderDecision, feeApplies, isBusinessDay, paymentHold, reminderRecipients, type BankCredit } from "../domain/reminders";
@@ -59,7 +59,7 @@ const fr = (d?: string | null) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.s
 export async function runDaily(deps: Deps, opts: RunOptions = {}): Promise<Report> {
   const today = parisToday(deps.now ?? new Date());
   const month = opts.month ?? monthOf(today);
-  const lastDay = isLastDayOfMonth(today);
+  const lastDay = isInvoiceDay(today); // jour de facturation : le 27 (anciennement le dernier jour du mois)
   const report: Report = {
     today, month, enabled: false, generated: [], sent: [], failed: [], followups: [], reminders: [], held: [], bankCheck: "inutile",
     planning: { created: 0, incompleteContracts: [] }, skippedDrafts: [], expiredQuotes: 0,
