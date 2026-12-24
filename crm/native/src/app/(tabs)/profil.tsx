@@ -1,7 +1,7 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, ScrollView, Text } from "react-native";
-import { Button, Card, ErrorBox } from "../../components/ui";
+import { Button, Card, ErrorBox, Pill } from "../../components/ui";
 import { Identity, Overview } from "../../lib/api";
 import { TrainingState } from "../../lib/formation";
 import { enablePush } from "../../lib/push";
@@ -23,6 +23,8 @@ export default function Profil() {
     api?.identity().then(setIdent).catch(() => undefined);
   }, [api]));
   const certified = !!train?.certified_at;
+  /** Pastille « nettoyeur certifié » : seulement si la formation est réussie avec plus de 80 %. */
+  const topCertified = certified && (train?.score ?? 0) > 80;
   const verified = ident?.status === "verifie" || ident?.status === "non_requis";
 
   const push = async () => {
@@ -38,6 +40,7 @@ export default function Profil() {
       {ov ? (
         <Card>
           <Text style={{ fontSize: 20, fontWeight: "900", color: colors.navy }}>{ov.name}</Text>
+          {topCertified ? <Pill text="✓ Nettoyeur certifié" tone="ok" /> : null}
           <Text style={{ color: colors.mute }}>{ov.email}</Text>
           {ov.phone ? <Text style={{ color: colors.mute }}>{ov.phone}</Text> : null}
           <Text style={{ color: colors.text }}>Zone : {ov.postal_code} {ov.city}, rayon {ov.radius_km} km</Text>
