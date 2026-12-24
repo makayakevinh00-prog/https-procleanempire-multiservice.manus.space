@@ -1,6 +1,7 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, RefreshControl, ScrollView, Text, View } from "react-native";
+import { Rewards } from "../../components/rewards";
 import { Button, Card, ErrorBox, Pill } from "../../components/ui";
 import { Overview } from "../../lib/api";
 import { euro } from "../../lib/format";
@@ -39,6 +40,7 @@ export default function Gains() {
       <ErrorBox text={error} />
       {ov ? (
         <>
+          <Rewards week={ov.week_jobs ?? 0} month={ov.month_jobs ?? 0} />
           <View style={{ flexDirection: "row", gap: 12 }}>
             <Stat label="AUJOURD'HUI" value={euro(ov.today_amount)} />
             <Stat label="CETTE SEMAINE" value={euro(ov.week_amount)} />

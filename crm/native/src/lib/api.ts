@@ -50,7 +50,7 @@ export async function rpc<T = unknown>(fn: string, args: Record<string, unknown>
 
 export type Overview = {
   name: string; email: string; phone: string | null; city: string | null; postal_code: string | null; address_line: string | null;
-  radius_km: number; online: boolean; has_iban: boolean; iban_hint: string | null; done: number;
+  radius_km: number; online: boolean; has_iban: boolean; iban_hint: string | null; done: number; week_jobs?: number; month_jobs?: number;
   today_amount: number; week_amount: number; pending_amount: number; to_pay_amount: number; in_payout_amount: number; paid_amount: number;
   payouts: { period_start: string; period_end: string; amount: number; jobs: number; status: string; paid_on: string | null }[];
 };
