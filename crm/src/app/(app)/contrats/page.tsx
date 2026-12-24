@@ -43,6 +43,21 @@ export default async function ContractsPage({ searchParams }: { searchParams: { 
   const incompleteCount = rows.filter((r) => r.incomplete).length;
   const shown = (searchParams.filtre === "incomplets" ? rows.filter((r) => r.incomplete) : searchParams.filtre === "a_signer" ? rows.filter((r) => r.k.status === "actif" && !(sigBy.get(r.k.id)?.signed ?? r.k.signed_on)) : rows).filter((r) => (fam ? r.family === fam : !isConcierge(r.family)));
 
+  const tarifOf = (k: any) => k.monthly_amount_ht != null ? `${formatEUR(k.monthly_amount_ht)} / mois` : k.per_visit_amount_ht != null ? `${formatEUR(k.per_visit_amount_ht)} / passage` : k.commission_pct != null ? `${String(k.commission_pct).replace(".", ",")} % des revenus` : null;
+  const sigBadge = (k: any) => { const sg = sigBy.get(k.id); const on = sg?.signed ?? k.signed_on; return on ? <Badge tone="green">✓ Signé le {formatDate(on)}</Badge> : sg?.pending ? <Badge tone="orange">Signature en attente</Badge> : k.status === "actif" ? <Badge tone="red">Non signé</Badge> : null; };
+  const actionsOf = (k: any, grow = false) => (
+    <div className={cn("flex items-center gap-1.5", grow ? "w-full" : "flex-nowrap whitespace-nowrap")}>
+      <a href={`/api/contrats/${k.id}/pdf?type=${guessCategory(k as any)}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "border-[#14213d]/30 bg-white text-[#14213d] hover:bg-[#14213d]/5", grow && "flex-1")}>PDF</a>
+      {k.status === "actif" && !(sigBy.get(k.id)?.signed ?? k.signed_on) && (
+        <ConfirmAction action={sendContractForSignatureAction.bind(null, k.id)} label={sigBy.get(k.id)?.pending ? "Renvoyer" : "Envoyer à signer"} size="sm" variant="outline" className={cn(sigBy.get(k.id)?.pending ? "border border-[#1d6fe0]/40 bg-[#1d6fe0]/10 text-[#1d6fe0] hover:bg-[#1d6fe0]/15" : "border-0 bg-[#1d6fe0] text-white hover:bg-[#1559bd]", grow && "flex-1")}
+          hidden={{ back: "/contrats", type: guessCategory(k as any) }}
+          title={`Envoyer le contrat « ${k.label} » à ${k.clients.name} ?`} description="Le client reçoit le PDF par e-mail avec un lien pour le signer en ligne."
+          confirmLabel="Envoyer" reservedName={k.clients.is_reserved ? k.clients.name : null}
+          extra={<Field label="Destinataire"><Input name="to" type="email" required defaultValue={k.clients.email ?? ""} placeholder="client@exemple.fr" /></Field>} />
+      )}
+    </div>
+  );
+
   return (
     <>
       <PageHeader title="Contrats récurrents" subtitle={`${rows.filter((r) => !isConcierge(r.family)).length} contrat(s) de nettoyage · la conciergerie a sa propre page`}
@@ -83,7 +98,33 @@ export default async function ContractsPage({ searchParams }: { searchParams: { 
         </div>
       )}
       <Card>
-        {!shown.length ? <Empty>Aucun contrat.</Empty> : (
+        {!shown.length ? <Empty>Aucun contrat.</Empty> : (<>
+          <ul className="divide-y divide-slate-100 md:hidden">
+            {shown.map(({ k, issues, incomplete, family }) => (
+              <li key={k.id} className="space-y-2 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <ClientName id={k.clients.id} name={k.clients.name} reserved={k.clients.is_reserved} />
+                    <Link href={`/contrats/${k.id}`} className="mt-0.5 block text-sm text-slate-600 hover:underline">{k.label}</Link>
+                  </div>
+                  <div className="shrink-0 text-right text-sm font-semibold text-[#14213d]">{tarifOf(k) ?? <Badge tone="red">à renseigner</Badge>}</div>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <ActivityChip a={family} />
+                  <StatusBadge status={k.status} />
+                  {sigBadge(k)}
+                  {numOrNull(k.weekly_hours) != null && <span className="text-xs text-slate-500">{formatHours(numOrNull(k.weekly_hours))} / sem</span>}
+                </div>
+                {incomplete && (
+                  <Link href={`/contrats/${k.id}`} className="block">
+                    <Badge tone={issues.blocking.length ? "red" : "orange"}>⚠ À compléter : {[...issues.blocking, ...issues.warnings].slice(0, 3).join(", ")}{issues.blocking.length + issues.warnings.length > 3 ? "…" : ""}</Badge>
+                  </Link>
+                )}
+                {actionsOf(k, true)}
+              </li>
+            ))}
+          </ul>
+          <div className="hidden md:block">
           <Table>
             <thead><tr><Th>Client</Th><Th>Contrat</Th><Th>Tarif HT</Th><Th>Période</Th><Th>Jours · durée</Th><Th>Heures / sem</Th><Th>Statut</Th><Th>Actions</Th></tr></thead>
             <tbody>
@@ -107,26 +148,14 @@ export default async function ContractsPage({ searchParams }: { searchParams: { 
                     {k.assignee ? <span className="block text-muted-foreground">{k.assignee}</span> : null}
                   </Td>
                   <Td className="font-semibold">{numOrNull(k.weekly_hours) != null ? formatHours(numOrNull(k.weekly_hours)) : <span className="text-xs font-normal text-muted-foreground">—</span>}</Td>
-                  <Td><StatusBadge status={k.status} />
-                    {(() => { const sg = sigBy.get(k.id); const on = sg?.signed ?? k.signed_on; return on ? <span className="mt-1 block"><Badge tone="green">✓ Signé le {formatDate(on)}</Badge></span> : sg?.pending ? <span className="mt-1 block"><Badge tone="orange">Signature en attente</Badge></span> : k.status === "actif" ? <span className="mt-1 block"><Badge tone="red">Non signé</Badge></span> : null; })()}
-                  </Td>
-                  <Td>
-                    <div className="flex flex-wrap items-center gap-1">
-                      <a href={`/api/contrats/${k.id}/pdf?type=${guessCategory(k as any)}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "border-blue-300 bg-blue-50 text-blue-800 hover:bg-blue-100")}>PDF</a>
-                      {k.status === "actif" && !(sigBy.get(k.id)?.signed ?? k.signed_on) && (
-                        <ConfirmAction action={sendContractForSignatureAction.bind(null, k.id)} label={sigBy.get(k.id)?.pending ? "Renvoyer" : "Envoyer à signer"} size="sm" variant="outline" className={sigBy.get(k.id)?.pending ? "border border-violet-300 bg-violet-50 text-violet-800 hover:bg-violet-100" : "border-0 bg-violet-600 text-white hover:bg-violet-700"}
-                          hidden={{ back: "/contrats", type: guessCategory(k as any) }}
-                          title={`Envoyer le contrat « ${k.label} » à ${k.clients.name} ?`} description="Le client reçoit le PDF par e-mail avec un lien pour le signer en ligne."
-                          confirmLabel="Envoyer" reservedName={k.clients.is_reserved ? k.clients.name : null}
-                          extra={<Field label="Destinataire"><Input name="to" type="email" required defaultValue={k.clients.email ?? ""} placeholder="client@exemple.fr" /></Field>} />
-                      )}
-                    </div>
-                  </Td>
+                  <Td><div className="flex flex-wrap items-center gap-1.5"><StatusBadge status={k.status} />{sigBadge(k)}</div></Td>
+                  <Td>{actionsOf(k)}</Td>
                 </Tr>
               ))}
             </tbody>
           </Table>
-        )}
+          </div>
+        </>)}
       </Card>
     </>
   );
