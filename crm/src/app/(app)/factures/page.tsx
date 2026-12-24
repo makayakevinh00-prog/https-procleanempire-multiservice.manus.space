@@ -93,7 +93,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: { s
                 const lateDays = ["envoye", "en_retard"].includes(i.status) && i.due_date ? daysBetween(i.due_date) : 0;
                 return (
                   <Tr key={i.id} className={i.clients.is_reserved ? "bg-red-50/60" : ""}>
-                    <Td><Link href={`/factures/${i.id}`} className="font-bold text-slate-900 hover:text-primary hover:underline">{i.number ?? "Brouillon"}</Link></Td>
+                    <Td className="whitespace-nowrap"><Link href={`/factures/${i.id}`} className="font-bold text-[#14213d] hover:text-[#1d6fe0] hover:underline">{i.number ?? "Brouillon"}</Link></Td>
                     <Td>
                       <Link href={`/clients/${i.clients.id}`} className="flex items-center gap-3 hover:underline">
                         <Avatar name={i.clients.name} size="sm" /><span className="font-medium text-slate-800">{i.clients.name}</span>
@@ -110,7 +110,6 @@ export default async function InvoicesPage({ searchParams }: { searchParams: { s
                         <StatusBadge status={i.status} />
                         {i.status === "brouillon" && i.billing_month && <Badge tone="blue">auto</Badge>}
                         {["envoye", "en_retard"].includes(i.status) && !i.sent_at && <Badge tone="orange">non envoyée</Badge>}
-                        {i.sent_at && ["envoye", "en_retard"].includes(i.status) && <Badge tone="green">envoyée</Badge>}
                         {openedAt.has(i.id) && i.status !== "paye" && <Badge tone="blue">👁 ouverte</Badge>}
                         {i.reminder_count > 0 && i.status !== "paye" && <Badge tone="gray">relancée ×{i.reminder_count}</Badge>}
                         {i.status === "en_retard" && lateDays >= settings.unpaid_alert_days && <Badge tone="red">⚠ &gt; {settings.unpaid_alert_days} j</Badge>}
@@ -122,17 +121,17 @@ export default async function InvoicesPage({ searchParams }: { searchParams: { s
                         const reserved = i.clients.is_reserved ? i.clients.name : null;
                         const live = ["envoye", "en_retard"].includes(i.status);
                         return (
-                          <div className="flex flex-wrap items-center justify-end gap-1">
-                            {i.number && i.status !== "brouillon" && <a href={`/api/factures/${i.id}/pdf`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "border-blue-300 bg-blue-50 text-blue-800 hover:bg-blue-100")}>PDF</a>}
+                          <div className="flex flex-nowrap items-center justify-end gap-1.5 whitespace-nowrap">
+                            {i.number && i.status !== "brouillon" && <a href={`/api/factures/${i.id}/pdf`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "border-[#14213d]/30 bg-white text-[#14213d] hover:bg-[#14213d]/5")}>PDF</a>}
                             {i.status === "brouillon" && <Link href={`/factures/${i.id}`} className={cn(buttonVariants({ size: "sm" }))}>Valider & envoyer</Link>}
                             {i.status !== "brouillon" && i.status !== "annule" && (
-                              <ConfirmAction action={resendInvoiceAction.bind(null, i.id)} label={i.sent_at ? "Renvoyer" : "Envoyer"} size="sm" variant="outline" className={i.sent_at ? "border border-violet-300 bg-violet-50 text-violet-800 hover:bg-violet-100" : "border-0 bg-violet-600 text-white hover:bg-violet-700"}
+                              <ConfirmAction action={resendInvoiceAction.bind(null, i.id)} label={i.sent_at ? "Renvoyer" : "Envoyer"} size="sm" variant="outline" className={i.sent_at ? "border border-[#1d6fe0]/40 bg-[#1d6fe0]/10 text-[#1d6fe0] hover:bg-[#1d6fe0]/15" : "border-0 bg-[#1d6fe0] text-white hover:bg-[#1559bd]"}
                                 hidden={{ back }} title={`Envoyer la facture ${i.number} à ${i.clients.name} ?`} description="Le PDF est joint au message (même numéro, même statut)."
                                 confirmLabel="Envoyer" reservedName={reserved}
                                 extra={<Field label="Destinataire"><Input name="to" type="email" required defaultValue={i.clients.email ?? ""} placeholder="client@exemple.fr" /></Field>} />
                             )}
                             {live && (
-                              <ConfirmAction action={markInvoicePaidAction.bind(null, i.id)} label="Payée" size="sm" variant="outline" className="border-0 bg-emerald-600 text-white hover:bg-emerald-700"
+                              <ConfirmAction action={markInvoicePaidAction.bind(null, i.id)} label="Payée" size="sm" variant="outline" className="ml-2 border border-[#15803d]/40 bg-[#e8f6ee] text-[#15803d] hover:bg-[#d7efe0]"
                                 hidden={{ back }} title={`Marquer la facture ${i.number} comme payée ?`}
                                 description={`Le reste dû (${formatEUR(n(i.total_ttc) - n(i.paid_amount))}) est enregistré comme réglé par virement, aujourd'hui. Pour un paiement partiel, ouvrez la facture.`}
                                 confirmLabel="Oui, payée" reservedName={reserved} />
