@@ -24,6 +24,9 @@ export const LEVEL_LABEL: Record<"none" | Level, string> = { none: "Aucun accès
 
 /** Rôles de départ : un modèle de droits que le patron peut ensuite ajuster section par section. */
 export const ROLES = {
+  assistante: { label: "Assistante", perms: { clients: "write", devis: "write", missions: "read" } },
+  conciergerie: { label: "Responsable conciergerie", perms: { conciergerie: "write", missions: "write" } },
+  nettoyage: { label: "Responsable nettoyage", perms: { missions: "write" } },
   rh: { label: "RH", perms: { rh: "write", missions: "read" } },
   commercial: { label: "Commercial", perms: { clients: "write", devis: "write", contrats: "read", veille: "write" } },
   alternant: { label: "Alternant", perms: { missions: "write", clients: "read", conciergerie: "read" } },

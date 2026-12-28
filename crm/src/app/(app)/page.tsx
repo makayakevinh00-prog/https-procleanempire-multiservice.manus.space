@@ -7,6 +7,7 @@ import { menuCountsFrom } from "@/lib/actions";
 import { loadActionsCached } from "@/lib/actions-request";
 import { monthlyRevenueHt, summarize, weeklyHours, weeklyRevenueHt, type SiteRow } from "@/lib/domain/recruitment";
 import { parisToday } from "@/lib/domain/dates";
+import { TodayBoard } from "@/components/crm/today-board";
 import { Empty } from "@/components/crm/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ClientName } from "@/components/crm/client-name";
@@ -146,6 +147,8 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
         </div>
       )}
 
+      <TodayBoard perms={null} />
+
       <section aria-label="À faire maintenant" className="mt-6">
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 text-[22px] font-semibold tracking-tight text-foreground">À faire maintenant
@@ -164,6 +167,13 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
           </div>
         </Card>
       </section>
+
+      <details className="group mt-10 rounded-2xl border border-border bg-card/60 open:bg-transparent open:border-transparent">
+        <summary className="flex cursor-pointer list-none items-center justify-between rounded-2xl px-5 py-3.5 text-[15px] font-semibold tracking-tight text-foreground hover:bg-secondary/50 group-open:px-0">
+          Objectifs, chiffres et clients
+          <span className="text-[13px] font-medium text-primary group-open:hidden">Afficher</span>
+        </summary>
+        <div className="pt-2">
 
       <Cockpit goal={cockpit.goal} activities={cockpit.activities} week={cockpit.week} />
 
@@ -193,12 +203,6 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
 
       <Objectives today={today} />
 
-      <details className="group mt-10 rounded-2xl border border-border bg-card/60 open:bg-transparent open:border-transparent">
-        <summary className="flex cursor-pointer list-none items-center justify-between rounded-2xl px-5 py-3.5 text-[15px] font-semibold tracking-tight text-foreground hover:bg-secondary/50 group-open:px-0">
-          Évolution et clients
-          <span className="text-[13px] font-medium text-primary group-open:hidden">Afficher</span>
-        </summary>
-        <div className="pt-2">
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">

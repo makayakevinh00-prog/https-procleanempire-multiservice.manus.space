@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAccess } from "@/lib/auth";
+import { TodayBoard } from "@/components/crm/today-board";
 import { PageHeader } from "@/components/crm/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ROLES, SECTIONS, levelOf } from "@/lib/team";
@@ -17,7 +18,8 @@ export default async function WelcomePage() {
   return (
     <>
       <PageHeader title={`Bonjour${a.label ? ` ${a.label}` : ""}`} />
-      <Card>
+      {open.length > 0 && <TodayBoard perms={a.perms} />}
+      <Card className="mt-4">
         <CardHeader><CardTitle>Votre accès : {role}</CardTitle></CardHeader>
         <CardContent className="space-y-3 text-sm text-secondary-foreground">
           {!open.length ? <p>Aucune section ne vous est ouverte pour l&apos;instant. Demandez au patron de vous donner accès à ce dont vous avez besoin.</p> : (
