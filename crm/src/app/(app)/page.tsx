@@ -8,6 +8,7 @@ import { loadActionsCached } from "@/lib/actions-request";
 import { monthlyRevenueHt, summarize, weeklyHours, weeklyRevenueHt, type SiteRow } from "@/lib/domain/recruitment";
 import { parisToday } from "@/lib/domain/dates";
 import { TodayBoard } from "@/components/crm/today-board";
+import { HOME_TABS, homeTab } from "@/lib/domain/home-tabs";
 import { Empty } from "@/components/crm/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ClientName } from "@/components/crm/client-name";
@@ -16,7 +17,7 @@ import { Cockpit, RevenueCurve } from "@/components/crm/cockpit";
 import { loadCockpit } from "@/lib/cockpit";
 import { PalierCard } from "@/components/crm/palier";
 import { hourlyRate } from "@/lib/domain/palier";
-import { Row, Sparkline, Stat } from "@/components/crm/home-kit";
+import { Row, Seg, Sparkline, Stat } from "@/components/crm/home-kit";
 import { Objectives } from "@/components/crm/objectifs";
 import { daysBetween, formatDate, formatEUR, formatHours, round2 } from "@/lib/utils";
 import type { Contract } from "@/lib/domain/types";
@@ -25,8 +26,17 @@ const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "aoû
 
 const eur0 = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} €`;
 
-export default async function Dashboard({ searchParams }: { searchParams?: { mois?: string } }) {
+const tabHref = (k: string) => (k === "a-faire" ? "/" : `/?onglet=${k}`);
+
+export default async function Dashboard({ searchParams }: { searchParams?: { mois?: string; onglet?: string } }) {
   const supabase = createClient();
+  const tab = searchParams?.mois ? "objectifs" : homeTab(searchParams?.onglet);
+  const tabs = <Seg items={HOME_TABS.map((t) => ({ href: tabHref(t.key), label: t.label, active: t.key === tab }))} />;
+  // Planning, Vendre et Argent ne chargent que leur liste.
+  if (tab === "planning" || tab === "vendre" || tab === "argent") {
+    await supabase.rpc("refresh_overdue");
+    return <>{tabs}<TodayBoard perms={null} only={tab} /></>;
+  }
   // Tout part en même temps : plus d'attentes l'une après l'autre. Les factures attendent seulement la mise à jour des retards.
   const owner = await isOwner();
   const overdue = Promise.resolve(supabase.rpc("refresh_overdue"));
@@ -82,7 +92,7 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
   const monthName = (key: string) => ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"][Number(key.slice(5)) - 1];
   const series = Array.from({ length: 12 }, (_, k) => {
     const key = ym(ty, tm - 11 + k);
-    return { label: MONTHS[Number(key.slice(5)) - 1], value: sumWhere((i) => i.issue_date.startsWith(key)), current: key === month, key, href: `/?mois=${key}#detail-mois`, selected: key === searchParams?.mois };
+    return { label: MONTHS[Number(key.slice(5)) - 1], value: sumWhere((i) => i.issue_date.startsWith(key)), current: key === month, key, href: `/?onglet=objectifs&mois=${key}#detail-mois`, selected: key === searchParams?.mois };
   });
   const total12 = round2(series.reduce((a, d) => a + d.value, 0));
   const firstData = series.find((d) => d.value > 0);
@@ -131,13 +141,31 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
 
   return (
     <>
-      <header className="mb-2">
-        <h1 className="pce-title text-[clamp(36px,5vw,56px)] leading-[1.02] text-foreground">{greeting}, <em>Kevinh.</em></h1>
-        <p className="mt-1 text-[15px] text-muted-foreground">{dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1)}</p>
-        <p className="mt-3 max-w-[62ch] text-[15px] text-secondary-foreground">
-          <b className="font-medium text-foreground">{actionsCount} point{actionsCount > 1 ? "s" : ""} à traiter</b>, {bits.join(", ")}.
-        </p>
+      {tabs}
+      <header className="mt-4">
+        <h1 className="pce-title text-[26px] leading-tight text-foreground">{greeting}, <em>Kevinh.</em></h1>
+        <p className="mt-0.5 text-[13px] text-muted-foreground">{dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1)}</p>
       </header>
+
+      {tab === "a-faire" ? (<>
+      <section aria-label="À faire maintenant" className="mt-4">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 text-[22px] font-semibold tracking-tight text-foreground">À faire maintenant
+            {actionsCount > 0 && <span className="num rounded-full bg-primary px-2.5 py-0.5 text-[13px] font-semibold text-primary-foreground">{actionsCount}</span>}
+          </h2>
+          {actionsCount > 0 && <Link href="/actions" className="text-[13px] font-medium text-primary hover:underline">Tout voir</Link>}
+        </div>
+        <Card className="overflow-hidden border-primary/30 shadow-md">
+          <div className="py-1.5">
+            {inboxTotal > 0 && <Row compact href="/boite" lead={inboxTotal} tone="blue" title="Mails clients à répondre" right={<ArrowRight className="h-4 w-4" />} />}
+            {mails.length > 0 && <Row compact href={`/clients/${mails[0].clientId}#mails`} lead={mails.length} tone="blue" title="E-mails préparés à envoyer" right={<ArrowRight className="h-4 w-4" />} />}
+            {!actions.length && !inboxTotal && !mails.length ? <Empty>Rien à faire : tout est à jour.</Empty> : ordered.slice(0, 6).map((a) => (
+              <Row compact key={a.key} href={a.href} lead={a.count !== undefined ? a.count : ""} tone={a.count !== undefined ? (a.tone === "red" ? "red" : a.tone === "orange" ? "orange" : "blue") : undefined} dot={a.count === undefined ? (a.tone === "red" ? "err" : a.tone === "orange" ? "warn" : undefined) : undefined}
+                title={a.label} right={<ArrowRight className="h-4 w-4" />} />
+            ))}
+          </div>
+        </Card>
+      </section>
 
       {(reserved.data?.length ?? 0) > 0 && (
         <div className="mt-5 flex flex-wrap items-center gap-2 rounded-xl bg-[#f6e4e1] px-4 py-3 text-sm text-[#7d261d]">
@@ -147,33 +175,7 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
         </div>
       )}
 
-      <TodayBoard perms={null} />
-
-      <section aria-label="À faire maintenant" className="mt-6">
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-[22px] font-semibold tracking-tight text-foreground">À faire maintenant
-            {actionsCount > 0 && <span className="num rounded-full bg-primary px-2.5 py-0.5 text-[13px] font-semibold text-primary-foreground">{actionsCount}</span>}
-          </h2>
-          {actionsCount > 0 && <Link href="/actions" className="text-[13px] font-medium text-primary hover:underline">Tout voir</Link>}
-        </div>
-        <Card className="overflow-hidden border-primary/30 shadow-md">
-          <div className="py-1.5">
-            {inboxTotal > 0 && <Row href="/boite" lead={inboxTotal} tone="blue" title="Mails clients à répondre" right={<ArrowRight className="h-4 w-4" />} />}
-            {mails.length > 0 && <Row href={`/clients/${mails[0].clientId}#mails`} lead={mails.length} tone="blue" title="E-mails préparés à envoyer" right={<ArrowRight className="h-4 w-4" />} />}
-            {!actions.length && !inboxTotal && !mails.length ? <Empty>Rien à faire : tout est à jour.</Empty> : ordered.slice(0, 6).map((a) => (
-              <Row key={a.key} href={a.href} lead={a.count !== undefined ? a.count : ""} tone={a.count !== undefined ? (a.tone === "red" ? "red" : a.tone === "orange" ? "orange" : "blue") : undefined} dot={a.count === undefined ? (a.tone === "red" ? "err" : a.tone === "orange" ? "warn" : undefined) : undefined}
-                title={a.label} right={<ArrowRight className="h-4 w-4" />} />
-            ))}
-          </div>
-        </Card>
-      </section>
-
-      <details className="group mt-10 rounded-2xl border border-border bg-card/60 open:bg-transparent open:border-transparent">
-        <summary className="flex cursor-pointer list-none items-center justify-between rounded-2xl px-5 py-3.5 text-[15px] font-semibold tracking-tight text-foreground hover:bg-secondary/50 group-open:px-0">
-          Objectifs, chiffres et clients
-          <span className="text-[13px] font-medium text-primary group-open:hidden">Afficher</span>
-        </summary>
-        <div className="pt-2">
+      </>) : (<>
 
       <Cockpit goal={cockpit.goal} activities={cockpit.activities} week={cockpit.week} />
 
@@ -217,7 +219,7 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
               <div id="detail-mois" className="mt-4 rounded-xl bg-secondary/50 p-4">
                 <div className="mb-3 flex items-baseline justify-between gap-3">
                   <span className="text-sm font-semibold text-foreground">{monthName(picked.key).charAt(0).toUpperCase() + monthName(picked.key).slice(1)} : qui a fait le chiffre</span>
-                  <Link href="/" scroll={false} className="text-xs font-medium text-primary hover:underline">Fermer</Link>
+                  <Link href="/?onglet=objectifs" scroll={false} className="text-xs font-medium text-primary hover:underline">Fermer</Link>
                 </div>
                 {pickedRows.length ? (
                   <>
@@ -247,8 +249,7 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
         <CardContent>{topClients.length ? <RankBars rows={topClients} /> : <Empty>Aucune facture émise.</Empty>}</CardContent>
       </Card>
 
-        </div>
-      </details>
+      </>)}
 
     </>
   );

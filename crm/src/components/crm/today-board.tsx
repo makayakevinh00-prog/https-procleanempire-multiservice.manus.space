@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { parisToday } from "@/lib/domain/dates";
 import { addDays, dayLabel, hourLabel, lateDays, telHref } from "@/lib/domain/today";
+import type { BoardTab } from "@/lib/domain/home-tabs";
 import { can, type Perms } from "@/lib/team";
 import { formatDate, formatEUR } from "@/lib/utils";
 
@@ -26,9 +27,11 @@ function Block({ title, href, more, empty, children }: { title: string; href: st
  * L'essentiel du jour, avec des faits précis et un geste par ligne. `perms` nul : le patron (tout voir).
  * Pour l'équipe, chaque bloc n'apparaît que si la section est ouverte ; la base applique les mêmes droits.
  */
-export async function TodayBoard({ perms }: { perms: Perms | null }) {
+export async function TodayBoard({ perms, only }: { perms: Perms | null; only: BoardTab }) {
   const supabase = createClient();
-  const see = (s: Parameters<typeof can>[1]) => perms === null || can(perms, s, "read");
+  const TAB: Record<string, BoardTab> = { missions: "planning", conciergerie: "planning", clients: "vendre", devis: "vendre", finances: "argent" };
+  // Seuls les blocs de l'onglet ouvert sont chargés.
+  const see = (s: Parameters<typeof can>[1]) => TAB[s] === only && (perms === null || can(perms, s, "read"));
   const today = parisToday();
   const until = addDays(today, 2);
   const none = Promise.resolve(null);
@@ -65,9 +68,9 @@ export async function TodayBoard({ perms }: { perms: Perms | null }) {
   const nRequests = requests?.count ?? 0, nDrafts = drafts?.count ?? 0;
 
   return (
-    <section aria-label="Aujourd'hui" className="mt-6 grid gap-4 lg:grid-cols-2">
+    <section aria-label="Aujourd'hui" className="mt-4 grid items-start gap-4 lg:grid-cols-2">
       {visits && (
-        <Block title="Passages : aujourd'hui et les 2 jours suivants" href="/planning" more="Planning" empty={v.length ? null : "Aucun passage prévu."}>
+        <Block title="Passages sur 3 jours" href="/planning" more="Planning" empty={v.length ? null : "Aucun passage prévu."}>
           {v.map((m) => {
             const address = m.sites?.address ? `${m.sites.address}${m.sites.city ? `, ${m.sites.city}` : ""}` : m.site_address;
             return (
