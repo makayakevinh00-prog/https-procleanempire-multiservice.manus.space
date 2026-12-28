@@ -26,7 +26,7 @@ const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "aoû
 
 const eur0 = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} €`;
 
-const tabHref = (k: string) => (k === "a-faire" ? "/" : `/?onglet=${k}`);
+const tabHref = (k: string) => (k === "objectifs" ? "/" : `/?onglet=${k}`);
 
 export default async function Dashboard({ searchParams }: { searchParams?: { mois?: string; onglet?: string } }) {
   const supabase = createClient();
