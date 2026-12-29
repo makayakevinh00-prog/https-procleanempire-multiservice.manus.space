@@ -27,7 +27,7 @@ export function Header() {
       className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
         overHero
           ? "bg-transparent text-white"
-          : "border-b border-black/5 bg-white/80 text-ink backdrop-blur-xl"
+          : "border-b border-black/5 bg-white/[0.97] text-ink"
       }`}
     >
       <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-5 md:px-8">

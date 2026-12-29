@@ -2,6 +2,7 @@
 
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { whenIdle } from "@/components/landing/quality";
 import { themeFor } from "@/components/landing/page-theme";
 
 /** En-tête nuit des pages intérieures : le texte à gauche, l'objet 3D de la page à droite (dessous sur téléphone). */
@@ -13,14 +14,16 @@ export function SceneHero({ children, label, tall = false }: { children: ReactNo
   useEffect(() => {
     let cancelled = false;
     let scene: { dispose: () => void } | null = null;
-    import("@/components/landing/page-scene")
-      .then(({ createPageScene }) => {
-        if (cancelled || !host.current) return;
-        scene = createPageScene(host.current, theme, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-        setReady(true);
-      })
-      .catch(() => {}); // Sans WebGL, l'en-tête reste un aplat nuit parfaitement lisible.
+    const cancelStart = whenIdle(() => {
+      import("@/components/landing/page-scene")
+        .then(({ createPageScene }) => {
+          if (cancelled || !host.current) return;
+          scene = createPageScene(host.current, theme, window.matchMedia("(prefers-reduced-motion: reduce)").matches, () => setReady(true));
+        })
+        .catch(() => {}); // Sans WebGL, l'en-tête reste un aplat nuit parfaitement lisible.
+    });
     return () => {
+      cancelStart();
       cancelled = true;
       scene?.dispose();
       setReady(false);

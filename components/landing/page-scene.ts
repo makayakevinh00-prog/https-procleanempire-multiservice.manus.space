@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { createGovernor } from "@/components/landing/quality";
 import { createSoapMaterial } from "@/components/landing/soap";
 import type { PageTheme } from "@/components/landing/page-theme";
 
@@ -36,8 +38,10 @@ function soil(material: THREE.MeshStandardMaterial, clean: { value: number }) {
         `#include <color_fragment>
         float soilY = abs(vSoil.y);
         float dirty = smoothstep(uClean + 0.05, uClean - 0.05, soilY);
+        if (dirty > 0.002) { // surface propre : aucun calcul
         float spots = soilNoise(vSoil * 3.2) * 0.6 + soilNoise(vSoil * 11.0) * 0.4;
-        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.06, 0.038, 0.02), vec3(0.27, 0.2, 0.12), spots), dirty * (0.84 + spots * 0.14));`
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.06, 0.038, 0.02), vec3(0.27, 0.2, 0.12), spots), dirty * (0.84 + spots * 0.14));
+        }`
       )
       .replace(
         "#include <emissivemap_fragment>",
@@ -271,6 +275,7 @@ const builders: Record<PageTheme, (kit: Kit) => Animate | void> = {
     const tail = box(0.34, 0.34, 0.2, -0.5, -0.17, 0, "blue", talk);
     tail.rotation.z = Math.PI / 4;
     const dots = [-0.4, 0, 0.4].map((x) => ball(0.12, x, 0.48, 0.15, "white", talk));
+    dots.forEach((dot) => (dot.userData.live = true));
     return (time) => {
       dots.forEach((dot, i) => (dot.position.y = 0.48 + Math.max(0, Math.sin(time * 3.2 - i * 0.7)) * 0.13));
       talk.rotation.z = Math.sin(time * 0.9) * 0.05;
@@ -278,10 +283,47 @@ const builders: Record<PageTheme, (kit: Kit) => Animate | void> = {
   }
 };
 
-export function createPageScene(host: HTMLElement, theme: PageTheme, reducedMotion: boolean): { dispose: () => void } {
+/** Fond en une seule forme par matière tout ce qui bouge ensemble : bien moins de dessins par image. */
+function weld(world: THREE.Group) {
+  const loose = world.children.filter((child) => (child as THREE.Mesh).isMesh);
+  if (loose.length > LOGO.length) {
+    for (let i = 0; i < loose.length; i += 5) {
+      const bucket = new THREE.Group();
+      bucket.add(...loose.slice(i, i + 5));
+      world.add(bucket);
+    }
+  }
+  world.children.forEach((part) => {
+    if ((part as THREE.Mesh).isMesh) return;
+    const byMaterial = new Map<THREE.Material, THREE.Mesh[]>();
+    part.children.forEach((child) => {
+      if (child.userData.live) return;
+      const mesh = child as THREE.Mesh;
+      const material = mesh.material as THREE.Material;
+      byMaterial.set(material, [...(byMaterial.get(material) ?? []), mesh]);
+    });
+    byMaterial.forEach((meshes, material) => {
+      if (meshes.length < 2) return;
+      const pieces = meshes.map((mesh) => {
+        mesh.updateMatrix();
+        const piece = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+        return piece.applyMatrix4(mesh.matrix);
+      });
+      const merged = mergeGeometries(pieces);
+      pieces.forEach((piece) => piece.dispose());
+      if (!merged) return;
+      meshes.forEach((mesh) => {
+        part.remove(mesh);
+        mesh.geometry.dispose();
+      });
+      part.add(new THREE.Mesh(merged, material));
+    });
+  });
+}
+
+export function createPageScene(host: HTMLElement, theme: PageTheme, reducedMotion: boolean, onReady: () => void): { dispose: () => void } {
   const coarse = window.matchMedia("(pointer: coarse)").matches;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
   const canvas = renderer.domElement;
@@ -305,6 +347,7 @@ export function createPageScene(host: HTMLElement, theme: PageTheme, reducedMoti
   const kit = createKit(clean);
   const animate = builders[theme](kit);
   const world = kit.group;
+  weld(world);
   const top = new THREE.Box3().setFromObject(world).max.y;
   const parts = world.children.map((object, i) => ({ object, y: object.position.y, delay: 0.1 + (i / world.children.length) * 0.9 }));
 
@@ -394,9 +437,18 @@ export function createPageScene(host: HTMLElement, theme: PageTheme, reducedMoti
     camera.lookAt(0, 1.45, 0);
     camera.updateProjectionMatrix();
   };
+  const governor = createGovernor((ratio) => {
+    renderer.setPixelRatio(ratio);
+    resize();
+  });
+  renderer.setPixelRatio(governor.ratio);
   resize();
 
   let frame = 0;
+  let hostTop = 0; // position dans la page, relevée hors de la boucle d'images
+  const measure = () => {
+    hostTop = host.getBoundingClientRect().top + window.scrollY;
+  };
   const clock = new THREE.Clock();
   const draw = () => {
     const sweep = reducedMotion ? 1 : THREE.MathUtils.clamp((time - sweepAt) / 2.4, 0, 1);
@@ -416,10 +468,11 @@ export function createPageScene(host: HTMLElement, theme: PageTheme, reducedMoti
   };
   const tick = () => {
     frame = requestAnimationFrame(tick);
-    const dt = Math.min(clock.getDelta(), 0.05);
+    const elapsed = clock.getDelta();
+    governor.frame(elapsed);
+    const dt = Math.min(elapsed, 0.05);
     time += dt;
-    const box = host.getBoundingClientRect();
-    const scroll = THREE.MathUtils.clamp(-box.top / Math.max(box.height, 1), 0, 1);
+    const scroll = THREE.MathUtils.clamp((window.scrollY - hostTop) / Math.max(host.clientHeight, 1), 0, 1);
     const turn = -0.5 + Math.sin(time * 0.35) * 0.22 + look.x * 0.45 + scroll * 1.6;
     stage.rotation.y += (turn - stage.rotation.y) * 0.06;
     stage.rotation.x += (look.y * 0.05 - stage.rotation.x) * 0.06;
@@ -441,8 +494,10 @@ export function createPageScene(host: HTMLElement, theme: PageTheme, reducedMoti
   };
 
   let visible = true;
+  let ready = false;
   const play = () => {
     cancelAnimationFrame(frame);
+    if (!ready) return;
     if (reducedMotion) {
       stage.rotation.y = -0.5;
       draw();
@@ -454,7 +509,8 @@ export function createPageScene(host: HTMLElement, theme: PageTheme, reducedMoti
   stage.rotation.y = -1.6;
   const resizer = new ResizeObserver(() => {
     resize();
-    if (reducedMotion) draw();
+    measure();
+    if (reducedMotion && ready) draw();
   });
   resizer.observe(host);
   const watcher = new IntersectionObserver(([entry]) => {
@@ -463,9 +519,20 @@ export function createPageScene(host: HTMLElement, theme: PageTheme, reducedMoti
   });
   watcher.observe(host);
   document.addEventListener("visibilitychange", play);
+  // Les matières sont préparées en arrière-plan : la page ne se fige pas à l'arrivée.
+  let disposed = false;
+  const begin = () => {
+    if (disposed) return;
+    ready = true;
+    measure();
+    play();
+    onReady();
+  };
+  renderer.compileAsync(scene, camera).then(begin, begin);
 
   return {
     dispose() {
+      disposed = true;
       cancelAnimationFrame(frame);
       watcher.disconnect();
       resizer.disconnect();

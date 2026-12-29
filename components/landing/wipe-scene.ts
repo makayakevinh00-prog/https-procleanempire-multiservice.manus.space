@@ -4,6 +4,7 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { createGovernor } from "@/components/landing/quality";
 import { createSoapMaterial } from "@/components/landing/soap";
 
 /*
@@ -118,11 +119,10 @@ export type WipeScene = { dispose: () => void; reset: () => void };
 
 export function createWipeScene(
   host: HTMLElement,
-  { reducedMotion, onProgress }: { reducedMotion: boolean; onProgress: (percent: number) => void }
+  { reducedMotion, onProgress, onReady }: { reducedMotion: boolean; onProgress: (percent: number) => void; onReady: () => void }
 ): WipeScene {
   const light = window.matchMedia("(pointer: coarse)").matches; // téléphone : pas de halo, moins de bulles
-  const renderer = new THREE.WebGLRenderer({ antialias: light, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   renderer.domElement.style.cssText = "display:block;width:100%;height:100%;touch-action:pan-y";
@@ -143,9 +143,9 @@ export function createWipeScene(
   rim.position.set(0, 2.4, -5.6);
   scene.add(key, key.target, rim);
 
-  const composer = light
+  let composer = light
     ? null
-    : new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+    : new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 2 }));
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.42, 0.7, 0.82);
   if (composer) {
     composer.addPass(new RenderPass(scene, camera));
@@ -172,7 +172,7 @@ export function createWipeScene(
   tileTex.anisotropy = 8;
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(44, 44),
-    new THREE.MeshPhysicalMaterial({ map: tileTex, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08, transparent: true, opacity: 0.66 })
+    new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.14, transparent: true, opacity: 0.66 })
   );
   floor.rotation.x = -Math.PI / 2;
   floor.renderOrder = 1;
@@ -182,7 +182,9 @@ export function createWipeScene(
   let grimeCtx = grime.getContext("2d")!;
   const grimeTex = new THREE.CanvasTexture(grime);
   grimeTex.colorSpace = THREE.SRGBColorSpace;
-  grimeTex.anisotropy = 8;
+  // Texture redessinée à chaque passage du balai : sans versions réduites à recalculer.
+  grimeTex.generateMipmaps = false;
+  grimeTex.minFilter = THREE.LinearFilter;
   const dirtMat = new THREE.MeshStandardMaterial({ map: grimeTex, transparent: true, roughness: 1, depthWrite: false, envMapIntensity: 0.5 });
   const dirt = new THREE.Mesh(new THREE.PlaneGeometry(ZONE, ZONE), dirtMat);
   dirt.rotation.x = -Math.PI / 2;
@@ -330,21 +332,41 @@ export function createWipeScene(
     renderer.setSize(width, height, false);
     composer?.setPixelRatio(renderer.getPixelRatio());
     composer?.setSize(width, height);
+    bloom.setSize(width / 2, height / 2); // un halo est flou : la moitié de la définition suffit
     camera.aspect = width / height;
     const wide = width >= 1024;
     distance = wide ? 1 : Math.min(1.3, Math.max(1, 0.95 / camera.aspect));
     // Sur grand écran le texte est à gauche : la scène se décale à droite.
     camera.setViewOffset(width, height, wide ? -width * 0.2 : 0, wide ? -height * 0.03 : 0, width, height);
   };
+  const governor = createGovernor((ratio, slow) => {
+    if (slow && composer) {
+      // Appareil modeste : on retire d'abord le halo, avant de toucher à la netteté.
+      composer.dispose();
+      composer = null;
+    }
+    renderer.setPixelRatio(ratio);
+    resize();
+  });
+  renderer.setPixelRatio(governor.ratio);
   resize();
-  const resizer = new ResizeObserver(resize);
+  let hostTop = 0; // position dans la page, relevée hors de la boucle d'images
+  const measure = () => {
+    hostTop = host.getBoundingClientRect().top + window.scrollY;
+  };
+  const resizer = new ResizeObserver(() => {
+    resize();
+    measure();
+  });
   resizer.observe(host);
 
   let frame = 0;
   let lastProbe = 0;
   const tick = () => {
     frame = requestAnimationFrame(tick);
-    const dt = Math.min(clock.getDelta(), 0.05);
+    const elapsed = clock.getDelta();
+    governor.frame(elapsed);
+    const dt = Math.min(elapsed, 0.05);
     time += dt;
     const done = doneAt >= 0;
     const intro = reducedMotion ? 1 : 1 - Math.pow(1 - Math.min(time / 2.8, 1), 4);
@@ -422,8 +444,7 @@ export function createWipeScene(
     }
 
     // Caméra : arrivée en plongée, suivi du regard, puis descente au ras du sol au défilement.
-    const box = host.getBoundingClientRect();
-    const scroll = reducedMotion ? 0 : THREE.MathUtils.clamp(-box.top / Math.max(box.height, 1), 0, 1);
+    const scroll = reducedMotion ? 0 : THREE.MathUtils.clamp((window.scrollY - hostTop) / Math.max(host.clientHeight, 1), 0, 1);
     const sway = reducedMotion ? 0 : 1;
     const orbit = done ? Math.sin(since * 0.35) * 1.3 * sway : 0;
     const ease = reducedMotion ? 1 : 0.06;
@@ -438,9 +459,10 @@ export function createWipeScene(
 
   // La scène ne tourne que lorsqu'elle est visible.
   let visible = true;
+  let ready = false;
   const play = () => {
     cancelAnimationFrame(frame);
-    if (visible && !document.hidden) {
+    if (ready && visible && !document.hidden) {
       clock.getDelta();
       tick();
     }
@@ -451,6 +473,19 @@ export function createWipeScene(
   });
   watcher.observe(host);
   document.addEventListener("visibilitychange", play);
+  // Les matières sont préparées en arrière-plan : la page ne se fige pas à l'arrivée.
+  let disposed = false;
+  const begin = () => {
+    if (disposed) return;
+    ready = true;
+    measure();
+    play();
+    onReady();
+  };
+  if (composer) renderer.setRenderTarget(composer.renderTarget1);
+  const compiled = renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(null);
+  compiled.then(begin, begin);
 
   return {
     reset() {
@@ -464,6 +499,7 @@ export function createWipeScene(
       onProgress(0);
     },
     dispose() {
+      disposed = true;
       cancelAnimationFrame(frame);
       watcher.disconnect();
       resizer.disconnect();

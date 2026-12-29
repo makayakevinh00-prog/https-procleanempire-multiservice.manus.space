@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FOCUS } from "@/components/landing/ui";
+import { whenIdle } from "@/components/landing/quality";
 import type { WipeScene } from "@/components/landing/wipe-scene";
 
 /** Ouverture plein écran : un sol à essuyer en 3D derrière le texte. Sans WebGL, une photo de l'équipe prend sa place. */
@@ -15,20 +16,21 @@ export function CleanStage({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    import("@/components/landing/wipe-scene")
+    const cancelStart = whenIdle(() => void import("@/components/landing/wipe-scene")
       .then(({ createWipeScene }) => {
         if (cancelled || !host.current) return;
         scene.current = createWipeScene(host.current, {
           reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-          onProgress: setPercent
+          onProgress: setPercent,
+          onReady: () => setStatus("ready")
         });
-        setStatus("ready");
       })
       .catch(() => {
         if (!cancelled) setStatus("failed");
-      });
+      }));
     return () => {
       cancelled = true;
+      cancelStart();
       scene.current?.dispose();
       scene.current = null;
     };
