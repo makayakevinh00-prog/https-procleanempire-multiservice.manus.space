@@ -1,7 +1,7 @@
 "use client";
 
-import { ReactNode, PointerEvent, useEffect, useRef, useState } from "react";
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { ReactNode, PointerEvent } from "react";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 
 /** La carte s'incline en 3D vers la souris (souris seulement, jamais au doigt). */
 export function Tilt({
@@ -40,26 +40,19 @@ export function Tilt({
   );
 }
 
-/** Le bloc pivote en 3D sur son bord et se met en place au fil du défilement. */
+/** Le bloc glisse à sa place, une seule fois, quand il entre à l'écran. */
 export function SwingIn({ children, className, from = "bottom" }: { children: ReactNode; className?: string; from?: "left" | "right" | "bottom" }) {
-  // Décidé après l'affichage : le premier rendu doit rester identique à celui du serveur.
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches), []);
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 1.05", "start 0.6"] });
-  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
-  const angle = useTransform(progress, [0, 1], [from === "left" ? 62 : from === "right" ? -62 : -48, 0]);
-  const y = useTransform(progress, [0, 1], [from === "bottom" ? 90 : 0, 0]);
-
-  if (reduced) return <div className={className}>{children}</div>;
+  const reduced = useReducedMotion();
+  const offset = from === "left" ? { x: -40 } : from === "right" ? { x: 40 } : { y: 40 };
   return (
-    <div ref={ref} className={className} style={{ perspective: 1200 }}>
-      <motion.div
-        className="flex w-full"
-        style={{ ...(from === "bottom" ? { rotateX: angle } : { rotateY: angle }), y, transformOrigin: from === "bottom" ? "50% 100%" : `${from} center` }}
-      >
-        {children}
-      </motion.div>
-    </div>
+    <motion.div
+      className={className}
+      initial={reduced ? false : { opacity: 0, ...offset }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+    >
+      {children}
+    </motion.div>
   );
 }

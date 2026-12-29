@@ -90,7 +90,7 @@ a {
   }
 }
 
-/* Les cartes en grille de toutes les pages se redressent en 3D au défilement (sans JavaScript, ignoré si non pris en charge). */
+/* Les cartes en grille de toutes les pages montent doucement au défilement (sans JavaScript, ignoré si non pris en charge). */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     main .grid > .card {
@@ -104,7 +104,7 @@ a {
 @keyframes card-rise {
   from {
     opacity: 0.2;
-    transform: perspective(1100px) rotateX(-28deg) translateY(50px);
+    transform: translateY(32px);
   }
 }
 

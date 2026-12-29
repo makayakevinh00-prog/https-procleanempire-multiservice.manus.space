@@ -3,7 +3,7 @@ import { createGovernor } from "@/components/landing/quality";
 import type { Room } from "@/components/landing/rooms";
 
 const TAN_V = 0.6; // demi-ouverture verticale supposée des photos
-const OVERSCAN = 1.1; // marge autour du cadre, pour pouvoir déplacer le regard
+const OVERSCAN = 1.03; // marge autour du cadre, pour pouvoir déplacer le regard
 const FADE = 0.24; // part de chaque étape où l'on passe dans la pièce suivante
 
 const vertexShader = /* glsl */ `
@@ -61,7 +61,7 @@ export type RoomScene = { dispose: () => void };
 export function createRoomScene(
   host: HTMLElement,
   rooms: Room[],
-  { track, onRoom, onReady }: { track?: HTMLElement; onRoom?: (index: number) => void; onReady: () => void }
+  { track, onReady }: { track?: HTMLElement; onReady: () => void }
 ): RoomScene {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // les couleurs de la photo passent telles quelles
@@ -176,7 +176,6 @@ export function createRoomScene(
   const clock = new THREE.Clock();
   let time = 0;
   let step = 0;
-  let shown = -1;
   let started = false;
   renderer.autoClear = false;
 
@@ -218,11 +217,6 @@ export function createRoomScene(
     const fade = THREE.MathUtils.smoothstep(step - index, 1 - FADE, 1);
     const next = index + 1;
     if (fade > 0 && next < rooms.length) draw(next, local(next), fade);
-    const current = fade > 0.5 && next < rooms.length ? next : index;
-    if (current !== shown) {
-      shown = current;
-      onRoom?.(current);
-    }
   }
 
   let visible = true;

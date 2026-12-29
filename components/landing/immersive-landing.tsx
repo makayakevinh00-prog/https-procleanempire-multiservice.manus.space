@@ -22,6 +22,7 @@ import { Cta, FOCUS, H2, LABEL, LINK, NAVY, PAPER, SOFT } from "@/components/lan
 import { PceContrast, PceGuarantees } from "@/components/landing/pce-promises";
 import { PresenceMap } from "@/components/landing/presence-map";
 import { RoomTour } from "@/components/landing/room-tour";
+import { HomeHero } from "@/components/landing/home-hero";
 import { SeoText } from "@/components/landing/seo-text";
 import { ReviewsPremiumSection } from "@/components/phase1/reviews-premium-section";
 
@@ -148,14 +149,14 @@ export function ImmersiveLanding() {
       <ScrollProgress />
 
       {/* OUVERTURE */}
-      <RoomTour>
+      <HomeHero>
         <FadeIn className={`${LABEL} flex flex-wrap items-center gap-x-4 gap-y-2 text-[#8fbcff]`}>
           <span className="text-white">PCE Facility Service</span>
           <span aria-hidden className="h-px w-10 bg-white/40" />
           <span>Val-d&apos;Oise · Paris</span>
         </FadeIn>
         <div className="mt-8 lg:my-auto lg:max-w-[44rem] lg:py-6">
-          <h1 className="lp-serif text-[2.6rem] leading-[1.02] [text-wrap:balance] sm:text-6xl xl:text-[4.6rem] [@media(max-height:760px)]:xl:text-[3.8rem]">
+          <h1 className="lp-serif text-[2.6rem] leading-[1.02] [text-wrap:balance] sm:text-6xl xl:text-[4rem]">
             <LineRise delay={0.1}>Le ménage est fait.</LineRise>
             <LineRise delay={0.24} className="text-[#8fbcff]">
               Alors pourquoi ça a toujours l&apos;air sale&nbsp;?
@@ -190,7 +191,9 @@ export function ImmersiveLanding() {
             {siteConfig.googleRating.value}/5 sur {siteConfig.googleRating.count} avis Google
           </a>
         </FadeIn>
-      </RoomTour>
+      </HomeHero>
+
+      <RoomTour />
 
       <PartnersMarquee />
 

@@ -1,0 +1,57 @@
+"use client";
+
+import Image from "next/image";
+import { RefObject, useEffect, useRef, useState } from "react";
+import { whenIdle } from "@/components/landing/quality";
+import { ROOMS, type RoomName } from "@/components/landing/rooms";
+
+/**
+ * Une ou plusieurs vraies photos en relief, dans le cadre du parent.
+ * La photo simple (`shown`) reste dessous : elle s'affiche tout de suite, et suffit sans WebGL ou en mouvement réduit.
+ */
+export function RoomView({ rooms, shown = 0, track, priority, sizes }: { rooms: RoomName[]; shown?: number; track?: RefObject<HTMLElement | null>; priority?: boolean; sizes: string }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  const names = rooms.join(" ");
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let cancelled = false;
+    let scene: { dispose: () => void } | null = null;
+    let cancelIdle = () => {};
+    // Rien n'est chargé tant que le visiteur n'approche pas de la photo.
+    const watcher = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        watcher.disconnect();
+        cancelIdle = whenIdle(() => {
+          import("@/components/landing/room-scene")
+            .then(({ createRoomScene }) => {
+              if (cancelled || !host.current) return;
+              scene = createRoomScene(host.current, names.split(" ").map((name) => ROOMS[name as RoomName]), {
+                track: track?.current ?? undefined,
+                onReady: () => setReady(true)
+              });
+            })
+            .catch(() => {});
+        });
+      },
+      { rootMargin: "600px" }
+    );
+    if (host.current) watcher.observe(host.current);
+    return () => {
+      cancelled = true;
+      watcher.disconnect();
+      cancelIdle();
+      scene?.dispose();
+      setReady(false);
+    };
+  }, [names, track]);
+
+  return (
+    <>
+      <Image src={ROOMS[rooms[shown]].src} alt="" fill priority={priority} sizes={sizes} className="object-cover" />
+      <div ref={host} aria-hidden className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`} />
+    </>
+  );
+}
