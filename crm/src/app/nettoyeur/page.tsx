@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FIELD_CSS } from "@/components/agent/theme";
+import { CLEANER_CSS } from "@/components/agent/theme";
 import { CleanerLanding } from "@/components/nettoyeur/landing";
 import { Resume } from "@/components/nettoyeur/live";
 import { agentPrefs } from "@/lib/agent";
@@ -24,7 +24,7 @@ export default function CleanerHome({
       data-theme={agentPrefs().theme}
       lang="fr"
     >
-      <style dangerouslySetInnerHTML={{ __html: FIELD_CSS }} />
+      <style dangerouslySetInnerHTML={{ __html: CLEANER_CSS }} />
       <Resume reset={!!searchParams.reset}>
         <CleanerLanding />
       </Resume>

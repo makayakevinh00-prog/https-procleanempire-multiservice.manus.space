@@ -3,9 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, BellRing, Clock, MapPin, Navigation, Zap } from "lucide-react";
+import { BrandBars } from "@/components/crm/brand-bars";
 import { useOnlineToggle } from "@/components/nettoyeur/live";
 
-const BRAND = "#1e3a6e";
+const BRAND = "#004aad";
+/** Les barres du logo en filigrane dans les grands blocs bleus. */
+const Bars = () => <BrandBars className="pointer-events-none absolute -bottom-px -right-3 h-[88%] w-auto text-white opacity-[0.07]" />;
 
 /** Minutes restantes, recalculées toutes les 20 s à partir de la valeur du serveur (qui se rafraîchit aussi seule). */
 function useMinutes(initial: number) {
@@ -57,7 +60,8 @@ export function NextMissionHero({
 }) {
   const m = useMinutes(inMin);
   return (
-    <section className="fx-hero fx-shine fx-in relative rounded-[32px] p-5 text-white shadow-[0_24px_44px_-20px_rgba(30,58,110,0.75)]">
+    <section className="fx-hero fx-shine fx-in relative rounded-[32px] p-5 text-white shadow-[0_24px_44px_-20px_rgba(0,74,173,0.7)]">
+      <Bars />
       <div className="flex items-center justify-between gap-2">
         <span className="rounded-full bg-white/20 px-3 py-1 text-[12px] font-extrabold uppercase tracking-wider">
           Prochain ménage
@@ -66,7 +70,7 @@ export function NextMissionHero({
           {when(m)}
         </span>
       </div>
-      <h2 className="mt-4 text-[28px] font-extrabold leading-[1.05] tracking-tight">
+      <h2 className="relative mt-4 text-[28px] font-extrabold leading-[1.05] tracking-tight">
         {job.title}
       </h2>
       <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[15px] font-semibold text-white/85">
@@ -81,7 +85,7 @@ export function NextMissionHero({
           {job.arrival.sameDay ? "Voyageur attendu le jour même : finir à temps" : `Prochain voyageur : ${job.arrival.label}`}
         </p>
       )}
-      <div className="mt-5 flex items-end justify-between gap-3">
+      <div className="relative mt-5 flex items-end justify-between gap-3">
         <div>
           <div className="text-[12px] font-bold uppercase tracking-wider text-white/70">
             Vous gagnez
@@ -135,7 +139,8 @@ export function OnlineHero({
   const { busy, note, toggle } = useOnlineToggle(token, online, hasPush);
   const requests = `/nettoyeur/${token}/demandes`;
   return (
-    <section className="fx-hero fx-in relative overflow-hidden rounded-[32px] px-5 pb-6 pt-7 text-center text-white shadow-[0_24px_44px_-20px_rgba(30,58,110,0.75)]">
+    <section className="fx-hero fx-in relative overflow-hidden rounded-[32px] px-5 pb-6 pt-7 text-center text-white shadow-[0_24px_44px_-20px_rgba(0,74,173,0.7)]">
+      <Bars />
       <div
         aria-hidden
         className="fx-float pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-white/10 blur-2xl"
@@ -329,7 +334,7 @@ export function WeekGoal({ earned, goal = WEEK_GOAL_EUR }: { earned: number; goa
         </span>
       </div>
       <div className="mt-2 h-3 overflow-hidden rounded-full bg-[var(--a-soft)]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-        <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${pct}%`, background: pct >= 100 ? "#1f9d6b" : BRAND }} />
+        <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${pct}%`, background: pct >= 100 ? "#1f9d6b" : "linear-gradient(90deg,#004aad,#5b9bff)" }} />
       </div>
       <p className="mt-2 text-[14px] font-semibold text-[var(--a-mute)]">{msg}</p>
     </section>

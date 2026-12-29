@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { cookies } from "next/headers";
 import { cleanerRecoverAction, cleanerSignupAction } from "@/app/actions/nettoyeur";
-import { FIELD_CSS } from "@/components/agent/theme";
+import { Porte } from "@/components/crm/porte";
+import { CLEANER_CSS } from "@/components/agent/theme";
 import { LegalLinks } from "@/components/legal/links";
 import { agentPrefs } from "@/lib/agent";
 
@@ -15,10 +15,9 @@ const input = "h-12 w-full rounded-xl border border-[var(--a-line)] bg-[var(--a-
 export default function CleanerSignup({ searchParams }: { searchParams: { ok?: string; error?: string } }) {
   const welcome = searchParams.ok === "actif" ? cookies().get("cleaner_welcome")?.value ?? null : null;
   return (
-    <div className="agent-app min-h-screen bg-[var(--a-bg)] text-[var(--a-ink)]" data-theme={agentPrefs().theme} lang="fr">
-      <style dangerouslySetInnerHTML={{ __html: FIELD_CSS }} />
-      <main className="mx-auto max-w-md px-4 py-8">
-        <Image src="/logo.png" alt="ProClean Empire" width={187} height={344} className="mb-3 h-16 w-auto" priority />
+    <Porte theme={agentPrefs().theme} className="agent-app bg-[var(--a-bg)] text-[var(--a-ink)]">
+      <style dangerouslySetInnerHTML={{ __html: CLEANER_CSS }} />
+      <main className="fx-in w-full max-w-md px-4 py-8 lg:py-12">
         <h1 className="text-[30px] font-extrabold leading-tight tracking-tight">Devenir nettoyeur</h1>
         <p className="mt-1 text-[15px] text-[var(--a-mute)]">Étudiant, auto-entrepreneur ou entreprise : voyez les ménages Airbnb disponibles autour de chez vous, acceptez-les en un geste, et soyez payé par virement.</p>
         {searchParams.ok === "actif" && (
@@ -60,6 +59,6 @@ export default function CleanerSignup({ searchParams }: { searchParams: { ok?: s
         </form>
         <LegalLinks className="mt-6" />
       </main>
-    </div>
+    </Porte>
   );
 }

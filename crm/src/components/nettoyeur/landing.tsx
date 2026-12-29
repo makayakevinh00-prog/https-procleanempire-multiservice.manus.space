@@ -26,7 +26,7 @@ const CTA_GHOST = `flex min-h-14 items-center justify-center rounded-2xl border 
 const EYEBROW =
   "text-[13px] font-extrabold uppercase tracking-wider text-[var(--a-pri)]";
 const H2 =
-  "text-[28px] font-extrabold leading-tight tracking-tight [text-wrap:balance] sm:text-[38px]";
+  "a-brand text-[28px] leading-tight [text-wrap:balance] sm:text-[38px]";
 const LEAD = "mt-3 text-[17px] leading-relaxed text-[var(--a-mute)]";
 const SCREEN =
   "rounded-[2rem] border border-[var(--a-line)] bg-[var(--a-bg)] p-4 shadow-[0_30px_60px_-30px_rgba(16,24,40,0.35)]";
@@ -401,7 +401,7 @@ export function CleanerLanding() {
                 priority
               />
             </span>
-            <span className="text-[16px] font-extrabold tracking-tight">
+            <span className="a-brand text-[17px]">
               ProClean Nettoyeur
             </span>
           </a>
@@ -651,18 +651,18 @@ export function CleanerLanding() {
           className="mx-auto max-w-5xl px-4 pb-16 sm:px-6 lg:pb-24"
           aria-labelledby="nl-cta"
         >
-          <Reveal className="relative isolate overflow-hidden rounded-[2rem] bg-[#1e3a6e] px-6 py-12 text-center text-white sm:px-10 sm:py-16">
+          <Reveal className="relative isolate overflow-hidden rounded-[2rem] fx-hero px-6 py-12 text-center text-white sm:px-10 sm:py-16">
             <div
               aria-hidden
               className="absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full bg-white/10 blur-2xl"
             />
             <div
               aria-hidden
-              className="absolute -bottom-28 -left-10 -z-10 h-72 w-72 rounded-full bg-[#3f73d6]/40 blur-2xl"
+              className="absolute -bottom-28 -left-10 -z-10 h-72 w-72 rounded-full bg-[#5b9bff]/30 blur-2xl"
             />
             <h2
               id="nl-cta"
-              className="text-[30px] font-extrabold leading-tight tracking-tight [text-wrap:balance] sm:text-[42px]"
+              className="a-brand text-[30px] leading-tight [text-wrap:balance] sm:text-[42px]"
             >
               Prêt à recevoir vos premières demandes ?
             </h2>
@@ -671,7 +671,7 @@ export function CleanerLanding() {
             </p>
             <Link
               href="/nettoyeur/inscription"
-              className="mx-auto mt-8 flex min-h-14 max-w-xs items-center justify-center rounded-2xl bg-white px-6 text-lg font-extrabold text-[#1e3a6e] transition-[opacity,transform] duration-200 hover:opacity-90 active:scale-[0.98] motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="mx-auto mt-8 flex min-h-14 max-w-xs items-center justify-center rounded-2xl bg-white px-6 text-lg font-extrabold text-[#004aad] transition-[opacity,transform] duration-200 hover:opacity-90 active:scale-[0.98] motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               Créer mon compte
             </Link>

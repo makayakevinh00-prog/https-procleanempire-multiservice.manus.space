@@ -22,3 +22,15 @@ export const FIELD_CSS = `
 .agent-app .fx-press{transition:transform .15s ease}.agent-app .fx-press:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){.agent-app .fx-hero,.agent-app .fx-radar,.agent-app .fx-glow,.agent-app .fx-float,.agent-app .fx-in,.agent-app .fx-pop,.agent-app .fx-shine::after{animation:none!important}.agent-app .fx-radar{opacity:.25;transform:scale(.8)}}
 `;
+
+/** Application des nettoyeurs : même base, aux couleurs et à l'écriture du logo. Le thème sombre garde ses propres couleurs. */
+export const CLEANER_CSS = `${FIELD_CSS}
+.agent-app{--a-ink:#14213d;--a-pri:#004aad;--a-soft:#e3edfb;--a-deep:#14213d}
+.agent-app .fx-hero{background:radial-gradient(120% 90% at 0% 0%,rgba(91,155,255,.35),transparent 60%),linear-gradient(135deg,#14213d 0%,#0a3478 45%,#004aad 100%);background-size:100% 100%,170% 170%}
+.agent-app h1:not(.a-simple),.agent-app .a-brand{font-family:var(--font-brand),Georgia,serif;font-weight:700;letter-spacing:-.005em}
+.agent-app .a-brand-sub{letter-spacing:.42em}
+.agent-app .a-logo .pce-tour{font-size:2.9px;margin:0 .6em 0 1em}
+.agent-app .a-logo .pce-tour-turn{animation-iteration-count:2}
+.agent-app .a-logo .pce-tour-gris i{background:linear-gradient(#a4adbd,#717b8d)}
+.agent-app .a-logo .pce-tour-gris i:nth-child(3),.agent-app .a-logo .pce-tour-gris i:nth-child(4){background:linear-gradient(#7f899a,#596274)}
+`;

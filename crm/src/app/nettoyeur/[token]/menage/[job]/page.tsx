@@ -20,7 +20,7 @@ export default async function CleanerJobThread({ params, searchParams }: { param
   return (
     <>
       <Link href={`/nettoyeur/${token}/missions`} className="text-[14px] font-bold text-[var(--a-pri)]">← Mes ménages</Link>
-      <h1 className="mb-1 mt-2 text-[24px] font-extrabold leading-tight tracking-tight">{t.job.title}</h1>
+      <h1 className="a-simple mb-1 mt-2 text-[24px] font-extrabold leading-tight tracking-tight">{t.job.title}</h1>
       <p className="mb-3 text-[14px] text-[var(--a-mute)]">{dayFr(t.job.date)}</p>
       {searchParams.error && <div role="alert" className="mb-3 rounded-2xl bg-[var(--a-badbg)] p-3 text-sm font-semibold text-[var(--a-bad)]">{searchParams.error}</div>}
       {searchParams.ok && <div role="status" className="mb-3 rounded-2xl bg-[var(--a-okbg)] p-3 text-sm font-semibold text-[var(--a-ok)]">{searchParams.ok}</div>}

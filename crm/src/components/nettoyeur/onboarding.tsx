@@ -92,7 +92,7 @@ export async function Onboarding({
           className="h-full rounded-full transition-all"
           style={{
             width: `${(done / steps.length) * 100}%`,
-            background: "linear-gradient(90deg,#1e3a6e,#1d6fe0)",
+            background: "linear-gradient(90deg,#004aad,#5b9bff)",
           }}
         />
       </div>
