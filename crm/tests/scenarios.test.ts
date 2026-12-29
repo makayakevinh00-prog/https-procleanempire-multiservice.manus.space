@@ -81,7 +81,7 @@ beforeAll(async () => {
   await db.exec(`create schema auth; create function auth.uid() returns uuid language sql as $$ select null::uuid $$; create function auth.jwt() returns jsonb language sql as $$ select '{}'::jsonb $$; create role authenticated; create role anon;`);
   await db.exec(read("supabase/migrations/0001_schema.sql"));
   await db.exec(read("supabase/seed.sql"));
-  for (const f of readdirSync(path.join(__dirname, "..", "supabase/migrations")).filter((n) => /^000[2-9]|^00[1-9]\d/.test(n)).sort()) {
+  for (const f of readdirSync(path.join(__dirname, "..", "supabase/migrations")).filter((n) => /^000[2-9]|^00[1-9]\d/.test(n) && !n.endsWith("_down.sql")).sort()) {
     await db.exec(read(`supabase/migrations/${f}`));
     if (f.startsWith("0002")) await db.exec(read("supabase/seed_services.sql"));
   }
@@ -90,9 +90,9 @@ beforeAll(async () => {
   today = iso((await q("select (now() at time zone 'Europe/Paris')::date d"))[0].d);
   month = today.slice(0, 7);
   first = `${month}-01`;
-  const lastDate = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0));
-  last = iso(lastDate);
-  nextFirst = iso(new Date(lastDate.getTime() + 86_400_000));
+  // Facturation le 27 : « last » est le jour de facturation, « nextFirst » le lendemain (fenêtre de relecture).
+  last = `${month}-27`;
+  nextFirst = `${month}-28`;
   await q(`update app_settings set auto_invoicing_enabled=true, auto_invoicing_start_month=$1, month_end_send_next_day=true, notify_email='patron@proclean.test',
            auto_planning_enabled=true, auto_reminders_enabled=true, company_email='contact@proclean.test'`, [month]);
 });
@@ -195,7 +195,7 @@ describe("Scénario 2 — jeu de clients aux cas limites, puis fin de mois", () 
   });
 
   it("les missions générées par le contrat portent l'agent (lien fiche Équipe) — elles apparaissent sur son téléphone", async () => {
-    r1 = await runDaily(deps(T(last)));    // le dernier jour du mois, 19 h à Paris
+    r1 = await runDaily(deps(T(last)));    // le 27, jour de facturation, 19 h à Paris
     expect(r1.planning.created).toBeGreaterThan(0);
     const unlinked = await q("select count(*)::int n from interventions where contract_id=$1 and assignee is not null and staff_id is null", [c1Contract]);
     expect(unlinked[0].n).toBe(0);

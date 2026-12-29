@@ -38,9 +38,9 @@ describe("approbation d'un e-mail proposé par un agent", () => {
     expect(src.indexOf("jarvis_mark_sent")).toBeGreaterThan(src.indexOf("sendMail("));
     expect(src).toMatch(/if \(!r\.sent\) flash\(/);
   });
-  it("n'est appelée que par la page JARVIS (aucun autre fichier ne l'importe)", () => {
+  it("n'est appelée que par le bloc « e-mails préparés » (validation manuelle)", () => {
     const users = walk("src").filter((f) => code(f).includes("agent-mail"));
-    expect(users).toEqual(["src/app/(app)/jarvis/page.tsx"]);
+    expect(users).toEqual(["src/components/crm/prepared-mails.tsx"]);
   });
 });
 

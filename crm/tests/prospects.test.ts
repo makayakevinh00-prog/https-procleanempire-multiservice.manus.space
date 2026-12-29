@@ -5,7 +5,7 @@ import path from "node:path";
 import { requestType } from "@/lib/request-type";
 
 const read = (p: string) => readFileSync(path.join(__dirname, "..", p), "utf8");
-const migrations = () => readdirSync(path.join(__dirname, "..", "supabase/migrations")).filter((n) => n.endsWith(".sql")).sort();
+const migrations = () => readdirSync(path.join(__dirname, "..", "supabase/migrations")).filter((n) => n.endsWith(".sql") && !n.endsWith("_down.sql")).sort();
 const AUTH = `create schema auth; create function auth.uid() returns uuid language sql as $$ select null::uuid $$; create function auth.jwt() returns jsonb language sql as $$ select '{}'::jsonb $$; create role authenticated; create role anon;`;
 
 async function boot(upTo?: string) {
