@@ -38,7 +38,7 @@ sont proposés pour confirmation en un clic.
 
 ## Crons Vercel (`vercel.json`)
 
-`/api/qonto/sync` (06:30 UTC) et `/api/cron/reminders` (07:00 UTC) — exigent `Authorization: Bearer $CRON_SECRET`
+Un seul passage programmé : `/api/cron/daily` (18:00 UTC), décrit plus bas. Il exige `Authorization: Bearer $CRON_SECRET`
 (Vercel l'ajoute automatiquement si `CRON_SECRET` est défini). Les relances automatiques sont **désactivées par défaut**.
 
 ## Hypothèses à confirmer
