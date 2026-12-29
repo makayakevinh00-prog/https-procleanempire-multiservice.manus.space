@@ -78,7 +78,7 @@ export function PresenceMap() {
             return (
               <div key={place.city} className="absolute" style={{ left: `${place.x}%`, top: `${place.y}%`, zIndex: lit ? 10 : Math.round(place.y) }}>
                 <span className="absolute h-3 w-6 -translate-x-1/2 -translate-y-1/2 rounded-[50%] border border-white/70" />
-                {reduced ? null : <span className="absolute -left-5 -top-2.5 h-5 w-10 animate-ping rounded-[50%] border border-white/40 [animation-duration:2.6s]" style={{ animationDelay: `${index * 0.4}s` }} />}
+                <span className="motion-reduce:hidden absolute -left-5 -top-2.5 h-5 w-10 animate-ping rounded-[50%] border border-white/40 [animation-duration:2.6s]" style={{ animationDelay: `${index * 0.4}s` }} />
                 <motion.div
                   className="absolute bottom-0 left-0"
                   initial={reduced ? false : { y: -160, opacity: 0 }}

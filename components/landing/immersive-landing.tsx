@@ -21,7 +21,7 @@ import { siteConfig } from "@/lib/site";
 import { Cta, FOCUS, H2, LABEL, LINK, NAVY, PAPER, SOFT } from "@/components/landing/ui";
 import { PceContrast, PceGuarantees } from "@/components/landing/pce-promises";
 import { PresenceMap } from "@/components/landing/presence-map";
-import { CleanStage } from "@/components/landing/clean-stage";
+import { RoomTour } from "@/components/landing/room-tour";
 import { SeoText } from "@/components/landing/seo-text";
 import { ReviewsPremiumSection } from "@/components/phase1/reviews-premium-section";
 
@@ -148,14 +148,14 @@ export function ImmersiveLanding() {
       <ScrollProgress />
 
       {/* OUVERTURE */}
-      <CleanStage>
+      <RoomTour>
         <FadeIn className={`${LABEL} flex flex-wrap items-center gap-x-4 gap-y-2 text-[#8fbcff]`}>
           <span className="text-white">PCE Facility Service</span>
           <span aria-hidden className="h-px w-10 bg-white/40" />
           <span>Val-d&apos;Oise · Paris</span>
         </FadeIn>
-        <div className="mt-8 lg:my-auto lg:max-w-[44rem]">
-          <h1 className="lp-serif text-[2.6rem] leading-[1.02] [text-wrap:balance] sm:text-6xl xl:text-[5rem]">
+        <div className="mt-8 lg:my-auto lg:max-w-[44rem] lg:py-6">
+          <h1 className="lp-serif text-[2.6rem] leading-[1.02] [text-wrap:balance] sm:text-6xl xl:text-[4.6rem] [@media(max-height:760px)]:xl:text-[3.8rem]">
             <LineRise delay={0.1}>Le ménage est fait.</LineRise>
             <LineRise delay={0.24} className="text-[#8fbcff]">
               Alors pourquoi ça a toujours l&apos;air sale&nbsp;?
@@ -190,7 +190,7 @@ export function ImmersiveLanding() {
             {siteConfig.googleRating.value}/5 sur {siteConfig.googleRating.count} avis Google
           </a>
         </FadeIn>
-      </CleanStage>
+      </RoomTour>
 
       <PartnersMarquee />
 

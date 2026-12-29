@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, PointerEvent, useRef } from "react";
+import { ReactNode, PointerEvent, useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 
 /** La carte s'incline en 3D vers la souris (souris seulement, jamais au doigt). */
@@ -42,7 +42,9 @@ export function Tilt({
 
 /** Le bloc pivote en 3D sur son bord et se met en place au fil du défilement. */
 export function SwingIn({ children, className, from = "bottom" }: { children: ReactNode; className?: string; from?: "left" | "right" | "bottom" }) {
-  const reduced = useReducedMotion();
+  // Décidé après l'affichage : le premier rendu doit rester identique à celui du serveur.
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches), []);
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 1.05", "start 0.6"] });
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });

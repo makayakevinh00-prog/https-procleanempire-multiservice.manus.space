@@ -36,7 +36,7 @@ export function BookingButton() {
 
       <nav
         aria-label={t.cta.quickContact}
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-black/10 bg-white md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-black/10 bg-white/[0.98] md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <a
