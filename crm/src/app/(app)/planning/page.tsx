@@ -89,6 +89,39 @@ export default async function PlanningPage({ searchParams }: { searchParams: { v
 
   const { data: cl } = await supabase.from("cleaners").select("full_name, statut_pro");
   const statuses = statusByName((staffList ?? []) as any[], (cl ?? []) as any[]);
+  const dayCard = ([day, list]: [string, any[]]) => (
+            <Card key={day} className={day === today ? "border-primary" : ""}>
+              <CardHeader className="py-2"><CardTitle className="capitalize">{DAYS[isoWeekday(day)]} {day.slice(8, 10)}/{day.slice(5, 7)}{day === today && <Badge tone="blue" className="ml-2">aujourd&apos;hui</Badge>}</CardTitle></CardHeader>
+              <ul className="divide-y">
+                {list.map((i) => (
+                  <li key={i.id} className={`flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-2.5 text-sm ${i.status === "annule" ? "opacity-50" : ""}`}>
+                    <span className="w-14 shrink-0 text-muted-foreground">{i.start_time ? String(i.start_time).slice(0, 5) : "—"}</span>
+                    <span className="min-w-0 flex-1">
+                      <Link href={`/clients/${i.clients.id}`} className="font-medium hover:underline">{i.clients.name}</Link>
+                      {i.clients.is_reserved && <ReservedBadge className="ml-2" />}
+                      <span className="block truncate text-muted-foreground">{i.title}{i.assignee ? ` · ${i.assignee}${statuses.get(i.assignee) ? ` (${statuses.get(i.assignee)})` : ""}` : ""}{i.duration_hours ? ` · ${num(i.duration_hours)} h` : ""}</span>
+                    </span>
+                    <span className="w-28 text-right">{i.billable && i.unit_price_ht != null ? formatEUR(num(i.unit_price_ht) * num(i.quantity)) : <span className="text-xs text-muted-foreground">forfait</span>}</span>
+                    <span className="w-24">
+                      {i.invoice_id ? <Badge tone="green">facturée</Badge> : i.status === "realise" ? <Badge tone="green">réalisée</Badge> : i.status === "annule" ? <Badge>annulée</Badge> : <Badge tone={day <= today ? "orange" : "blue"}>{day <= today ? "à confirmer" : "planifiée"}</Badge>}
+                    </span>
+                    {!i.invoice_id && (
+                      <span className="flex gap-1">
+                        {i.status !== "realise" && <form action={setInterventionStatusAction.bind(null, i.id, "realise", month)}><Button size="icon" variant="ghost" title="Marquer réalisée" aria-label="Marquer réalisée"><Check className="h-4 w-4 text-emerald-700" /></Button></form>}
+                        {i.status !== "annule" && <form action={setInterventionStatusAction.bind(null, i.id, "annule", month)}><Button size="icon" variant="ghost" title="Annuler" aria-label="Annuler"><X className="h-4 w-4" /></Button></form>}
+                        {i.status !== "planifie" && <form action={setInterventionStatusAction.bind(null, i.id, "planifie", month)}><Button size="icon" variant="ghost" title="Remettre au planning" aria-label="Remettre au planning"><RotateCcw className="h-4 w-4" /></Button></form>}
+                        <form action={deleteInterventionAction.bind(null, i.id, month)}><Button size="icon" variant="ghost" title="Supprimer" aria-label="Supprimer"><Trash2 className="h-4 w-4 text-destructive" /></Button></form>
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Card>
+  );
+  // Mois en cours : ce qui vient d'abord, le passé se déplie. Autre mois ou filtre : tout est affiché.
+  const split = !filtre && today >= start && today <= end;
+  const pastDays = split ? [...byDay].filter(([d]) => d < today) : [];
+  const nextDays = split ? [...byDay].filter(([d]) => d >= today) : [...byDay];
   return (
     <>
       <PageHeader title="Planning" subtitle="Les passages réalisés alimentent la facture mensuelle automatique de chaque client."
@@ -163,9 +196,9 @@ export default async function PlanningPage({ searchParams }: { searchParams: { v
         </section>
       )}
 
-      <Card className="mb-4">
-        <CardHeader><CardTitle>Ajouter une intervention</CardTitle></CardHeader>
-        <CardContent>
+      <details className="group mb-4 rounded-2xl border bg-card">
+        <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between px-5 text-[15px] font-semibold"><span>+ Ajouter une intervention</span><span className="text-sm font-medium text-primary group-open:hidden">Ouvrir</span><span className="hidden text-sm font-medium text-primary group-open:inline">Fermer</span></summary>
+        <div className="border-t p-5">
           <form action={addInterventionAction} className="grid gap-3 sm:grid-cols-6">
             <Field label="Client *" className="sm:col-span-2">
               <Select name="client_id" required defaultValue={searchParams.client ?? ""}><option value="" disabled>Choisir…</option>
@@ -187,42 +220,20 @@ export default async function PlanningPage({ searchParams }: { searchParams: { v
             <label className="flex items-center gap-2 text-sm sm:col-span-4"><input type="checkbox" name="billable" defaultChecked /> Facturable au passage (décochez si couvert par un forfait mensuel)</label>
             <div className="sm:col-span-2 sm:text-right"><Button>Ajouter au planning</Button></div>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+      </details>
 
       {!items.length ? (
         <Card><Empty>Aucune intervention ce mois-ci. Ajoutez-en une ci-dessus ou « Générer depuis les contrats ».</Empty></Card>
       ) : (
         <div className="space-y-3">
-          {[...byDay.entries()].map(([day, list]) => (
-            <Card key={day} className={day === today ? "border-primary" : ""}>
-              <CardHeader className="py-2"><CardTitle className="capitalize">{DAYS[isoWeekday(day)]} {day.slice(8, 10)}/{day.slice(5, 7)}{day === today && <Badge tone="blue" className="ml-2">aujourd&apos;hui</Badge>}</CardTitle></CardHeader>
-              <ul className="divide-y">
-                {list.map((i) => (
-                  <li key={i.id} className={`flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-2.5 text-sm ${i.status === "annule" ? "opacity-50" : ""}`}>
-                    <span className="w-14 shrink-0 text-muted-foreground">{i.start_time ? String(i.start_time).slice(0, 5) : "—"}</span>
-                    <span className="min-w-0 flex-1">
-                      <Link href={`/clients/${i.clients.id}`} className="font-medium hover:underline">{i.clients.name}</Link>
-                      {i.clients.is_reserved && <ReservedBadge className="ml-2" />}
-                      <span className="block truncate text-muted-foreground">{i.title}{i.assignee ? ` · ${i.assignee}${statuses.get(i.assignee) ? ` (${statuses.get(i.assignee)})` : ""}` : ""}{i.duration_hours ? ` · ${num(i.duration_hours)} h` : ""}</span>
-                    </span>
-                    <span className="w-28 text-right">{i.billable && i.unit_price_ht != null ? formatEUR(num(i.unit_price_ht) * num(i.quantity)) : <span className="text-xs text-muted-foreground">forfait</span>}</span>
-                    <span className="w-24">
-                      {i.invoice_id ? <Badge tone="green">facturée</Badge> : i.status === "realise" ? <Badge tone="green">réalisée</Badge> : i.status === "annule" ? <Badge>annulée</Badge> : <Badge tone={day <= today ? "orange" : "blue"}>{day <= today ? "à confirmer" : "planifiée"}</Badge>}
-                    </span>
-                    {!i.invoice_id && (
-                      <span className="flex gap-1">
-                        {i.status !== "realise" && <form action={setInterventionStatusAction.bind(null, i.id, "realise", month)}><Button size="icon" variant="ghost" title="Marquer réalisée" aria-label="Marquer réalisée"><Check className="h-4 w-4 text-emerald-700" /></Button></form>}
-                        {i.status !== "annule" && <form action={setInterventionStatusAction.bind(null, i.id, "annule", month)}><Button size="icon" variant="ghost" title="Annuler" aria-label="Annuler"><X className="h-4 w-4" /></Button></form>}
-                        {i.status !== "planifie" && <form action={setInterventionStatusAction.bind(null, i.id, "planifie", month)}><Button size="icon" variant="ghost" title="Remettre au planning" aria-label="Remettre au planning"><RotateCcw className="h-4 w-4" /></Button></form>}
-                        <form action={deleteInterventionAction.bind(null, i.id, month)}><Button size="icon" variant="ghost" title="Supprimer" aria-label="Supprimer"><Trash2 className="h-4 w-4 text-destructive" /></Button></form>
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          ))}
+          {pastDays.length > 0 && (
+            <details className="rounded-2xl border bg-card">
+              <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between px-5 text-[15px] font-semibold"><span>Jours passés du mois ({pastDays.reduce((a, [, l]) => a + l.length, 0)} passage(s))</span><span className="text-sm font-medium text-primary">Voir</span></summary>
+              <div className="space-y-3 border-t p-3">{pastDays.map(dayCard)}</div>
+            </details>
+          )}
+          {nextDays.map(dayCard)}
         </div>
       )}
     </>

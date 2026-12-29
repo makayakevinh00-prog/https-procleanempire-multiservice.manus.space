@@ -118,3 +118,30 @@ export async function syncQonto(db: SupabaseClient, sinceDays = 90): Promise<Syn
   }
   return report;
 }
+
+export interface BankAccount { name: string; ibanEnd: string; balance: number }
+export interface Treasury { accounts: BankAccount[]; total: number; received: number; spent: number }
+
+/** Lecture seule : solde de chaque compte, puis entrées et sorties terminées depuis `since`, virements internes exclus. */
+export async function fetchTreasury(since: string): Promise<Treasury> {
+  const org = await qonto<{ organization: { bank_accounts: { id: string; name?: string; slug?: string; iban?: string; balance: number; status?: string }[] } }>("/organization");
+  const all = org.organization.bank_accounts.filter((a) => a.status !== "closed");
+  const ibans = all.map((a) => (a.iban ?? "").replace(/\s/g, "")).filter(Boolean);
+  let received = 0, spent = 0;
+  for (const a of all) {
+    for (let page = 1; page <= 20; page++) {
+      const p = new URLSearchParams({ bank_account_id: a.id, settled_at_from: since, per_page: "100", page: String(page) });
+      p.append("status[]", "completed");
+      const r = await qonto<{ transactions: (QontoTx & { transfer?: { counterparty_account_number?: string | null } | null })[]; meta: { next_page: number | null } }>("/transactions", p);
+      for (const t of r.transactions) {
+        const other = (t.side === "credit" ? t.income : t.transfer)?.counterparty_account_number?.replace(/\s/g, "");
+        if (/virement interne/i.test(t.reference ?? "") || (other && ibans.includes(other))) continue;
+        if (t.side === "credit") received += t.amount; else spent += t.amount;
+      }
+      if (!r.meta?.next_page) break;
+    }
+  }
+  const accounts = all.map((a) => ({ name: a.name ?? a.slug ?? "Compte", ibanEnd: (a.iban ?? "").slice(-4), balance: a.balance }));
+  const round = (n: number) => Math.round(n * 100) / 100;
+  return { accounts, total: round(accounts.reduce((s, a) => s + a.balance, 0)), received: round(received), spent: round(spent) };
+}

@@ -5,11 +5,10 @@ import {
   Receipt,
   TrendingUp,
   MessageCircle,
-  Clapperboard,
   type LucideIcon,
 } from "lucide-react";
 
-/** Les 7 entrées du menu. Chaque page existante devient un onglet de sa rubrique : aucune adresse (URL) ne change. */
+/** Les 6 entrées du menu. Chaque page existante devient un onglet de sa rubrique : aucune adresse (URL) ne change. */
 /** « also » : autres adresses rangées sous le même onglet (ex. les sites d'intervention, sous Territoire). */
 export type Tab = { href: string; label: string; also?: string[] };
 export type Section = {
@@ -64,6 +63,7 @@ export const SECTIONS_NAV: Section[] = [
     icon: Receipt,
     tabs: [
       { href: "/factures", label: "Factures" },
+      { href: "/tresorerie", label: "Trésorerie" },
       { href: "/paiements", label: "Paiements" },
       { href: "/facturation-auto", label: "Facturation automatique" },
       { href: "/comptabilite", label: "Comptabilité" },
@@ -83,12 +83,6 @@ export const SECTIONS_NAV: Section[] = [
       { href: "/processus", label: "Processus" },
       { href: "/documents", label: "Documents" },
     ],
-  },
-  {
-    key: "media",
-    label: "Média",
-    icon: Clapperboard,
-    tabs: [{ href: "/media", label: "Média" }],
   },
   {
     key: "messages",

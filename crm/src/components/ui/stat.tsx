@@ -4,7 +4,7 @@ import { AnimatedValue } from "@/components/ui/animated-value";
 
 const TONES = {
   blue: "bg-[#dbe6fc] text-primary", green: "bg-emerald-50 text-emerald-700", orange: "bg-orange-50 text-orange-700",
-  red: "bg-red-50 text-red-700", violet: "bg-violet-50 text-violet-700", slate: "bg-slate-100 text-slate-700"
+  red: "bg-red-50 text-red-700", violet: "bg-[#dbe6fc] text-primary", slate: "bg-slate-100 text-slate-700"
 };
 
 /** Petite carte de chiffre placée au-dessus des listes (comme un tableau de bord miniature). */
