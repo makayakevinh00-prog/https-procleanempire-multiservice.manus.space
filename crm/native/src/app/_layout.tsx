@@ -1,22 +1,43 @@
+import { Cinzel_600SemiBold } from "@expo-google-fonts/cinzel/600SemiBold";
+import { Cinzel_700Bold } from "@expo-google-fonts/cinzel/700Bold";
+import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
+import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
+import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
+import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
+import { Inter_800ExtraBold } from "@expo-google-fonts/inter/800ExtraBold";
+import { useFonts } from "expo-font";
+import * as Notifications from "expo-notifications";
 import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { SessionProvider } from "../lib/session";
-import { colors } from "../lib/theme";
+import { useEffect } from "react";
+import { Platform } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { coffre } from "../pont/coffre";
+import { estOnglet, va } from "../pont/ecran";
+import { installe } from "../pont/navigateur";
 
-export default function RootLayout() {
+installe();
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+export default function Racine() {
+  const [pret, erreur] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold, Cinzel_600SemiBold, Cinzel_700Bold });
+  const ok = pret || !!erreur;
+  useEffect(() => { if (ok) void SplashScreen.hideAsync().catch(() => undefined); }, [ok]);
+  // Une notification touchée ouvre les demandes du compte de ce téléphone.
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    const s = Notifications.addNotificationResponseReceivedListener(() => { const p = coffre.getItem("pc_cleaner_link"); if (p) va(`${p}/demandes`); });
+    return () => s.remove();
+  }, []);
+  if (!ok) return null;
   return (
-    <SessionProvider>
+    <SafeAreaProvider>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerTintColor: colors.navy, headerStyle: { backgroundColor: colors.bg }, contentStyle: { backgroundColor: colors.bg } }}>
-        <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="connexion" options={{ headerShown: false }} />
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="formation/index" options={{ title: "Formation ProClean", headerBackTitle: "Retour" }} />
-        <Stack.Screen name="formation/cours" options={{ title: "Le cours", headerBackTitle: "Retour" }} />
-        <Stack.Screen name="formation/examen" options={{ title: "L'examen", headerBackTitle: "Retour" }} />
-        <Stack.Screen name="identite" options={{ title: "Vérifier mon identité", headerBackTitle: "Retour" }} />
-        <Stack.Screen name="mission/[id]" options={{ title: "Mon ménage", headerBackTitle: "Retour" }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#ffffff" } }}>
+        <Stack.Screen name="index" options={{ animation: "none" }} />
+        <Stack.Screen name="[...chemin]" options={({ route }: { route: { params?: object } }) => ({ animation: estOnglet("/" + [(route.params as { chemin?: string[] | string } | undefined)?.chemin ?? []].flat().join("/")) ? "none" : "default" })} getId={({ params }: { params?: Record<string, unknown> }) => [params?.chemin ?? []].flat().join("/")} />
       </Stack>
-    </SessionProvider>
+    </SafeAreaProvider>
   );
 }

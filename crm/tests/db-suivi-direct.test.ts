@@ -82,6 +82,8 @@ describe("0074 — suivi en direct", () => {
     expect((await q("select count(*)::int n from cleaner_trail where job_id = $1", [job]))[0].n).toBe(2);
   });
   it("rappel de départ : proposé une seule fois, jamais après le départ", async () => {
+    // Après 23 h 05, « dans 40 à 50 minutes » tombe le lendemain : le scénario n'existe plus.
+    if (new Date().toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" }) >= "23:05") return;
     const j2 = (await q(`insert into cleaning_jobs(client_id, title, job_date, window_start, window_end, postal_code, city, price_ht, status, cleaner_id, lat, lng)
       values ($1,'Second ménage',$2, (now() at time zone 'Europe/Paris')::time + interval '40 minutes', (now() at time zone 'Europe/Paris')::time + interval '50 minutes','75016','Paris',100,'acceptee',$3,$4,$5) returning id`, [owner, parisToday(), A, DEST.lat, DEST.lng]).catch(() => [{ id: null }]))[0].id;
     if (!j2) return; // entre 23 h 10 et minuit, le créneau déborderait sur le lendemain
