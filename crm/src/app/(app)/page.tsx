@@ -12,6 +12,7 @@ import { loadCockpit } from "@/lib/cockpit";
 import { PalierCard } from "@/components/crm/palier";
 import { hourlyRate } from "@/lib/domain/palier";
 import { Sparkline, Stat } from "@/components/crm/home-kit";
+import { Logo3D } from "@/components/crm/logo-3d";
 import { Objectives } from "@/components/crm/objectifs";
 import { formatEUR, formatHours, round2 } from "@/lib/utils";
 import type { Contract } from "@/lib/domain/types";
@@ -91,9 +92,12 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
 
   return (
     <>
-      <header>
+      <header className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
         <h1 className="pce-title text-[clamp(26px,3vw,36px)] leading-tight text-foreground">{greeting}, <em>Kevinh.</em></h1>
         <p className="mt-0.5 text-[13px] text-muted-foreground">{dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1)}</p>
+        </div>
+        <Logo3D />
       </header>
 
       <Cockpit goal={cockpit.goal} activities={cockpit.activities} week={cockpit.week} />

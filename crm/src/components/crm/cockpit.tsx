@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, X } from "lucide-react";
+import { Fete } from "@/components/crm/fete";
+import { objectifAtteint } from "@/lib/relief";
 import { BrandBars } from "@/components/crm/brand-bars";
 import { AnimatedValue } from "@/components/ui/animated-value";
 import { cn } from "@/lib/utils";
@@ -148,10 +150,15 @@ export function Cockpit({
       aria-label="Vue d'ensemble"
       className="mt-7 grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
     >
+      {/* Hors de la carte inclinée, sinon les confettis y resteraient enfermés. */}
+      <Fete billed={goal.billed} target={goal.target} month={goal.monthLabel} />
       {/* Objectif du mois et activités */}
-      <div className="pce-hero relative overflow-hidden rounded-3xl p-5 text-white sm:p-7">
+      <div data-tilt className="pce-3d relative rounded-3xl p-5 text-white sm:p-7">
+        {/* Le fond est coupé aux arrondis ; le contenu, lui, peut flotter au-dessus. */}
+        <div aria-hidden className="pce-hero absolute inset-0 overflow-hidden rounded-3xl">
         <BrandBars className="pointer-events-none absolute -right-4 bottom-0 h-[85%] w-auto text-white opacity-[0.045]" />
-        <div className="relative">
+        </div>
+        <div className="pce-3d relative">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-[17px] font-semibold tracking-tight text-white">
             Objectif de {goal.monthLabel}
@@ -161,7 +168,8 @@ export function Cockpit({
           </span>
         </div>
 
-        <div className="mt-6 flex flex-col items-center gap-7 md:flex-row md:items-center md:gap-9">
+        <div className="pce-3d mt-6 flex flex-col items-center gap-7 md:flex-row md:items-center md:gap-9">
+          <div className="pce-float">
           <Ring pct={pct} size={208} stroke={14} color="#ffffff" track="rgba(255,255,255,0.16)">
             <span className="num text-[46px] font-semibold leading-none tracking-[-0.04em] text-white">
               <AnimatedValue value={`${pct} %`} />
@@ -176,20 +184,22 @@ export function Cockpit({
               )}
             </span>
           </Ring>
+          {objectifAtteint(goal.billed, goal.target) && <p className="mt-3 rounded-full bg-white px-3 py-1 text-center text-[13px] font-semibold text-[#004aad]">Objectif atteint, bravo !</p>}
+          </div>
 
-          <div className="min-w-0 flex-1 self-stretch">
+          <div className="pce-3d min-w-0 flex-1 self-stretch">
             <p className="text-[13px] text-white/80">
               Vos activités :{" "}
               <b className="num font-medium text-white">{eur0(total)}</b>{" "}
               HT par mois sous contrat. Touchez un cercle pour voir les clients.
             </p>
-            <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-2 2xl:grid-cols-4">
+            <ul className="pce-3d mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-2 2xl:grid-cols-4">
               {activities.map((a, index) => {
                 const share =
                   total > 0 ? Math.round((a.monthly / total) * 100) : 0;
                 const active = open === a.key;
                 return (
-                  <li key={a.key}>
+                  <li key={a.key} className="pce-3d">
                     <button
                       type="button"
                       onClick={() => {
@@ -205,11 +215,11 @@ export function Cockpit({
                       aria-expanded={active}
                       aria-controls="cockpit-activite"
                       className={cn(
-                        "group flex w-full flex-col items-center gap-2 rounded-2xl px-2 py-3 text-center transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:hover:translate-y-0",
-                        active ? "bg-white/20" : "bg-white/[0.07] hover:-translate-y-0.5 hover:bg-white/15",
+                        "group flex w-full flex-col items-center gap-2 rounded-2xl px-2 py-3 text-center transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
+                        active ? "bg-white/20" : "bg-white/[0.07] pce-rise-3d hover:bg-white/15",
                       )}
                       style={{
-                        animation: `cockpit-in 700ms cubic-bezier(0.16,1,0.3,1) ${120 + index * 90}ms both`,
+                        animation: `cockpit-in 700ms cubic-bezier(0.16,1,0.3,1) ${120 + index * 90}ms backwards`,
                       }}
                     >
                       <Ring
@@ -256,7 +266,7 @@ export function Cockpit({
               key={current.key}
               className="mt-4 rounded-xl bg-white/10 p-4"
               style={{
-                animation: "cockpit-in 450ms cubic-bezier(0.16,1,0.3,1) both",
+                animation: "cockpit-in 450ms cubic-bezier(0.16,1,0.3,1) backwards",
               }}
             >
               <div className="flex items-start justify-between gap-3">
@@ -327,7 +337,7 @@ export function Cockpit({
                                 width: `${w}%`,
                                 background: brightOf(current.key),
                                 animation:
-                                  "cockpit-grow 800ms cubic-bezier(0.16,1,0.3,1) both",
+                                  "cockpit-grow 800ms cubic-bezier(0.16,1,0.3,1) backwards",
                               }}
                             />
                           </span>
@@ -351,7 +361,7 @@ export function Cockpit({
       </div>
 
       {/* Programme de la semaine */}
-      <div className="pce-card rounded-3xl bg-card p-5 shadow-[0_1px_2px_rgba(17,18,20,0.04),0_8px_24px_rgba(17,18,20,0.04)] sm:p-7">
+      <div data-tilt className="pce-card rounded-3xl bg-card p-5 shadow-[0_1px_2px_rgba(17,18,20,0.04),0_8px_24px_rgba(17,18,20,0.04)] sm:p-7">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-[17px] font-semibold tracking-tight text-foreground">
             Programme de la semaine
@@ -377,7 +387,7 @@ export function Cockpit({
                 d.past && !d.today && "opacity-55",
               )}
               style={{
-                animation: `cockpit-in 600ms cubic-bezier(0.16,1,0.3,1) ${80 + index * 50}ms both`,
+                animation: `cockpit-in 600ms cubic-bezier(0.16,1,0.3,1) ${80 + index * 50}ms backwards`,
               }}
             >
               <div
