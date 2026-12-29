@@ -1,7 +1,7 @@
 "use client";
 
 import { StockCard, type StockStatus } from "@/components/agent/stock";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MapPin, KeyRound, Clock } from "lucide-react";
 import {
@@ -40,12 +40,28 @@ export type MissionJob = {
     seen?: string;
     refilm?: { zone: string; why: string }[];
     tips?: { surface: string; product: string; how: string }[];
+    details?: { zone: string; see: string; do: string }[];
   } | null;
   ai_report: {
     summary?: string;
     remaining?: { zone: string; why: string }[];
+    polish?: { zone: string; why: string }[];
   } | null;
 };
+/** Conseils de finition de l'IA : facultatifs, jamais bloquants. */
+function Polish({ list, title }: { list?: { zone: string; why: string }[]; title: string }) {
+  if (!list?.length) return null;
+  return (
+    <section className="space-y-1 rounded-3xl bg-[var(--a-card)] p-4 text-[14px]">
+      <b className="block text-[15px] text-[var(--a-pri)]">{title}</b>
+      <ul className="space-y-1">
+        {list.map((p, i) => (
+          <li key={i}><b>{p.zone}</b>{p.why ? ` : ${p.why}` : ""}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 export type MissionTask = { label: string; done: boolean };
 
 const hm = (t: string) =>
@@ -154,6 +170,17 @@ export function MissionFlow({
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, report]);
+
+  // Petits détails : cherchés en arrière-plan une fois le relevé affiché, sans faire attendre. Un essai par relevé ; en cas d'échec, rien ne s'affiche.
+  const looked = useRef("");
+  useEffect(() => {
+    const mark = report ? `${job.id}:${report.seen ?? report.summary ?? ""}` : "";
+    if (phase !== "menage" || !report || report.details || looked.current === mark) return;
+    looked.current = mark;
+    void fetch("/api/nettoyeur/details", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, job: job.id }) })
+      .then((r) => (r.ok ? router.refresh() : undefined))
+      .catch(() => undefined);
+  }, [phase, report, job.id, token, router]);
 
   const arrive = async () => {
     setBusy("Vous êtes arrivé. La caméra s'ouvre…");
@@ -280,7 +307,7 @@ export function MissionFlow({
         <>
           <p className="rounded-3xl bg-[var(--a-card)] p-4 text-[15px]">
             <b>Vous êtes arrivé.</b> Filmez le lieu avant de commencer : faites le tour de chaque
-            pièce, lentement, en insistant sur les coins sales. L&apos;IA fait
+            pièce, lentement, et approchez-vous des robinets, des joints et des coins. L&apos;IA fait
             les captures et prépare vos tâches.
           </p>
           <button
@@ -354,6 +381,20 @@ export function MissionFlow({
               </ul>
               <button type="button" onClick={() => closeRefilm(true)} className="h-12 w-full rounded-full bg-[var(--a-pri)] text-[16px] font-extrabold text-white">● Filmer ces zones</button>
               <button type="button" onClick={() => closeRefilm(false)} className="mx-auto block text-[13px] font-bold text-[var(--a-mute)] underline">Continuer sans refilmer</button>
+            </section>
+          )}
+          {(report?.details?.length ?? 0) > 0 && (
+            <section className="space-y-2 rounded-3xl bg-[var(--a-card)] p-4 text-[14px]">
+              <b className="block text-[16px] text-[var(--a-pri)]">Les détails qui font la différence</b>
+              <p className="text-[13px] text-[var(--a-mute)]">Vus sur votre vidéo, faciles à manquer. C&apos;est une aide, pas une obligation.</p>
+              <ul className="space-y-2">
+                {report!.details!.map((d, i) => (
+                  <li key={i}>
+                    <b>{d.zone}</b> : {d.see}
+                    <p className="text-[var(--a-mute)]">→ {d.do}</p>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
           {(report?.tips?.length ?? 0) > 0 && (
@@ -441,6 +482,7 @@ export function MissionFlow({
               </p>
             )}
           </section>
+          <Polish list={job.ai_report?.polish} title="Petits plus, si vous avez le temps" />
           <button
             type="button"
             onClick={() => setCam("apres")}
@@ -479,6 +521,7 @@ export function MissionFlow({
               Vous pouvez partir. {eur(job.amount)} entrent dans vos gains.
             </p>
           </section>
+          <Polish list={job.ai_report?.polish} title="Pour la prochaine fois" />
           <button
             type="button"
             onClick={dismiss}
@@ -501,7 +544,7 @@ export function MissionFlow({
           }
           hint={
             cam === "avant"
-              ? "Cuisine, salon, chambre, salle de bain, WC : lentement, en insistant sur les coins sales."
+              ? "Avancez lentement. Approchez-vous des robinets, des joints, des miroirs et des coins."
               : "Refaites le même tour, sous les mêmes angles, pour que l'IA valide vos tâches."
           }
           onCancel={() => setCam(null)}

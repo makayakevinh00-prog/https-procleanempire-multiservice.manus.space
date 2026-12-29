@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toJpeg, videoFrames } from "@/components/nettoyeur/live";
+import { brightness, luma, sharpness, TOO_DARK } from "@/lib/frame-quality";
 
 const MAX_FRAMES = 14,
   EVERY_MS = 2500,
@@ -11,7 +12,8 @@ const mmss = (s: number) =>
 
 /**
  * Caméra intégrée de la mission : le nettoyeur appuie sur « Filmer », fait le tour, appuie sur « Terminer ».
- * Des captures sont tirées toutes les 2,5 s pendant le film (la vidéo elle-même n'est jamais envoyée) puis envoyées à l'IA, qui les classe par pièce.
+ * Deux fois par seconde, l'image est notée ; la plus nette de chaque tranche de 2,5 s est gardée (un petit détail flou ne se voit pas).
+ * Des captures sont donc tirées toutes les 2,5 s pendant le film (la vidéo elle-même n'est jamais envoyée) puis envoyées à l'IA, qui les classe par pièce.
  * Si le navigateur refuse la caméra, le film se fait avec l'appareil du téléphone (même résultat).
  */
 export function VideoCapture({
@@ -47,6 +49,9 @@ export function VideoCapture({
   const lock = useRef<any>(null);
   const ticks = useRef(0),
     stride = useRef(1);
+  const best = useRef<{ score: number; shot: Promise<Blob | null> } | null>(null);
+  const probe = useRef<HTMLCanvasElement | null>(null);
+  const [dark, setDark] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const [ready, setReady] = useState(false);
   const [direct, setDirect] = useState(true); // false : caméra du navigateur indisponible → appareil du téléphone
@@ -79,8 +84,8 @@ export function VideoCapture({
         const s = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode: { ideal: "environment" },
-            width: { ideal: 1280 },
-            height: { ideal: 720 },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
           },
           audio: false,
         });
@@ -106,10 +111,31 @@ export function VideoCapture({
     };
   }, [stopCamera]);
 
-  const grab = useCallback(async () => {
+  /** Note l'image en cours (sur une copie réduite) et la garde si c'est la plus nette de la tranche. */
+  const sample = useCallback(() => {
     const v = video.current;
     if (!v || !v.videoWidth) return;
-    const b = await toJpeg(v, v.videoWidth, v.videoHeight).catch(() => null);
+    let score = 0;
+    try {
+      const c = (probe.current ??= document.createElement("canvas"));
+      c.width = 192;
+      c.height = Math.max(3, Math.round((192 * v.videoHeight) / v.videoWidth));
+      const g = c.getContext("2d", { willReadFrequently: true })!;
+      g.drawImage(v, 0, 0, c.width, c.height);
+      const l = luma(g.getImageData(0, 0, c.width, c.height).data);
+      score = sharpness(l, c.width, c.height);
+      setDark(brightness(l) < TOO_DARK);
+    } catch {
+      /* mesure impossible : la première image de la tranche est gardée */
+    }
+    if (!best.current || score > best.current.score)
+      best.current = { score, shot: toJpeg(v, v.videoWidth, v.videoHeight).catch(() => null) };
+  }, []);
+
+  const grab = useCallback(async () => {
+    sample();
+    const b = await best.current?.shot;
+    best.current = null;
     if (!b) return;
     frames.current.push(b);
     // Trop d'images : on garde une image sur deux et on espace les suivantes, pour couvrir tout le film.
@@ -118,7 +144,7 @@ export function VideoCapture({
       stride.current *= 2;
     }
     setCount(frames.current.length);
-  }, []);
+  }, [sample]);
 
   const upload = useCallback(
     async (list: Blob[]) => {
@@ -159,6 +185,7 @@ export function VideoCapture({
     frames.current = [];
     ticks.current = 0;
     stride.current = 1;
+    best.current = null;
     setCount(0);
     setSecs(0);
     setMsg("");
@@ -174,6 +201,7 @@ export function VideoCapture({
       ticks.current += 1;
       setSecs(Math.round((ticks.current * 500) / 1000));
       if (ticks.current % (5 * stride.current) === 0) void grab(); // 5 × 0,5 s = 2,5 s
+      else sample();
     }, 500);
   };
   const stop = async () => {
@@ -258,6 +286,11 @@ export function VideoCapture({
               <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[var(--a-bad)]" />
               {mmss(secs)} · {count} captures
             </span>
+          )}
+          {ready && dark && rec && (
+            <p role="status" className="absolute inset-x-3 bottom-3 rounded-2xl bg-[var(--a-warnbg)] p-3 text-center text-[15px] font-extrabold text-[var(--a-warn)]">
+              Il fait trop sombre : allumez la lumière.
+            </p>
           )}
         </div>
       ) : (

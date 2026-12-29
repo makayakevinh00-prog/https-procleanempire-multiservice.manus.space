@@ -233,6 +233,7 @@ export default async function MissionPage({ params }: { params: { id: string } }
                     <b>{m.ai_status === "ok" ? "Contrôle de fin : rien à reprendre" : m.ai_status === "reprise" ? "Contrôle de fin : points à reprendre" : "Contrôle de fin : l'IA n'a pas pu se prononcer"}</b>
                     {m.ai_report?.summary && <p>{m.ai_report.summary}</p>}
                     {(m.ai_report?.remaining ?? []).length > 0 && <ul className="mt-1 space-y-1">{(m.ai_report.remaining as { zone: string; why: string }[]).map((x, i) => <li key={i}>• <b>{x.zone}</b> — {x.why}</li>)}</ul>}
+                    {(m.ai_report?.doubts ?? []).length > 0 && <div className="mt-1 text-amber-800"><b>À regarder par vous, l&apos;IA n&apos;est pas sûre :</b><ul className="space-y-1">{(m.ai_report.doubts as { zone: string; why: string }[]).map((x, i) => <li key={i}>• <b>{x.zone}</b> — {x.why}</li>)}</ul></div>}
                   </div>
                 )}
               </div>

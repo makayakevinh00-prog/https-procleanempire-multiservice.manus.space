@@ -58,6 +58,13 @@ Relief : sur l'accueil et les pages de connexion (`porte.tsx`) seulement (`logo-
 Application des nettoyeurs : `CLEANER_CSS` (`src/components/agent/theme.ts`) reprend ces couleurs ; les espaces agents, linge et conciergeries gardent `FIELD_CSS`.
 Navigation : `nav-pending.tsx` fait réagir le menu et les onglets dès le clic et affiche une barre de progression. Toutes les animations s'arrêtent si l'appareil demande moins de mouvement.
 
+## Contrôle des ménages par l'IA
+
+- Clés (`src/lib/ai-key.ts`) : `ANTHROPIC_API_KEY`, puis `ANTHROPIC_API_KEY_NEW` si la première est refusée ou n'a plus de crédit.
+- Arrivée : relevé et tâches, puis, en arrière-plan, 5 petits détails au plus (`/api/nettoyeur/details`). Une aide : ni tâche, ni reprise, ni message au client.
+- Fin : seul un défaut certain demande une reprise. Un doute n'en demande pas, mais bloque la validation automatique et s'affiche à la direction. Les conseils de finition (3 au plus) ne changent rien au verdict.
+- Film : la capture la plus nette de chaque tranche de 2,5 s est gardée (`src/lib/frame-quality.ts`), avec une alerte s'il fait trop sombre.
+
 ## Hypothèses à confirmer
 
 - TVA 20 % par défaut (cohérent avec 129,17 € HT = 155 € TTC) ; modifiable ligne par ligne.
