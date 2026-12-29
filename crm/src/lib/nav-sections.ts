@@ -5,13 +5,14 @@ import {
   Receipt,
   TrendingUp,
   MessageCircle,
-  Clapperboard,
+  Target,
+  FileText,
   type LucideIcon,
 } from "lucide-react";
 
-/** Les 7 entrées du menu. Chaque page existante devient un onglet de sa rubrique : aucune adresse (URL) ne change. */
+/** Les 8 entrées du menu. Chaque page existante devient un onglet de sa rubrique : aucune adresse (URL) ne change. */
 /** « also » : autres adresses rangées sous le même onglet (ex. les sites d'intervention, sous Territoire). */
-export type Tab = { href: string; label: string; also?: string[] };
+export type Tab = { href: string; label: string; also?: string[]; views?: Tab[] };
 export type Section = {
   key: string;
   label: string;
@@ -19,25 +20,27 @@ export type Section = {
   tabs: Tab[];
 };
 
+/** Pages proches réunies sous un seul onglet : on passe de l'une à l'autre par un petit sélecteur. */
+const view = (label: string, views: Tab[]): Tab => ({ href: views[0].href, label, views, also: views.slice(1).map((v) => v.href) });
+
 export const SECTIONS_NAV: Section[] = [
+  { key: "accueil", label: "Accueil", icon: Home, tabs: [{ href: "/", label: "Accueil", also: ["/actions"] }] },
+  { key: "clients", label: "Clients", icon: Users, tabs: [{ href: "/clients", label: "Clients" }] },
   {
-    key: "accueil",
-    label: "Accueil",
-    icon: Home,
+    key: "prospection",
+    label: "Prospection",
+    icon: Target,
     tabs: [
-      { href: "/", label: "Accueil" },
-      { href: "/calendrier", label: "Calendrier" },
-      { href: "/actions", label: "Actions à faire" },
+      { href: "/prospection", label: "À appeler" },
+      { href: "/veille/territoire", label: "Carte et territoire", also: ["/sites"] },
+      { href: "/demandes", label: "Demandes du site" },
     ],
   },
   {
-    key: "clients",
-    label: "Clients & contrats",
-    icon: Users,
+    key: "devis",
+    label: "Devis & contrats",
+    icon: FileText,
     tabs: [
-      { href: "/clients", label: "Clients" },
-      { href: "/prospection", label: "Prospection" },
-      { href: "/demandes", label: "Demandes du site" },
       { href: "/devis", label: "Devis" },
       { href: "/contrats", label: "Contrats" },
       { href: "/catalogue", label: "Catalogue" },
@@ -48,14 +51,18 @@ export const SECTIONS_NAV: Section[] = [
     label: "Terrain & équipe",
     icon: ClipboardList,
     tabs: [
-      { href: "/planning", label: "Planning" },
-      { href: "/missions", label: "Missions" },
+      view("Planning", [
+        { href: "/planning", label: "Semaine" },
+        { href: "/calendrier", label: "Calendrier" },
+        { href: "/missions", label: "Passages" },
+      ]),
       { href: "/conciergerie", label: "Conciergerie" },
-      { href: "/activites", label: "Activités" },
       { href: "/sur-place", label: "Sur place" },
-      { href: "/equipe", label: "Équipe" },
-      { href: "/nettoyeurs", label: "Nettoyeurs" },
-      { href: "/recrutement", label: "Recrutement" },
+      view("Équipe", [
+        { href: "/equipe", label: "Agents" },
+        { href: "/nettoyeurs", label: "Nettoyeurs indépendants" },
+        { href: "/recrutement", label: "Recrutement" },
+      ]),
     ],
   },
   {
@@ -63,12 +70,17 @@ export const SECTIONS_NAV: Section[] = [
     label: "Argent",
     icon: Receipt,
     tabs: [
-      { href: "/factures", label: "Factures" },
+      view("Factures", [
+        { href: "/factures", label: "Factures" },
+        { href: "/facturation-auto", label: "Facturation automatique" },
+      ]),
       { href: "/paiements", label: "Paiements" },
-      { href: "/facturation-auto", label: "Facturation automatique" },
-      { href: "/comptabilite", label: "Comptabilité" },
       { href: "/fournisseurs", label: "Fournisseurs" },
-      { href: "/analyses", label: "Analyses" },
+      { href: "/comptabilite", label: "Comptabilité" },
+      view("Analyses", [
+        { href: "/analyses", label: "Chiffres" },
+        { href: "/activites", label: "Par activité" },
+      ]),
     ],
   },
   {
@@ -77,18 +89,13 @@ export const SECTIONS_NAV: Section[] = [
     icon: TrendingUp,
     tabs: [
       { href: "/croissance", label: "Croissance" },
-      { href: "/veille/territoire", label: "Territoire", also: ["/sites"] },
       { href: "/veille", label: "Veille concurrentielle" },
       { href: "/croissance/aides", label: "Aides publiques" },
-      { href: "/processus", label: "Processus" },
-      { href: "/documents", label: "Documents" },
+      view("Processus et documents", [
+        { href: "/processus", label: "Processus" },
+        { href: "/documents", label: "Documents" },
+      ]),
     ],
-  },
-  {
-    key: "media",
-    label: "Média",
-    icon: Clapperboard,
-    tabs: [{ href: "/media", label: "Média" }],
   },
   {
     key: "messages",
@@ -100,6 +107,15 @@ export const SECTIONS_NAV: Section[] = [
     ],
   },
 ];
+
+/** Onglets visibles selon les droits : un onglet groupé reste si au moins une de ses pages est ouverte. */
+export function visibleTabs(tabs: Tab[], allowed: (href: string) => boolean): Tab[] {
+  return tabs.flatMap((t) => {
+    if (!t.views) return allowed(t.href) ? [t] : [];
+    const views = t.views.filter((v) => allowed(v.href));
+    return views.length ? [{ ...t, href: views[0].href, views, also: views.slice(1).map((v) => v.href) }] : [];
+  });
+}
 
 /** Menu du profil : réglages et supervision, hors du menu principal. */
 export const PROFILE_LINKS: Tab[] = [
@@ -155,7 +171,8 @@ export function allPages(): Tab[] {
   const seen = new Set<string>(),
     out: Tab[] = [];
   for (const t of [
-    ...SECTIONS_NAV.flatMap((s) => s.tabs),
+    ...SECTIONS_NAV.flatMap((s) => s.tabs.flatMap((t) => t.views ?? [t])),
+    { href: "/actions", label: "Actions à faire" },
     ...PROFILE_LINKS,
     ...EXTRA_PAGES,
   ])

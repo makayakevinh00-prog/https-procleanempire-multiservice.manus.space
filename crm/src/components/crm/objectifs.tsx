@@ -50,20 +50,7 @@ export async function Objectives({ today }: { today: string }) {
   const yearElapsed = Math.round(((Number(month.slice(5)) - 1 + p.elapsed) / 12) * 100);
 
   return (
-    <section aria-label="Objectifs" className="mt-6 grid gap-5 rounded-2xl border border-border bg-card/60 px-5 py-4 sm:grid-cols-2">
-      <div>
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="text-[13px] text-muted-foreground">Objectif de {monthName}</span>
-          <span className="num text-[13px] text-muted-foreground">{monthTarget ? `${Math.round(pctMonth)} %` : ""}</span>
-        </div>
-        {monthTarget ? (
-          <>
-            <div className="num mt-1 text-[22px] font-semibold leading-tight tracking-tight text-foreground">{eur0(billedMonth)} <small className="text-[13px] font-medium text-muted-foreground">sur {eur0(monthTarget)} HT</small></div>
-            <div className="mt-2"><Bar pct={pctMonth} color="#2b4c7e" /></div>
-            <p className="mt-1.5 text-xs text-muted-foreground">Calculé d&apos;après : {why}. La facturation part en fin de mois.</p>
-          </>
-        ) : <p className="mt-1 text-sm text-muted-foreground">Pas encore de facturation de référence pour calculer l&apos;objectif.</p>}
-      </div>
+    <section aria-label="Objectifs" className="mt-6 grid gap-5 rounded-2xl border border-border bg-card/60 px-5 py-4">
       <div>
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-[13px] text-muted-foreground">Objectif {year}</span>

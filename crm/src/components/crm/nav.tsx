@@ -7,13 +7,13 @@ import { usePathname } from "next/navigation";
 import { Home, ListChecks, Users, MapPin, ClipboardList, FileText, Receipt, UserCog, Package, Settings, LogOut, Bell, Search, X, LayoutGrid, Truck, ChevronsLeft, PieChart, Calculator, Repeat, CalendarDays, Radar, TrendingUp, BarChart3, KeyRound, Brush, MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { pathAllowed, type Perms } from "@/lib/team";
-import { PROFILE_LINKS, SECTIONS_NAV, sectionOfPath, type Section } from "@/lib/nav-sections";
+import { PROFILE_LINKS, SECTIONS_NAV, sectionOfPath, visibleTabs, type Section } from "@/lib/nav-sections";
 
 /** Rubriques visibles : le patron voit tout ; une personne de l'équipe, seulement les onglets que ses droits ouvrent. */
 function sectionsFor(perms: Perms | null | undefined): Section[] {
   if (!perms) return SECTIONS_NAV;
   const home: Section = { key: "espace", label: "Mon espace", icon: Home, tabs: [{ href: "/bienvenue", label: "Mon espace" }] };
-  const kept = SECTIONS_NAV.map((s) => ({ ...s, tabs: s.tabs.filter((t) => t.href !== "/" && pathAllowed(perms, t.href)) })).filter((s) => s.tabs.length);
+  const kept = SECTIONS_NAV.map((s) => ({ ...s, tabs: visibleTabs(s.tabs, (h) => h !== "/" && pathAllowed(perms, h)) })).filter((s) => s.tabs.length);
   return [home, ...kept];
 }
 
@@ -24,7 +24,7 @@ function Links({ counts = {}, onNavigate, slim = false, perms = null }: { counts
     <nav className="flex flex-col gap-1">
       {sectionsFor(perms).map(({ key, label, icon: Icon, tabs }) => {
         const self = current === key;
-        const n = tabs.reduce((t, x) => t + (counts[x.href] ?? 0), 0);
+        const n = tabs.flatMap((x) => x.views ?? [x]).reduce((t, x) => t + (counts[x.href] ?? 0), 0);
         return (
           <Link key={key} href={tabs[0].href} onClick={onNavigate} title={label} aria-current={self ? "page" : undefined}
             className={cn("pce-nav-link relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] transition-colors", slim && "justify-center px-0",
@@ -60,7 +60,7 @@ function Brand({ compact = false, slim = false }: { compact?: boolean; slim?: bo
 const TABBAR = [
   { href: "/", label: "Accueil", icon: Home },
   { href: "/clients", label: "Clients", icon: Users },
-  { href: "/missions", label: "Terrain", icon: ClipboardList },
+  { href: "/planning", label: "Terrain", icon: ClipboardList },
   { href: "/factures", label: "Argent", icon: Receipt }
 ];
 

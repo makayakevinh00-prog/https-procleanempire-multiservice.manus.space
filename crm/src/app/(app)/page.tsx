@@ -7,7 +7,6 @@ import { menuCountsFrom } from "@/lib/actions";
 import { loadActionsCached } from "@/lib/actions-request";
 import { monthlyRevenueHt, summarize, weeklyHours, weeklyRevenueHt, type SiteRow } from "@/lib/domain/recruitment";
 import { parisToday } from "@/lib/domain/dates";
-import { TodayBoard } from "@/components/crm/today-board";
 import { HOME_TABS, homeTab } from "@/lib/domain/home-tabs";
 import { Empty } from "@/components/crm/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,11 +31,6 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
   const supabase = createClient();
   const tab = searchParams?.mois ? "objectifs" : homeTab(searchParams?.onglet);
   const tabs = <Seg items={HOME_TABS.map((t) => ({ href: tabHref(t.key), label: t.label, active: t.key === tab }))} />;
-  // Planning, Vendre et Argent ne chargent que leur liste.
-  if (tab === "planning" || tab === "vendre" || tab === "argent") {
-    await supabase.rpc("refresh_overdue");
-    return <>{tabs}<TodayBoard perms={null} only={tab} /></>;
-  }
   // Tout part en même temps : plus d'attentes l'une après l'autre. Les factures attendent seulement la mise à jour des retards.
   const owner = await isOwner();
   const overdue = Promise.resolve(supabase.rpc("refresh_overdue"));
@@ -181,7 +175,7 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
 
       <PalierCard recurrent={mrr} contracts={rows.length} />
 
-      <section aria-label="Indicateurs" className="mt-9 grid grid-cols-2 border-t border-border sm:grid-cols-3 sm:divide-x sm:divide-border xl:grid-cols-5">
+      <section aria-label="Indicateurs" className="mt-9 grid grid-cols-2 border-t border-border sm:grid-cols-3 sm:divide-x sm:divide-border xl:grid-cols-4">
         {/* Le CA récurrent est déjà dans le bloc « palier » juste au-dessus : ici, ce que les contrats paient de l'heure. */}
         <Stat label="Payé de l'heure" value={hourly.rate == null ? "—" : eur0(hourly.rate)} unit={hourly.rate == null ? undefined : "HT"} href="/contrats"
           tone={hourly.rate == null ? "warn" : undefined}
@@ -198,8 +192,6 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
         ) : (
           <Stat label="Heures par semaine" value={formatHours(rec.totalHours)} href="/recrutement" hint={`Recrutement : ${rec.level.toUpperCase()}${rec.sitesMissingHours ? ` · ${rec.sitesMissingHours} site(s) sans heures` : ""}`} />
         )}
-        <Stat label="Clients actifs" value={String(activeClients.length)} href="/clients"
-          hint={`${cl.filter((c) => c.status === "prospect").length} prospect(s)`} />
       </section>
 
 
