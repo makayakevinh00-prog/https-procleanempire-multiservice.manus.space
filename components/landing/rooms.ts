@@ -28,7 +28,6 @@ export const ROOMS = {
   chambre: room("appart-chambre-fenetres", 1774 / 1174, 0.1),
   patio: room("appart-chambre-patio", 1766 / 1176),
   terrasse: room("appart-terrasse", 1770 / 1176),
-  equipe: room("equipe-vitrine", 938 / 704, 0.6, 0.02),
   attente: room("boutique-salon-attente", 0.75),
   parquet: room("sol-chambre", 0.75),
   table: room("table-fleurs", 0.75),
@@ -40,15 +39,15 @@ export type RoomName = keyof typeof ROOMS;
 /** Pièce de l'en-tête, choisie d'après l'adresse de la page. La première règle qui correspond l'emporte. */
 const rules: [RegExp, RoomName[]][] = [
   [/auto(mobile)?\b/, ["voiture"]],
-  [/vitrerie/, ["equipe"]],
+  [/vitrerie/, ["repas"]],
   [/restaurant/, ["table"]],
   [/airbnb|hotel/, ["chambre", "patio"]],
   [/proprietaire|partenaire/, ["salon"]],
   [/chantier|remise-en-etat/, ["parquet"]],
   [/commerce/, ["attente"]],
-  [/bureaux|conciergerie|equipe/, ["equipe"]],
+  [/bureaux|conciergerie/, ["attente"]],
   [/contact|devis|faq/, ["canape"]],
-  [/nettoyage-|copropriete|zones/, ["equipe", "entree", "tele", "cuisine"]]
+  [/nettoyage-|copropriete|zones/, ["attente", "entree", "tele", "cuisine"]]
 ];
 
 export function roomFor(pathname: string): RoomName {

@@ -150,46 +150,41 @@ export function ImmersiveLanding() {
 
       {/* OUVERTURE */}
       <HomeHero>
-        <FadeIn className={`${LABEL} flex flex-wrap items-center gap-x-4 gap-y-2 text-[#8fbcff]`}>
-          <span className="text-white">PCE Facility Service</span>
-          <span aria-hidden className="h-px w-10 bg-white/40" />
-          <span>Val-d&apos;Oise · Paris</span>
-        </FadeIn>
-        <div className="mt-8 lg:my-auto lg:max-w-[44rem] lg:py-6">
-          <h1 className="lp-serif text-[2.6rem] leading-[1.02] [text-wrap:balance] sm:text-6xl xl:text-[4rem]">
-            <LineRise delay={0.1}>Le ménage est fait.</LineRise>
-            <LineRise delay={0.24} className="text-[#8fbcff]">
-              Alors pourquoi ça a toujours l&apos;air sale&nbsp;?
-            </LineRise>
-          </h1>
-          <FadeIn delay={0.55} className="mt-7 grid gap-7 lg:max-w-[34rem]">
-            <p className="text-lg leading-relaxed text-slate-200 sm:text-xl">
-              PCE Facility Service entretient vos bureaux, commerces et ateliers, et prépare vos logements Airbnb. Des locaux nets, suivis zone par zone.
+        <h1 className="lp-serif text-[2.6rem] leading-[1.04] [text-wrap:balance] sm:text-6xl lg:text-[2.9rem] xl:text-[3.4rem] 2xl:text-[4.25rem]">
+          <LineRise delay={0.05}>Le ménage est fait.</LineRise>
+          <LineRise delay={0.16} className="text-[#8fbcff]">
+            Alors pourquoi ça a toujours l&apos;air sale&nbsp;?
+          </LineRise>
+        </h1>
+        <FadeIn delay={0.3} className="mt-7 grid gap-8">
+          <div>
+            <p className="max-w-[42rem] text-lg leading-relaxed text-slate-200 sm:text-xl">
+              PCE Facility Service entretient vos bureaux, commerces et ateliers, et prépare vos logements Airbnb, à Paris et dans le Val-d&apos;Oise.
             </p>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
-              <Cta light href="#devis">Essai gratuit sur votre pire tache</Cta>
-              <Link href="#garanties" className={`${LINK} self-start text-white focus-visible:outline-white sm:self-auto`}>
-                Voir nos garanties
-              </Link>
+            <div className="mt-2">
+              <a
+                href={siteConfig.googleReviewsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={`inline-flex min-h-11 items-center gap-3 text-sm text-slate-200 transition-colors duration-200 hover:text-white ${FOCUS} focus-visible:outline-white`}
+              >
+                <span className="flex gap-0.5 text-amber-300" aria-hidden>
+                  {[0, 1, 2, 3, 4].map((star) => (
+                    <svg key={star} viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
+                      <path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.1 1.2-6.6L2.5 9.5l6.6-.9L12 2.5z" />
+                    </svg>
+                  ))}
+                </span>
+                {siteConfig.googleRating.value}/5 sur {siteConfig.googleRating.count} avis Google
+              </a>
             </div>
-          </FadeIn>
-        </div>
-        <FadeIn delay={0.8} className="mt-4 lg:mt-0">
-          <a
-            href={siteConfig.googleReviewsUrl}
-            target="_blank"
-            rel="noreferrer"
-            className={`inline-flex min-h-11 items-center gap-3 text-sm text-slate-200 transition-colors duration-200 hover:text-white ${FOCUS} focus-visible:outline-white`}
-          >
-            <span className="flex gap-0.5 text-amber-300" aria-hidden>
-              {[0, 1, 2, 3, 4].map((star) => (
-                <svg key={star} viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
-                  <path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.1 1.2-6.6L2.5 9.5l6.6-.9L12 2.5z" />
-                </svg>
-              ))}
-            </span>
-            {siteConfig.googleRating.value}/5 sur {siteConfig.googleRating.count} avis Google
-          </a>
+          </div>
+          <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-8">
+            <Cta light href="#devis">Essai gratuit sur votre pire tache</Cta>
+            <Link href="#garanties" className={`${LINK} self-start text-white focus-visible:outline-white sm:self-auto`}>
+              Voir nos garanties
+            </Link>
+          </div>
         </FadeIn>
       </HomeHero>
 

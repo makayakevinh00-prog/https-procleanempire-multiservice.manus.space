@@ -10,8 +10,8 @@ const stops: { room: RoomName; name: string; text: string }[] = [
   { room: "entree", name: "L'entrée", text: "La première chose que l'on voit." },
   { room: "cuisine", name: "La cuisine", text: "Plans de travail, évier et sol." },
   { room: "salon", name: "Le salon", text: "Poussière, vitres, tables en verre." },
-  { room: "repas", name: "La salle à manger", text: "Une table en verre sans une trace." },
-  { room: "chambre", name: "La chambre", text: "Lit fait, serviettes pliées." }
+  { room: "chambre", name: "La chambre", text: "Lit fait, serviettes pliées." },
+  { room: "terrasse", name: "La terrasse", text: "Même l'extérieur est prêt." }
 ];
 const rooms = stops.map((stop) => stop.room);
 
