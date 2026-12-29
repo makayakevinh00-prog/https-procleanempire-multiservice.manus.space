@@ -20,13 +20,14 @@ const sections: { title: string; paragraphs: string[] }[] = [
     title: "Données collectées",
     paragraphs: [
       "Via le formulaire de devis : nom, société (facultatif), téléphone, e-mail, adresse et ville de l'intervention, prestation demandée et ses caractéristiques (surface, fréquence, etc.), date souhaitée, message libre, ainsi que l'origine de votre visite (moteur de recherche, réseau social, accès direct) et la page d'envoi.",
+      "Via le formulaire « On vous rappelle » : prénom, téléphone, moment souhaité pour l'appel, origine de votre visite et page d'envoi.",
       "Via une demande de rendez-vous par WhatsApp, par e-mail ou par téléphone : les informations que vous nous communiquez à cette occasion."
     ]
   },
   {
     title: "Finalités et base légale",
     paragraphs: [
-      "Établir et suivre votre devis, vous recontacter à ce sujet, planifier l'intervention et gérer la relation commerciale qui en découle. Base légale : mesures précontractuelles prises à votre demande, et votre accord donné en cochant la case du formulaire.",
+      "Vous rappeler lorsque vous le demandez, établir et suivre votre devis, vous recontacter à ce sujet, planifier l'intervention et gérer la relation commerciale qui en découle. Base légale : mesures précontractuelles prises à votre demande, et votre accord donné en cochant la case du formulaire.",
       "Mesurer l'origine des demandes afin d'améliorer nos services. Base légale : notre intérêt légitime. Cette information est conservée uniquement dans la session de votre navigateur, sans cookie, jusqu'à l'envoi de votre demande."
     ]
   },

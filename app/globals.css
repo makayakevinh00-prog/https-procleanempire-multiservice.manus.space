@@ -112,3 +112,27 @@ a {
 main {
   overflow-x: clip;
 }
+
+/* Fenêtre « On vous rappelle » : monte du bas sur téléphone, apparaît en douceur sur ordinateur. */
+.callback-popup::backdrop {
+  background: rgb(5 11 26 / 0.6);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .callback-popup {
+    animation: callback-in 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .callback-popup::backdrop {
+    animation: callback-fade 0.3s ease-out;
+  }
+}
+@keyframes callback-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+@keyframes callback-fade {
+  from {
+    opacity: 0;
+  }
+}

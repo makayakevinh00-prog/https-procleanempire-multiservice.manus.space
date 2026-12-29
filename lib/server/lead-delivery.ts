@@ -19,6 +19,8 @@
 export type Lead = {
   id: string;
   receivedAt: string;
+  /** Type transmis au CRM (déduit de la prestation s'il est absent). */
+  type?: string;
   service: string;
   name: string;
   company: string;
@@ -84,10 +86,10 @@ export async function storeLead(lead: Lead, status: Record<string, unknown> = {}
   ]);
 }
 
-/** Anti-doublon : même e-mail + même prestation dans les 10 minutes → déjà reçu. */
+/** Anti-doublon : même e-mail (ou téléphone pour un rappel) + même prestation dans les 10 minutes → déjà reçu. */
 export async function isDuplicate(lead: Lead) {
   if (!redisConfig()) return false;
-  const key = `devis:recent:${lead.email.toLowerCase()}:${lead.service}`;
+  const key = `devis:recent:${lead.email.toLowerCase() || lead.phone.replace(/\D/g, "")}:${lead.service}`;
   const [result] = await redis([["SET", key, lead.id, "NX", "EX", 600]]);
   return result === null;
 }
@@ -111,12 +113,12 @@ export function leadLines(lead: Lead): Array<[string, string]> {
     ["Prestation", lead.service],
     ...lead.details,
     ["Adresse", lead.address || "-"],
-    ["Ville", [lead.postcode, lead.city].filter(Boolean).join(" ")],
+    ["Ville", [lead.postcode, lead.city].filter(Boolean).join(" ") || "-"],
     ["Date souhaitée", lead.startDate || "-"],
     ["Nom", lead.name],
     ["Entreprise", lead.company || "-"],
     ["Téléphone", lead.phone],
-    ["E-mail", lead.email],
+    ["E-mail", lead.email || "-"],
     ["Message", lead.comments || "-"],
     ["Page d'origine", lead.sourceUrl || "-"],
     ["Origine du prospect", lead.source],
@@ -144,16 +146,19 @@ async function sendWithResend(payload: Record<string, unknown>) {
 
 export async function sendInternalEmail(lead: Lead) {
   const rows = leadLines(lead);
-  const html = `<h2 style="font-family:Arial,sans-serif">Nouvelle demande de devis — ${escapeHtml(lead.service)}</h2>
+  const title = lead.email ? `Nouvelle demande de devis — ${lead.service}` : `${lead.service} — ${lead.name}`;
+  const html = `<h2 style="font-family:Arial,sans-serif">${escapeHtml(title)}</h2>
 <table style="font-family:Arial,sans-serif;border-collapse:collapse">${rows
     .map(([label, value]) => `<tr><td style="padding:4px 12px 4px 0;color:#555;vertical-align:top"><b>${escapeHtml(label)}</b></td><td style="padding:4px 0">${escapeHtml(value)}</td></tr>`)
     .join("")}</table>
-<p style="font-family:Arial,sans-serif;color:#555">Répondre à ce mail écrit directement au client.</p>`;
+<p style="font-family:Arial,sans-serif;color:#555">${lead.email ? "Répondre à ce mail écrit directement au client." : "Pas d'e-mail laissé : à rappeler par téléphone."}</p>`;
   await sendWithResend({
     from: process.env.RESEND_FROM?.trim() || "PCE Facility Service site <onboarding@resend.dev>",
     to: [process.env.LEADS_TO_EMAIL?.trim() || DEFAULT_TO],
-    reply_to: lead.email,
-    subject: `[DEVIS SITE] ${lead.service} — ${lead.name} — ${lead.city}`,
+    ...(lead.email ? { reply_to: lead.email } : {}),
+    subject: lead.email
+      ? `[DEVIS SITE] ${lead.service} — ${lead.name} — ${lead.city}`
+      : `[À RAPPELER] ${lead.name} — ${lead.phone}`,
     html,
     text: rows.map(([label, value]) => `${label} : ${value}`).join("\n")
   });
@@ -203,7 +208,7 @@ export async function deliverLead(lead: Lead): Promise<DeliveryReport> {
       report.errors.push(String(error));
     }
   }
-  if (config.clientEmail && (report.stored || report.internalEmail)) {
+  if (lead.email && config.clientEmail && (report.stored || report.internalEmail)) {
     try {
       await sendClientAcknowledgement(lead);
       report.clientEmail = true;

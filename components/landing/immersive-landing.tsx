@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ReactNode } from "react";
 import { Reveal } from "@/components/home/reveal";
 import { QuoteForm } from "@/components/forms/quote-form";
+import { CallbackSection } from "@/components/landing/callback-section";
 import {
   CountUp,
   FadeIn,
@@ -416,6 +417,8 @@ export function ImmersiveLanding() {
           ))}
         </div>
       </section>
+
+      <CallbackSection />
 
       <ReviewsPremiumSection />
 
