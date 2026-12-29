@@ -13,11 +13,11 @@ export function progress(c: Criterion): number | null {
 }
 export const isMet = (c: Criterion): boolean | null => (usable(c) ? (c.op === ">=" ? c.value! >= c.threshold! : c.value! <= c.threshold!) : null);
 
-/** Tous les critères remplis = prêt ; en moyenne à 70 % ou plus = en approche ; sans aucun palier fixé = à définir. */
+/** Tous les critères remplis = prêt ; en moyenne à 70 % ou plus = en approche ; un palier manquant empêche « prêt » (à définir). */
 export function verdict(cs: Criterion[]): Verdict {
   const d = cs.filter(usable);
   if (!d.length) return "a_definir";
-  if (d.every((c) => isMet(c))) return "pret";
+  if (d.every((c) => isMet(c))) return d.length === cs.length ? "pret" : "a_definir";
   const avg = d.reduce((a, c) => a + (progress(c) ?? 0), 0) / d.length;
   return avg >= 0.7 ? "approche" : "pas_encore";
 }

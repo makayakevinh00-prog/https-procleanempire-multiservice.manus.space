@@ -8,6 +8,7 @@ import { automationClient, automationSecret } from "@/lib/automation/deps";
 import { sendMail, mailConfigured } from "@/lib/mail";
 import { photoReminderEmail } from "@/lib/mail-templates";
 import { syncMarketplace } from "@/lib/marketplace/sync";
+import { dayList, parisToUtc } from "@/lib/prospection";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -89,5 +90,19 @@ export async function GET(req: Request) {
       premiers = r.error ? { error: r.error.message } : { created: r.data };
     } catch (e) { premiers = { error: (e as Error).message }; }
   }
-  return Response.json({ automation, qonto, concierge, nettoyeurs, photos, premiers });
+  // Prospection : la veille d'un jour ouvré, la liste d'appels du lendemain est envoyée au patron.
+  let appels: unknown = "ignoré";
+  const demain = addDays(parisToday(), 1);
+  if (!opts.dryRun && isoWeekday(demain) <= 5 && process.env.SUPABASE_SERVICE_ROLE_KEY && mailConfigured()) {
+    try {
+      const { data, error } = await createAdmin().from("clients").select("id, name, phone, city, last_call_outcome, call_count, next_call_at, appointment_at, next_call_note")
+        .eq("status", "prospect").eq("is_reserved", false);
+      if (error) throw new Error(error.message);
+      const list = dayList((data ?? []) as any[], new Date(parisToUtc(demain, "08:00")));
+      if (list.length) await sendMail({ to: process.env.MAIL_ADMIN ?? "contact@procleanempire.com", subject: `${list.length} appel(s) de prospection pour demain`,
+        text: `${list.map((c) => `• ${c.name}${c.city ? ` (${c.city})` : ""} — ${c.phone}${c.next_call_note ? ` — ${c.next_call_note}` : ""}`).join("\n")}\n\nNoter les appels : https://proclean-crm.vercel.app/prospection` });
+      appels = { envoyes: list.length };
+    } catch (e) { appels = { error: (e as Error).message }; }
+  }
+  return Response.json({ automation, qonto, concierge, nettoyeurs, photos, premiers, appels });
 }

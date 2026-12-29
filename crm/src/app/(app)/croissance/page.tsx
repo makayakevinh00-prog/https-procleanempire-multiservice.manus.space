@@ -279,7 +279,7 @@ export default async function GrowthPage() {
     <>
       <PageHeader
         title="Croissance"
-        subtitle="Les caps à franchir et où vous en êtes, d'après vos vrais chiffres."
+        subtitle="Vert = tous les critères du cap sont atteints. Calcul fait sur les factures, paiements et dépenses fournisseurs enregistrés dans le CRM (le solde bancaire n'entre pas dans ce calcul)."
       />
       {/* Vue d'ensemble : chaque cap et son état, d'un coup d'œil. Le détail s'ouvre en dessous. */}
       <div className="mb-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">

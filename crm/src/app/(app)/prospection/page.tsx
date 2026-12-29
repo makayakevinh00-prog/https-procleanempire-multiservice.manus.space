@@ -9,8 +9,9 @@ import { Tabs } from "@/components/ui/tabs";
 import { Field, Input, Select } from "@/components/ui/form";
 import { ProspectFilters } from "@/components/crm/prospect-filters";
 import { addProspectAction, logCallAction } from "@/app/actions/prospection";
-import { CALLBACK_PRESETS, OUTCOMES, OUTCOME_LABEL, OUTCOME_TONE, SEGMENTS, SEGMENT_LABEL, bucketOf, cityKey, isSegment, type Outcome, type Segment } from "@/lib/prospection";
+import { CALLBACK_PRESETS, DAILY_CALLS, OUTCOMES, OUTCOME_LABEL, OUTCOME_TONE, SEGMENTS, SEGMENT_LABEL, bucketOf, cityKey, dayList, isSegment, type Outcome, type Segment } from "@/lib/prospection";
 import { cn } from "@/lib/utils";
+import { parisToday } from "@/lib/domain/dates";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ type P = {
 };
 const COLS = "id, name, segment, city, postal_code, phone, email, contact_name, contact_role, next_call_at, next_call_note, appointment_at, appointment_place, last_call_at, last_call_outcome, call_count, source, is_reserved, pipeline";
 
-const VUES = [["traiter", "À traiter"], ["rappels", "Rappels"], ["rdv", "Rendez-vous"], ["interesses", "Intéressés"], ["jamais", "Jamais appelés"], ["fermes", "Fermés"], ["tous", "Tous"]] as const;
+const VUES = [["jour", "Ma liste du jour"], ["traiter", "À traiter"], ["rappels", "Rappels"], ["rdv", "Rendez-vous"], ["interesses", "Intéressés"], ["jamais", "Jamais appelés"], ["fermes", "Fermés"], ["tous", "Tous"]] as const;
 type Vue = (typeof VUES)[number][0];
 
 const fmt = (iso: string) => new Date(iso).toLocaleString("fr-FR", { timeZone: "Europe/Paris", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -38,7 +39,7 @@ export default async function ProspectionPage({ searchParams }: { searchParams: 
   const all = ((data ?? []) as unknown as P[]).filter((c) => !c.is_reserved);
   const now = new Date();
 
-  const vue: Vue = VUES.some(([k]) => k === searchParams.vue) ? (searchParams.vue as Vue) : "traiter";
+  const vue: Vue = VUES.some(([k]) => k === searchParams.vue) ? (searchParams.vue as Vue) : "jour";
   const ville = searchParams.ville ?? "";
   const type = isSegment(searchParams.type) ? searchParams.type : "";
   const q = (searchParams.q ?? "").trim().toLowerCase();
@@ -62,7 +63,11 @@ export default async function ProspectionPage({ searchParams }: { searchParams: 
   const withB = scoped.map((c) => ({ c, b: bucketOf(c, now) }));
   const n = (f: (b: ReturnType<typeof bucketOf>, c: P) => boolean) => withB.filter((x) => f(x.b, x.c)).length;
 
+  const today = parisToday(now);
+  const done = all.filter((c) => c.last_call_at && parisToday(new Date(c.last_call_at)) === today).length;
+  const day = dayList(scoped, now, DAILY_CALLS - done);
   const counts: Record<Vue, number> = {
+    jour: day.length,
     traiter: n((b) => b === "retard" || b === "aujourdhui" || b === "jamais"), rappels: n((b, c) => !!c.next_call_at && b !== "ferme"), rdv: n((b) => b === "rdv"),
     interesses: n((b, c) => c.last_call_outcome === "interesse" && b !== "ferme"), jamais: n((b) => b === "jamais"), fermes: n((b) => b === "ferme"), tous: scoped.length
   };
@@ -80,7 +85,8 @@ export default async function ProspectionPage({ searchParams }: { searchParams: 
       default: return true;
     }
   });
-  list = list.sort((a, b) => vue === "rdv" ? t(a.c.appointment_at) - t(b.c.appointment_at)
+  if (vue === "jour") { const byId = new Map(withB.map((x) => [x.c.id, x])); list = day.map((c) => byId.get(c.id)!); }
+  else list = list.sort((a, b) => vue === "rdv" ? t(a.c.appointment_at) - t(b.c.appointment_at)
     : vue === "rappels" ? t(a.c.next_call_at) - t(b.c.next_call_at)
     : rank(a) - rank(b) || t(a.c.next_call_at) - t(b.c.next_call_at) || Number(!!b.c.phone) - Number(!!a.c.phone) || a.c.name.localeCompare(b.c.name, "fr"));
 
@@ -100,15 +106,23 @@ export default async function ProspectionPage({ searchParams }: { searchParams: 
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="À rappeler aujourd'hui" value={n((b) => b === "aujourdhui")} tone="orange" icon={AlarmClock} href={qs({ vue: "rappels" })} />
         <Stat label="Rappels en retard" value={n((b) => b === "retard")} tone="red" icon={CalendarClock} href={qs({ vue: "traiter" })} />
-        <Stat label="Rendez-vous à venir" value={counts.rdv} tone="violet" icon={CalendarCheck} href={qs({ vue: "rdv" })} />
+        <Stat label="Rendez-vous à venir" value={counts.rdv} tone="blue" icon={CalendarCheck} href={qs({ vue: "rdv" })} />
         <Stat label="Jamais appelés" value={counts.jamais} sub={noPhone ? `${noPhone} sans numéro` : undefined} tone="blue" icon={Phone} href={qs({ vue: "jamais" })} />
       </div>
+
+      {vue === "jour" && (
+        <div className="mb-4 rounded-xl border bg-card px-4 py-3" role="status">
+          <div className="flex items-baseline justify-between gap-3 text-sm"><b>{done} appel{done > 1 ? "s" : ""} noté{done > 1 ? "s" : ""} aujourd&apos;hui</b><span className="text-muted-foreground">objectif : {DAILY_CALLS}</span></div>
+          <div className="mt-2 h-2 rounded-full bg-secondary"><div className="h-2 rounded-full bg-primary" style={{ width: `${Math.min(done / DAILY_CALLS, 1) * 100}%` }} /></div>
+          <p className="mt-2 text-xs text-muted-foreground">Intéressés d&apos;abord, puis rappels du jour, retards récents et nouveaux numéros. Chaque appel noté sort de la liste.</p>
+        </div>
+      )}
 
       <ProspectFilters vue={vue} ville={ville} type={type} q={searchParams.q ?? ""} villes={villes} types={types} />
       <Tabs items={tabs} />
 
       {!list.length ? (
-        <Card><Empty icon={Phone}>{vue === "traiter" ? "Rien à traiter pour cette sélection. Changez de ville ou ouvrez « Tous »." : "Aucun prospect dans cette vue."}</Empty></Card>
+        <Card><Empty icon={Phone}>{vue === "jour" && done >= DAILY_CALLS ? "Objectif du jour atteint. « À traiter » si vous voulez continuer." : vue === "traiter" || vue === "jour" ? "Rien à traiter pour cette sélection. Changez de ville ou ouvrez « Tous »." : "Aucun prospect dans cette vue."}</Empty></Card>
       ) : (
         <div className="grid gap-3">
           {list.map(({ c, b }) => {
@@ -134,8 +148,8 @@ export default async function ProspectionPage({ searchParams }: { searchParams: 
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold">
                   {b === "retard" && c.next_call_at && <span className="rounded-full bg-red-100 px-3 py-1 text-red-800">Rappel en retard · {fmt(c.next_call_at)}</span>}
                   {b === "aujourdhui" && c.next_call_at && <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-900">À rappeler aujourd&apos;hui · {fmt(c.next_call_at).split(" ").slice(-1)[0]}</span>}
-                  {b === "avenir" && c.next_call_at && <span className="rounded-full bg-sky-100 px-3 py-1 text-sky-800">Rappel · {fmt(c.next_call_at)}</span>}
-                  {b === "rdv" && c.appointment_at && <span className="rounded-full bg-violet-100 px-3 py-1 text-violet-800">RDV · {fmt(c.appointment_at)}{c.appointment_place ? ` · ${c.appointment_place}` : ""}</span>}
+                  {b === "avenir" && c.next_call_at && <span className="rounded-full bg-secondary px-3 py-1 text-primary">Rappel · {fmt(c.next_call_at)}</span>}
+                  {b === "rdv" && c.appointment_at && <span className="rounded-full bg-[#dbe6fc] px-3 py-1 text-primary">RDV · {fmt(c.appointment_at)}{c.appointment_place ? ` · ${c.appointment_place}` : ""}</span>}
                   {b === "jamais" && <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">Jamais appelé</span>}
                   {outcome && c.last_call_at && <span className={cn("rounded-full px-3 py-1", OUTCOME_TONE[outcome])}>{OUTCOME_LABEL[outcome]} · {ago(c.last_call_at)}{(c.call_count ?? 0) > 1 ? ` · ${c.call_count} appels` : ""}</span>}
                   {c.next_call_note && b !== "rdv" && <span className="font-normal text-slate-600">« {c.next_call_note} »</span>}

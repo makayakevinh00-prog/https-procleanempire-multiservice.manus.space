@@ -24,7 +24,7 @@ export const isClosed = (o: string | null | undefined) => !!o && (CLOSED_OUTCOME
 
 export const OUTCOME_TONE: Record<Outcome, string> = {
   pas_de_reponse: "bg-slate-100 text-slate-700", repondeur: "bg-slate-100 text-slate-700", a_rappeler: "bg-amber-100 text-amber-900",
-  interesse: "bg-emerald-100 text-emerald-800", rdv_pris: "bg-violet-100 text-violet-800", deja_prestataire: "bg-blue-100 text-blue-800",
+  interesse: "bg-emerald-100 text-emerald-800", rdv_pris: "bg-[#dbe6fc] text-primary", deja_prestataire: "bg-slate-100 text-slate-700",
   pas_interesse: "bg-red-100 text-red-800", faux_numero: "bg-red-100 text-red-800"
 };
 
@@ -94,4 +94,23 @@ export function bucketOf(r: ProspectRow, now: Date = new Date()): "ferme" | "rdv
     return day < today ? "retard" : day === today ? "aujourdhui" : "avenir";
   }
   return !r.call_count ? "jamais" : "autre";
+}
+
+/** Nombre d'appels visés par jour. */
+export const DAILY_CALLS = 15;
+
+/**
+ * Qui appeler aujourd'hui : seulement des fiches avec un numéro, au plus `size`.
+ * Ordre : intéressés à rappeler, rappels du jour, retards (les plus récents d'abord), puis jamais appelés.
+ */
+export function dayList<T extends ProspectRow & { phone: string | null }>(rows: T[], now: Date = new Date(), size: number = DAILY_CALLS): T[] {
+  const rank = (r: T) => {
+    const b = bucketOf(r, now);
+    if (b === "retard" || b === "aujourdhui") return r.last_call_outcome === "interesse" ? 0 : b === "aujourdhui" ? 1 : 2;
+    return b === "jamais" ? 3 : null;
+  };
+  const time = (r: T) => (r.next_call_at ? new Date(r.next_call_at).getTime() : 0);
+  return rows.flatMap((r) => { const k = r.phone ? rank(r) : null; return k === null ? [] : [{ r, k }]; })
+    .sort((a, b) => a.k - b.k || time(b.r) - time(a.r))
+    .slice(0, Math.max(size, 0)).map((x) => x.r);
 }

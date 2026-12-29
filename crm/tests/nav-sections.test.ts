@@ -7,7 +7,7 @@ const OLD_MENU = ["/", "/actions", "/clients", "/demandes", "/devis", "/contrats
   "/fournisseurs", "/catalogue", "/parametres", "/journal", "/compte"];
 
 describe("navigation en 7 rubriques", () => {
-  it("le menu a 7 entrées", () => { expect(SECTIONS_NAV.map((s) => s.label)).toEqual(["Accueil", "Clients & contrats", "Terrain & équipe", "Argent", "Croissance", "Média", "Messages"]); });
+  it("le menu a 6 entrées", () => { expect(SECTIONS_NAV.map((s) => s.label)).toEqual(["Accueil", "Clients & contrats", "Terrain & équipe", "Argent", "Croissance", "Messages"]); });
   it("toutes les pages de l'ancien menu restent atteignables (onglet ou menu du profil)", () => {
     const known = new Set(allPages().map((p) => p.href));
     for (const h of OLD_MENU) expect(known.has(h), h).toBe(true);
