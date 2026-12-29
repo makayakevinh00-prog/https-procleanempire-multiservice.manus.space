@@ -25,7 +25,7 @@ export default async function CleanerInvoice({ params }: { params: { token: stri
     <>
       <Link href={`/nettoyeur/${params.token}/gains`} className="mb-3 inline-block text-[14px] font-bold text-[var(--a-pri)] print:hidden">← Mes gains</Link>
       <article className="rounded-3xl border border-[var(--a-line)] p-5 text-[14px]">
-        <h1 className="text-[24px] font-extrabold tracking-tight">Facture {inv.invoice_no}</h1>
+        <h1 className="a-simple text-[24px] font-extrabold tracking-tight">Facture {inv.invoice_no}</h1>
         <p className="text-[var(--a-mute)]">Émise le {fr(inv.date)} · {inv.status === "paye" ? `Payée le ${inv.paid_on ? fr(inv.paid_on) : ""}` : "À payer par virement"}</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div><b className="block">Émetteur</b>{c.name}<br />{c.siret ? <>SIRET {c.siret}<br /></> : null}{c.city}<br />{c.email}</div>

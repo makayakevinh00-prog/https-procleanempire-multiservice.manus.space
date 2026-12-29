@@ -47,7 +47,7 @@ export default async function CleanerRequests({ params, searchParams }: { params
       {o.online ? (
         <>
           {jobs.length > 0 && (
-            <section className="fx-hero fx-in my-4 rounded-[28px] p-5 text-white shadow-[0_20px_40px_-20px_rgba(30,58,110,0.75)]">
+            <section className="fx-hero fx-in my-4 rounded-[28px] p-5 text-white shadow-[0_20px_40px_-20px_rgba(0,74,173,0.7)]">
               <p className="text-[12px] font-extrabold uppercase tracking-wider text-white/75">Disponible près de vous</p>
               <p className="num mt-1 text-[40px] font-extrabold leading-none">{eur(jobs.reduce((n, j) => n + Number(j.amount), 0))}</p>
               <p className="mt-1 text-[15px] font-semibold text-white/85">{jobs.length} ménage{jobs.length > 1 ? "s" : ""} à saisir · le premier qui accepte le garde</p>

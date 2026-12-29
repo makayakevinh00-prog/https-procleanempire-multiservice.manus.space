@@ -36,7 +36,7 @@ export function WeekStrip({
             <div
               key={d.iso}
               className={`flex flex-col items-center gap-0.5 rounded-2xl py-2 ${first ? "text-white" : ""}`}
-              style={first ? { background: "#1e3a6e" } : undefined}
+              style={first ? { background: "#004aad" } : undefined}
             >
               <span
                 className={`text-[11px] font-bold uppercase ${first ? "text-white/75" : "text-[var(--a-mute)]"}`}

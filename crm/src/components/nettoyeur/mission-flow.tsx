@@ -207,7 +207,7 @@ export function MissionFlow({
     <div className="space-y-4">
       <style dangerouslySetInnerHTML={{ __html: FOCUS_CSS }} />
       <header className="flex items-center justify-between">
-        <span className="text-[26px] font-extrabold tracking-tight text-[var(--a-pri)]">
+        <span className="a-brand text-[24px] text-[var(--a-pri)]">
           ProClean
         </span>
         <span className="num rounded-full bg-[var(--a-okbg)] px-3 py-1 text-[15px] font-extrabold text-[var(--a-ok)]">
@@ -216,7 +216,7 @@ export function MissionFlow({
       </header>
 
       <section className="space-y-2 rounded-3xl bg-[var(--a-card)] p-4">
-        <h1 className="text-[24px] font-extrabold leading-tight tracking-tight">
+        <h1 className="a-simple text-[24px] font-extrabold leading-tight tracking-tight">
           {job.title}
         </h1>
         <p className="flex items-center gap-2 text-[15px] font-bold">

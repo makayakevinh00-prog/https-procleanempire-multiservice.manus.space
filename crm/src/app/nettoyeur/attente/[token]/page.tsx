@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { redirect } from "next/navigation";
 import { agentClient, agentMessage, agentPrefs, isToken } from "@/lib/agent";
 import { cleanerSiretAction } from "@/app/actions/nettoyeur";
-import { FIELD_CSS } from "@/components/agent/theme";
+import { Porte } from "@/components/crm/porte";
+import { CLEANER_CSS } from "@/components/agent/theme";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Mon compte en attente — ProClean", robots: { index: false, follow: false }, referrer: "no-referrer" };
 const input = "h-14 w-full rounded-2xl border border-[var(--a-line)] bg-[var(--a-bg)] px-4 text-[18px]";
-const btn = "flex h-14 items-center justify-center rounded-2xl text-[16px] font-extrabold";
+const btn = "flex h-14 items-center justify-center px-4 text-center rounded-2xl text-[16px] font-extrabold";
 
 /** Compte de nettoyeur créé sans SIRET : la personne crée son entreprise, puis saisit son SIRET. Aucun ménage n'est visible avant. */
 export default async function PendingPage({ params, searchParams }: { params: { token: string }; searchParams: { ok?: string; error?: string; nouveau?: string } }) {
@@ -18,10 +18,9 @@ export default async function PendingPage({ params, searchParams }: { params: { 
   const p = data as { name: string; statut_pro: string; state: "actif" | "sans_siret" | "a_valider" } | null;
   if (p?.state === "actif") redirect(`/nettoyeur/${token}`);
   return (
-    <div className="agent-app min-h-screen bg-[var(--a-bg)] text-[var(--a-ink)]" data-theme={agentPrefs().theme} lang="fr">
-      <style dangerouslySetInnerHTML={{ __html: FIELD_CSS }} />
-      <main className="mx-auto max-w-md px-4 py-8">
-        <Image src="/logo.png" alt="ProClean Empire" width={187} height={344} className="mb-3 h-16 w-auto" priority />
+    <Porte theme={agentPrefs().theme} className="agent-app bg-[var(--a-bg)] text-[var(--a-ink)]">
+      <style dangerouslySetInnerHTML={{ __html: CLEANER_CSS }} />
+      <main className="fx-in w-full max-w-md px-4 py-8 lg:py-12">
         {error || !p ? (
           <>
             <h1 className="text-[28px] font-extrabold leading-tight">Lien invalide ou expiré</h1>
@@ -67,6 +66,6 @@ export default async function PendingPage({ params, searchParams }: { params: { 
           </>
         )}
       </main>
-    </div>
+    </Porte>
   );
 }
