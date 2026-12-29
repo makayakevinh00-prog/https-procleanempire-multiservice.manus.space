@@ -17,12 +17,12 @@ export const en: Dictionary = {
     mobileLabel: "Mobile navigation",
     openMenu: "Open menu",
     closeMenu: "Close menu",
-    homeLabel: "ProClean Empire — home",
+    homeLabel: "PCE Facility Service — home",
     skipToContent: "Skip to content"
   },
   cta: {
     booking: "Book now",
-    bookingLong: "Book an appointment with ProClean Empire",
+    bookingLong: "Book an appointment with PCE Facility Service",
     call: "Call",
     whatsapp: "WhatsApp",
     quote: "Request a quote",
@@ -30,6 +30,6 @@ export const en: Dictionary = {
     quickContact: "Quick contact"
   },
   common: {
-    logoAlt: "ProClean Empire logo"
+    logoAlt: "PCE Facility Service logo"
   }
 };

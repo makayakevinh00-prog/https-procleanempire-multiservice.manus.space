@@ -8,7 +8,7 @@
  * Variables d'environnement Vercel (aucune n'est obligatoire : sans elles, le visiteur transmet
  * lui-même sa demande en un clic par e-mail pré-rempli ou WhatsApp) :
  * - RESEND_API_KEY        clé API Resend (https://resend.com → API Keys)
- * - RESEND_FROM           expéditeur sur le domaine vérifié, ex. « ProClean Empire <devis@procleanempire.com> ».
+ * - RESEND_FROM           expéditeur sur le domaine vérifié, ex. « PCE Facility Service <devis@procleanempire.com> ».
  *                         Sans domaine vérifié : seul l'e-mail interne part (expéditeur onboarding@resend.dev,
  *                         uniquement vers l'adresse du compte Resend) et l'accusé client n'est pas envoyé.
  * - LEADS_TO_EMAIL        destinataire interne (défaut : contact@procleanempire.com)
@@ -129,7 +129,7 @@ export function leadLines(lead: Lead): Array<[string, string]> {
 }
 
 const SIGNATURE_HTML =
-  '<p style="margin-top:24px"><b>Kevinh Makaya Mateve</b> — Founder - CEO, ProClean Empire<br>Ile de France<br>T. +33617212230 - <a href="https://procleanempire.com">https://Procleanempire.com</a><br>contact@procleanempire.com</p>';
+  '<p style="margin-top:24px"><b>Kevinh Makaya Mateve</b> — Founder - CEO, PCE Facility Service<br>Ile de France<br>T. +33617212230 - <a href="https://procleanempire.com">https://Procleanempire.com</a><br>contact@procleanempire.com</p>';
 
 async function sendWithResend(payload: Record<string, unknown>) {
   const key = process.env.RESEND_API_KEY?.trim();
@@ -150,7 +150,7 @@ export async function sendInternalEmail(lead: Lead) {
     .join("")}</table>
 <p style="font-family:Arial,sans-serif;color:#555">Répondre à ce mail écrit directement au client.</p>`;
   await sendWithResend({
-    from: process.env.RESEND_FROM?.trim() || "ProClean Empire site <onboarding@resend.dev>",
+    from: process.env.RESEND_FROM?.trim() || "PCE Facility Service site <onboarding@resend.dev>",
     to: [process.env.LEADS_TO_EMAIL?.trim() || DEFAULT_TO],
     reply_to: lead.email,
     subject: `[DEVIS SITE] ${lead.service} — ${lead.name} — ${lead.city}`,
@@ -175,7 +175,7 @@ export async function sendClientAcknowledgement(lead: Lead) {
     reply_to: process.env.LEADS_TO_EMAIL?.trim() || DEFAULT_TO,
     subject: "Demande bien reçue — votre devis sous 24 h",
     html,
-    text: `Bonjour ${firstName},\n\nVotre demande de devis pour « ${lead.service} » à ${lead.city} est bien reçue. Nous vous envoyons votre devis sous 24 h (7j/7, 8h–18h).\n\nUne précision à ajouter ? Répondez à ce mail ou appelez-nous au 06 17 21 22 30.\n\nRéférence : ${lead.id}\n\nKevinh Makaya Mateve — Founder - CEO, ProClean Empire\nIle de France\nT. +33617212230 - https://Procleanempire.com\ncontact@procleanempire.com`
+    text: `Bonjour ${firstName},\n\nVotre demande de devis pour « ${lead.service} » à ${lead.city} est bien reçue. Nous vous envoyons votre devis sous 24 h (7j/7, 8h–18h).\n\nUne précision à ajouter ? Répondez à ce mail ou appelez-nous au 06 17 21 22 30.\n\nRéférence : ${lead.id}\n\nKevinh Makaya Mateve — Founder - CEO, PCE Facility Service\nIle de France\nT. +33617212230 - https://Procleanempire.com\ncontact@procleanempire.com`
   });
 }
 

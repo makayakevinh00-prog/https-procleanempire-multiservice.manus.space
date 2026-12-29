@@ -20,7 +20,7 @@ export const quoteServices: ServiceDef[] = [
       { key: "logement", label: "Type de logement", type: "select", options: ["Studio", "T1", "T2", "T3", "T4 et plus", "Maison"], required: true },
       { key: "surface", label: "Surface (m²)", type: "number" },
       { key: "couchages", label: "Nombre de couchages", type: "number" },
-      { key: "linge", label: "Linge de lit et serviettes", type: "select", options: ["Je fournis le linge", "À gérer par ProClean Empire", "À discuter"] },
+      { key: "linge", label: "Linge de lit et serviettes", type: "select", options: ["Je fournis le linge", "À gérer par PCE Facility Service", "À discuter"] },
       { key: "frequence", label: "Fréquence", type: "select", options: ["À chaque départ de voyageur", "Plusieurs fois par semaine", "Ponctuel"], required: true }
     ]
   },

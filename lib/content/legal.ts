@@ -1,6 +1,7 @@
 export const legalInfo = {
   companyName: "ProClean Empire",
   tradeName: "PCE",
+  commercialName: "PCE Facility Service",
   legalForm: "SASU",
   capital: "1 000,00 EUR",
   rcsCity: "Pontoise",

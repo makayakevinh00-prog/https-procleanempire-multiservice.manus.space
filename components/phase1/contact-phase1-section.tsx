@@ -46,7 +46,7 @@ export function ContactPhase1Section() {
           </article>
           <article className="overflow-hidden rounded-2xl border border-slate-200">
             <iframe
-              title="Carte Google Maps ProClean Empire"
+              title="Carte Google Maps PCE Facility Service"
               src={phase1Contact.mapsEmbedUrl}
               className="h-[420px] w-full"
               loading="lazy"

@@ -6,7 +6,7 @@ import { GalleryFilterGrid } from "@/components/phase2/gallery-filter-grid";
 export const metadata = buildMetadata({
   title: "Photos de nos chantiers de nettoyage à Pontoise et en Île-de-France",
   description:
-    "Photos des interventions de ProClean Empire, entreprise de nettoyage à Pontoise : bureaux, restaurants, hôtels, vitrerie, après chantier et avant/après en Île-de-France.",
+    "Photos des interventions de PCE Facility Service, entreprise de nettoyage à Pontoise : bureaux, restaurants, hôtels, vitrerie, après chantier et avant/après en Île-de-France.",
   path: "/galerie"
 });
 

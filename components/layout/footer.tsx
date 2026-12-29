@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { BrandLockup } from "@/components/layout/brand-lockup";
 import Link from "next/link";
 import { navLinks } from "@/lib/data";
 import { siteConfig } from "@/lib/site";
@@ -49,13 +49,7 @@ export function Footer() {
     <footer className="bg-[#1e3a6e] text-slate-200">
       <div className="section grid gap-10 md:grid-cols-2 lg:grid-cols-6">
         <div className="space-y-4">
-          <Image
-            src="/media/logo/proclean-empire-logo.png"
-            alt="Logo ProClean Empire"
-            width={187}
-            height={344}
-            className="h-24 w-auto"
-          />
+          <BrandLockup inverted size="lg" />
           <p className="text-sm leading-relaxed text-slate-300">
             Ménage Airbnb, nettoyage des bureaux et commerces, conciergerie
             d&apos;entreprise. Pontoise, Val-d&apos;Oise et Île-de-France.
@@ -178,7 +172,8 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/15 px-6 py-6 text-center text-xs text-slate-300 md:px-8">
-        <p>© {new Date().getFullYear()} ProClean Empire. Tous droits réservés.</p>
+        <p>© {new Date().getFullYear()} PCE Facility Service. Tous droits réservés.</p>
+        <p className="mt-1">PCE Facility Service est le nom commercial de {legalInfo.companyName}.</p>
         <p className="mt-2">
           Propriétaire ?{" "}
           <Link href="/proprietaires" className="underline transition hover:text-white">

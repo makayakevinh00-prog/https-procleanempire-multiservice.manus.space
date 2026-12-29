@@ -40,7 +40,7 @@ export type GalleryItem = {
 
 export const caseStudiesPageContent = {
   eyebrow: "Preuves terrain",
-  title: "Réalisations ProClean Empire",
+  title: "Réalisations PCE Facility Service",
   description:
     "Découvrez nos méthodes d'intervention et le niveau d'exigence que nous appliquons sur chacun de nos chantiers.",
   placeholder:
@@ -77,7 +77,7 @@ export const galleryItems: GalleryItem[] = [
     category: "Aéronautique",
     title: "Entretien extérieur d'un Cessna",
     image: "/media/photos/nettoyage-avion-cessna.webp",
-    alt: "Technicien ProClean Empire intervenant sur l'empennage d'un avion Cessna en hangar"
+    alt: "Technicien PCE Facility Service intervenant sur l'empennage d'un avion Cessna en hangar"
   },
   {
     id: "cockpit-avion",
@@ -98,7 +98,7 @@ export const galleryItems: GalleryItem[] = [
     category: "Automobile",
     title: "Detailing intérieur complet",
     image: "/media/photos/interieur-auto-apres.webp",
-    alt: "Intérieur de véhicule après detailing complet par ProClean Empire"
+    alt: "Intérieur de véhicule après detailing complet par PCE Facility Service"
   },
   {
     id: "interieur-mercedes",
@@ -126,14 +126,14 @@ export const galleryItems: GalleryItem[] = [
     category: "Avant/Après",
     title: "Siège textile — avant traitement",
     image: "/media/photos/siege-auto-avant.webp",
-    alt: "Banquette de véhicule fortement encrassée avant intervention ProClean Empire"
+    alt: "Banquette de véhicule fortement encrassée avant intervention PCE Facility Service"
   },
   {
     id: "siege-apres-traitement",
     category: "Avant/Après",
     title: "Siège textile — après traitement",
     image: "/media/photos/interieur-mercedes-apres.webp",
-    alt: "Habitacle Mercedes entretenu après intervention ProClean Empire, volant protégé"
+    alt: "Habitacle Mercedes entretenu après intervention PCE Facility Service, volant protégé"
   },
   {
     id: "cuir-rouge-avant",
@@ -147,7 +147,7 @@ export const galleryItems: GalleryItem[] = [
     category: "Avant/Après",
     title: "Cuir rouge — résultat final",
     image: "/media/photos/cuir-rouge-apres.webp",
-    alt: "Siège en cuir rouge rénové et brillant après traitement ProClean Empire"
+    alt: "Siège en cuir rouge rénové et brillant après traitement PCE Facility Service"
   },
   {
     id: "canape-velours",
@@ -161,32 +161,32 @@ export const galleryItems: GalleryItem[] = [
     category: "Airbnb",
     title: "Préparation logement Airbnb — table d'accueil",
     image: "/media/photos/airbnb-table-accueil.webp",
-    alt: "Table d'accueil préparée dans un logement Airbnb entretenu par ProClean Empire"
+    alt: "Table d'accueil préparée dans un logement Airbnb entretenu par PCE Facility Service"
   },
   {
     id: "airbnb-entree-logement",
     category: "Airbnb",
     title: "Préparation logement Airbnb — entrée",
     image: "/media/photos/airbnb-entree-logement.webp",
-    alt: "Entrée et coin cuisine d'un logement Airbnb entretenu par ProClean Empire"
+    alt: "Entrée et coin cuisine d'un logement Airbnb entretenu par PCE Facility Service"
   },
   {
     id: "airbnb-salon-table-basse",
     category: "Airbnb",
     title: "Préparation logement Airbnb — salon",
     image: "/media/photos/airbnb-salon-table-basse.webp",
-    alt: "Salon et table basse d'un logement Airbnb entretenu par ProClean Empire"
+    alt: "Salon et table basse d'un logement Airbnb entretenu par PCE Facility Service"
   }
 ];
 
 export const teamPageContent = {
   eyebrow: "Qui sommes-nous",
-  title: "Équipe ProClean Empire",
+  title: "Équipe PCE Facility Service",
   description:
     "Une organisation orientée qualité, avec des équipes formées, des méthodes claires et un pilotage rigoureux.",
   founderBlock: {
     title: "Le fondateur",
-    text: "Derrière ProClean Empire, il y a une ambition : offrir un service d'entretien professionnel où la qualité, la rigueur et l'exigence de service sont une priorité. Fondée par Kevinh Makaya, ProClean Empire accompagne les professionnels et les particuliers avec des prestations d'entretien et de detailing automobile haut de gamme, adaptées à chaque besoin.",
+    text: "Derrière PCE Facility Service, il y a une ambition : offrir un service d'entretien professionnel où la qualité, la rigueur et l'exigence de service sont une priorité. Fondée par Kevinh Makaya, PCE Facility Service accompagne les professionnels et les particuliers avec des prestations d'entretien et de detailing automobile haut de gamme, adaptées à chaque besoin.",
     photo: "/media/photos/fondateur-proclean-empire.webp"
   },
   teamsBlock: {

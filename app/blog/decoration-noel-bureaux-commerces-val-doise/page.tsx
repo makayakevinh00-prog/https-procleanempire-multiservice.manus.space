@@ -45,7 +45,7 @@ const sections = [
     heading: "Confier la décoration à une conciergerie d'entreprise",
     paragraphs: [
       "Faire appel à une conciergerie d'entreprise permet de ne rien gérer soi-même : nous construisons le décor avec vous, l'installons, vérifions qu'il reste impeccable pendant les fêtes, puis le retirons et nettoyons les lieux.",
-      "ProClean Empire intervient dans tout le Val-d'Oise, notamment à Cergy, Pontoise, Saint-Ouen-l'Aumône et dans le secteur de Roissy, ainsi qu'à Paris et en Île-de-France. Le même service existe pour Halloween, la Saint-Valentin ou Pâques, et peut s'ajouter à l'entretien régulier de vos locaux."
+      "PCE Facility Service intervient dans tout le Val-d'Oise, notamment à Cergy, Pontoise, Saint-Ouen-l'Aumône et dans le secteur de Roissy, ainsi qu'à Paris et en Île-de-France. Le même service existe pour Halloween, la Saint-Valentin ou Pâques, et peut s'ajouter à l'entretien régulier de vos locaux."
     ]
   }
 ];

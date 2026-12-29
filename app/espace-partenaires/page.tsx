@@ -22,7 +22,7 @@ import { buildMetadata, siteConfig } from "@/lib/site";
 export const metadata = buildMetadata({
   title: "Espace partenaires : conciergeries, propriétaires, sociétés de nettoyage",
   description:
-    "ProClean met en relation les conciergeries et les propriétaires de logements en location courte durée avec des nettoyeurs vérifiés : calendriers synchronisés, ménages planifiés, suivi en direct.",
+    "PCE met en relation les conciergeries et les propriétaires de logements en location courte durée avec des nettoyeurs vérifiés : calendriers synchronisés, ménages planifiés, suivi en direct.",
   path: "/espace-partenaires",
 });
 
@@ -154,7 +154,7 @@ export default function EspacePartenairesPage() {
   return (
     <>
       {/* HÉRO */}
-      <section className={NAVY} aria-label="Espace partenaires ProClean">
+      <section className={NAVY} aria-label="Espace partenaires PCE">
         <div className="mx-auto max-w-[1680px] px-6 py-20 md:px-12 md:py-32">
           <p className={`${LABEL} text-[#667085]`}>Espace partenaires</p>
           <h1 className="lp-serif mt-8 max-w-5xl text-[2.75rem] leading-[0.98] sm:text-7xl xl:text-[5.5rem]">
@@ -167,7 +167,7 @@ export default function EspacePartenairesPage() {
           </h1>
           <FadeIn delay={0.5} className="mt-10 grid max-w-2xl gap-8">
             <p className="text-lg leading-relaxed text-[#475467] sm:text-xl">
-              ProClean met en relation les conciergeries et les propriétaires de
+              PCE met en relation les conciergeries et les propriétaires de
               logements en location courte durée avec des nettoyeurs vérifiés.
               Réservations synchronisées, ménages planifiés, suivi en direct.
             </p>

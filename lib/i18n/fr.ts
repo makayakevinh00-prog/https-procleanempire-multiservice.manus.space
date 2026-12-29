@@ -12,12 +12,12 @@ export const fr = {
     mobileLabel: "Navigation mobile",
     openMenu: "Ouvrir le menu",
     closeMenu: "Fermer le menu",
-    homeLabel: "ProClean Empire — accueil",
+    homeLabel: "PCE Facility Service — accueil",
     skipToContent: "Aller au contenu"
   },
   cta: {
     booking: "Prendre RDV",
-    bookingLong: "Prendre rendez-vous avec ProClean Empire",
+    bookingLong: "Prendre rendez-vous avec PCE Facility Service",
     call: "Appeler",
     whatsapp: "WhatsApp",
     quote: "Demander un devis",
@@ -25,7 +25,7 @@ export const fr = {
     quickContact: "Contact rapide"
   },
   common: {
-    logoAlt: "Logo ProClean Empire"
+    logoAlt: "Logo PCE Facility Service"
   }
 };
 
