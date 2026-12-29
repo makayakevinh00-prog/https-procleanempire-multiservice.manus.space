@@ -30,8 +30,8 @@ export async function deleteClientAction(id: string, fd: FormData) {
     flash(back, "error", `${c!.name} a ${impact.issued} facture(s) émise(s) : la loi impose de les conserver. Archivez ce client à la place (il disparaît des listes, ses factures restent consultables).`);
   }
   // Vérifié avant toute suppression : sinon les brouillons partiraient et le client resterait.
-  const { count: signed } = await sb.from("signature_requests").select("id", { count: "exact", head: true }).eq("client_id", id).eq("kind", "devis").eq("status", "signe");
-  if (signed) flash(back, "error", `${c!.name} a un devis signé, qui doit être conservé. Archivez ce client à la place.`);
+  const { count: signed } = await sb.from("signature_requests").select("id", { count: "exact", head: true }).eq("client_id", id).eq("status", "signe");
+  if (signed) flash(back, "error", `${c!.name} a un devis ou un contrat signé, qui doit être conservé. Archivez ce client à la place.`);
   // Brouillons et devis d'abord (la base refuse de supprimer un client qui a encore des devis ou des factures).
   const e1 = await sb.from("invoices").delete().eq("client_id", id).eq("status", "brouillon");
   if (e1.error) flash(back, "error", dbMessage(e1.error));
@@ -67,6 +67,9 @@ export async function deleteContractAction(id: string, fd: FormData) {
   const { data: k } = await sb.from("contracts").select("label, client_id").eq("id", id).maybeSingle();
   if (!k) flash("/contrats", "error", "Contrat introuvable.");
   await requireReservedAck(k!.client_id, fd, back);
+  // Vérifié avant de retirer les passages : un contrat signé se conserve (la base le refuse aussi).
+  const { count: signed } = await sb.from("signature_requests").select("id", { count: "exact", head: true }).eq("contract_id", id).eq("status", "signe");
+  if (signed) flash(back, "error", `Le contrat « ${k!.label} » est signé : il se conserve avec sa preuve. Résiliez-le au lieu de le supprimer.`);
   // Les passages à venir, non facturés, sont retirés avec le contrat ; l'historique (réalisé, facturé) est conservé.
   const { data: gone, error: e0 } = await sb.from("interventions").delete().eq("contract_id", id).is("invoice_id", null).in("stage", ["brouillon", "planifiee", "affectee"]).gte("scheduled_date", parisToday()).select("id");
   if (e0) flash(back, "error", dbMessage(e0));

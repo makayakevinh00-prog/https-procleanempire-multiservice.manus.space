@@ -170,3 +170,12 @@ describe("quand préparer les brouillons", () => {
     expect(shouldGenerate("2026-12-28", true)).toBe(false);
   });
 });
+
+describe("passages d'une facture annulée", () => {
+  it("sont repris en brouillon à vérifier, jamais envoyés tout seuls", () => {
+    const [p] = planMonthlyInvoices(input({ month: "2026-11", today: "2026-11-27", interventions: [iv({ released_invoice_id: "f1" })] }));
+    expect(p.interventionIds).toEqual(["i1"]);
+    expect(p.autoSend).toBe(false);
+    expect(p.reasons.join(" ")).toMatch(/1 passage\(s\) d'une facture annulée/);
+  });
+});
