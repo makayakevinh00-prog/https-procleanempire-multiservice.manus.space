@@ -84,10 +84,11 @@ export default async function InvoicesPage({ searchParams }: { searchParams: { s
       <ActivityTabs current={famSel} counts={famCounts} href={(k) => { const p = new URLSearchParams(); if (k) p.set("famille", k); if (searchParams.statut) p.set("statut", searchParams.statut); const q = p.toString(); return `/factures${q ? `?${q}` : ""}`; }} />
       <Tabs items={tabs.map((t) => ({ ...t, href: famSel ? `${t.href}${t.href.includes("?") ? "&" : "?"}famille=${famSel}` : t.href }))} />
 
+      {/* Marges resserrées sous 1536 px : le tableau tient sans défilement sur un portable. */}
       <Card>
         {!data.length ? <Empty icon={Receipt} action={<Link href="/factures/new" className={cn(buttonVariants({ size: "sm" }))}>Créer une facture</Link>}>Aucune facture dans cette vue.</Empty> : (
-          <Table>
-            <thead><tr><Th>N°</Th><Th>Client</Th><Th className="hidden xl:table-cell">Objet</Th><Th className="hidden md:table-cell">Échéance</Th><Th className="hidden 2xl:table-cell text-right">HT</Th><Th className="text-right">TTC</Th><Th>Statut</Th><Th /></tr></thead>
+          <Table className="[&_td]:px-3 [&_th]:px-3 2xl:[&_td]:px-5 2xl:[&_th]:px-5">
+            <thead><tr><Th>N°</Th><Th>Client</Th><Th className="hidden 2xl:table-cell">Objet</Th><Th className="hidden md:table-cell">Échéance</Th><Th className="hidden 2xl:table-cell text-right">HT</Th><Th className="text-right">TTC</Th><Th>Statut</Th><Th /></tr></thead>
             <tbody>
               {data.map((i: any) => {
                 const lateDays = ["envoye", "en_retard"].includes(i.status) && i.due_date ? daysBetween(i.due_date) : 0;
@@ -101,8 +102,8 @@ export default async function InvoicesPage({ searchParams }: { searchParams: { s
                       {i.clients.is_reserved && <ReservedBadge className="mt-1" />}
                       <span className="mt-1 block"><ActivityChip a={famOf(i)} /></span>
                     </Td>
-                    <Td className="hidden max-w-[14rem] truncate text-slate-500 xl:table-cell">{i.subject}</Td>
-                    <Td className="hidden whitespace-nowrap md:table-cell">{formatDate(i.due_date)}{(() => { const d = dueInfo(i.due_date, i.status); return d ? <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-bold ${d.tone === "red" ? "bg-red-100 text-red-800" : d.tone === "orange" ? "bg-orange-100 text-orange-800" : "bg-emerald-100 text-emerald-800"}`}>{d.label}</span> : null; })()}</Td>
+                    <Td className="hidden max-w-[14rem] truncate text-slate-500 2xl:table-cell">{i.subject}</Td>
+                    <Td className="hidden whitespace-nowrap md:table-cell">{formatDate(i.due_date)}{(() => { const d = dueInfo(i.due_date, i.status); return d ? <span className={`mt-1 block w-fit rounded-full px-2 py-0.5 text-xs font-bold 2xl:ml-2 2xl:mt-0 2xl:inline ${d.tone === "red" ? "bg-red-100 text-red-800" : d.tone === "orange" ? "bg-orange-100 text-orange-800" : "bg-emerald-100 text-emerald-800"}`}>{d.label}</span> : null; })()}</Td>
                     <Td className="hidden whitespace-nowrap text-right text-slate-600 2xl:table-cell">{formatEUR(i.total_ht)}</Td>
                     <Td className="whitespace-nowrap text-right font-bold text-slate-900">{formatEUR(i.total_ttc)}</Td>
                     <Td>
@@ -131,7 +132,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: { s
                                 extra={<Field label="Destinataire"><Input name="to" type="email" required defaultValue={i.clients.email ?? ""} placeholder="client@exemple.fr" /></Field>} />
                             )}
                             {live && (
-                              <ConfirmAction action={markInvoicePaidAction.bind(null, i.id)} label="Payée" size="sm" variant="outline" className="ml-2 border border-[#15803d]/40 bg-[#e8f6ee] text-[#15803d] hover:bg-[#d7efe0]"
+                              <ConfirmAction action={markInvoicePaidAction.bind(null, i.id)} label="Payée" size="sm" variant="outline" className="border border-[#15803d]/40 bg-[#e8f6ee] text-[#15803d] hover:bg-[#d7efe0]"
                                 hidden={{ back }} title={`Marquer la facture ${i.number} comme payée ?`}
                                 description={`Le reste dû (${formatEUR(n(i.total_ttc) - n(i.paid_amount))}) est enregistré comme réglé par virement, aujourd'hui. Pour un paiement partiel, ouvrez la facture.`}
                                 confirmLabel="Oui, payée" reservedName={reserved} />
