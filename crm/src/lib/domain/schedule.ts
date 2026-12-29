@@ -14,6 +14,7 @@ export interface ScheduleContract {
   hours_per_visit: number | null;
   site_address: string | null;
   assignee?: string | null;
+  visits_per_week?: number | string | null;
 }
 
 export interface PlannedVisit {
@@ -45,6 +46,8 @@ export function contractVisits(contracts: ScheduleContract[], month: string): Pl
     if (from > to) continue;
     for (const day of eachDay(from, to)) {
       if (!k.weekdays.includes(isoWeekday(day))) continue;
+      // Un sur deux (0,5 par semaine, un seul jour) : la semaine du début compte, la suivante non.
+      if (Number(k.visits_per_week) === 0.5 && k.weekdays.length === 1 && weekIndex(day, k.start_date ?? "2026-01-05") % 2 !== 0) continue;
       const perVisit = k.billing_mode === "passage";
       out.push({
         source_key: `contract:${k.id}:${day}`, client_id: k.client_id, contract_id: k.id, title: k.label, scheduled_date: day,
@@ -54,6 +57,12 @@ export function contractVisits(contracts: ScheduleContract[], month: string): Pl
     }
   }
   return out;
+}
+
+/** Nombre de semaines (lundi à dimanche) entre la semaine de `from` et celle de `day`. */
+function weekIndex(day: string, from: string): number {
+  const monday = (d: string) => Date.parse(`${d}T00:00:00Z`) - (isoWeekday(d) - 1) * 86_400_000;
+  return Math.abs(Math.round((monday(day) - monday(from)) / (7 * 86_400_000)));
 }
 
 export const WEEKDAYS = [

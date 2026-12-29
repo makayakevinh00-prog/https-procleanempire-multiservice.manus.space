@@ -155,10 +155,16 @@ export async function updateMissionAction(id: string, fd: FormData) {
 export async function deleteMissionAction(id: string) {
   await requireOwner();
   const back = `/missions/${id}`;
-  const { error } = await createClient().from("interventions").delete().eq("id", id);
+  const sb = createClient();
+  // Une mission issue d'un contrat, supprimée, serait recréée le lendemain : elle est annulée à la place.
+  const { data: m } = await sb.from("interventions").select("source_key").eq("id", id).maybeSingle();
+  const fromContract = String(m?.source_key ?? "").startsWith("contract:");
+  const { error } = fromContract
+    ? await sb.from("interventions").update({ stage: "annulee" }).eq("id", id)
+    : await sb.from("interventions").delete().eq("id", id);
   if (error) flash(back, "error", dbMessage(error));
   refresh();
-  flash("/missions", "ok", "Mission supprimée.");
+  flash("/missions", "ok", fromContract ? "Mission de contrat annulée (conservée pour qu'elle ne soit pas recréée)." : "Mission supprimée.");
 }
 
 // ───────────── Journal : e-mails en échec ─────────────
