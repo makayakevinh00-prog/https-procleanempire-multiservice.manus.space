@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { num, numOrNull } from "@/lib/data";
-import { monthlyRevenueHt } from "@/lib/domain/recruitment";
+import { recurrentHt } from "@/lib/indicateurs";
+import { parisToday } from "@/lib/domain/dates";
 import type { Contract } from "@/lib/domain/types";
 import { saveYearGoalAction } from "@/app/actions/objectifs";
 import { pace, shiftMonth } from "@/lib/objectifs";
@@ -35,7 +36,7 @@ export async function Objectives({ today }: { today: string }) {
   const billed = (m: string) => round2(rows.filter((i) => String(i.issue_date ?? "").startsWith(m)).reduce((a, i) => a + num(i.total_ht), 0));
   const billedMonth = billed(month), billedPrev = billed(prev);
   const billedYear = round2(rows.reduce((a, i) => a + num(i.total_ht), 0));
-  const mrr = round2(((ct.data ?? []) as any[]).map((k) => monthlyRevenueHt({ ...k, monthly_amount_ht: numOrNull(k.monthly_amount_ht), per_visit_amount_ht: numOrNull(k.per_visit_amount_ht), visits_per_week: numOrNull(k.visits_per_week) } as Contract)).filter((v): v is number => v != null).reduce((a, b) => a + b, 0));
+  const mrr = recurrentHt((ct.data ?? []) as any[], parisToday()).total;
 
   const yearTarget = yearly.data ? num((yearly.data as any).target) : null;
   const manualTarget = !manual.error && manual.data ? num((manual.data as any).target) : null;

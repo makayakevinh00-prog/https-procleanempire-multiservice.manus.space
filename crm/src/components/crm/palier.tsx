@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 const eur0 = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} €`;
 
-/** Cap sur le prochain palier de chiffre récurrent signé. Le palier visé change tout seul dès que le précédent est atteint. */
+/** Cap sur le prochain palier de chiffre récurrent sous contrat. Le palier visé change tout seul dès que le précédent est atteint. */
 export function PalierCard({ recurrent, contracts }: { recurrent: number; contracts: number }) {
   const s = palierState(recurrent);
   return (
@@ -14,19 +14,19 @@ export function PalierCard({ recurrent, contracts }: { recurrent: number; contra
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-[13px] text-muted-foreground"><Flag className="h-4 w-4" aria-hidden /> {s.termine ? "Tous les paliers sont atteints" : `Palier ${s.rang} sur ${PALIERS.length}`}</div>
           <h2 className="mt-1 text-lg font-semibold tracking-[-0.01em] text-foreground">
-            {s.termine ? `Objectif atteint : ${eur0(s.cible.seuil)} de récurrent signé par mois` : `Cap sur ${eur0(s.cible.seuil)} de récurrent signé par mois`}
+            {s.termine ? `Objectif atteint : ${eur0(s.cible.seuil)} de récurrent sous contrat par mois` : `Cap sur ${eur0(s.cible.seuil)} de récurrent sous contrat par mois`}
           </h2>
         </div>
         <div className="num whitespace-nowrap text-[clamp(26px,2.8vw,36px)] font-semibold leading-none tracking-[-0.03em] text-primary">{s.pct} %</div>
       </div>
 
       <div className="mt-4 h-3 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={s.pct}
-        aria-label={`Avancement vers ${eur0(s.cible.seuil)} de récurrent signé par mois`}>
+        aria-label={`Avancement vers ${eur0(s.cible.seuil)} de récurrent sous contrat par mois`}>
         <div className="h-full rounded-full bg-primary transition-[width] duration-700 motion-reduce:transition-none" style={{ width: `${Math.max(s.pct, recurrent > 0 ? 2 : 0)}%` }} />
       </div>
 
       <p className="num mt-3 text-sm text-foreground">
-        <b className="font-semibold">{eur0(recurrent)}</b> signés aujourd&apos;hui ({contracts} contrat{contracts > 1 ? "s" : ""} actif{contracts > 1 ? "s" : ""}).{" "}
+        <b className="font-semibold">{eur0(recurrent)}</b> par mois sous contrat aujourd&apos;hui ({contracts} contrat{contracts > 1 ? "s" : ""} actif{contracts > 1 ? "s" : ""}).{" "}
         {s.termine ? "Bravo." : <>Il manque <b className="font-semibold text-destructive">{eur0(s.reste)}</b> de contrats par mois.</>}
       </p>
       {!s.termine && <p className="mt-1 text-[13px] text-muted-foreground">À ce palier : {s.cible.action}</p>}

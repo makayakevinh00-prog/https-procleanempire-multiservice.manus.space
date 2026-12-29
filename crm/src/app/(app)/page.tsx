@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getSettings, num, numOrNull } from "@/lib/data";
 import { monthlyRevenueHt, summarize, weeklyHours, weeklyRevenueHt, type SiteRow } from "@/lib/domain/recruitment";
+import { recurrentHt } from "@/lib/indicateurs";
 import { parisToday } from "@/lib/domain/dates";
 import { Empty } from "@/components/crm/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -69,7 +70,7 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
     return { contract: c, clientName: k.clients.name, weeklyHours: weeklyHours(c), weeklyRevenue: weeklyRevenueHt(c) };
   });
   const rec = summarize(rows, settings);
-  const mrr = round2(rows.reduce((a, r) => a + (monthlyRevenueHt(r.contract) ?? 0), 0));
+  const mrr = recurrentHt((contracts.data ?? []) as any[], today).total;
   const hourly = hourlyRate(rows.map((r) => ({ monthly: monthlyRevenueHt(r.contract), weeklyHours: r.weeklyHours })));
   const cockpit = await loadCockpit(supabase, today, { billedMonth, billedPrev, recurring: mrr });
   const lateAmount = round2(late.reduce((a, i) => a + num(i.total_ttc) - num(i.paid_amount), 0));

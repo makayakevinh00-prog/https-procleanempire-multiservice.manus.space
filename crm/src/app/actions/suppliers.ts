@@ -43,8 +43,10 @@ export async function addSupplierPaymentAction(id: string, fd: FormData) {
   const back = `/fournisseurs/${id}`;
   const amount = numField(fd, "amount");
   const paid_on = str(fd, "paid_on");
+  const vat_amount = numField(fd, "vat_amount");
   if (amount === null || amount <= 0 || !paid_on) flash(back, "error", "Date et montant obligatoires.");
-  const { error } = await createClient().from("supplier_payments").insert({ supplier_id: id, paid_on: paid_on!, amount: amount!, label: str(fd, "label"), source: "manuel" });
+  if (vat_amount !== null && (vat_amount < 0 || vat_amount > amount!)) flash(back, "error", "La TVA doit être comprise entre 0 et le montant payé.");
+  const { error } = await createClient().from("supplier_payments").insert({ supplier_id: id, paid_on: paid_on!, amount: amount!, vat_amount, label: str(fd, "label"), source: "manuel" });
   if (error) flash(back, "error", dbMessage(error));
   revalidatePath(back);
   flash(back, "ok", "Paiement enregistré.");

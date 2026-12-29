@@ -10,7 +10,7 @@ export type CockpitActivity = {
   key: string;
   label: string;
   short: string;
-  /** Montant mensuel HT signé (contrats actifs). */
+  /** Montant mensuel HT des contrats en cours. */
   monthly: number;
   clients: { id: string; name: string; monthly: number; contracts: number }[];
 };
@@ -177,7 +177,7 @@ export function Cockpit({
             <p className="text-[13px] text-muted-foreground">
               Vos activités :{" "}
               <b className="num font-medium text-foreground">{eur0(total)}</b>{" "}
-              HT signés par mois. Touchez un cercle pour voir les clients.
+              HT par mois sous contrat. Touchez un cercle pour voir les clients.
             </p>
             <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-2 2xl:grid-cols-4">
               {activities.map((a, index) => {
@@ -268,7 +268,7 @@ export function Cockpit({
                     {current.clients.length ? (
                       <>
                         {current.clients.length} client
-                        {current.clients.length > 1 ? "s ont" : " a"} signé,
+                        {current.clients.length > 1 ? "s ont" : " a"} un contrat,
                         pour{" "}
                         <b className="num font-medium text-foreground">
                           {eur0(current.monthly)}

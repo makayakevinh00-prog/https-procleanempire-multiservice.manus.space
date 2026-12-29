@@ -4,6 +4,7 @@ import { addDays, isoWeekday } from "@/lib/domain/dates";
 import { loadActivityModel } from "@/lib/activity-data";
 import { pace } from "@/lib/objectifs";
 import type { CockpitActivity, CockpitDay, CockpitGoal } from "@/components/crm/cockpit";
+import { enCours } from "@/lib/indicateurs";
 
 const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const WEEKDAYS = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"];
@@ -34,7 +35,7 @@ export async function loadCockpit(sb: SupabaseClient, today: string, figures: { 
   const activities: CockpitActivity[] = ACTIVITIES.map((a) => {
     const per = new Map<string, { id: string; name: string; monthly: number; contracts: number }>();
     for (const c of model?.contracts ?? []) {
-      if (c.k.status !== "actif" || c.family !== a.key) continue;
+      if (!enCours(c.k, today) || c.family !== a.key) continue;
       const row = per.get(c.k.client_id) ?? { id: c.k.client_id as string, name: String(c.k.clients?.name ?? "Client"), monthly: 0, contracts: 0 };
       row.monthly = round2(row.monthly + c.ac.monthly);
       row.contracts += 1;

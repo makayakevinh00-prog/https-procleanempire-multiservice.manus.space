@@ -74,7 +74,8 @@ export default async function SupplierPage({ params }: { params: { id: string } 
         <form action={addSupplierPaymentAction.bind(null, s.id)} className="grid gap-2 sm:grid-cols-4">
           <Field label="Date"><Input name="paid_on" type="date" defaultValue={today} required /></Field>
           <Field label="Montant (€)"><Input name="amount" type="number" step="0.01" min="0" required /></Field>
-          <Field label="Libellé" className="sm:col-span-2"><Input name="label" placeholder="Facture, virement…" /></Field>
+          <Field label="Dont TVA (€), facultatif"><Input name="vat_amount" type="number" step="0.01" min="0" /></Field>
+          <Field label="Libellé"><Input name="label" placeholder="Facture, virement…" /></Field>
           <div className="sm:col-span-4"><Button type="submit" variant="outline" size="sm">Ajouter un paiement</Button></div>
         </form>
       </CardContent></Card>

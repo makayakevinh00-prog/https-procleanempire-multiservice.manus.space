@@ -43,7 +43,7 @@ describe("règles d'affectation — organisation du dirigeant", () => {
 
 describe("indicateurs d'affectation (situation réelle du 7 nov.)", () => {
   const iv = (o: Partial<IntervRow>): IntervRow => ({ status: "planifie", scheduled_date: "2026-11-20", staff_id: null, assignee: null, client_name: "SEA", title: "Entretien SEA", contract_label: "Entretien SEA", updated_at: "2026-11-05T10:00:00Z", ...o });
-  const snap = (interventions: IntervRow[]): KpiSnapshot => ({ today: TODAY, computedAt: "2026-11-07T12:00:00Z", invoices: [], quotes: [], requests: [], clients: [], contracts: [], interventions, staff: [], supplierPayments: [], errors: {} });
+  const snap = (interventions: IntervRow[]): KpiSnapshot => ({ today: TODAY, computedAt: "2026-11-07T12:00:00Z", invoices: [], quotes: [], requests: [], clients: [], contracts: [], interventions, staff: [], supplierPayments: [], payments: [], errors: {} });
   it("la photo réelle : 1 affectée, 1 période dirigeant, 44 à confirmer, 0 sans intervenant", () => {
     const rows = [iv({ scheduled_date: "2026-11-08", assignee: "Kevinh", title: "Nettoyage Airbnb", client_name: "Geetha", contract_label: null }), iv({ scheduled_date: "2026-11-10", client_name: "SARB", title: "Entretien SARB OPTIQUE", contract_label: "Entretien SARB OPTIQUE" }), ...Array.from({ length: 44 }, (_, n) => iv({ scheduled_date: `2026-11-${String(11 + (n % 18)).padStart(2, "0")}` }))];
     const set = computeKpis(snap(rows));

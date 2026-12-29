@@ -23,10 +23,11 @@ import { remainingOf, sendable } from "@/lib/invoice-batch";
 import { isOwner } from "@/lib/auth";
 import { loadRecipients } from "@/lib/recipients";
 import { PreparedMails, type PreparedMail } from "@/components/crm/prepared-mails";
+import { chronologie } from "@/lib/client-360";
 import { PIPELINE, PIPELINE_LABEL, PIPELINE_TONE, type Pipeline } from "@/lib/request-type";
 import { cn, dueInfo, formatDate, formatEUR, formatHours } from "@/lib/utils";
 
-const KIND: Record<string, string> = { appel: "📞 Appel", email: "✉️ E-mail", rdv: "📅 RDV", note: "📝 Note", relance: "🔔 Relance", devis: "📄 Devis", facture: "🧾 Facture", autre: "• Autre", demande: "🌐 Demande du site", statut: "🔀 Étape" };
+const KIND: Record<string, string> = { passage: "🧹 Passage", anomalie: "⚠️ Anomalie", reclamation: "⚠️ Réclamation", signature: "✍️ Signature", appel: "📞 Appel", email: "✉️ E-mail", rdv: "📅 RDV", note: "📝 Note", relance: "🔔 Relance", devis: "📄 Devis", facture: "🧾 Facture", autre: "• Autre", demande: "🌐 Demande du site", statut: "🔀 Étape" };
 const n = (v: unknown) => (v === null || v === undefined ? 0 : Number(v));
 
 export default async function ClientPage({ params, searchParams }: { params: { id: string }; searchParams: { onglet?: string } }) {
@@ -38,12 +39,24 @@ export default async function ClientPage({ params, searchParams }: { params: { i
   const { data: emails } = await supabase.from("client_emails").select("*").eq("client_id", c.id).order("created_at");
   const [contracts, quotes, invoices, interactions, impact] = await Promise.all([
     supabase.from("contracts").select("*").eq("client_id", c.id).order("created_at"),
-    supabase.from("quotes").select("id, number, status, subject, total_ht, invoice_id").eq("client_id", c.id).order("number", { ascending: false }),
-    supabase.from("invoices").select("id, number, status, subject, total_ht, total_ttc, paid_amount, due_date").eq("client_id", c.id).order("created_at", { ascending: false }),
-    supabase.from("interactions").select("*").eq("client_id", c.id).order("occurred_at", { ascending: false }).limit(60),
+    supabase.from("quotes").select("id, number, status, subject, total_ht, invoice_id, issue_date").eq("client_id", c.id).order("number", { ascending: false }),
+    supabase.from("invoices").select("id, number, status, subject, total_ht, total_ttc, paid_amount, due_date, issue_date").eq("client_id", c.id).order("created_at", { ascending: false }),
+    supabase.from("interactions").select("*").eq("client_id", c.id).order("occurred_at", { ascending: false }).limit(200),
     clientImpact(c.id)
   ]);
+  const [sites, passages, anomalies, signatures] = await Promise.all([
+    supabase.from("sites").select("id, name, address, city, status").eq("client_id", c.id).order("name"),
+    supabase.from("interventions").select("id, title, scheduled_date, stage").eq("client_id", c.id).order("scheduled_date", { ascending: false }).limit(200),
+    supabase.from("mission_issues").select("id, kind, description, status, created_at").eq("client_id", c.id).order("created_at", { ascending: false }).limit(100),
+    // Réservées au patron par la base : vide pour les autres comptes.
+    supabase.from("signature_requests").select("id, kind, doc_number, signed_at, quote_id, contract_id").eq("client_id", c.id).eq("status", "signe").order("signed_at", { ascending: false })
+  ]);
   const inv = invoices.data ?? [];
+  const timeline = chronologie({ interactions: interactions.data, passages: passages.data, anomalies: anomalies.data, factures: inv, devis: quotes.data, signatures: signatures.data });
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
+  const prochains = (passages.data ?? []).filter((p) => p.scheduled_date >= today).reverse().slice(0, 5);
+  const ouvertes = (anomalies.data ?? []).filter((a) => a.status === "ouverte");
+  const loadError = [sites, passages, anomalies].find((r) => r.error)?.error?.message;
   const recipients = await loadRecipients(supabase, c.id);
   const prepared = owner && !c.is_reserved ? (((await supabase.from("jarvis_actions").select("id, agent_key, created_at, payload").eq("kind", "send_email").eq("status", "proposed").filter("payload->>client_id", "eq", c.id).order("created_at", { ascending: false })).data ?? []) as PreparedMail[]).filter((m) => m.payload?.subject && m.payload?.body) : [];
   const unanswered = owner ? ((await supabase.from("inbound_emails").select("id", { count: "exact", head: true }).eq("client_id", c.id).eq("status", "a_repondre")).count ?? 0) : 0;
@@ -59,7 +72,7 @@ export default async function ClientPage({ params, searchParams }: { params: { i
     { href: base, label: "Résumé", active: tab === "resume" },
     { href: `${base}?onglet=contrats`, label: "Contrats", count: contracts.data?.length ?? 0, active: tab === "contrats" },
     { href: `${base}?onglet=documents`, label: "Devis & factures", count: (quotes.data?.length ?? 0) + inv.length, active: tab === "documents" },
-    { href: `${base}?onglet=historique`, label: "Historique", count: interactions.data?.length ?? 0, active: tab === "historique" }
+    { href: `${base}?onglet=historique`, label: "Historique", count: timeline.length, active: tab === "historique" }
   ];
   const address = [c.address, [c.postal_code, c.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   const reservedName = c.is_reserved ? c.name : null;
@@ -160,6 +173,21 @@ export default async function ClientPage({ params, searchParams }: { params: { i
               </CardContent>
             </Card>
           )}
+
+          <Card className="lg:col-span-3">
+            <CardHeader><CardTitle>Sites, passages et anomalies</CardTitle></CardHeader>
+            <CardContent className="grid gap-x-8 gap-y-5 text-sm sm:grid-cols-2 xl:grid-cols-4">
+              {loadError && <p className="text-red-700 sm:col-span-2 xl:col-span-4">Lecture impossible : {loadError}</p>}
+              <div><div className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Sites ({sites.data?.length ?? 0})</div>
+                {sites.data?.length ? <ul className="space-y-1">{sites.data.map((s) => <li key={s.id}><Link href={`/sites/${s.id}`} className="font-medium hover:underline">{s.name}</Link>{s.city ? <span className="text-slate-500"> · {s.city}</span> : null}</li>)}</ul> : "Aucun site."}</div>
+              <div><div className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Prochains passages</div>
+                {prochains.length ? <ul className="space-y-1">{prochains.map((p) => <li key={p.id}><Link href={`/missions/${p.id}`} className="hover:underline">{formatDate(p.scheduled_date)} · {p.title}</Link></li>)}</ul> : "Aucun passage prévu."}</div>
+              <div><div className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Anomalies ouvertes ({ouvertes.length})</div>
+                {ouvertes.length ? <ul className="space-y-1">{ouvertes.map((a) => <li key={a.id}><Link href="/missions/problemes" className="text-red-700 hover:underline">{a.description}</Link></li>)}</ul> : "Aucune."}</div>
+              <div><div className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Documents signés en ligne</div>
+                {signatures.data?.length ? <ul className="space-y-1">{signatures.data.map((s) => <li key={s.id}>{s.quote_id || s.contract_id ? <Link href={s.quote_id ? `/devis/${s.quote_id}` : `/contrats/${s.contract_id}`} className="font-medium hover:underline">{s.doc_number}</Link> : s.doc_number}<span className="text-slate-500"> · {formatDate(s.signed_at)}</span></li>)}</ul> : "Aucun."}</div>
+            </CardContent>
+          </Card>
 
           <Card className="lg:col-span-3">
             <CardHeader><CardTitle>Adresses e-mail du client</CardTitle></CardHeader>
@@ -317,19 +345,19 @@ export default async function ClientPage({ params, searchParams }: { params: { i
           <CardHeader><CardTitle>Historique des échanges</CardTitle></CardHeader>
           <CardContent className="space-y-5">
             <form action={addInteractionAction.bind(null, c.id)} className="grid gap-3 sm:grid-cols-[11rem_1fr_auto] sm:items-end">
-              <Field label="Type"><Select name="kind">{Object.entries(KIND).filter(([k]) => !["demande", "statut"].includes(k)).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
+              <Field label="Type"><Select name="kind">{Object.entries(KIND).filter(([k]) => !["demande", "statut", "passage", "anomalie", "reclamation", "signature"].includes(k)).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
               <Field label="Résumé"><Input name="summary" required placeholder="Ex. : appelé pour confirmer le passage de jeudi" /></Field>
               <Button><Plus className="h-5 w-5" /> Ajouter</Button>
             </form>
-            {!interactions.data?.length ? <Empty>Aucun échange enregistré.</Empty> : (
+            {!timeline.length ? <Empty>Aucun échange enregistré.</Empty> : (
               <ul className="divide-y divide-slate-100 text-[15px]">
-                {interactions.data.map((i) => (
+                {timeline.map((i) => (
                   <li key={i.id} className="flex items-start gap-4 py-3">
-                    <span className="w-24 shrink-0 text-sm text-slate-400">{formatDate(i.occurred_at)}</span>
-                    <span className="w-36 shrink-0 font-medium text-slate-700">{KIND[i.kind] ?? i.kind}</span>
-                    <span className="flex-1 text-slate-800">{i.summary}</span>
-                    <ConfirmAction action={deleteInteractionAction.bind(null, i.id, c.id)} label="✕" variant="ghost" size="sm" className="text-slate-400 hover:text-red-600"
-                      title="Supprimer cette ligne ?" description="La ligne est retirée de l'historique de ce client." confirmLabel="Supprimer" reservedName={reservedName} />
+                    <span className="w-24 shrink-0 text-sm text-slate-400">{formatDate(i.date)}</span>
+                    <span className="w-36 shrink-0 font-medium text-slate-700">{KIND[i.type] ?? i.type}</span>
+                    <span className="flex-1 text-slate-800">{i.href ? <Link href={i.href} className="hover:underline">{i.texte}</Link> : i.texte}</span>
+                    {interactions.data?.some((x) => x.id === i.id) && <ConfirmAction action={deleteInteractionAction.bind(null, i.id, c.id)} label="✕" variant="ghost" size="sm" className="text-slate-400 hover:text-red-600"
+                      title="Supprimer cette ligne ?" description="La ligne est retirée de l'historique de ce client." confirmLabel="Supprimer" reservedName={reservedName} />}
                   </li>
                 ))}
               </ul>
