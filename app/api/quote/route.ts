@@ -8,6 +8,7 @@ import {
   type Lead,
 } from "@/lib/server/lead-delivery";
 import { quoteServices } from "@/lib/quote-services";
+import { CALLBACK_SERVICE, CALLBACK_TIMES } from "@/lib/callback";
 
 export const dynamic = "force-dynamic";
 
@@ -174,8 +175,11 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // Demande de rappel (« On vous rappelle ») : prénom et téléphone suffisent.
+  const callback = body.kind === "rappel";
+
   const data = {
-    service: sanitize(body.service, 120),
+    service: callback ? CALLBACK_SERVICE : sanitize(body.service, 120),
     name: sanitize(body.name, 120),
     company: sanitize(body.company, 120),
     phone: sanitize(body.phone, 40),
@@ -203,6 +207,12 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  if (callback) {
+    const time = CALLBACK_TIMES.find((value) => value === body.callbackTime) ?? CALLBACK_TIMES[0];
+    details.push(["Quand appeler", time]);
+    data.comments = `À rappeler : ${time}`;
+  }
+
   // Anti-spam : champ piège rempli ou formulaire envoyé trop vite → réponse neutre, rien n'est créé.
   // Contenu journalisé quand même : un éventuel faux positif reste récupérable dans les logs.
   const elapsedMs = typeof body.elapsedMs === "number" ? body.elapsedMs : 0;
@@ -214,16 +224,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
-  const missing = (["service", "name", "phone", "email", "city"] as const).find(
-    (field) => !data[field],
-  );
+  const required = callback
+    ? (["name", "phone"] as const)
+    : (["service", "name", "phone", "email", "city"] as const);
+  const missing = required.find((field) => !data[field]);
   if (missing) {
     return NextResponse.json(
       { error: `Champ manquant : ${missing}` },
       { status: 400 },
     );
   }
-  if (!SERVICE_LABELS.has(data.service)) {
+  if (!callback && !SERVICE_LABELS.has(data.service)) {
     return NextResponse.json(
       { error: "Prestation inconnue : merci de la choisir dans la liste." },
       { status: 400 },
@@ -241,7 +252,7 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
   }
-  if (!EMAIL_RE.test(data.email)) {
+  if (!callback && !EMAIL_RE.test(data.email)) {
     return NextResponse.json(
       { error: "Adresse e-mail invalide." },
       { status: 400 },
@@ -257,6 +268,8 @@ export async function POST(request: NextRequest) {
   const lead: Lead = {
     id: `D${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${randomUUID().slice(0, 6).toUpperCase()}`,
     receivedAt: new Date().toISOString(),
+    // « rdv » range la demande de rappel dans la colonne « À contacter » du CRM.
+    ...(callback ? { type: "rdv" } : {}),
     service: data.service,
     name: data.name,
     company: data.company,

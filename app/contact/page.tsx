@@ -2,6 +2,7 @@ import "@/components/landing/landing.css";
 import { H2, LABEL } from "@/components/landing/ui";
 import { buildMetadata, siteConfig } from "@/lib/site";
 import { QuoteForm } from "@/components/forms/quote-form";
+import { CallbackSection } from "@/components/landing/callback-section";
 import { SceneHero } from "@/components/landing/scene-hero";
 import { Reveal } from "@/components/home/reveal";
 
@@ -50,9 +51,9 @@ export default function ContactPage() {
       external: false
     },
     {
-      href: siteConfig.bookingUrl,
+      href: "#rappel",
       label: "Je veux parler à quelqu'un",
-      text: "Réservez un échange avec nous.",
+      text: "Laissez votre numéro, on vous rappelle.",
       primary: false,
       external: false
     },
@@ -118,6 +119,8 @@ export default function ContactPage() {
           </p>
         </div>
       </section>
+
+      <CallbackSection />
 
       {/* 2. Rendez-vous */}
       <section id="rdv" className="scroll-mt-16 bg-white">

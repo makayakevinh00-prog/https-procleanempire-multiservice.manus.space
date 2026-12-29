@@ -21,7 +21,7 @@ export default function QuotePage() {
           { label: "Devis" }
         ]}
         actions={
-          <Link href="/contact" className="btn-secondary">
+          <Link href="/contact#rappel" className="btn-secondary">
             Préférer un rappel téléphonique
           </Link>
         }
