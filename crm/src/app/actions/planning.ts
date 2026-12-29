@@ -49,10 +49,16 @@ export async function setInterventionStatusAction(id: string, status: "planifie"
 
 export async function deleteInterventionAction(id: string, month: string) {
   await requireAccess("missions");
-  const { error } = await createClient().from("interventions").delete().eq("id", id);
+  const sb = createClient();
+  // Un passage issu d'un contrat, supprimé, serait recréé le lendemain : il est annulé à la place.
+  const { data: m } = await sb.from("interventions").select("source_key").eq("id", id).maybeSingle();
+  const fromContract = String(m?.source_key ?? "").startsWith("contract:");
+  const { error } = fromContract
+    ? await sb.from("interventions").update({ stage: "annulee" }).eq("id", id)
+    : await sb.from("interventions").delete().eq("id", id);
   if (error) flash(back(month), "error", dbMessage(error));
   revalidatePath("/planning");
-  flash(back(month), "ok", "Intervention supprimée.");
+  flash(back(month), "ok", fromContract ? "Passage de contrat annulé (conservé pour qu'il ne soit pas recréé)." : "Intervention supprimée.");
 }
 
 /** Crée les passages du mois d'après les jours de la semaine des contrats actifs (sans doublon). */

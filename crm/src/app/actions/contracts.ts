@@ -1,7 +1,10 @@
 "use server";
 
 import { isActivity } from "@/lib/domain/activity";
-import { requireAccess } from "@/lib/auth";
+import { requireAccess, requireOwner } from "@/lib/auth";
+import { loadResync } from "@/lib/resync-server";
+import { RETIRED_MARK, resyncCount } from "@/lib/domain/resync";
+import { publishPendingNow } from "@/lib/marketplace/sync";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { dbMessage, flash, numField, str } from "@/lib/data";
@@ -67,5 +70,35 @@ export async function terminateContractAction(id: string) {
   if (error) flash(`/contrats/${id}`, "error", dbMessage(error));
   revalidatePath("/contrats");
   revalidatePath("/recrutement");
-  flash(`/contrats/${id}`, "ok", "Contrat résilié.");
+  flash(`/contrats/${id}`, "ok", "Contrat résilié. Vérifiez « Planning à mettre à jour » ci-dessous.");
+}
+
+/** Applique au planning l'écart affiché sur la fiche (recalculé ici). Les passages retirés sont annulés, jamais supprimés. */
+export async function applyContractPlanningAction(id: string) {
+  await requireOwner();
+  const back = `/contrats/${id}`;
+  const sb = createClient();
+  const plan = await loadResync(id);
+  if (!plan) flash(back, "error", "Planning illisible : rien n'a été modifié.");
+  if (!resyncCount(plan!)) flash(back, "ok", "Le planning correspond déjà au contrat.");
+  const fail = (e: { message: string } | null) => { if (e) flash(back, "error", `Planning partiellement mis à jour : ${dbMessage(e)}`); };
+
+  const { data: k } = await sb.from("contracts").select("staff_id").eq("id", id).maybeSingle();
+  if (plan!.cancel.length) {
+    const ids = plan!.cancel.map((c) => c.id);
+    const { data: rows } = await sb.from("interventions").select("id, notes").in("id", ids);
+    for (const r of (rows ?? []) as { id: string; notes: string | null }[]) {
+      const notes = r.notes?.includes(RETIRED_MARK) ? r.notes : [r.notes, RETIRED_MARK].filter(Boolean).join("\n");
+      fail((await sb.from("interventions").update({ stage: "annulee", notes }).eq("id", r.id)).error);
+    }
+    // Les annonces aux nettoyeurs liées à ces passages sont annulées avec eux.
+    fail((await sb.from("cleaning_jobs").update({ status: "annulee" }).in("intervention_id", ids).in("status", ["ouverte", "acceptee", "a_reprendre"])).error);
+  }
+  for (const u of plan!.update) fail((await sb.from("interventions").update(u.patch).eq("id", u.id)).error);
+  for (const r of plan!.revive) fail((await sb.from("interventions").update({ stage: (k as any)?.staff_id ? "affectee" : "planifiee" }).eq("id", r.id)).error);
+  if (plan!.add.length) fail((await sb.from("interventions").upsert(plan!.add, { onConflict: "source_key", ignoreDuplicates: true })).error);
+  await publishPendingNow();
+  revalidatePath("/planning");
+  revalidatePath(back);
+  flash(back, "ok", `Planning mis à jour : ${plan!.cancel.length} annulé(s), ${plan!.update.length} modifié(s), ${plan!.add.length + plan!.revive.length} ajouté(s).`);
 }

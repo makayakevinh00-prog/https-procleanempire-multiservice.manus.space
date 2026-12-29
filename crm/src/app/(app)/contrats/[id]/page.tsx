@@ -5,7 +5,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ContractForm } from "@/components/crm/contract-form";
 import { ConfirmAction } from "@/components/crm/confirm-action";
 import { ClientName } from "@/components/crm/client-name";
-import { updateContractAction, terminateContractAction } from "@/app/actions/contracts";
+import { updateContractAction, terminateContractAction, applyContractPlanningAction } from "@/app/actions/contracts";
+import { loadResync } from "@/lib/resync-server";
+import { resyncCount } from "@/lib/domain/resync";
+import { formatDate } from "@/lib/utils";
 import { deleteContractAction } from "@/app/actions/manage";
 import { formatHours } from "@/lib/utils";
 import { sendContractForSignatureAction, markContractSignedAction } from "@/app/actions/signature";
@@ -24,6 +27,11 @@ export default async function ContractPage({ params }: { params: { id: string } 
     supabase.from("sites").select("id, name, client_id").order("name")
   ]);
   const weekly = numOrNull(k.weekly_hours);
+  const plan = await loadResync(params.id);
+  const lines = plan ? ([
+    ["à annuler", plan.cancel.map((x) => x.date)], ["à modifier", plan.update.map((x) => x.date)],
+    ["à rétablir", plan.revive.map((x) => x.date)], ["à créer", plan.add.map((x) => x.scheduled_date)],
+  ] as const).filter(([, d]) => d.length) : [];
 
   return (
     <>
@@ -42,6 +50,14 @@ export default async function ContractPage({ params }: { params: { id: string } 
         </>}
       />
       <p className="-mt-4 mb-4"><ClientName id={k.clients.id} name={k.clients.name} reserved={k.clients.is_reserved} /></p>
+      {plan && resyncCount(plan) > 0 && <Card className="mb-4 border-amber-300"><CardContent className="text-sm">
+        <p className="mb-2 font-semibold">Planning à mettre à jour</p>
+        <p className="mb-2 text-muted-foreground">Les passages à venir ne correspondent pas à ce contrat. Rien ne change tant que vous n&apos;avez pas appliqué. Les passages faits, commencés ou facturés ne sont jamais touchés.</p>
+        <ul className="mb-3 space-y-1">{lines.map(([label, dates]) => { const d = [...dates].sort(); return <li key={label}><b>{d.length}</b> passage(s) {label}, du {formatDate(d[0]!)} au {formatDate(d.at(-1)!)}</li>; })}</ul>
+        <ConfirmAction action={applyContractPlanningAction.bind(null, k.id)} label="Appliquer au planning" size="sm"
+          title="Mettre le planning à jour ?" description="Les passages retirés sont annulés (ils restent visibles), les autres sont modifiés ou créés comme indiqué."
+          confirmLabel="Appliquer" reservedName={k.clients.is_reserved ? k.clients.name : null} />
+      </CardContent></Card>}
       <Card className="mb-4"><CardContent className="text-sm">
         Heures hebdomadaires totales (calcul automatique) :{" "}
         <b>{weekly != null ? formatHours(weekly) : "à renseigner (heures par intervention × fréquence)"}</b>
