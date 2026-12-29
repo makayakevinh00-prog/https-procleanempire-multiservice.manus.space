@@ -6,7 +6,7 @@ import { blogPageContent, blogPosts } from "@/lib/content/phase3";
 export const metadata = buildMetadata({
   title: "Blog : conseils nettoyage, ménage Airbnb et entretien des locaux",
   description:
-    "Blog ProClean Empire : actualités et expertise sur les prestations de propreté pour entreprises.",
+    "Blog PCE Facility Service : actualités et expertise sur les prestations de propreté pour entreprises.",
   path: "/blog"
 });
 

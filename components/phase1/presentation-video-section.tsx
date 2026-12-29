@@ -70,7 +70,7 @@ export function PresentationVideoModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#101828]/70 p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Video de presentation ProClean Empire"
+      aria-label="Video de presentation PCE Facility Service"
     >
       <div className="w-full max-w-sm rounded-2xl bg-white p-4 shadow-soft md:p-6">
         <div className="mb-4 flex items-center justify-between">

@@ -44,7 +44,7 @@ const sections = [
   {
     heading: "Un prestataire pour vos logements à Paris",
     paragraphs: [
-      "ProClean Empire réalise le ménage de fin de séjour pour les hôtes et les conciergeries à Paris, notamment dans les 16e, 8e, 7e, 6e et 17e arrondissements, le Marais et le centre historique.",
+      "PCE Facility Service réalise le ménage de fin de séjour pour les hôtes et les conciergeries à Paris, notamment dans les 16e, 8e, 7e, 6e et 17e arrondissements, le Marais et le centre historique.",
       "Nous intervenons entre deux séjours, pour un logement ou pour plusieurs, avec une gestion du linge sur demande. Le plus simple pour démarrer : nous décrire vos logements et votre rythme de réservations dans une demande de devis."
     ]
   }

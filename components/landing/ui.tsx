@@ -11,16 +11,16 @@ export const LINK =
 export const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";
 
 /** Bouton principal : pastille pleine et flèche dans un rond qui avance au survol. */
-export function Cta({ href, children }: { href: string; children: ReactNode }) {
+export function Cta({ href, children, light = false }: { href: string; children: ReactNode; light?: boolean }) {
   return (
     <a
       href={href}
-      className={`group inline-flex min-h-14 items-center gap-5 self-start rounded-full py-2 pl-7 pr-2 text-base font-semibold transition-colors duration-200 ${FOCUS} bg-[#1e3a6e] text-white shadow-[0_14px_30px_-14px_#1e3a6e] hover:bg-[#17305c] focus-visible:outline-[#1e3a6e]`}
+      className={`group inline-flex min-h-14 items-center gap-5 self-start rounded-full py-2 pl-7 pr-2 text-base font-semibold transition-colors duration-200 ${FOCUS} ${light ? "bg-white text-[#1e3a6e] hover:bg-[#dbe6fc] focus-visible:outline-white" : "bg-[#1e3a6e] text-white shadow-[0_14px_30px_-14px_#1e3a6e] hover:bg-[#17305c] focus-visible:outline-[#1e3a6e]"}`}
     >
       {children}
       <span
         aria-hidden
-        className={`flex h-10 w-10 items-center justify-center rounded-full transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none bg-white text-[#1e3a6e]`}
+        className={`flex h-10 w-10 items-center justify-center rounded-full transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none ${light ? "bg-[#1e3a6e] text-white" : "bg-white text-[#1e3a6e]"}`}
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M5 12h14M13 6l6 6-6 6" />

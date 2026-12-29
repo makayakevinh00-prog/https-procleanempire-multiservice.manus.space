@@ -24,7 +24,7 @@ export function TeamPremiumSection() {
             <div className="mt-4 mx-auto w-full max-w-[280px] overflow-hidden rounded-xl">
               <Image
                 src={teamPageContent.founderBlock.photo}
-                alt="Kevinh Makaya Mateve, fondateur de ProClean Empire"
+                alt="Kevinh Makaya Mateve, fondateur de PCE Facility Service"
                 width={900}
                 height={1600}
                 sizes="(min-width: 768px) 33vw, 100vw"
@@ -40,7 +40,7 @@ export function TeamPremiumSection() {
             <div className="mt-4 mx-auto w-full max-w-[280px] overflow-hidden rounded-xl">
               <YoutubeVideoCard
                 youtubeUrl={teamPageContent.teamsBlock.youtubeUrl}
-                title="Équipe terrain ProClean Empire"
+                title="Équipe terrain PCE Facility Service"
                 aspect="aspect-[9/16]"
               />
             </div>
@@ -64,7 +64,7 @@ export function TeamPremiumSection() {
             <div className="mt-4 overflow-hidden rounded-xl">
               <Image
                 src={teamPageContent.toolsBlock.photo}
-                alt="Traitement d'un tapis avec le matériel professionnel ProClean Empire"
+                alt="Traitement d'un tapis avec le matériel professionnel PCE Facility Service"
                 width={1200}
                 height={1600}
                 sizes="(min-width: 768px) 33vw, 100vw"

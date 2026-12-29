@@ -17,7 +17,7 @@ export function SeoText() {
         </Reveal>
         <div className="space-y-6 text-lg leading-relaxed text-[#475467] lg:col-span-6 lg:col-start-7">
           <p>
-            ProClean Empire est une entreprise de nettoyage installée à Pontoise, au cœur du Val-d&apos;Oise. Nous entretenons les bureaux, les commerces, les halls d&apos;immeuble et les logements en location courte durée, avec un interlocuteur unique du devis jusqu&apos;au suivi des passages. Notre siège est à Pontoise : c&apos;est là que nous sommes le plus réactifs, et c&apos;est de là que nous rayonnons sur toute l&apos;Île-de-France.
+            PCE Facility Service est une entreprise de nettoyage installée à Pontoise, au cœur du Val-d&apos;Oise. Nous entretenons les bureaux, les commerces, les halls d&apos;immeuble et les logements en location courte durée, avec un interlocuteur unique du devis jusqu&apos;au suivi des passages. Notre siège est à Pontoise : c&apos;est là que nous sommes le plus réactifs, et c&apos;est de là que nous rayonnons sur toute l&apos;Île-de-France.
           </p>
           <p>
             Pour les professionnels, nous assurons le{" "}

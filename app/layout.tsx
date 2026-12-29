@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { Header, HeaderSpacer } from "@/components/layout/header";
 import { BookingButton } from "@/components/layout/booking-button";
@@ -13,16 +14,18 @@ const googleSiteVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 // ET « Web Analytics » activé dans le projet Vercel (sinon le script n'existe pas).
 const vercelAnalyticsEnabled = process.env.NEXT_PUBLIC_VERCEL_ANALYTICS === "1";
 
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+
 export const metadata: Metadata = {
-  title: "Entreprise de nettoyage à Cergy-Pontoise (95) et Paris | ProClean Empire",
+  title: "Entreprise de nettoyage à Cergy-Pontoise (95) et Paris | PCE Facility Service",
   description:
-    "ProClean Empire, entreprise de nettoyage à Pontoise : nettoyage de bureaux, commerces et remise en état dans le Val-d'Oise et à Paris, ménage Airbnb à Paris. Devis sous 24h.",
+    "PCE Facility Service, entreprise de nettoyage à Pontoise : nettoyage de bureaux, commerces et remise en état dans le Val-d'Oise et à Paris, ménage Airbnb à Paris. Devis sous 24h.",
   metadataBase: new URL(siteConfig.url),
   openGraph: {
     siteName: siteConfig.name,
     locale: ogLocale[defaultLocale],
     type: "website",
-    images: [{ url: "/media/photos/proclean-og.jpg", width: 1200, height: 628, alt: "ProClean Empire" }]
+    images: [{ url: "/media/photos/proclean-og.jpg", width: 1200, height: 628, alt: "PCE Facility Service" }]
   },
   // Google Search Console : code de validation (méthode « balise HTML ») à mettre dans Vercel,
   // variable NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION (aucun secret). Sans variable : rien n'est ajouté.
@@ -35,6 +38,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     "@type": ["LocalBusiness", "ProfessionalService"],
     "@id": `${siteConfig.url}/#entreprise`,
     name: siteConfig.name,
+    legalName: siteConfig.legalName,
+    alternateName: [siteConfig.shortName, siteConfig.legalName],
     url: siteConfig.url,
     logo: `${siteConfig.url}/media/logo/proclean-empire-logo.png`,
     image: `${siteConfig.url}/media/photos/proclean-og.jpg`,
@@ -71,7 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   };
 
   return (
-    <html lang={defaultLocale}>
+    <html lang={defaultLocale} className={inter.variable}>
       <body>
         <a
           href="#main-content"

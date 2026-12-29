@@ -3,9 +3,9 @@ import { PageHero } from "@/components/sections/page-hero";
 import { legalInfo } from "@/lib/content/legal";
 
 export const metadata = buildMetadata({
-  title: "Mentions légales de ProClean Empire (Pontoise)",
+  title: "Mentions légales de PCE Facility Service (Pontoise)",
   description:
-    "Mentions légales de ProClean Empire, entreprise de nettoyage à Pontoise (Val-d'Oise) : éditeur du site, siège social, hébergeur et propriété intellectuelle.",
+    "Mentions légales de PCE Facility Service, entreprise de nettoyage à Pontoise (Val-d'Oise) : éditeur du site, siège social, hébergeur et propriété intellectuelle.",
   path: "/mentions-legales"
 });
 
@@ -24,6 +24,9 @@ export default function LegalPage() {
         <article className="card space-y-3 p-6 text-sm leading-relaxed text-[#475467] md:p-8">
           <p>
             <strong>Raison sociale:</strong> {legalInfo.companyName}
+          </p>
+          <p>
+            <strong>Nom commercial:</strong> {legalInfo.commercialName}
           </p>
           <p>
             <strong>Sigle:</strong> {legalInfo.tradeName}

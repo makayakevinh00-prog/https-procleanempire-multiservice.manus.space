@@ -7,7 +7,7 @@ export const metadata = {
   ...buildMetadata({
     title: "Propriétaires : nous pouvons aussi gérer votre bien",
     description:
-      "Propriétaire d'un logement en location courte durée à Pontoise, Cergy ou en Île-de-France ? ProClean Empire peut aussi s'occuper de la gestion de votre bien.",
+      "Propriétaire d'un logement en location courte durée à Pontoise, Cergy ou en Île-de-France ? PCE Facility Service peut aussi s'occuper de la gestion de votre bien.",
     path: "/proprietaires"
   }),
   robots: { index: false, follow: true }

@@ -347,7 +347,7 @@ export function QuoteForm({ defaultService }: { defaultService?: string }) {
               className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 accent-[#1d6fe0]"
             />
             <span>
-              J&apos;accepte que ProClean Empire me recontacte pour établir ce devis. Mes données
+              J&apos;accepte que PCE Facility Service me recontacte pour établir ce devis. Mes données
               ne servent qu&apos;à cette demande (
               <Link href="/politique-confidentialite" className="font-semibold text-[#1d6fe0] underline">
                 politique de confidentialité

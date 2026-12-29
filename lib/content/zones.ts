@@ -8,7 +8,7 @@ export const zonesPageContent = {
   eyebrow: "Zones d'intervention",
   title: "Nos zones d'intervention en Île-de-France",
   description:
-    "ProClean Empire intervient sur l'ensemble de l'Île-de-France, avec une organisation dédiée par secteur pour garantir des délais d'intervention maîtrisés."
+    "PCE Facility Service intervient sur l'ensemble de l'Île-de-France, avec une organisation dédiée par secteur pour garantir des délais d'intervention maîtrisés."
 };
 
 export const zoneDepartments: ZoneDepartment[] = [

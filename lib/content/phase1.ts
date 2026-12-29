@@ -54,7 +54,7 @@ export const conversionHeroContent = {
 };
 
 export const presentationVideo = {
-  title: "Découvrez ProClean Empire",
+  title: "Découvrez PCE Facility Service",
   description:
     "Présentation de notre approche, de nos standards qualité et de la manière dont nous accompagnons les entreprises au quotidien.",
   youtubeUrl: "https://youtube.com/shorts/GZ7cPlNzFi8",
@@ -135,8 +135,6 @@ export type Partner = {
  * Retirer une ligne ci-dessous suffit à retirer le nom du site.
  */
 export const partners: Partner[] = [
-  { name: "Nike" },
-  { name: "Grand Optical" },
   { name: "The French Optical" },
   { name: "Société d'exploitation IDF Recyclage" },
   { name: "Easy Stay" }
@@ -174,7 +172,7 @@ export const commitments = [
 ];
 
 export const phase1Contact = {
-  title: "Contact ProClean Empire",
+  title: "Contact PCE Facility Service",
   description:
     "Décrivez votre besoin afin que nous puissions vous proposer une solution adaptée à votre activité.",
   address: "3 rue Stéphane Charbonnier, 95300 Pontoise",

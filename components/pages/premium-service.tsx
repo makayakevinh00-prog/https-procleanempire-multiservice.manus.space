@@ -5,6 +5,7 @@ import { ReactNode } from "react";
 import { Reveal } from "@/components/home/reveal";
 import { QuoteForm } from "@/components/forms/quote-form";
 import { FadeIn, ParallaxPhoto, ScrollProgress } from "@/components/landing/motion";
+import { SceneHero } from "@/components/landing/scene-hero";
 import { Cta, FOCUS, H2, LABEL, LINK, NAVY, PAPER, SOFT } from "@/components/landing/ui";
 import { siteConfig } from "@/lib/site";
 
@@ -43,29 +44,23 @@ export function PremiumService(props: PremiumServiceProps) {
       <ScrollProgress />
 
       {/* Ouverture */}
-      <section className={`lp-grain ${NAVY} overflow-hidden text-[#101828]`}>
-        <div className="mx-auto grid max-w-[1680px] grid-cols-[minmax(0,1fr)] lg:min-h-[calc(100svh-4rem)] lg:grid-cols-12">
-          <div className="flex flex-col justify-between gap-12 px-6 pb-10 pt-10 md:px-12 lg:col-span-7 lg:pb-12 lg:pt-12">
-            <FadeIn className={`${LABEL} text-[#667085]`}>{props.eyebrow}</FadeIn>
-            <FadeIn delay={0.15}>
-              <h1 className="lp-serif text-[2.6rem] leading-[1.02] [text-wrap:balance] sm:text-6xl xl:text-[4.75rem]">{props.title}</h1>
-              <p className="mt-8 max-w-xl text-lg leading-relaxed text-[#475467] sm:text-xl">{props.lead}</p>
-              <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
-                <Cta href="#devis">{props.ctaLabel}</Cta>
-                <Link href={siteConfig.bookingUrl} className={`${LINK} self-start text-[#101828] focus-visible:outline-[#1e3a6e] sm:self-auto`}>
-                  Prendre rendez-vous
-                </Link>
-              </div>
-            </FadeIn>
-            <FadeIn delay={0.5} className="border-t border-[#101828]/15 pt-6 text-sm text-[#475467]">
-              Sans engagement · Pontoise, Val-d&apos;Oise et Île-de-France
-            </FadeIn>
+      <SceneHero tall>
+        <FadeIn className={`${LABEL} text-[#8fbcff]`}>{props.eyebrow}</FadeIn>
+        <FadeIn delay={0.15} className="mt-8 lg:mb-auto">
+          <h1 className="lp-serif text-[2.6rem] leading-[1.02] [text-wrap:balance] sm:text-6xl xl:text-[4.75rem]">{props.title}</h1>
+          <p className="mt-7 max-w-xl text-lg leading-relaxed text-slate-200 sm:text-xl">{props.lead}</p>
+          <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
+            <Cta light href="#devis">{props.ctaLabel}</Cta>
+            <Link href={siteConfig.bookingUrl} className={`${LINK} self-start text-white focus-visible:outline-white sm:self-auto`}>
+              Prendre rendez-vous
+            </Link>
           </div>
-          <div className="relative lg:col-span-5 lg:col-start-8">
-            <ParallaxPhoto src={props.image.src} alt={props.image.alt} priority curtain sizes="(min-width: 1024px) 42vw, 100vw" className="aspect-[3/2] w-full lg:aspect-auto lg:h-full" />
-          </div>
-        </div>
-      </section>
+        </FadeIn>
+        <FadeIn delay={0.5} className="mt-8 text-sm text-slate-300">
+          Sans engagement · Pontoise, Val-d&apos;Oise et Île-de-France
+        </FadeIn>
+      </SceneHero>
+      <ParallaxPhoto src={props.image.src} alt={props.image.alt} curtain sizes="100vw" className="aspect-[3/2] w-full md:aspect-[21/9]" />
 
       {/* Points clés */}
       <section className={PAPER}>

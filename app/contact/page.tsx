@@ -2,12 +2,13 @@ import "@/components/landing/landing.css";
 import { H2, LABEL } from "@/components/landing/ui";
 import { buildMetadata, siteConfig } from "@/lib/site";
 import { QuoteForm } from "@/components/forms/quote-form";
+import { SceneHero } from "@/components/landing/scene-hero";
 import { Reveal } from "@/components/home/reveal";
 
 export const metadata = buildMetadata({
   title: "Contact, rendez-vous et devis — Pontoise et Île-de-France",
   description:
-    "Prenez rendez-vous, demandez un devis ou écrivez à ProClean Empire : nettoyage de bureaux et commerces, conciergerie d'entreprise à Pontoise et en Île-de-France, ménage Airbnb à Paris.",
+    "Prenez rendez-vous, demandez un devis ou écrivez à PCE Facility Service : nettoyage de bureaux et commerces, conciergerie d'entreprise à Pontoise et en Île-de-France, ménage Airbnb à Paris.",
   path: "/contact"
 });
 
@@ -67,21 +68,23 @@ export default function ContactPage() {
   return (
     <>
       {/* 1. Choix immédiat */}
-      <section className="bg-[#f0f4fc]">
-        <div className="mx-auto max-w-[1680px] px-6 pb-24 pt-16 md:px-12 md:pb-36 md:pt-28">
+      <SceneHero>
           <Reveal>
-            <p className={`${LABEL} mb-8 text-slate-600`}>
+            <p className={`${LABEL} mb-6 text-[#8fbcff]`}>
               Contact
             </p>
-            <h1 className="lp-serif text-[3.15rem] leading-[0.95] text-ink sm:text-8xl xl:text-[8.5rem]">
+            <h1 className="lp-serif text-[2.6rem] leading-[1] sm:text-7xl xl:text-[6rem]">
               Parlons de <em>votre projet.</em>
             </h1>
-            <p className="mt-10 max-w-2xl text-xl leading-relaxed text-slate-700">
+            <p className="mt-7 max-w-xl text-lg leading-relaxed text-slate-200 sm:text-xl">
               Choisissez ce qui vous convient. Nous intervenons à Pontoise, dans le
               Val-d&apos;Oise et partout en Île-de-France.
             </p>
           </Reveal>
-          <div className="mt-16 grid gap-4 md:grid-cols-3">
+      </SceneHero>
+      <section className="bg-[#f0f4fc]">
+        <div className="mx-auto max-w-[1680px] px-6 py-16 md:px-12 md:py-24">
+          <div className="grid gap-4 md:grid-cols-3">
             {quickActions.map((action, index) => (
               <Reveal key={action.label} delay={0.08 * index} y={20}>
                 <a

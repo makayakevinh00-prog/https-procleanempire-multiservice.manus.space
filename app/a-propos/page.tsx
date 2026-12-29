@@ -5,9 +5,9 @@ import { PageHero } from "@/components/sections/page-hero";
 import { CtaBand } from "@/components/sections/cta-band";
 
 export const metadata = buildMetadata({
-  title: "À propos de ProClean Empire, entreprise de nettoyage à Pontoise",
+  title: "À propos de PCE Facility Service, entreprise de nettoyage à Pontoise",
   description:
-    "ProClean Empire, entreprise de nettoyage installée à Pontoise : interlocuteur unique, suivi personnalisé et réactivité pour les entreprises et propriétaires du Val-d'Oise et de Paris.",
+    "PCE Facility Service, entreprise de nettoyage installée à Pontoise : interlocuteur unique, suivi personnalisé et réactivité pour les entreprises et propriétaires du Val-d'Oise et de Paris.",
   path: "/a-propos"
 });
 
@@ -16,7 +16,7 @@ export default function AboutPage() {
     <>
       <PageHero
         title="Une entreprise agile, structurée pour le B2B"
-        description="ProClean Empire accompagne les entreprises qui veulent un partenaire fiable, réactif et facile à piloter au quotidien."
+        description="PCE Facility Service accompagne les entreprises qui veulent un partenaire fiable, réactif et facile à piloter au quotidien."
         breadcrumbs={[
           { label: "Accueil", href: "/" },
           { label: "À propos" }
@@ -37,7 +37,7 @@ export default function AboutPage() {
           <article className="card p-6 md:p-8">
             <h2 className="text-2xl lp-serif text-[#101828]">Notre engagement</h2>
             <p className="mt-4 text-lg leading-relaxed text-[#475467]">
-              Nous avons construit ProClean Empire pour offrir aux entreprises une gestion des
+              Nous avons construit PCE Facility Service pour offrir aux entreprises une gestion des
               prestations plus simple: un interlocuteur unique, une réactivité opérationnelle,
               des équipes suivies et une qualité contrôlée dans le temps.
             </p>

@@ -7,7 +7,7 @@ import { SocialNetworksSection } from "@/components/phase3/social-networks-secti
 export const metadata = buildMetadata({
   title: "Vidéos de nettoyage : nos interventions à Pontoise et en Île-de-France",
   description:
-    "Vidéos de ProClean Empire, entreprise de nettoyage à Pontoise : présentation, démonstrations et interventions sur le terrain dans le Val-d'Oise et en Île-de-France.",
+    "Vidéos de PCE Facility Service, entreprise de nettoyage à Pontoise : présentation, démonstrations et interventions sur le terrain dans le Val-d'Oise et en Île-de-France.",
   path: "/videos"
 });
 

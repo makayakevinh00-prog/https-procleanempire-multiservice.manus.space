@@ -10,7 +10,7 @@ html,
 body {
   margin: 0;
   padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   background: #ffffff;
   color: #101828;
   -webkit-font-smoothing: antialiased;
@@ -88,4 +88,27 @@ a {
   html {
     scroll-padding-bottom: 5.5rem;
   }
+}
+
+/* Les cartes en grille de toutes les pages montent doucement au défilement (sans JavaScript, ignoré si non pris en charge). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main .grid > .card {
+      animation: card-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+@keyframes card-rise {
+  from {
+    opacity: 0.2;
+    transform: translateY(32px);
+  }
+}
+
+/* Les bascules en 3D dépassent de quelques pixels pendant le mouvement : on coupe, sans créer de zone défilante. */
+main {
+  overflow-x: clip;
 }

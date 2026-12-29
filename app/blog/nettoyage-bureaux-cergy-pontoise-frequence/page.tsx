@@ -45,7 +45,7 @@ const sections = [
   {
     heading: "Un prestataire local à Cergy, Pontoise et dans le Val-d'Oise",
     paragraphs: [
-      "ProClean Empire assure l'entretien des bureaux et des commerces à Cergy, Pontoise, Osny, Saint-Ouen-l'Aumône, Éragny, Herblay et dans les zones d'activité voisines, avec des passages planifiés selon vos horaires.",
+      "PCE Facility Service assure l'entretien des bureaux et des commerces à Cergy, Pontoise, Osny, Saint-Ouen-l'Aumône, Éragny, Herblay et dans les zones d'activité voisines, avec des passages planifiés selon vos horaires.",
       "Pour démarrer, il suffit de nous décrire vos locaux (surface, nombre de postes, sanitaires, accueil du public) et le rythme souhaité dans une demande de devis gratuite : nous vous proposons une formule adaptée."
     ]
   }

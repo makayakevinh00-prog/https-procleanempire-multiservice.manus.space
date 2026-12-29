@@ -9,14 +9,14 @@ import { useState } from "react";
  */
 const FALLBACK = {
   src: "/media/photos/proclean-hangar.jpg",
-  alt: "Illustration ProClean Empire : espace professionnel entretenu",
+  alt: "Illustration PCE Facility Service : espace professionnel entretenu",
   caption: "Illustration"
 };
 
 const visuals: Record<string, { src: string; alt: string; caption: string }> = {
   "nettoyage-automobile": {
     src: "/media/photos/interieur-auto-apres.jpeg",
-    alt: "Intérieur de véhicule après nettoyage par ProClean Empire",
+    alt: "Intérieur de véhicule après nettoyage par PCE Facility Service",
     caption: "Intervention réelle : intérieur de véhicule après nettoyage"
   },
   "nettoyage-hotels": {
@@ -26,7 +26,7 @@ const visuals: Record<string, { src: string; alt: string; caption: string }> = {
   },
   "nettoyage-commerces": {
     src: "/media/photos/landing/boutique-accueil.webp",
-    alt: "Accueil d'une boutique entretenue par ProClean Empire",
+    alt: "Accueil d'une boutique entretenue par PCE Facility Service",
     caption: "Intervention réelle : accueil d'une boutique"
   },
   "remise-en-etat": {
@@ -41,7 +41,7 @@ const visuals: Record<string, { src: string; alt: string; caption: string }> = {
   },
   "nettoyage-bureaux": {
     src: "/media/photos/proclean-hangar.jpg",
-    alt: "Illustration : bureaux professionnels entretenus par ProClean Empire",
+    alt: "Illustration : bureaux professionnels entretenus par PCE Facility Service",
     caption: "Illustration — photos de missions en bureaux à venir"
   }
 };

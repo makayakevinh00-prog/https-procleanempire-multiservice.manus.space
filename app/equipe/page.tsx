@@ -5,9 +5,9 @@ import { TeamPremiumSection } from "@/components/phase2/team-premium-section";
 import { InteractiveProcessTimeline } from "@/components/phase2/interactive-process-timeline";
 
 export const metadata = buildMetadata({
-  title: "L'équipe de nettoyage ProClean Empire à Pontoise",
+  title: "L'équipe de nettoyage PCE Facility Service à Pontoise",
   description:
-    "Rencontrez l'équipe de ProClean Empire, entreprise de nettoyage à Pontoise : fondateur, méthodes de travail et contrôle qualité des interventions en Val-d'Oise et à Paris.",
+    "Rencontrez l'équipe de PCE Facility Service, entreprise de nettoyage à Pontoise : fondateur, méthodes de travail et contrôle qualité des interventions en Val-d'Oise et à Paris.",
   path: "/equipe"
 });
 
@@ -15,7 +15,7 @@ export default function EquipePage() {
   return (
     <>
       <PageHero
-        title="Équipe ProClean Empire"
+        title="Équipe PCE Facility Service"
         description="Présentez le visage humain de l&apos;entreprise : fondateur, équipes, valeurs et rigueur opérationnelle."
         breadcrumbs={[
           { label: "Accueil", href: "/" },

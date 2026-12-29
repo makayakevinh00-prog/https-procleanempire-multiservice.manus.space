@@ -66,7 +66,7 @@ export function AirbnbTurnoverScene() {
   return (
     <div ref={wrap} className="relative flex h-full w-full flex-col">
       <div className="relative min-h-0 flex-1">
-        <svg viewBox="0 0 660 590" className="h-full w-full" role="img" aria-label="Un logement Airbnb passe de l'état « départ des voyageurs » à l'état « prêt pour l'arrivée » grâce au ménage ProClean" preserveAspectRatio="xMidYMid meet">
+        <svg viewBox="0 0 660 590" className="h-full w-full" role="img" aria-label="Un logement Airbnb passe de l'état « départ des voyageurs » à l'état « prêt pour l'arrivée » grâce au ménage PCE" preserveAspectRatio="xMidYMid meet">
           <defs>
             <filter id="ab-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
             <filter id="ab-soft" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="11" /></filter>

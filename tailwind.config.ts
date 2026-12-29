@@ -28,6 +28,7 @@ const config: Config = {
       },
       fontFamily: {
         display: [
+          "var(--font-inter)",
           "-apple-system",
           "BlinkMacSystemFont",
           "\"SF Pro Display\"",

@@ -19,6 +19,10 @@ import { PartnersMarquee } from "@/components/phase1/partners-marquee";
 import { commitments } from "@/lib/content/phase1";
 import { siteConfig } from "@/lib/site";
 import { Cta, FOCUS, H2, LABEL, LINK, NAVY, PAPER, SOFT } from "@/components/landing/ui";
+import { PceContrast, PceGuarantees } from "@/components/landing/pce-promises";
+import { PresenceMap } from "@/components/landing/presence-map";
+import { RoomTour } from "@/components/landing/room-tour";
+import { HomeHero } from "@/components/landing/home-hero";
 import { SeoText } from "@/components/landing/seo-text";
 import { ReviewsPremiumSection } from "@/components/phase1/reviews-premium-section";
 
@@ -78,16 +82,16 @@ const gallery: GalleryPhoto[] = [
 
 const steps = [
   {
-    title: "Vous décrivez le lieu",
-    text: "Type de logement ou de locaux, surface, fréquence : deux minutes avec le formulaire.",
+    title: "Vous nous montrez la zone",
+    text: "Décrivez vos locaux en deux minutes. Nous venons les voir, gratuitement.",
   },
   {
-    title: "Nous confirmons le prix",
-    text: "Un devis clair sous 24 h, avant toute intervention.",
+    title: "Essai sur votre pire tache",
+    text: "Vous voyez le résultat avant de décider.",
   },
   {
-    title: "Nous intervenons",
-    text: "Aux dates et aux horaires convenus, avec un contrôle du résultat avant de partir.",
+    title: "Un prix fixe par mois",
+    text: "Puis des passages aux horaires convenus, suivis zone par zone.",
   },
 ];
 
@@ -114,6 +118,14 @@ const others = [
 
 const faq = [
   {
+    q: "Comment se passe l'essai gratuit ?",
+    a: "Vous nous montrez la tache ou la zone qui vous gêne le plus. Nous la traitons sans frais, et vous jugez avant de décider.",
+  },
+  {
+    q: "Puis-je arrêter ?",
+    a: "Oui. Le premier mois est sans engagement : il est payé, et vous pouvez arrêter à la fin.",
+  },
+  {
     q: "Intervenez-vous le week-end et les jours fériés ?",
     a: "Oui. Pour un logement Airbnb, le ménage suit vos réservations, quel que soit le jour. Pour des locaux, nous calons les passages tôt le matin, en soirée ou le week-end.",
   },
@@ -137,41 +149,24 @@ export function ImmersiveLanding() {
       <ScrollProgress />
 
       {/* OUVERTURE */}
-      <section className={`lp-grain ${NAVY} overflow-hidden text-[#101828]`}>
-        <div className="mx-auto grid max-w-[1680px] grid-cols-[minmax(0,1fr)] lg:min-h-[calc(100svh-4rem)] lg:grid-cols-12">
-          <div className="relative z-10 flex flex-col justify-between gap-14 px-6 pb-10 pt-10 md:px-12 lg:col-span-6 lg:row-start-1 lg:pb-12 lg:pt-12">
-            <FadeIn className={`${LABEL} flex flex-wrap items-center gap-x-4 gap-y-2 text-[#667085]`}>
-              <span>Nettoyage de locaux</span>
-              <span aria-hidden className="h-px w-10 bg-[#101828]/30" />
-              <span>Val-d&apos;Oise · Paris</span>
-            </FadeIn>
-
-            <div>
-              <h1 className="lp-serif text-[3.15rem] leading-[0.95] sm:text-7xl lg:whitespace-nowrap lg:text-[clamp(2.75rem,3.9vw,5rem)]">
-                <LineRise delay={0.1}>Vous ouvrez la porte.</LineRise>
-                <LineRise delay={0.24} className="text-[#1d6fe0]">
-                  <em>Tout est prêt.</em>
-                </LineRise>
-              </h1>
-              <FadeIn delay={0.55} className="mt-10 grid gap-8 lg:max-w-[34rem]">
-                <p className="text-lg leading-relaxed text-[#475467] sm:text-xl">
-                  Bureaux, commerces, boutiques, hôtels et logements Airbnb : ProClean Empire prend en charge la propreté de vos locaux, du premier devis au contrôle final.
-                </p>
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
-                  <Cta href="#devis">Demander un devis</Cta>
-                  <Link href={siteConfig.bookingUrl} className={`${LINK} self-start text-[#101828] focus-visible:outline-[#1e3a6e] sm:self-auto`}>
-                    Prendre rendez-vous
-                  </Link>
-                </div>
-              </FadeIn>
-            </div>
-
-            <FadeIn delay={0.8} className="flex flex-wrap items-center justify-between gap-4 border-t border-[#101828]/15 pt-6">
+      <HomeHero>
+        <h1 className="lp-serif text-[2.6rem] leading-[1.04] [text-wrap:balance] sm:text-6xl lg:text-[2.9rem] xl:text-[3.4rem] 2xl:text-[4.25rem]">
+          <LineRise delay={0.05}>Le ménage est fait.</LineRise>
+          <LineRise delay={0.16} className="text-[#8fbcff]">
+            Alors pourquoi ça a toujours l&apos;air sale&nbsp;?
+          </LineRise>
+        </h1>
+        <FadeIn delay={0.3} className="mt-7 grid gap-8">
+          <div>
+            <p className="max-w-[42rem] text-lg leading-relaxed text-slate-200 sm:text-xl">
+              PCE Facility Service entretient vos bureaux, commerces et ateliers, et prépare vos logements Airbnb, à Paris et dans le Val-d&apos;Oise.
+            </p>
+            <div className="mt-2">
               <a
                 href={siteConfig.googleReviewsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className={`flex min-h-11 items-center gap-3 text-sm text-[#475467] transition-colors duration-200 hover:text-[#101828] ${FOCUS} focus-visible:outline-[#1e3a6e]`}
+                className={`inline-flex min-h-11 items-center gap-3 text-sm text-slate-200 transition-colors duration-200 hover:text-white ${FOCUS} focus-visible:outline-white`}
               >
                 <span className="flex gap-0.5 text-amber-300" aria-hidden>
                   {[0, 1, 2, 3, 4].map((star) => (
@@ -182,40 +177,32 @@ export function ImmersiveLanding() {
                 </span>
                 {siteConfig.googleRating.value}/5 sur {siteConfig.googleRating.count} avis Google
               </a>
-              <span aria-hidden className={`${LABEL} hidden items-center gap-3 text-[#667085] lg:flex`}>
-                Défiler
-                <span className="h-10 w-px bg-[#101828]/30" />
-              </span>
-            </FadeIn>
-          </div>
-
-          <div className="relative flex items-center px-6 pb-16 md:px-12 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:py-12 lg:pl-4 lg:pr-12">
-            <div className="relative w-full">
-              <ParallaxPhoto
-                src="/media/photos/terrain/proclean-empire-3d.webp"
-                alt="Ménage et entretien ProClean Empire : aviation, auto, canapé, vitres et bureaux"
-                priority
-                curtain
-                sizes="(min-width: 1024px) 46vw, 100vw"
-                className="aspect-square w-full rounded-[2rem] shadow-[0_40px_70px_-30px_rgba(16,24,40,0.45)]"
-              />
             </div>
           </div>
-        </div>
-      </section>
+          <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-8">
+            <Cta light href="#devis">Essai gratuit sur votre pire tache</Cta>
+            <Link href="#garanties" className={`${LINK} self-start text-white focus-visible:outline-white sm:self-auto`}>
+              Voir nos garanties
+            </Link>
+          </div>
+        </FadeIn>
+      </HomeHero>
+
+      <RoomTour />
 
       <PartnersMarquee />
 
       {/* MANIFESTE ET REPÈRES */}
-      <section className={PAPER} aria-label="Notre manière de travailler">
+      <section className={`${PAPER} overflow-x-clip`} aria-label="Notre manière de travailler">
         <div className="mx-auto max-w-[1680px] px-6 py-24 md:px-12 md:py-40">
           <div className="grid gap-10 lg:grid-cols-12">
             <p className={`${LABEL} text-[#667085] lg:col-span-3 lg:pt-5`}>Notre manière de travailler</p>
             <Statement
-              text="Un seul interlocuteur. Des horaires tenus. Un résultat contrôlé avant de partir."
+              text="Des locaux dont vous êtes fier quand quelqu'un entre."
               className="lp-serif text-[2.5rem] leading-[1.06] text-ink sm:text-6xl lg:col-span-9 xl:text-[5.25rem]"
             />
           </div>
+          <PceContrast />
           <dl className="mt-20 grid grid-cols-2 gap-x-6 gap-y-12 md:mt-32 lg:grid-cols-4">
             {[
               { value: <><CountUp to={24} /> h</>, label: "pour recevoir votre devis" },
@@ -231,6 +218,9 @@ export function ImmersiveLanding() {
           </dl>
         </div>
       </section>
+      <PceGuarantees />
+
+      <PresenceMap />
 
       {/* CHAPITRE 1 : AIRBNB */}
       <section className="bg-white">
@@ -309,12 +299,12 @@ export function ImmersiveLanding() {
             <div className="lg:sticky lg:top-28">
               <ParallaxPhoto
                 curtain
-                src={`${P}/boutique-presentoirs.webp`}
-                alt="Présentoirs de lunettes d'une boutique d'optique, étagères et vitrines nettoyées"
+                src={`${P}/menage-machine-portrait.webp`}
+                alt="Un agent lave le sol d'un couloir de bureaux à l'autolaveuse"
                 sizes="(min-width: 1024px) 32vw, 100vw"
                 className="aspect-[3/4] w-full"
               />
-              <p className={`${LABEL} mt-4 text-[#667085]`}>Boutique d&apos;optique · présentoirs</p>
+              <p className={`${LABEL} mt-4 text-[#667085]`}>Lavage des sols à la machine · image d&apos;illustration</p>
             </div>
           </div>
         </div>
@@ -365,31 +355,6 @@ export function ImmersiveLanding() {
               </Reveal>
             ))}
           </ol>
-        </div>
-      </section>
-
-      {/* CHAPITRE 3 : NOËL */}
-      <section className="bg-white">
-        <div className="mx-auto grid max-w-[1680px]">
-          <div className="px-6 py-16 md:px-12 md:py-24 lg:px-16 lg:py-36 xl:px-24">
-            <ChapterHead
-              index="03"
-              label="De saison"
-              title={<>Votre boutique <em>en habits de fête.</em></>}
-              lead="Sapin, paquets et mise en scène de votre espace d'accueil : nous construisons le décor avec vous, nous l'installons et nous revenons le retirer après les fêtes."
-            />
-            <TimelineRail className="mt-14">
-              <Moment mark="Nov." title="Pose du décor" text="Fin novembre ou tout début décembre, sans perturber votre activité." />
-              <Moment mark="Déc." title="Un décor qui reste impeccable" text="Un contrôle pendant les fêtes." />
-              <Moment mark="Janv." title="Dépose et nettoyage" text="Nous retirons le décor et remettons les lieux en état." />
-            </TimelineRail>
-            <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">
-              <Cta href="#devis">Demander un devis</Cta>
-              <Link href="/blog/decoration-noel-bureaux-commerces-val-doise" className={`${LINK} text-ink focus-visible:outline-ink`}>
-                Lire notre guide
-              </Link>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -483,9 +448,9 @@ export function ImmersiveLanding() {
         <div className={`lp-grain ${SOFT} text-[#101828]`}>
           <div className="mx-auto max-w-[1680px] px-6 py-24 md:px-12 md:py-40">
             <Reveal>
-              <p className={`${LABEL} text-[#667085]`}>Devis gratuit</p>
-              <h2 id="lp-devis" className="lp-serif mt-8 text-[3.4rem] leading-[0.95] sm:text-8xl xl:text-[10rem]">
-                Parlons de <em className="text-[#1d6fe0]">vos espaces.</em>
+              <p className={`${LABEL} text-[#667085]`}>Essai gratuit · Devis gratuit</p>
+              <h2 id="lp-devis" className="lp-serif mt-8 text-[2.9rem] leading-[1] [text-wrap:balance] sm:text-7xl xl:text-[7rem]">
+                Montrez‑nous <em className="text-[#1d6fe0]">votre pire tache.</em>
               </h2>
               <p className="mt-10 max-w-2xl text-lg leading-relaxed text-[#475467] sm:text-xl">Quelques informations suffisent. {siteConfig.promise}</p>
             </Reveal>

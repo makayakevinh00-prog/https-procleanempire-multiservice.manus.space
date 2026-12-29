@@ -27,7 +27,7 @@ export type BlogCategory =
   | "Conciergerie d'entreprise";
 
 export const videosPageContent = {
-  title: "Vidéos ProClean Empire",
+  title: "Vidéos PCE Facility Service",
   description:
     "Une bibliothèque vidéo structurée pour montrer nos méthodes, nos standards et nos interventions terrain.",
   youtubeChannelUrl: "https://www.youtube.com/@ProCleanEmpire",
@@ -40,40 +40,40 @@ export const videosList: VideoEntry[] = [
     id: "intervention-terrain-5",
     title: "Intervention terrain - Extrait 5",
     youtubeUrl: "https://youtube.com/shorts/KBKYsuuAkxo",
-    description: "Extrait d'une intervention ProClean Empire, filmée sur site.",
+    description: "Extrait d'une intervention PCE Facility Service, filmée sur site.",
     category: "Interventions"
   },
   {
     id: "intervention-terrain-1",
     title: "Intervention terrain - Extrait 1",
     youtubeUrl: "https://www.youtube.com/shorts/ek2_qMkBMYA",
-    description: "Extrait d'une intervention ProClean Empire, filmée sur site.",
+    description: "Extrait d'une intervention PCE Facility Service, filmée sur site.",
     category: "Interventions"
   },
   {
     id: "intervention-terrain-2",
     title: "Intervention terrain - Extrait 2",
     youtubeUrl: "https://www.youtube.com/shorts/UlTWulbv2Hs",
-    description: "Extrait d'une intervention ProClean Empire, filmée sur site.",
+    description: "Extrait d'une intervention PCE Facility Service, filmée sur site.",
     category: "Interventions"
   },
   {
     id: "intervention-terrain-3",
     title: "Intervention terrain - Extrait 3",
     youtubeUrl: "https://www.youtube.com/shorts/RvO-vX_zr3k",
-    description: "Extrait d'une intervention ProClean Empire, filmée sur site.",
+    description: "Extrait d'une intervention PCE Facility Service, filmée sur site.",
     category: "Interventions"
   },
   {
     id: "intervention-terrain-4",
     title: "Intervention terrain - Extrait 4",
     youtubeUrl: "https://youtube.com/shorts/zB8DzPshsR0",
-    description: "Extrait d'une intervention ProClean Empire, filmée sur site.",
+    description: "Extrait d'une intervention PCE Facility Service, filmée sur site.",
     category: "Interventions"
   },
   {
     id: "presentation-proclean-empire",
-    title: "Présentation ProClean Empire",
+    title: "Présentation PCE Facility Service",
     videoSrc: "/media/videos/proclean-presentation.mp4",
     poster: "/media/photos/nettoyage-avion-cessna.webp",
     description:
@@ -103,14 +103,14 @@ export const realisationsVideos: VideoEntry[] = [
     id: "realisation-extrait-video-1",
     title: "Entretien d'un logement Airbnb",
     youtubeUrl: "https://www.youtube.com/shorts/pNpWpXeaPZo",
-    description: "Extrait vidéo d'une intervention ProClean Empire, en complément des études de cas.",
+    description: "Extrait vidéo d'une intervention PCE Facility Service, en complément des études de cas.",
     category: "Interventions"
   },
   {
     id: "realisation-extrait-video-2",
     title: "Extrait d'intervention filmée sur site",
     youtubeUrl: "https://youtube.com/shorts/EK7Mhawwy_0",
-    description: "Extrait vidéo d'une intervention ProClean Empire, en complément des études de cas.",
+    description: "Extrait vidéo d'une intervention PCE Facility Service, en complément des études de cas.",
     category: "Interventions"
   },
   {
@@ -118,7 +118,7 @@ export const realisationsVideos: VideoEntry[] = [
     title: "Entretien de locaux professionnels",
     youtubeUrl: "https://youtube.com/shorts/B5YLOZT_glU",
     description:
-      "Découvrez comment ProClean Empire accompagne les entreprises dans l'entretien de leurs locaux professionnels grâce à des prestations organisées, des méthodes éprouvées et un contrôle qualité permanent.",
+      "Découvrez comment PCE Facility Service accompagne les entreprises dans l'entretien de leurs locaux professionnels grâce à des prestations organisées, des méthodes éprouvées et un contrôle qualité permanent.",
     category: "Interventions"
   }
 ];
@@ -133,9 +133,9 @@ export const realisationsSectors = [
 ];
 
 export const blogPageContent = {
-  title: "Blog ProClean Empire",
+  title: "Blog PCE Facility Service",
   description:
-    "Conseils pratiques, nouveautés et coulisses de ProClean Empire : ménage Airbnb, entretien des bureaux et des commerces, conciergerie d'entreprise.",
+    "Conseils pratiques, nouveautés et coulisses de PCE Facility Service : ménage Airbnb, entretien des bureaux et des commerces, conciergerie d'entreprise.",
   categories: [
     "Ménage Airbnb",
     "Entretien bureaux",
@@ -191,7 +191,7 @@ export const blogPosts: BlogPost[] = [
     title: "Offre exclusive 2026 : bien démarrer l'année avec des espaces conformes à vos standards",
     category: "Entreprise",
     excerpt:
-      "L'année 2026 pointe le bout de son nez et avec elle, l'envie de renouveau. Pour bien démarrer, ProClean Empire a préparé une offre exclusive dédiée aussi bien aux entreprises qu'aux particuliers.",
+      "L'année 2026 pointe le bout de son nez et avec elle, l'envie de renouveau. Pour bien démarrer, PCE Facility Service a préparé une offre exclusive dédiée aussi bien aux entreprises qu'aux particuliers.",
     date: "28 décembre 2025"
   },
   {
@@ -199,15 +199,15 @@ export const blogPosts: BlogPost[] = [
     title: "Un interlocuteur unique pour l'ensemble de vos prestations",
     category: "Conseils",
     excerpt:
-      "Bureaux, flottes automobiles, aéronefs, locations Airbnb : ProClean Empire réunit plusieurs expertises au sein d'une seule organisation. Pour nos clients, cela signifie un interlocuteur unique, un même niveau d'exigence et un pilotage simplifié de l'ensemble de leurs prestations.",
+      "Bureaux, flottes automobiles, aéronefs, locations Airbnb : PCE Facility Service réunit plusieurs expertises au sein d'une seule organisation. Pour nos clients, cela signifie un interlocuteur unique, un même niveau d'exigence et un pilotage simplifié de l'ensemble de leurs prestations.",
     date: "15 décembre 2025"
   },
   {
     id: "qui-est-proclean-empire",
-    title: "ProClean Empire : une organisation pensée pour les entreprises exigeantes",
+    title: "PCE Facility Service : une organisation pensée pour les entreprises exigeantes",
     category: "Entreprise",
     excerpt:
-      "Fondée par Kevinh Makaya, ProClean Empire accompagne les entreprises avec des prestations d'entretien et de detailing automobile haut de gamme. Notre organisation repose sur des protocoles clairs, des équipes formées et un contrôle qualité systématique à chaque intervention.",
+      "Fondée par Kevinh Makaya, PCE Facility Service accompagne les entreprises avec des prestations d'entretien et de detailing automobile haut de gamme. Notre organisation repose sur des protocoles clairs, des équipes formées et un contrôle qualité systématique à chaque intervention.",
     date: "2 décembre 2025"
   }
 ];

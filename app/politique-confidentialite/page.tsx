@@ -5,7 +5,7 @@ import { legalInfo } from "@/lib/content/legal";
 export const metadata = buildMetadata({
   title: "Politique de confidentialité",
   description:
-    "Données personnelles collectées par le site ProClean Empire : finalités, durée de conservation, destinataires, relances commerciales et droits RGPD.",
+    "Données personnelles collectées par le site PCE Facility Service : finalités, durée de conservation, destinataires, relances commerciales et droits RGPD.",
   path: "/politique-confidentialite"
 });
 
@@ -48,7 +48,7 @@ const sections: { title: string; paragraphs: string[] }[] = [
   {
     title: "Qui accède à vos données",
     paragraphs: [
-      "Uniquement les personnes de ProClean Empire chargées du suivi commercial et de la planification, ainsi que nos sous-traitants techniques, dans la limite de leur mission : nos outils de messagerie (Microsoft 365 pour les e-mails, WhatsApp si vous choisissez ce canal), notre logiciel de facturation (Qonto), Resend (envoi des e-mails liés à votre demande), Upstash (base de données où votre demande est enregistrée), Vercel (hébergement du site et, le cas échéant, statistiques anonymes) et l'Institut national de l'information géographique (IGN), qui reçoit le texte de l'adresse saisie pour proposer des suggestions d'adresse.",
+      "Uniquement les personnes de PCE Facility Service (ProClean Empire) chargées du suivi commercial et de la planification, ainsi que nos sous-traitants techniques, dans la limite de leur mission : nos outils de messagerie (Microsoft 365 pour les e-mails, WhatsApp si vous choisissez ce canal), notre logiciel de facturation (Qonto), Resend (envoi des e-mails liés à votre demande), Upstash (base de données où votre demande est enregistrée), Vercel (hébergement du site et, le cas échéant, statistiques anonymes) et l'Institut national de l'information géographique (IGN), qui reçoit le texte de l'adresse saisie pour proposer des suggestions d'adresse.",
       "Vos données ne sont jamais vendues ni louées."
     ]
   },

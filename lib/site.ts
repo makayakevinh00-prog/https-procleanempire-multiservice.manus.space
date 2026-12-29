@@ -8,7 +8,10 @@ import { TITLE_MAX, TITLE_OVERRIDES } from "./seo";
 const onlineBookingUrl: string = process.env.NEXT_PUBLIC_BOOKING_URL?.trim() || "";
 
 export const siteConfig = {
-  name: "ProClean Empire",
+  name: "PCE Facility Service",
+  shortName: "PCE",
+  // Raison sociale (mentions légales, données structurées).
+  legalName: "ProClean Empire",
   url: "https://www.procleanempire.com",
   phone: "06 17 21 22 30",
   phoneHref: "tel:+33617212230",
@@ -68,7 +71,7 @@ export function buildMetadata({
       siteName: siteConfig.name,
       locale: "fr_FR",
       type: "website",
-      images: [{ url: `${siteConfig.url}/media/photos/proclean-og.jpg`, width: 1200, height: 628, alt: "ProClean Empire" }]
+      images: [{ url: `${siteConfig.url}/media/photos/proclean-og.jpg`, width: 1200, height: 628, alt: "PCE Facility Service" }]
     },
     twitter: {
       card: "summary_large_image",

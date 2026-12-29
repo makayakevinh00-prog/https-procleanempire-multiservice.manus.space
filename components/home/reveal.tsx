@@ -3,11 +3,11 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { ReactNode } from "react";
 
-/** Révèle son contenu au défilement (fondu + légère montée). */
+/** Révèle son contenu au défilement (fondu et montée). */
 export function Reveal({
   children,
   delay = 0,
-  y = 40,
+  y = 24,
   className,
   as = "div"
 }: {

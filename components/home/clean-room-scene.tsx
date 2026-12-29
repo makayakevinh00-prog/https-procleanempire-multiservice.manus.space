@@ -3,7 +3,7 @@
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 /**
- * Scène isométrique animée « ProClean » : une pièce en coupe qui évolue avec l'étape du processus.
+ * Scène isométrique animée « PCE » : une pièce en coupe qui évolue avec l'étape du processus.
  * 0 · Votre demande  : pièce encombrée et poussiéreuse, formulaire flottant
  * 1 · Devis          : mêmes lieux, cotes de la surface + devis flottant
  * 2 · Intervention   : la femme de ménage passe la pièce, la saleté disparaît, des étincelles
@@ -136,7 +136,7 @@ export function CleanRoomScene({ stage }: { stage: number }) {
 
   return (
     <div className="relative h-full w-full">
-      <svg viewBox="0 0 660 600" className="h-full w-full" role="img" aria-label="Illustration d'une pièce nettoyée par une équipe ProClean" preserveAspectRatio="xMidYMid meet">
+      <svg viewBox="0 0 660 600" className="h-full w-full" role="img" aria-label="Illustration d'une pièce nettoyée par une équipe PCE" preserveAspectRatio="xMidYMid meet">
         <defs>
           <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
           <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0d1b3d" /><stop offset="0.6" stopColor="#3b3a6b" /><stop offset="1" stopColor="#e08a5a" /></linearGradient>

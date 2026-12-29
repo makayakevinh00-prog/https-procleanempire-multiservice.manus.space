@@ -12,7 +12,7 @@ export function SocialNetworksSection() {
       <div className="rounded-[28px] border border-[#dbe6fc] bg-white p-6 md:p-10">
         <h2 className="text-3xl lp-serif text-[#101828] md:text-4xl">Réseaux sociaux</h2>
         <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[#475467]">
-          Suivez ProClean Empire sur les plateformes qui comptent pour valider notre niveau
+          Suivez PCE Facility Service sur les plateformes qui comptent pour valider notre niveau
           d&apos;exigence, notre régularité et nos résultats terrain.
         </p>
         <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">

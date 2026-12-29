@@ -1,13 +1,12 @@
 "use client";
 
-import Image from "next/image";
-
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { navLinks } from "@/lib/data";
 import { siteConfig } from "@/lib/site";
+import { BrandLockup } from "@/components/layout/brand-lockup";
 import { getDictionary } from "@/lib/i18n";
 
 const t = getDictionary("fr");
@@ -28,24 +27,12 @@ export function Header() {
       className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
         overHero
           ? "bg-transparent text-white"
-          : "border-b border-black/5 bg-white/80 text-ink backdrop-blur-xl"
+          : "border-b border-black/5 bg-white/[0.97] text-ink"
       }`}
     >
       <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-5 md:px-8">
         <Link href="/" className="flex items-center gap-2.5" aria-label={t.nav.homeLabel}>
-          <span className={`rounded-md ${overHero ? "bg-white/90 p-1" : ""}`}>
-            <Image
-              src="/media/logo/proclean-empire-logo.png"
-              alt={t.common.logoAlt}
-              width={187}
-              height={344}
-              priority
-              className="h-9 w-auto"
-            />
-          </span>
-          <span className="font-display text-[15px] font-semibold tracking-tight">
-            ProClean Empire
-          </span>
+          <BrandLockup />
         </Link>
 
         <nav aria-label={t.nav.mainLabel} className="hidden items-center gap-7 xl:flex">
