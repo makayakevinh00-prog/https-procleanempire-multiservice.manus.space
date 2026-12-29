@@ -1,3 +1,4 @@
+import type { Viewport } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getAccess } from "@/lib/auth";
@@ -6,8 +7,11 @@ import { Flash } from "@/components/crm/flash";
 import { CommandK } from "@/components/crm/command-k";
 import { QontoAutoSync } from "@/components/crm/qonto-auto";
 import { Alive } from "@/components/crm/alive";
+import { NavPending } from "@/components/crm/nav-pending";
 
 export const dynamic = "force-dynamic";
+export const viewport: Viewport = { themeColor: "#14213d", width: "device-width", initialScale: 1, viewportFit: "cover" };
+
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   async function signOut() {
@@ -30,6 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
   return (
     <div className="pce-app min-h-screen">
+      <NavPending>
       <div aria-hidden className="pce-ambient" />
       <Alive />
       {access.kind === "owner" && <CommandK />}
@@ -48,6 +53,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           {children}
         </main>
       </div>
+      </NavPending>
     </div>
   );
 }

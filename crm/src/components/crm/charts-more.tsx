@@ -167,7 +167,7 @@ export function LineChart({
           <g transform={`translate(${Math.min(Math.max(x(hover) + 10, padL), W - tipW - 4)},${padT + 2})`}>
             <rect width={tipW} height={tipH} rx={6} fill="#111214" fillOpacity={0.92} />
             <text x={8} y={14} className="fill-white text-[11px] font-semibold">{labels[hover]}</text>
-            {series.map((s, k) => <text key={s.name} x={8} y={30 + k * 16} className="text-[11px]" fill={s.color === "#2b4c7e" ? "#9db8e6" : s.color}>{`${s.name} : ${eur0(s.values[hover] ?? 0)}`}</text>)}
+            {series.map((s, k) => <text key={s.name} x={8} y={30 + k * 16} className="text-[11px]" fill={s.color === "#004aad" ? "#9db8e6" : s.color}>{`${s.name} : ${eur0(s.values[hover] ?? 0)}`}</text>)}
           </g>
         </g>
       )}

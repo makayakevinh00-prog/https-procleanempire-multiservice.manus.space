@@ -2,7 +2,7 @@ import Link from "next/link";
 import { formatEUR } from "@/lib/utils";
 
 /** Palette validée (CVD) : bleu ProClean, aqua. Texte toujours en encre neutre. */
-export const SERIES = ["#2b4c7e", "#9aa3b2"] as const;
+export const SERIES = ["#004aad", "#9aa3b2"] as const;
 
 const short = (n: number) => (n >= 1000 ? `${(n / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} k€` : `${Math.round(n)} €`);
 

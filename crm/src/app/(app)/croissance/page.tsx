@@ -347,7 +347,7 @@ export default async function GrowthPage() {
                             className="h-1.5 rounded-full"
                             style={{
                               width: `${(pr ?? 0) * 100}%`,
-                              background: met ? "#2f7a55" : "#2b4c7e",
+                              background: met ? "#2f7a55" : "#004aad",
                             }}
                           />
                         </div>

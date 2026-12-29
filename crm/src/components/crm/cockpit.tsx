@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, X } from "lucide-react";
+import { BrandBars } from "@/components/crm/brand-bars";
 import { AnimatedValue } from "@/components/ui/animated-value";
 import { cn } from "@/lib/utils";
 
@@ -39,13 +40,14 @@ export type CockpitGoal = {
 };
 
 const eur0 = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} €`;
-const COLORS: Record<string, string> = {
-  nettoyage_airbnb: "#2b4c7e",
-  nettoyage_pro: "#2f7a55",
-  gestion_locative: "#6b3f86",
-  ponctuel: "#b0721a",
+/** Une couleur par activité, en teintes claires pour rester lisibles sur le bloc bleu nuit. */
+const BRIGHT: Record<string, string> = {
+  nettoyage_airbnb: "#8db8ff",
+  nettoyage_pro: "#5ee2a0",
+  gestion_locative: "#d3b0f2",
+  ponctuel: "#ffd27a",
 };
-const colorOf = (key: string) => COLORS[key] ?? "#2b4c7e";
+const brightOf = (key: string) => BRIGHT[key] ?? "#8db8ff";
 
 function useMounted() {
   const [on, setOn] = useState(false);
@@ -147,22 +149,24 @@ export function Cockpit({
       className="mt-7 grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
     >
       {/* Objectif du mois et activités */}
-      <div className="rounded-2xl border border-[#dbe6fc] bg-gradient-to-br from-[#f0f4fc] to-[#dbe6fc] p-5 shadow-[0_1px_2px_rgba(30,58,110,0.06),0_10px_28px_rgba(30,58,110,0.08)] sm:p-7">
+      <div className="pce-hero relative overflow-hidden rounded-3xl p-5 text-white sm:p-7">
+        <BrandBars className="pointer-events-none absolute -right-4 bottom-0 h-[85%] w-auto text-white opacity-[0.045]" />
+        <div className="relative">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-[17px] font-semibold tracking-tight text-foreground">
+          <h2 className="text-[17px] font-semibold tracking-tight text-white">
             Objectif de {goal.monthLabel}
           </h2>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs text-white/80">
             jour {goal.day} sur {goal.days}
           </span>
         </div>
 
         <div className="mt-6 flex flex-col items-center gap-7 md:flex-row md:items-center md:gap-9">
-          <Ring pct={pct} size={208} stroke={14} color="hsl(var(--primary))">
-            <span className="num text-[46px] font-semibold leading-none tracking-[-0.04em] text-foreground">
+          <Ring pct={pct} size={208} stroke={14} color="#ffffff" track="rgba(255,255,255,0.16)">
+            <span className="num text-[46px] font-semibold leading-none tracking-[-0.04em] text-white">
               <AnimatedValue value={`${pct} %`} />
             </span>
-            <span className="mt-2 text-[12px] leading-tight text-muted-foreground">
+            <span className="mt-2 text-[12px] leading-tight text-white/80">
               {eur0(goal.billed)} facturés
               <br />
               {goal.target ? (
@@ -174,9 +178,9 @@ export function Cockpit({
           </Ring>
 
           <div className="min-w-0 flex-1 self-stretch">
-            <p className="text-[13px] text-muted-foreground">
+            <p className="text-[13px] text-white/80">
               Vos activités :{" "}
-              <b className="num font-medium text-foreground">{eur0(total)}</b>{" "}
+              <b className="num font-medium text-white">{eur0(total)}</b>{" "}
               HT par mois sous contrat. Touchez un cercle pour voir les clients.
             </p>
             <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-2 2xl:grid-cols-4">
@@ -201,8 +205,8 @@ export function Cockpit({
                       aria-expanded={active}
                       aria-controls="cockpit-activite"
                       className={cn(
-                        "group flex w-full flex-col items-center gap-2 rounded-2xl px-2 py-3 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-                        active ? "bg-secondary" : "hover:bg-secondary/60",
+                        "group flex w-full flex-col items-center gap-2 rounded-2xl px-2 py-3 text-center transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:hover:translate-y-0",
+                        active ? "bg-white/20" : "bg-white/[0.07] hover:-translate-y-0.5 hover:bg-white/15",
                       )}
                       style={{
                         animation: `cockpit-in 700ms cubic-bezier(0.16,1,0.3,1) ${120 + index * 90}ms both`,
@@ -212,20 +216,21 @@ export function Cockpit({
                         pct={share}
                         size={84}
                         stroke={7}
-                        color={colorOf(a.key)}
+                        color={brightOf(a.key)}
+                        track="rgba(255,255,255,0.16)"
                       >
-                        <span className="num text-[17px] font-semibold leading-none tracking-tight text-foreground">
+                        <span className="num text-[17px] font-semibold leading-none tracking-tight text-white">
                           {share}
-                          <small className="text-[11px] font-medium text-muted-foreground">
+                          <small className="text-[11px] font-medium text-white/80">
                             {" "}
                             %
                           </small>
                         </span>
                       </Ring>
-                      <span className="text-[13px] font-medium leading-tight text-foreground">
+                      <span className="text-[13px] font-medium leading-tight text-white">
                         {a.short}
                       </span>
-                      <span className="num text-[12px] leading-none text-muted-foreground">
+                      <span className="num text-[12px] leading-none text-white/80">
                         {eur0(a.monthly)} · {a.clients.length} client
                         {a.clients.length > 1 ? "s" : ""}
                       </span>
@@ -237,7 +242,7 @@ export function Cockpit({
           </div>
         </div>
 
-        <p className="mt-5 border-t border-border/70 pt-4 text-xs text-muted-foreground">
+        <p className="mt-5 border-t border-white/20 pt-4 text-xs text-white/80">
           {goal.suggested && goal.target
             ? "Objectif suggéré d'après vos chiffres (à adopter plus bas). "
             : ""}
@@ -249,28 +254,28 @@ export function Cockpit({
           {current && (
             <div
               key={current.key}
-              className="mt-4 rounded-xl bg-secondary/60 p-4"
+              className="mt-4 rounded-xl bg-white/10 p-4"
               style={{
                 animation: "cockpit-in 450ms cubic-bezier(0.16,1,0.3,1) both",
               }}
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="flex items-center gap-2 text-[15px] font-semibold text-foreground">
+                  <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
                     <span
                       aria-hidden
                       className="h-2.5 w-2.5 rounded-full"
-                      style={{ background: colorOf(current.key) }}
+                      style={{ background: brightOf(current.key) }}
                     />
                     {current.label}
                   </h3>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
+                  <p className="mt-0.5 text-xs text-white/80">
                     {current.clients.length ? (
                       <>
                         {current.clients.length} client
                         {current.clients.length > 1 ? "s ont" : " a"} un contrat,
                         pour{" "}
-                        <b className="num font-medium text-foreground">
+                        <b className="num font-medium text-white">
                           {eur0(current.monthly)}
                         </b>{" "}
                         HT par mois.
@@ -284,7 +289,7 @@ export function Cockpit({
                   type="button"
                   onClick={() => setOpen(null)}
                   aria-label="Fermer le détail"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -303,24 +308,24 @@ export function Cockpit({
                       <li key={c.id}>
                         <Link
                           href={`/clients/${c.id}`}
-                          className="group block rounded-lg px-1 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                          className="group block rounded-lg px-1 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
                         >
                           <span className="flex items-baseline justify-between gap-3 text-sm">
-                            <span className="truncate font-medium text-foreground group-hover:underline">
+                            <span className="truncate font-medium text-white group-hover:underline">
                               {c.name}
                             </span>
-                            <span className="num shrink-0 text-foreground">
+                            <span className="num shrink-0 text-white">
                               {c.monthly > 0
                                 ? `${eur0(c.monthly)} / mois`
                                 : "montant non renseigné"}
                             </span>
                           </span>
-                          <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-card">
+                          <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-white/20">
                             <span
                               className="block h-full origin-left rounded-full"
                               style={{
                                 width: `${w}%`,
-                                background: colorOf(current.key),
+                                background: brightOf(current.key),
                                 animation:
                                   "cockpit-grow 800ms cubic-bezier(0.16,1,0.3,1) both",
                               }}
@@ -334,7 +339,7 @@ export function Cockpit({
               )}
               <Link
                 href={`/activites?famille=${current.key}`}
-                className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline"
+                className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-white hover:underline"
               >
                 Tout le détail de cette activité{" "}
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -342,10 +347,11 @@ export function Cockpit({
             </div>
           )}
         </div>
+        </div>
       </div>
 
       {/* Programme de la semaine */}
-      <div className="rounded-2xl bg-card p-5 shadow-[0_1px_2px_rgba(17,18,20,0.04),0_8px_24px_rgba(17,18,20,0.04)] sm:p-7">
+      <div className="pce-card rounded-3xl bg-card p-5 shadow-[0_1px_2px_rgba(17,18,20,0.04),0_8px_24px_rgba(17,18,20,0.04)] sm:p-7">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-[17px] font-semibold tracking-tight text-foreground">
             Programme de la semaine

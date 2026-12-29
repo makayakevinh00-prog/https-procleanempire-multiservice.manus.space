@@ -1,13 +1,13 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useActivePath } from "@/components/crm/nav-pending";
 import { Tabs } from "@/components/ui/tabs";
 import { SECTIONS_NAV, activeTab, sectionOfPath } from "@/lib/nav-sections";
 import { pathAllowed, type Perms } from "@/lib/team";
 
 /** Onglets de la rubrique en cours : les anciennes pages du menu, rangées au même endroit. N'apparaît pas pour les rubriques à une seule page. */
 export function SectionTabs({ counts = {}, perms = null }: { counts?: Record<string, number>; perms?: Perms | null }) {
-  const path = usePathname();
+  const path = useActivePath();
   const section = sectionOfPath(path);
   if (!section) return null;
   const tabs = section.tabs.filter((t) => !perms || (t.href !== "/" && pathAllowed(perms, t.href)));
