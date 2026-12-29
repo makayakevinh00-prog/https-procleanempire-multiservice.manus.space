@@ -34,7 +34,7 @@ where not exists (select 1 from contracts k where k.client_id = c.id and k.label
 
 -- ── Devis acceptés en attente de facturation ──
 insert into quotes (number, client_id, status, subject, accepted_at, notes)
-select v.number, c.id, 'accepte', v.subject, now(), v.notes
+select v.number, c.id, 'envoye', v.subject, now(), v.notes
 from (values
   ('DEV-107', 'Floriane',         'Décontamination balcon',      'Intervention estimée 2h30–3h.'),
   ('DEV-108', 'Ahmed El Youssfi', 'Prestation Paris 16e',        'CONTACT RÉSERVÉ — traitement patron uniquement.'),
@@ -54,6 +54,9 @@ from (values
 ) as v(number, descr, price)
 join quotes q on q.number = v.number
 where not exists (select 1 from quote_lines l where l.quote_id = q.id);
+
+-- Accepté après les lignes : un devis accepté est ensuite figé.
+update quotes set status = 'accepte' where number in ('DEV-107','DEV-108','DEV-109','DEV-110') and status = 'envoye';
 
 -- La prochaine numérotation de devis continue après DEV-110.
 insert into counters(key, value) values ('DEV', 110)
