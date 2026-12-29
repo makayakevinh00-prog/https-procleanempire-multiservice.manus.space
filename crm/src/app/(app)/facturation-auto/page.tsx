@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { automationClient } from "@/lib/automation/deps";
 import { mailConfigured } from "@/lib/mail";
 import { getSettings, numOrNull } from "@/lib/data";
-import { planMonthlyInvoices } from "@/lib/domain/billing-plan";
+import { manualStartMonth, planMonthlyInvoices } from "@/lib/domain/billing-plan";
 import { contractIssues } from "@/lib/domain/contract-check";
 import { monthBounds, monthLabel, monthOf, parisToday } from "@/lib/domain/dates";
 import { PageHeader, Empty } from "@/components/crm/page-header";
@@ -38,7 +38,7 @@ export default async function AutoBillingPage() {
   if (secret) {
     const { data, error } = await automationClient().rpc("automation_month_data", { p_secret: secret, p_month: month });
     if (error) loadError = error.message;
-    else plan = planMonthlyInvoices({ month, today, settings: { ...data.settings, auto_invoicing_start_month: "2000-01" }, clients: data.clients, contracts: data.contracts, interventions: data.interventions, invoicedClientIds: data.invoiced_clients });
+    else plan = planMonthlyInvoices({ month, today, settings: { ...data.settings, auto_invoicing_start_month: manualStartMonth(month, data.settings.auto_invoicing_start_month) }, clients: data.clients, contracts: data.contracts, interventions: data.interventions, invoicedClientIds: data.invoiced_clients, manualInvoiceClientIds: data.manual_invoice_clients });
   }
   const [{ data: generated }, { data: pending }, { data: clients }, { data: contracts }, { data: runs }, { data: failedMails }] = await Promise.all([
     supabase.from("invoices").select("id, number, status, total_ht, total_ttc, sent_at, clients(id, name, is_reserved)").eq("billing_month", month).neq("status", "annule"),
@@ -138,7 +138,7 @@ export default async function AutoBillingPage() {
 
       {(generated ?? []).some((i: any) => i.status === "brouillon") && (
         <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-          <b>{(generated ?? []).filter((i: any) => i.status === "brouillon").length} brouillon(s) déjà préparé(s) pour {monthLabel(month)}.</b> Au dernier jour du mois, l&apos;automatisation <b>ne les touche pas</b> (ils peuvent avoir été corrigés) : validez-les vous-même, ou supprimez le brouillon pour que la facture soit refaite et envoyée automatiquement.
+          <b>{(generated ?? []).filter((i: any) => i.status === "brouillon").length} brouillon(s) déjà préparé(s) pour {monthLabel(month)}.</b> Le 27, l&apos;automatisation <b>ne les touche pas</b> (ils peuvent avoir été corrigés) : validez-les vous-même, ou supprimez le brouillon pour que la facture soit refaite et envoyée automatiquement.
         </div>
       )}
       {(generated?.length ?? 0) > 0 && (

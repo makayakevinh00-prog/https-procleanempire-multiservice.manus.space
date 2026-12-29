@@ -19,8 +19,8 @@ const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
  * jamais à une adresse fournie par l'agent. La proposition n'est marquée « exécutée » qu'après l'envoi réel.
  */
 export async function approveAndSendEmailAction(id: string, back: string, fd: FormData) {
-  const BACK = safeBack(back);
   await requireOwner();
+  const BACK = safeBack(back);
   const sb = createClient();
   const { data: a } = await sb.from("jarvis_actions").select("id, kind, status, payload, agent_key").eq("id", id).maybeSingle();
   if (!a || a.kind !== "send_email" || a.status !== "proposed") flash(BACK, "error", "Cette proposition n'existe plus ou a déjà été traitée.");
@@ -47,8 +47,8 @@ export async function approveAndSendEmailAction(id: string, back: string, fd: Fo
 
 /** Refuse un e-mail préparé : il disparaît de la liste, rien n'est envoyé. */
 export async function rejectPreparedEmailAction(id: string, back: string, _fd?: FormData) {
-  const BACK = safeBack(back);
   await requireOwner();
+  const BACK = safeBack(back);
   const { error } = await createClient().rpc("jarvis_decide_action", { p_id: id, p_decision: "reject", p_note: null });
   if (error) flash(BACK, "error", dbMessage(error));
   revalidatePath(BACK);

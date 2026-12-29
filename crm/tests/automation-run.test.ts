@@ -10,7 +10,7 @@ const settings = {
 const client = (o: any = {}) => ({ id: "c1", name: "SEA", email: "sea@x.fr", is_reserved: false, auto_send_invoices: true, status: "actif", ...o });
 const contract = (o: any = {}) => ({ id: "k1", client_id: "c1", label: "Entretien", billing_mode: "mensuel", monthly_amount_ht: 600, start_date: "2026-01-01", end_date: null, status: "actif", ...o });
 
-function fake(overrides: { settings?: any; clients?: any[]; contracts?: any[]; interventions?: any[]; pending?: any[]; quotes?: any[]; mailOk?: boolean; mailConfigured?: boolean; validateFails?: boolean; due?: any[]; registerFails?: boolean; expired?: number; alerts?: any; drafts?: string[]; handled?: string[] } = {}) {
+function fake(overrides: { settings?: any; clients?: any[]; contracts?: any[]; interventions?: any[]; pending?: any[]; quotes?: any[]; mailOk?: boolean; mailConfigured?: boolean; validateFails?: boolean; due?: any[]; registerFails?: boolean; expired?: number; alerts?: any; drafts?: string[]; handled?: string[]; monthHasInvoices?: boolean } = {}) {
   const calls: { name: string; args: any }[] = [];
   const mails: any[] = [];
   const st = { ...settings, ...(overrides.settings ?? {}) };
@@ -22,7 +22,7 @@ function fake(overrides: { settings?: any; clients?: any[]; contracts?: any[]; i
     rpc: async (name, args) => {
       calls.push({ name, args });
       switch (name) {
-        case "automation_month_data": return { data: { settings: st, clients: overrides.clients ?? [client()], contracts: overrides.contracts ?? [contract()], interventions: overrides.interventions ?? [], invoiced_clients: overrides.drafts ?? [], draft_clients: overrides.drafts ?? [] }, error: null };
+        case "automation_month_data": return { data: { settings: st, clients: overrides.clients ?? [client()], contracts: overrides.contracts ?? [contract()], interventions: overrides.interventions ?? [], invoiced_clients: overrides.drafts ?? [], draft_clients: overrides.drafts ?? [], ...(overrides.monthHasInvoices === undefined ? {} : { month_has_invoices: overrides.monthHasInvoices }) }, error: null };
         case "automation_create_invoice": return { data: "inv-" + calls.filter((c) => c.name === name).length, error: null };
         case "automation_validate_invoice": return overrides.validateFails ? { data: null, error: { message: "CONTACT_RESERVE: x" } } : { data: "F-2026-001", error: null };
         case "automation_pending_send": return { data: { settings: st, items: overrides.pending ?? [] }, error: null };
@@ -70,6 +70,19 @@ describe("automatisation quotidienne", () => {
     const r = await runDaily(f.deps);
     expect(r.sent).toHaveLength(1);
     expect(f.names()).not.toContain("automation_create_invoice"); // pas de génération hors du 27
+  });
+  it("cron manqué le 27 : rattrapage le 28, sans envoi le jour même", async () => {
+    const f = fake({ monthHasInvoices: false, pending: [pendingItem()] });
+    f.deps.now = new Date("2026-11-28T18:00:00Z");
+    const r = await runDaily(f.deps);
+    expect(r.generated).toHaveLength(1);
+    expect(r.sent).toHaveLength(0);
+  });
+  it("le mois a déjà des factures : pas de rattrapage (une facture annulée ne revient pas)", async () => {
+    const f = fake({ monthHasInvoices: true });
+    f.deps.now = new Date("2026-11-28T18:00:00Z");
+    await runDaily(f.deps);
+    expect(f.names()).not.toContain("automation_create_invoice");
   });
   it("jour ordinaire : aucune génération", async () => {
     const f = fake();

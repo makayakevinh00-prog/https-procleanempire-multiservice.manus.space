@@ -13,7 +13,7 @@ describe("navigation en 7 rubriques", () => {
     for (const h of OLD_MENU) expect(known.has(h), h).toBe(true);
   });
   it("Paramètres, Journal, Mon compte, JARVIS et Alertes sont dans le menu du profil", () => {
-    expect(PROFILE_LINKS.map((p) => p.href)).toEqual(["/parametres", "/journal", "/compte", "/jarvis", "/jarvis/alertes"]);
+    expect(PROFILE_LINKS.map((p) => p.href)).toEqual(["/acces", "/parametres", "/journal", "/compte", "/jarvis/alertes"]);
   });
   it("l'onglet le plus précis l'emporte", () => {
     const croissance = SECTIONS_NAV.find((s) => s.key === "croissance")!.tabs;

@@ -1,6 +1,6 @@
 import { round2 } from "../utils";
 import { documentTotals } from "./billing";
-import { monthBounds, monthLabel, prevMonth, shortDate } from "./dates";
+import { INVOICE_DAY, monthBounds, monthLabel, prevMonth, shortDate } from "./dates";
 import type { Line } from "./types";
 
 export interface PlanClient {
@@ -72,7 +72,18 @@ export interface PlanInput {
   interventions: PlanIntervention[];
   /** Clients ayant déjà une facture (non annulée) pour ce mois. */
   invoicedClientIds: string[];
+  /** Clients ayant une facture faite à la main datée de ce mois (risque de doublon). */
+  manualInvoiceClientIds?: string[];
 }
+
+/** Le 27 ; puis, si le 27 a été manqué, chaque jour tant que le mois n'a aucune facture (annulées comprises). */
+export function shouldGenerate(today: string, monthHasInvoices: boolean): boolean {
+  const day = Number(today.slice(8, 10));
+  return day === INVOICE_DAY || (day > INVOICE_DAY && !monthHasInvoices);
+}
+
+/** Préparation à la main : un mois antérieur au démarrage est permis, sans remonter plus loin que lui. */
+export const manualStartMonth = (month: string, startMonth: string) => (month < startMonth ? month : startMonth);
 
 const VALIDATED = new Set(["validee", "facturable"]);
 const num = (v: unknown) => (v === null || v === undefined ? 0 : Number(v));
@@ -86,11 +97,11 @@ export function planMonthlyInvoices(input: PlanInput): PlannedInvoice[] {
   const { month, today, settings } = input;
   if (month < settings.auto_invoicing_start_month) return [];
   const { start, end } = monthBounds(month);
-  // Facturation le 27 : les passages du 28 à la fin du mois précédent n'étaient pas dans sa facture, ils passent dans celle-ci.
-  // Jamais avant le début de la facturation automatique, pour ne pas refacturer ce qui l'a été hors du CRM.
-  const carryFrom = `${prevMonth(month)}-28`;
+  // Tout passage non facturé est repris, quel que soit son mois, sans remonter avant le démarrage de la facturation
+  // automatique (ce qui précède a été facturé hors du CRM).
   const firstBillable = monthBounds(settings.auto_invoicing_start_month).start;
-  const windowStart = carryFrom > firstBillable ? carryFrom : firstBillable;
+  // Depuis le 28 du mois précédent : report normal. Avant : oubli, à vérifier par le patron.
+  const carryFrom = `${prevMonth(month)}-28`;
   const label = monthLabel(month);
   const already = new Set(input.invoicedClientIds);
   const out: PlannedInvoice[] = [];
@@ -103,20 +114,24 @@ export function planMonthlyInvoices(input: PlanInput): PlannedInvoice[] {
 
     // 1. Forfaits mensuels
     for (const k of input.contracts) {
-      if (k.client_id !== client.id || k.billing_mode !== "mensuel" || k.status !== "actif" || k.monthly_amount_ht == null) continue;
+      if (k.client_id !== client.id || k.billing_mode !== "mensuel" || k.monthly_amount_ht == null) continue;
+      // Résilié en cours de mois : ce dernier mois reste dû.
+      const terminated = k.status === "resilie" && !!k.end_date && k.end_date >= start && k.end_date <= end;
+      if (k.status !== "actif" && !terminated) continue;
       if ((k.start_date && k.start_date > end) || (k.end_date && k.end_date < start)) continue;
       lines.push({ description: `${k.label} — ${label}`, quantity: 1, unit_price_ht: num(k.monthly_amount_ht), vat_rate: num(settings.default_vat_rate) });
-      if ((k.start_date && k.start_date > start) || (k.end_date && k.end_date < end)) {
+      if (terminated || (k.start_date && k.start_date > start) || (k.end_date && k.end_date < end)) {
         reasons.push(`contrat « ${k.label} » commencé ou terminé en cours de mois : proratisation à vérifier`);
       }
     }
 
     // 2. Interventions du planning
     let pending = 0;
+    const late: string[] = [];
     const groups = new Map<string, { title: string; price: number; vat: number; qty: number; dates: string[] }>();
     for (const i of input.interventions) {
       if (i.client_id !== client.id || i.invoice_id || !i.billable || i.status === "annule") continue;
-      if (i.scheduled_date < windowStart || i.scheduled_date > end) continue;
+      if (i.scheduled_date < firstBillable || i.scheduled_date > end) continue;
       if (settings.billing_requires_validation && i.stage) {
         if (!VALIDATED.has(i.stage)) {
           // Terminée / à vérifier / passage passé non confirmé : jamais facturé tant qu'un humain ne l'a pas validé.
@@ -137,14 +152,17 @@ export function planMonthlyInvoices(input: PlanInput): PlannedInvoice[] {
       g.dates.push(i.scheduled_date);
       groups.set(key, g);
       interventionIds.push(i.id);
+      if (i.scheduled_date < carryFrom) late.push(i.scheduled_date);
     }
     if (pending) reasons.push(`${pending} mission(s) terminée(s) ou passée(s) pas encore validée(s) : elles ne sont pas dans cette facture`);
+    if (late.length) reasons.push(`${late.length} passage(s) d'un mois passé (${late.sort().map(shortDate).join(", ")}) : vérifiez qu'il n'a pas déjà été facturé`);
     for (const g of groups.values()) {
       const dates = [...g.dates].sort().map(shortDate).join(", ");
       lines.push({ description: `${g.title}\nPassages : ${dates}`, quantity: round2(g.qty), unit_price_ht: g.price, vat_rate: g.vat });
     }
 
     if (!lines.length) continue;
+    if (input.manualInvoiceClientIds?.includes(client.id)) reasons.push("une facture manuelle a déjà été émise ce mois-ci : vérifiez qu'il n'y a pas de doublon");
     const totals = documentTotals(lines);
 
     const blocked: string[] = [];
