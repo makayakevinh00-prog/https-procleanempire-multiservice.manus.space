@@ -19,7 +19,7 @@ import { PartnersMarquee } from "@/components/phase1/partners-marquee";
 import { commitments } from "@/lib/content/phase1";
 import { siteConfig } from "@/lib/site";
 import { Cta, FOCUS, H2, LABEL, LINK, NAVY, PAPER, SOFT } from "@/components/landing/ui";
-import { PceContrast, PceGuarantees, PceOffers } from "@/components/landing/pce-offers";
+import { PceContrast, PceGuarantees } from "@/components/landing/pce-promises";
 import { CleanStage } from "@/components/landing/clean-stage";
 import { SeoText } from "@/components/landing/seo-text";
 import { ReviewsPremiumSection } from "@/components/phase1/reviews-premium-section";
@@ -166,8 +166,8 @@ export function ImmersiveLanding() {
             </p>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
               <Cta light href="#devis">Essai gratuit sur votre pire tache</Cta>
-              <Link href="#offres" className={`${LINK} self-start text-white focus-visible:outline-white sm:self-auto`}>
-                Voir nos 3 offres
+              <Link href="#garanties" className={`${LINK} self-start text-white focus-visible:outline-white sm:self-auto`}>
+                Voir nos garanties
               </Link>
             </div>
           </FadeIn>
@@ -219,8 +219,6 @@ export function ImmersiveLanding() {
           </dl>
         </div>
       </section>
-
-      <PceOffers />
       <PceGuarantees />
 
       {/* CHAPITRE 1 : AIRBNB */}
