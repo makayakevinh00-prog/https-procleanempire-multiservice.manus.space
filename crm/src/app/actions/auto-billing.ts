@@ -4,7 +4,7 @@ import { requireOwner } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { automationClient, automationSecret } from "@/lib/automation/deps";
-import { planMonthlyInvoices } from "@/lib/domain/billing-plan";
+import { manualStartMonth, planMonthlyInvoices } from "@/lib/domain/billing-plan";
 import { parisToday } from "@/lib/domain/dates";
 import { dbMessage, flash, getSettings } from "@/lib/data";
 import { mailConfigured, sendMail } from "@/lib/mail";
@@ -21,8 +21,8 @@ export async function generateDraftsNowAction(month: string) {
   const { data, error } = await sb.rpc("automation_month_data", { p_secret: secret!, p_month: month });
   if (error) flash("/facturation-auto", "error", error.message);
   const plan = planMonthlyInvoices({
-    month, today: parisToday(), settings: { ...data.settings, auto_invoicing_start_month: "2000-01" }, clients: data.clients,
-    contracts: data.contracts, interventions: data.interventions, invoicedClientIds: data.invoiced_clients
+    month, today: parisToday(), settings: { ...data.settings, auto_invoicing_start_month: manualStartMonth(month, data.settings.auto_invoicing_start_month) }, clients: data.clients,
+    contracts: data.contracts, interventions: data.interventions, invoicedClientIds: data.invoiced_clients, manualInvoiceClientIds: data.manual_invoice_clients
   });
   let created = 0;
   for (const p of plan) {

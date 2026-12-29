@@ -1,4 +1,4 @@
-import { planMonthlyInvoices, type PlannedInvoice } from "../domain/billing-plan";
+import { planMonthlyInvoices, shouldGenerate, type PlannedInvoice } from "../domain/billing-plan";
 import { isInvoiceDay, monthLabel, monthOf, nextMonth, parisToday } from "../domain/dates";
 import { contractIssues } from "../domain/contract-check";
 import { contractVisits, type ScheduleContract } from "../domain/schedule";
@@ -111,14 +111,14 @@ export async function runDaily(deps: Deps, opts: RunOptions = {}): Promise<Repor
     catch (e) { report.failed.push({ what: "expiration des devis", reason: (e as Error).message }); }
   }
 
-  // 1. Génération (et validation des seules factures éligibles) le dernier jour du mois
-  if (report.enabled && (lastDay || opts.forceGenerate)) {
+  // 1. Génération (et validation des seules factures éligibles) le 27, avec rattrapage si ce passage a été manqué
+  if (report.enabled && (shouldGenerate(today, data.month_has_invoices ?? true) || opts.forceGenerate)) {
     // Un brouillon déjà préparé pour ce mois n'est JAMAIS écrasé (il peut avoir été corrigé) : il est signalé au patron.
     const draftIds = new Set<string>(data.draft_clients ?? []);
     report.skippedDrafts = (data.clients ?? []).filter((c: any) => draftIds.has(c.id)).map((c: any) => c.name);
     const plan: PlannedInvoice[] = planMonthlyInvoices({
       month, today, settings, clients: data.clients, contracts: data.contracts,
-      interventions: data.interventions, invoicedClientIds: data.invoiced_clients
+      interventions: data.interventions, invoicedClientIds: data.invoiced_clients, manualInvoiceClientIds: data.manual_invoice_clients
     });
     for (const p of plan) {
       if (opts.dryRun) {
@@ -149,7 +149,7 @@ export async function runDaily(deps: Deps, opts: RunOptions = {}): Promise<Repor
   }
 
   // 2. Envoi des factures validées (le lendemain par défaut, pour laisser une fenêtre de relecture)
-  const sendWindow = report.enabled && !opts.dryRun && (!settings.month_end_send_next_day || !lastDay || opts.forceSend);
+  const sendWindow = report.enabled && !opts.dryRun && (!settings.month_end_send_next_day || (!lastDay && !report.generated.length) || opts.forceSend);
   if (sendWindow) {
     const pending = await call("automation_pending_send", {});
     const items: any[] = pending.items ?? [];

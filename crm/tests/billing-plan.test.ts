@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { planMonthlyInvoices, type PlanInput } from "@/lib/domain/billing-plan";
+import { manualStartMonth, planMonthlyInvoices, shouldGenerate, type PlanInput } from "@/lib/domain/billing-plan";
 import { addDays, isLastDayOfMonth, isoWeekday, monthBounds, monthLabel, parisToday } from "@/lib/domain/dates";
 
 const settings = { default_vat_rate: 20, large_amount_threshold_ht: 1500, auto_invoicing_enabled: true, auto_invoicing_start_month: "2026-11", count_planned_as_done: true };
@@ -126,5 +126,47 @@ describe("planning généré depuis les contrats", () => {
     expect(contractVisits([k({ status: "resilie" })], "2026-11")).toEqual([]);
     expect(contractVisits([k({ weekdays: null })], "2026-11")).toEqual([]);
     expect(contractVisits([k({ end_date: "2026-10-31" })], "2026-11")).toEqual([]);
+  });
+});
+
+describe("aucun passage perdu", () => {
+  const dec = (o: Partial<PlanInput> = {}) => input({ month: "2027-01", today: "2027-01-27", ...o });
+  it("reprend un passage oublié d'un mois plus ancien, sans jamais l'envoyer seul", () => {
+    const [p] = planMonthlyInvoices(dec({ interventions: [iv({ id: "vieux", scheduled_date: "2026-11-12" })] }));
+    expect(p.interventionIds).toEqual(["vieux"]);
+    expect(p.autoSend).toBe(false);
+    expect(p.reasons.join(" ")).toMatch(/12\/11.*déjà été facturé/);
+  });
+  it("le report normal (28 à la fin du mois précédent) reste sans alerte", () => {
+    const [p] = planMonthlyInvoices(dec({ interventions: [iv({ id: "r", scheduled_date: "2026-12-29" })] }));
+    expect(p.autoSend).toBe(true);
+  });
+  it("facture manuelle déjà émise ce mois : à vérifier, jamais envoyée seule", () => {
+    const [p] = planMonthlyInvoices(input({ contracts: [contract()], manualInvoiceClientIds: ["c1"] }));
+    expect(p.autoSend).toBe(false);
+    expect(p.reasons.join(" ")).toMatch(/facture manuelle/);
+  });
+  it("contrat mensuel résilié en cours de mois : dernier mois facturé, à vérifier", () => {
+    const [p] = planMonthlyInvoices(input({ contracts: [contract({ status: "resilie", end_date: "2026-11-15" })] }));
+    expect(p.totals.ht).toBe(600);
+    expect(p.autoSend).toBe(false);
+    expect(p.reasons.join(" ")).toMatch(/proratisation/);
+  });
+  it("contrat résilié avant le mois, ou sans date de fin : rien", () => {
+    expect(planMonthlyInvoices(input({ contracts: [contract({ status: "resilie", end_date: "2026-10-31" })] }))).toHaveLength(0);
+    expect(planMonthlyInvoices(input({ contracts: [contract({ status: "resilie", end_date: null })] }))).toHaveLength(0);
+  });
+  it("préparation à la main d'un mois antérieur au démarrage : sans remonter à l'an 2000", () => {
+    expect(manualStartMonth("2026-09", "2026-11")).toBe("2026-09");
+    expect(manualStartMonth("2027-01", "2026-11")).toBe("2026-11");
+  });
+});
+
+describe("quand préparer les brouillons", () => {
+  it("le 27, puis en rattrapage les jours suivants si le mois n'a encore aucune facture", () => {
+    expect(shouldGenerate("2026-12-26", false)).toBe(false);
+    expect(shouldGenerate("2026-12-27", true)).toBe(true);
+    expect(shouldGenerate("2026-12-28", false)).toBe(true);
+    expect(shouldGenerate("2026-12-28", true)).toBe(false);
   });
 });
