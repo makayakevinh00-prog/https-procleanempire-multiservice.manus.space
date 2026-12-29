@@ -207,3 +207,19 @@ tbody tr { position: relative; }
   .pce-tour-turn { animation: none; transform: rotateY(-28deg); }
   .pce-tour-bar { animation: none; }
 }
+
+/* ───────── Pages de connexion ───────── */
+.pce-porte h1 { font-family: var(--font-brand), Georgia, serif; font-weight: 700; letter-spacing: -0.005em; }
+.pce-porte[data-theme="light"] { --a-pri: #004aad; --a-soft: #e3edfb; --a-ink: #14213d; }
+@media (prefers-color-scheme: light) { .pce-porte[data-theme="system"] { --a-pri: #004aad; --a-soft: #e3edfb; --a-ink: #14213d; } }
+.pce-champ { transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+.pce-champ:focus { outline: none; border-color: var(--a-pri); box-shadow: 0 0 0 4px color-mix(in srgb, var(--a-pri) 22%, transparent); }
+.pce-porte .pce-tour { font-size: 5.4px; margin: 0 0 0 0.6em; position: relative; }
+@media (min-width: 1024px) { .pce-porte .pce-tour { font-size: clamp(15px, 1.7vw, 25px); margin: 0 0 0 2em; } }
+/* Sur le bleu nuit, la rangée grise du logo passe en clair et la bleue s'illumine pour rester visibles. */
+.pce-porte .pce-tour-gris i { background: linear-gradient(#ffffff, #b7c4dc); }
+.pce-porte .pce-tour-gris i:nth-child(3), .pce-porte .pce-tour-gris i:nth-child(4) { background: linear-gradient(#cdd8ec, #8495b5); }
+.pce-porte .pce-tour-bleu i { background: linear-gradient(#5b9bff, #1d6fe0); }
+.pce-porte .pce-tour-bleu i:nth-child(3), .pce-porte .pce-tour-bleu i:nth-child(4) { background: linear-gradient(#2f7bea, #0b56bd); }
+.pce-porte .pce-tour-bleu i:nth-child(5) { background: #b9d4ff; }
+.pce-porte .pce-tour-floor { background: radial-gradient(closest-side, rgba(3, 10, 28, 0.6), transparent); }

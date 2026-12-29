@@ -54,7 +54,7 @@ Un échec apparaît dans « Actions à faire », une réussite dans le Journal.
 
 Couleurs du logo et du site : bleu royal `#004aad` (actions, graphiques), bleu nuit `#14213d` (menu, titres), accent clair `#5b9bff`. Les variables sont dans `src/app/globals.css` ; les réutiliser plutôt que d'écrire de nouveaux codes couleur.
 Écritures : celle du site pour tout le texte, Cinzel (proche du logo) seulement pour le nom et les titres (`.pce-brand`, `.pce-title`).
-Relief : sur l'accueil seulement (`logo-3d.tsx`, attribut `data-tilt`, `fete.tsx`), en CSS, sans bibliothèque 3D.
+Relief : sur l'accueil et les pages de connexion (`porte.tsx`) seulement (`logo-3d.tsx`, attribut `data-tilt`, `fete.tsx`), en CSS, sans bibliothèque 3D.
 Navigation : `nav-pending.tsx` fait réagir le menu et les onglets dès le clic et affiche une barre de progression. Toutes les animations s'arrêtent si l'appareil demande moins de mouvement.
 
 ## Hypothèses à confirmer
