@@ -35,6 +35,8 @@ export interface PlanIntervention {
   unit_price_ht: number | null;
   vat_rate: number;
   invoice_id: string | null;
+  /** Facture annulée qui portait ce passage : à vérifier avant tout envoi. */
+  released_invoice_id?: string | null;
 }
 export interface PlanSettings {
   default_vat_rate: number;
@@ -128,6 +130,7 @@ export function planMonthlyInvoices(input: PlanInput): PlannedInvoice[] {
     // 2. Interventions du planning
     let pending = 0;
     const late: string[] = [];
+    let released = 0;
     const groups = new Map<string, { title: string; price: number; vat: number; qty: number; dates: string[] }>();
     for (const i of input.interventions) {
       if (i.client_id !== client.id || i.invoice_id || !i.billable || i.status === "annule") continue;
@@ -152,10 +155,12 @@ export function planMonthlyInvoices(input: PlanInput): PlannedInvoice[] {
       g.dates.push(i.scheduled_date);
       groups.set(key, g);
       interventionIds.push(i.id);
+      if (i.released_invoice_id) released++;
       if (i.scheduled_date < carryFrom) late.push(i.scheduled_date);
     }
     if (pending) reasons.push(`${pending} mission(s) terminée(s) ou passée(s) pas encore validée(s) : elles ne sont pas dans cette facture`);
     if (late.length) reasons.push(`${late.length} passage(s) d'un mois passé (${late.sort().map(shortDate).join(", ")}) : vérifiez qu'il n'a pas déjà été facturé`);
+    if (released) reasons.push(`${released} passage(s) d'une facture annulée : vérifiez qu'il faut bien les refacturer`);
     for (const g of groups.values()) {
       const dates = [...g.dates].sort().map(shortDate).join(", ");
       lines.push({ description: `${g.title}\nPassages : ${dates}`, quantity: round2(g.qty), unit_price_ht: g.price, vat_rate: g.vat });

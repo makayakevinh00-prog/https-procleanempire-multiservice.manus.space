@@ -51,13 +51,10 @@ export async function updateQuoteAction(id: string, fd: FormData) {
   const lines = parseLines(fd, back);
   await requireReservedAck(cur!.client_id, fd, back);
 
-  const { error } = await supabase.from("quotes").update({
-    subject: str(fd, "subject"), notes: str(fd, "notes"), valid_until: str(fd, "valid_until")
-  }).eq("id", id);
+  const { error } = await supabase.rpc("update_quote", {
+    p_id: id, p_subject: str(fd, "subject"), p_notes: str(fd, "notes"), p_valid_until: str(fd, "valid_until"), p_lines: lines
+  });
   if (error) flash(back, "error", dbMessage(error));
-  await supabase.from("quote_lines").delete().eq("quote_id", id);
-  const { error: le } = await supabase.from("quote_lines").insert(lines.map((l, position) => ({ ...l, position, quote_id: id })));
-  if (le) flash(back, "error", `Lignes non enregistrées : ${dbMessage(le)}`);
   revalidatePath("/devis");
   flash(`/devis/${id}`, "ok", "Devis mis à jour.");
 }
