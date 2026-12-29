@@ -38,8 +38,17 @@ sont proposés pour confirmation en un clic.
 
 ## Crons Vercel (`vercel.json`)
 
-Un seul passage programmé : `/api/cron/daily` (18:00 UTC), décrit plus bas. Il exige `Authorization: Bearer $CRON_SECRET`
+Deux passages : `/api/cron/daily` (18:00 UTC, décrit plus bas) et `/api/cron/sauvegarde` (02:30 UTC). Ils exigent `Authorization: Bearer $CRON_SECRET`
 (Vercel l'ajoute automatiquement si `CRON_SECRET` est défini). Les relances automatiques sont **désactivées par défaut**.
+
+## Sauvegarde automatique
+
+Chaque nuit, une copie chiffrée de toutes les tables part par e-mail à `MAIL_ADMIN` ; le dimanche, les photos en plus.
+Un échec apparaît dans « Actions à faire », une réussite dans le Journal.
+
+- `BACKUP_KEY` (Vercel, production) : phrase secrète d'au moins 20 caractères. **Gardez-la aussi hors de Vercel** : sans elle, aucune copie ne s'ouvre. Si vous la changez, gardez l'ancienne pour les anciennes copies.
+- Restaurer : `scripts/restaurer-sauvegarde.ts` (mode d'emploi en tête du fichier), sur la base de test d'abord. Base neuve : appliquer d'abord les migrations.
+- Non inclus : les comptes de connexion (`auth`, à recréer) et les codes temporaires. Après une restauration complète, `automation_secret` est nouveau : reporter sa valeur dans `AUTOMATION_SECRET`.
 
 ## Hypothèses à confirmer
 

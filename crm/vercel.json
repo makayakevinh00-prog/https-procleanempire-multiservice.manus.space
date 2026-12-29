@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/daily",
       "schedule": "0 18 * * *"
+    },
+    {
+      "path": "/api/cron/sauvegarde",
+      "schedule": "30 2 * * *"
     }
   ],
   "regions": [

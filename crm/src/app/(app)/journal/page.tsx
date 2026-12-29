@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Table, Td, Th, Tr } from "@/components/ui/table";
 import { dismissMailFailuresAction } from "@/app/actions/manage";
 
-const KIND: Record<string, string> = {
+const KIND: Record<string, string> = { sauvegarde: "Sauvegarde",
   facture: "Facture", relance_facture: "Relance facture", devis: "Devis", relance_devis: "Relance devis", recapitulatif: "Récapitulatif patron", test: "Test"
 };
 const TABLE: Record<string, string> = { clients: "Client", contracts: "Contrat", quotes: "Devis", invoices: "Facture", payments: "Paiement", interventions: "Mission", sites: "Site", staff: "Équipe", mission_issues: "Anomalie / réclamation", services: "Catalogue" };
