@@ -1,79 +1,37 @@
 import Link from "next/link";
-import { Lock, ArrowRight } from "lucide-react";
-import { isOwner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getSettings, num, numOrNull } from "@/lib/data";
-import { menuCountsFrom } from "@/lib/actions";
-import { loadActionsCached } from "@/lib/actions-request";
 import { monthlyRevenueHt, summarize, weeklyHours, weeklyRevenueHt, type SiteRow } from "@/lib/domain/recruitment";
 import { parisToday } from "@/lib/domain/dates";
-import { TodayBoard } from "@/components/crm/today-board";
-import { HOME_TABS, homeTab } from "@/lib/domain/home-tabs";
 import { Empty } from "@/components/crm/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ClientName } from "@/components/crm/client-name";
 import { Donut, RankBars } from "@/components/crm/charts";
 import { Cockpit, RevenueCurve } from "@/components/crm/cockpit";
 import { loadCockpit } from "@/lib/cockpit";
 import { PalierCard } from "@/components/crm/palier";
 import { hourlyRate } from "@/lib/domain/palier";
-import { Row, Seg, Sparkline, Stat } from "@/components/crm/home-kit";
+import { Sparkline, Stat } from "@/components/crm/home-kit";
 import { Objectives } from "@/components/crm/objectifs";
-import { daysBetween, formatDate, formatEUR, formatHours, round2 } from "@/lib/utils";
+import { formatEUR, formatHours, round2 } from "@/lib/utils";
 import type { Contract } from "@/lib/domain/types";
 
 const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 
 const eur0 = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} €`;
 
-const tabHref = (k: string) => (k === "objectifs" ? "/" : `/?onglet=${k}`);
-
-export default async function Dashboard({ searchParams }: { searchParams?: { mois?: string; onglet?: string } }) {
+export default async function Dashboard({ searchParams }: { searchParams?: { mois?: string } }) {
   const supabase = createClient();
-  const tab = searchParams?.mois ? "objectifs" : homeTab(searchParams?.onglet);
-  const tabs = <Seg items={HOME_TABS.map((t) => ({ href: tabHref(t.key), label: t.label, active: t.key === tab }))} />;
-  // Planning, Vendre et Argent ne chargent que leur liste.
-  if (tab === "planning" || tab === "vendre" || tab === "argent") {
-    await supabase.rpc("refresh_overdue");
-    return <>{tabs}<TodayBoard perms={null} only={tab} /></>;
-  }
   // Tout part en même temps : plus d'attentes l'une après l'autre. Les factures attendent seulement la mise à jour des retards.
-  const owner = await isOwner();
   const overdue = Promise.resolve(supabase.rpc("refresh_overdue"));
-  const [settings, contracts, invoices, quotes, payments, reserved, actions, clients, pmRes, inboxRes] = await Promise.all([
+  const [settings, contracts, invoices, clients] = await Promise.all([
     getSettings(supabase),
     supabase.from("contracts").select("*, clients(id, name, is_reserved)").eq("status", "actif"),
-    overdue.then(() => supabase.from("invoices").select("id, number, status, due_date, issue_date, total_ht, total_ttc, paid_amount, reminder_count, last_reminder_at, clients(id, name, is_reserved)").neq("status", "annule")),
-    supabase.from("quotes").select("id, number, status, subject, total_ht, invoice_id, clients(id, name, is_reserved), invoices:invoice_id(status)").eq("status", "accepte"),
-    supabase.from("payments").select("id", { count: "exact", head: true }).in("match_status", ["non_rapproche", "propose"]),
-    supabase.from("clients").select("id, name").eq("is_reserved", true),
-    loadActionsCached(),
-    supabase.from("clients").select("kind, status"),
-    owner ? supabase.from("jarvis_actions").select("id, payload, created_at").eq("kind", "send_email").eq("status", "proposed").order("created_at", { ascending: false }) : Promise.resolve(null),
-    owner ? supabase.from("inbound_emails").select("id, from_email, from_name, subject, received_at, clients(name)", { count: "exact" }).eq("status", "a_repondre").order("received_at", { ascending: false }).limit(5) : Promise.resolve(null)
+    overdue.then(() => supabase.from("invoices").select("id, status, issue_date, total_ht, total_ttc, paid_amount, clients(id, name, is_reserved)").neq("status", "annule")),
+    supabase.from("clients").select("kind, status")
   ]);
-  for (const r of [contracts, invoices, quotes, payments, reserved, clients]) if (r.error) throw new Error(r.error.message);
-
-  // E-mails préparés par les agents, à envoyer depuis la fiche du client.
-  const mails: { id: string; clientId: string; client: string; subject: string }[] = [];
-  if (pmRes) {
-    const pm = (pmRes.data ?? []) as any[];
-    const ids = Array.from(new Set(pm.map((a) => a.payload?.client_id).filter(Boolean)));
-    const names = new Map<string, { name: string; reserved: boolean }>();
-    if (ids.length) for (const c of ((await supabase.from("clients").select("id, name, is_reserved").in("id", ids)).data ?? []) as any[]) names.set(c.id, { name: c.name, reserved: c.is_reserved });
-    for (const a of pm) { const c = names.get(a.payload?.client_id); if (c && !c.reserved && a.payload?.subject && a.payload?.body) mails.push({ id: a.id, clientId: a.payload.client_id, client: c.name, subject: a.payload.subject }); }
-  }
-
-  // E-mails reçus des clients, à répondre en priorité.
-  const inbox: { id: string; who: string; subject: string; at: string; known: boolean }[] = [];
-  let inboxTotal = 0;
-  if (inboxRes) {
-    inboxTotal = inboxRes.count ?? 0;
-    for (const m of (inboxRes.data ?? []) as any[]) inbox.push({ id: m.id, who: m.clients?.name ?? m.from_name ?? m.from_email, subject: m.subject || "(sans objet)", at: m.received_at, known: !!m.clients });
-  }
+  for (const r of [contracts, invoices, clients]) if (r.error) throw new Error(r.error.message);
 
   const inv = (invoices.data ?? []) as any[];
-  const drafts = inv.filter((i) => i.status === "brouillon");
   const open = inv.filter((i) => ["envoye", "en_retard"].includes(i.status));
   const late = open.filter((i) => i.status === "en_retard");
   const outstanding = round2(open.reduce((a, i) => a + num(i.total_ttc) - num(i.paid_amount), 0));
@@ -92,7 +50,7 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
   const monthName = (key: string) => ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"][Number(key.slice(5)) - 1];
   const series = Array.from({ length: 12 }, (_, k) => {
     const key = ym(ty, tm - 11 + k);
-    return { label: MONTHS[Number(key.slice(5)) - 1], value: sumWhere((i) => i.issue_date.startsWith(key)), current: key === month, key, href: `/?onglet=objectifs&mois=${key}#detail-mois`, selected: key === searchParams?.mois };
+    return { label: MONTHS[Number(key.slice(5)) - 1], value: sumWhere((i) => i.issue_date.startsWith(key)), current: key === month, key, href: `/?mois=${key}#detail-mois`, selected: key === searchParams?.mois };
   });
   const total12 = round2(series.reduce((a, d) => a + d.value, 0));
   const firstData = series.find((d) => d.value > 0);
@@ -104,7 +62,6 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
   const topClients = [...byClient.values()].sort((a, b) => b.value - a.value).slice(0, 5);
   const cl = (clients.data ?? []) as any[];
   const activeClients = cl.filter((c) => c.status === "actif");
-  const toInvoice = ((quotes.data ?? []) as any[]).filter((q) => !q.invoice_id || q.invoices?.status === "annule");
 
   const rows: SiteRow[] = ((contracts.data ?? []) as any[]).map((k) => {
     const c = { ...k, monthly_amount_ht: numOrNull(k.monthly_amount_ht), per_visit_amount_ht: numOrNull(k.per_visit_amount_ht),
@@ -126,56 +83,17 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
     }
     return [...m.values()].sort((a, b) => b.value - a.value);
   })() : [];
-  const actionsCount = menuCountsFrom(actions)["/actions"] ?? 0;
-  const toValidate = drafts.length + toInvoice.length;
-  const bits = [
-    late.length ? `${late.length} facture${late.length > 1 ? "s" : ""} en retard` : "aucun impayé en retard",
-    drafts.length ? `${drafts.length} facture${drafts.length > 1 ? "s" : ""} à valider` : null,
-    toInvoice.length ? `${toInvoice.length} devis accepté${toInvoice.length > 1 ? "s" : ""} à facturer` : null
-  ].filter(Boolean) as string[];
   const dateLabel = new Date().toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const hour = Number(new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris", hour: "numeric", hour12: false }).replace(/\D/g, ""));
   const greeting = hour >= 18 || hour < 5 ? "Bonsoir" : "Bonjour";
   const monthlySeries = series.map((d) => d.value);
-  const ordered = [...actions.filter((a) => a.count === undefined && a.tone !== "blue"), ...actions.filter((a) => a.count !== undefined && a.tone !== "blue")];
 
   return (
     <>
-      {tabs}
-      <header className="mt-4">
+      <header>
         <h1 className="pce-title text-[26px] leading-tight text-foreground">{greeting}, <em>Kevinh.</em></h1>
         <p className="mt-0.5 text-[13px] text-muted-foreground">{dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1)}</p>
       </header>
-
-      {tab === "a-faire" ? (<>
-      <section aria-label="À faire maintenant" className="mt-4">
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-[22px] font-semibold tracking-tight text-foreground">À faire maintenant
-            {actionsCount > 0 && <span className="num rounded-full bg-primary px-2.5 py-0.5 text-[13px] font-semibold text-primary-foreground">{actionsCount}</span>}
-          </h2>
-          {actionsCount > 0 && <Link href="/actions" className="text-[13px] font-medium text-primary hover:underline">Tout voir</Link>}
-        </div>
-        <Card className="overflow-hidden border-primary/30 shadow-md">
-          <div className="py-1.5">
-            {inboxTotal > 0 && <Row compact href="/boite" lead={inboxTotal} tone="blue" title="Mails clients à répondre" right={<ArrowRight className="h-4 w-4" />} />}
-            {mails.length > 0 && <Row compact href={`/clients/${mails[0].clientId}#mails`} lead={mails.length} tone="blue" title="E-mails préparés à envoyer" right={<ArrowRight className="h-4 w-4" />} />}
-            {!actions.length && !inboxTotal && !mails.length ? <Empty>Rien à faire : tout est à jour.</Empty> : ordered.slice(0, 6).map((a) => (
-              <Row compact key={a.key} href={a.href} lead={a.count !== undefined ? a.count : ""} tone={a.count !== undefined ? (a.tone === "red" ? "red" : a.tone === "orange" ? "orange" : "blue") : undefined} dot={a.count === undefined ? (a.tone === "red" ? "err" : a.tone === "orange" ? "warn" : undefined) : undefined}
-                title={a.label} right={<ArrowRight className="h-4 w-4" />} />
-            ))}
-          </div>
-        </Card>
-      </section>
-
-      {(reserved.data?.length ?? 0) > 0 && (
-        <div className="mt-5 flex flex-wrap items-center gap-2 rounded-xl bg-[#f6e4e1] px-4 py-3 text-sm text-[#7d261d]">
-          <Lock className="h-4 w-4" /> <b className="font-medium">Contacts réservés :</b>
-          {reserved.data!.map((c) => <Link key={c.id} href={`/clients/${c.id}`} className="underline">{c.name}</Link>)}
-          <span>aucune action automatique.</span>
-        </div>
-      )}
-
-      </>) : (<>
 
       <Cockpit goal={cockpit.goal} activities={cockpit.activities} week={cockpit.week} />
 
@@ -219,7 +137,7 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
               <div id="detail-mois" className="mt-4 rounded-xl bg-secondary/50 p-4">
                 <div className="mb-3 flex items-baseline justify-between gap-3">
                   <span className="text-sm font-semibold text-foreground">{monthName(picked.key).charAt(0).toUpperCase() + monthName(picked.key).slice(1)} : qui a fait le chiffre</span>
-                  <Link href="/?onglet=objectifs" scroll={false} className="text-xs font-medium text-primary hover:underline">Fermer</Link>
+                  <Link href="/" scroll={false} className="text-xs font-medium text-primary hover:underline">Fermer</Link>
                 </div>
                 {pickedRows.length ? (
                   <>
@@ -248,8 +166,6 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
         <CardHeader><CardTitle>Meilleurs clients (12 mois, HT)</CardTitle></CardHeader>
         <CardContent>{topClients.length ? <RankBars rows={topClients} /> : <Empty>Aucune facture émise.</Empty>}</CardContent>
       </Card>
-
-      </>)}
 
     </>
   );
