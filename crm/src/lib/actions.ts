@@ -5,6 +5,7 @@ import { contractIssues } from "@/lib/domain/contract-check";
 import { addDays, monthOf, parisToday } from "@/lib/domain/dates";
 import { classifyAssignment } from "@/lib/jarvis/assignment";
 import { spamScore } from "@/lib/request-spam";
+import { bucketOf } from "@/lib/prospection";
 import { daysBetween, formatEUR } from "@/lib/utils";
 
 export type ActionTone = "red" | "orange" | "blue";
@@ -31,7 +32,7 @@ export async function loadActions(supabase: SupabaseClient): Promise<ActionItem[
   const head = { count: "exact" as const, head: true };
 
   // Un SEUL lot de requêtes en parallèle (réglages, compteurs, « pas encore arrivé ») : un seul aller-retour sur le chemin critique.
-  const [settings, contracts, invoices, quotes, payments, requests, dismissals, toConfirm, unassigned, unbilledDone, noAnswer, noEmail, mailFail, unsent, claims, anomalies, toCheck, toValidate, toContact, todayRowsRes, unfilledJobs] = await Promise.all([
+  const [settings, contracts, invoices, quotes, payments, requests, dismissals, toConfirm, unassigned, unbilledDone, noAnswer, noEmail, mailFail, unsent, claims, anomalies, toCheck, toValidate, toContact, todayRowsRes, unfilledJobs, inbound, pastRdv] = await Promise.all([
     getSettings(supabase),
     supabase.from("contracts").select("*").eq("status", "actif"),
     supabase.from("invoices").select("id, number, status, due_date, total_ht, clients(id, name, is_reserved)").neq("status", "annule").in("status", ["brouillon", "envoye", "en_retard"]),
@@ -53,7 +54,9 @@ export async function loadActions(supabase: SupabaseClient): Promise<ActionItem[
     // Un prospect n'est une action que s'il a déjà été appelé et que sa date de rappel est arrivée (jamais appelé = rien à signaler).
     supabase.from("clients").select("id", head).eq("status", "prospect").gt("call_count", 0).not("next_call_at", "is", null).lte("next_call_at", new Date(`${today}T23:59:59+01:00`).toISOString()),
     supabase.from("interventions").select("start_time, arrived_at, staff_id, stage").eq("scheduled_date", today).not("staff_id", "is", null).is("arrived_at", null).in("stage", ["planifiee", "affectee", "en_route"]),
-    supabase.from("cleaning_jobs").select("id", head).eq("status", "ouverte").gte("job_date", today).lte("job_date", addDays(today, 1))
+    supabase.from("cleaning_jobs").select("id", head).eq("status", "ouverte").gte("job_date", today).lte("job_date", addDays(today, 1)),
+    supabase.from("inbound_emails").select("id", head).eq("status", "a_repondre"),
+    supabase.from("clients").select("appointment_at, last_call_at, last_call_outcome").eq("status", "prospect").eq("is_reserved", false).is("next_call_at", null).lt("appointment_at", new Date().toISOString())
   ]);
   for (const r of [contracts, invoices, quotes, payments, requests, toConfirm, unassigned, unbilledDone, noAnswer, noEmail, mailFail, unsent, claims, anomalies, toCheck, toValidate, toContact, todayRowsRes]) {
     if (r.error) throw new Error(r.error.message);
@@ -107,6 +110,9 @@ export async function loadActions(supabase: SupabaseClient): Promise<ActionItem[
   }
 
   // À traiter
+  if (!inbound.error) add({ key: "inbound_mail", tone: "orange", count: inbound.count ?? 0, label: "e-mail(s) reçu(s) à répondre ou à classer", href: "/boite", menu: "/boite" });
+  const rdvSansSuite = ((pastRdv.data ?? []) as any[]).filter((r) => bucketOf({ ...r, id: "", call_count: 1, next_call_at: null }) === "retard").length;
+  add({ key: "rdv_followup", tone: "orange", count: rdvSansSuite, label: "rendez-vous passé(s) sans suite notée", href: "/prospection?vue=traiter", menu: "/clients" });
   add({ key: "req_new", tone: "orange", count: reqCount, label: "nouvelle(s) demande(s) de devis du site", href: "/demandes", menu: "/clients" });
   add({ key: "to_contact", tone: "orange", count: toContact.count ?? 0, label: "rappel(s) de prospect à faire aujourd'hui ou en retard", href: "/prospection", menu: "/clients" });
   add({ key: "quote_accepted", tone: "orange", count: toInvoice.length, label: "devis accepté(s) à facturer ou à mettre en contrat", href: "/devis?statut=accepte", menu: "/devis" });

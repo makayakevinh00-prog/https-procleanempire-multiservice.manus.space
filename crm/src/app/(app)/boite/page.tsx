@@ -13,13 +13,15 @@ export const metadata = { title: "Mails clients" };
 
 /** Boîte de réception : les e-mails reçus des clients, les plus récents d'abord, avec réponse directe. */
 export default async function InboxPage({ searchParams }: { searchParams: { v?: string } }) {
-  const { data, error } = await createClient().from("inbound_emails").select("id, from_email, from_name, subject, body, received_at, status, replied_at, client_id, clients(id, name)").order("received_at", { ascending: false }).limit(200);
+  const sb = createClient();
+  // Deux lectures séparées : un ancien message encore à répondre ne doit pas disparaître derrière les messages traités.
+  const list = () => sb.from("inbound_emails").select("id, from_email, from_name, subject, body, received_at, status, replied_at, client_id, clients(id, name)", { count: "exact" }).order("received_at", { ascending: false }).limit(200);
+  const [todo, done] = await Promise.all([list().eq("status", "a_repondre"), list().neq("status", "a_repondre")]);
+  const error = todo.error ?? done.error;
   if (error) throw new Error(error.message);
-  const all = (data ?? []) as any[];
-  const todo = all.filter((m) => m.status === "a_repondre");
-  const done = all.filter((m) => m.status !== "a_repondre");
   const view = searchParams.v === "traites" ? "traites" : "todo";
-  const shown = view === "todo" ? todo : done;
+  const shown = ((view === "todo" ? todo.data : done.data) ?? []) as any[];
+  const todoCount = todo.count ?? 0, doneCount = done.count ?? 0;
   // Les clients connus passent avant les expéditeurs inconnus.
   const rows = [...shown].sort((a, b) => Number(!!b.client_id) - Number(!!a.client_id));
 
@@ -28,8 +30,8 @@ export default async function InboxPage({ searchParams }: { searchParams: { v?: 
       <PageHeader title="Mails clients" subtitle="Les e-mails que vos clients vous envoient, à traiter en priorité. Répondez ici : la réponse part au client." />
       <div className="mb-4">
         <Seg items={[
-          { href: "/boite", label: "À répondre", count: todo.length, active: view === "todo", alert: todo.length > 0 },
-          { href: "/boite?v=traites", label: "Répondus et classés", count: done.length, active: view === "traites" }
+          { href: "/boite", label: "À répondre", count: todoCount, active: view === "todo", alert: todoCount > 0 },
+          { href: "/boite?v=traites", label: "Répondus et classés", count: doneCount, active: view === "traites" }
         ]} />
       </div>
       {!rows.length ? (

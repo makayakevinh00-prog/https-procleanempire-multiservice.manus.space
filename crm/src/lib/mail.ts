@@ -13,6 +13,8 @@ export interface MailInput {
   fromName?: string;
   /** Suivi d'ouverture : ajoute un pixel invisible et enregistre l'envoi (facture, relance…). Jamais bloquant. */
   track?: { entity: string; entityId: string };
+  /** En-têtes supplémentaires (réponse dans un fil existant). */
+  headers?: Record<string, string>;
 }
 
 const escHtml = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -53,6 +55,7 @@ export async function sendMail(m: MailInput): Promise<MailResult> {
         subject: m.subject,
         text: m.text,
         html,
+        headers: m.headers,
         attachments: (() => {
           const all = [...(m.attachment ? [m.attachment] : []), ...(m.attachments ?? [])];
           return all.length ? all.map((a) => ({ filename: a.filename, content: Buffer.from(a.bytes).toString("base64") })) : undefined;

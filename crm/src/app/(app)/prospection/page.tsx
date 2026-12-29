@@ -147,6 +147,7 @@ export default async function ProspectionPage({ searchParams }: { searchParams: 
 
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold">
                   {b === "retard" && c.next_call_at && <span className="rounded-full bg-red-100 px-3 py-1 text-red-800">Rappel en retard · {fmt(c.next_call_at)}</span>}
+                  {b === "retard" && !c.next_call_at && c.appointment_at && <span className="rounded-full bg-red-100 px-3 py-1 text-red-800">Rendez-vous passé, à relancer · {fmt(c.appointment_at)}</span>}
                   {b === "aujourdhui" && c.next_call_at && <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-900">À rappeler aujourd&apos;hui · {fmt(c.next_call_at).split(" ").slice(-1)[0]}</span>}
                   {b === "avenir" && c.next_call_at && <span className="rounded-full bg-secondary px-3 py-1 text-primary">Rappel · {fmt(c.next_call_at)}</span>}
                   {b === "rdv" && c.appointment_at && <span className="rounded-full bg-[#dbe6fc] px-3 py-1 text-primary">RDV · {fmt(c.appointment_at)}{c.appointment_place ? ` · ${c.appointment_place}` : ""}</span>}

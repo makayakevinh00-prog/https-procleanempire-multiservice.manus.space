@@ -1,4 +1,5 @@
-import { addDays, isoWeekday, parisToday } from "@/lib/domain/dates";
+import { addDays, parisToday } from "@/lib/domain/dates";
+import { isBusinessDay } from "@/lib/domain/reminders";
 
 /** Types de structure à prospecter. */
 export const SEGMENTS = [
@@ -55,10 +56,10 @@ export function localInputToUtc(v: string | null | undefined): string | null {
   return m ? parisToUtc(m[1], m[2]) : null;
 }
 
-/** Jour ouvré suivant (lundi à vendredi). */
+/** Jour ouvré suivant (ni week-end, ni jour férié). */
 export function nextWorkday(from: string, minDays = 1): string {
   let d = addDays(from, minDays);
-  while (isoWeekday(d) >= 6) d = addDays(d, 1);
+  while (!isBusinessDay(d)) d = addDays(d, 1);
   return d;
 }
 
@@ -84,7 +85,7 @@ export function callbackFor(outcome: Outcome, preset: string, custom: string | n
 export const cityKey = (c: string | null | undefined) => (c ?? "").trim().toLocaleLowerCase("fr-FR");
 
 /** Classement d'une fiche pour les vues de la page Prospection. */
-export type ProspectRow = { id: string; last_call_outcome: string | null; call_count: number | null; next_call_at: string | null; appointment_at: string | null };
+export type ProspectRow = { id: string; last_call_outcome: string | null; call_count: number | null; next_call_at: string | null; appointment_at: string | null; last_call_at?: string | null };
 export function bucketOf(r: ProspectRow, now: Date = new Date()): "ferme" | "rdv" | "retard" | "aujourdhui" | "avenir" | "jamais" | "autre" {
   if (isClosed(r.last_call_outcome)) return "ferme";
   if (r.appointment_at && new Date(r.appointment_at) >= now) return "rdv";
@@ -93,6 +94,8 @@ export function bucketOf(r: ProspectRow, now: Date = new Date()): "ferme" | "rdv
     const day = parisToday(new Date(r.next_call_at));
     return day < today ? "retard" : day === today ? "aujourdhui" : "avenir";
   }
+  // Rendez-vous passé sans rien noter depuis : la fiche ne doit pas disparaître.
+  if (r.appointment_at && !(r.last_call_at && new Date(r.last_call_at) > new Date(r.appointment_at))) return "retard";
   return !r.call_count ? "jamais" : "autre";
 }
 
@@ -109,7 +112,7 @@ export function dayList<T extends ProspectRow & { phone: string | null }>(rows: 
     if (b === "retard" || b === "aujourdhui") return r.last_call_outcome === "interesse" ? 0 : b === "aujourdhui" ? 1 : 2;
     return b === "jamais" ? 3 : null;
   };
-  const time = (r: T) => (r.next_call_at ? new Date(r.next_call_at).getTime() : 0);
+  const time = (r: T) => new Date(r.next_call_at ?? r.appointment_at ?? 0).getTime();
   return rows.flatMap((r) => { const k = r.phone ? rank(r) : null; return k === null ? [] : [{ r, k }]; })
     .sort((a, b) => a.k - b.k || time(b.r) - time(a.r))
     .slice(0, Math.max(size, 0)).map((x) => x.r);
