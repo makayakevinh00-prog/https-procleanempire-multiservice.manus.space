@@ -1,14 +1,20 @@
 /**
  * Contrôle d'un ménage par l'IA à partir des photos du nettoyeur : « avant » = ce qu'il y a à nettoyer ; « après » = ce qui est fait, ce qui reste, verdict.
- * Actif seulement si ANTHROPIC_API_KEY est configurée ; sinon le ménage part à la direction avec la mention « analyse automatique indisponible ».
+ * Actif seulement si une clé est configurée (voir ai-key.ts) ; sinon le ménage part à la direction avec la mention « analyse automatique indisponible ».
  * L'IA demande les reprises. Elle ne valide seule que si le réglage « validation automatique » est activé et qu'elle n'est pas peu sûre ; sinon la direction valide.
  */
+import { aiKeys, aiSend } from "@/lib/ai-key";
+
 export type Img = { content_type: string; b64: string; room?: string | null };
 export type ObjFlag = { object: string; room: string; why: string };
-export type BeforeReport = { absent?: ObjFlag[]; items: { zone: string; todo: string }[]; level: number | null; summary: string; state?: string; tidy?: string; minutes?: number | null; zones?: string[]; tasks?: string[]; frame_rooms?: string[]; seen?: string; refilm?: { zone: string; why: string }[]; tips?: { surface: string; product: string; how: string }[] };
-export type AfterReport = { objects_missing?: ObjFlag[]; damage?: ObjFlag[]; cleaned: string[]; remaining: { zone: string; why: string }[]; verdict: "ok" | "reprise"; summary: string; confidence: "haute" | "moyenne" | "faible"; missing?: string[]; rework_minutes?: number | null };
+export type BeforeReport = { absent?: ObjFlag[]; items: { zone: string; todo: string }[]; level: number | null; summary: string; state?: string; tidy?: string; minutes?: number | null; zones?: string[]; tasks?: string[]; frame_rooms?: string[]; seen?: string; refilm?: { zone: string; why: string }[]; tips?: { surface: string; product: string; how: string }[]; details?: Detail[] };
+/** Petit détail facile à manquer, vu sur une image d'arrivée : une aide, jamais une tâche obligatoire. */
+export type Detail = { zone: string; see: string; do: string };
+export type AfterReport = { objects_missing?: ObjFlag[]; damage?: ObjFlag[]; cleaned: string[]; remaining: { zone: string; why: string }[]; verdict: "ok" | "reprise"; summary: string; confidence: "haute" | "moyenne" | "faible"; missing?: string[]; rework_minutes?: number | null;
+  /** Défauts dont l'IA n'est pas sûre : pas de reprise demandée, un humain regarde. */ doubts?: { zone: string; why: string }[];
+  /** Conseils de finition, facultatifs : ne changent jamais le verdict. */ polish?: { zone: string; why: string }[] };
 
-export const aiConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY?.trim());
+export const aiConfigured = () => aiKeys().length > 0;
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f]+/g, " ").trim().slice(0, max) : "");
 function json(text: string): any | null {
@@ -34,7 +40,11 @@ export function parseBefore(text: string): BeforeReport | null {
 export function parseAfter(text: string, labels: string[] = []): AfterReport | null {
   const j = json(text);
   if (!j || (j.verdict !== "ok" && j.verdict !== "reprise")) return null;
-  let remaining = (Array.isArray(j.remaining) ? j.remaining : []).map((x: any) => ({ zone: str(x?.zone, 80), why: str(x?.why, 200) })).filter((x: any) => x.zone || x.why).slice(0, 12);
+  const points = (v: unknown, max: number) => (Array.isArray(v) ? v : []).map((x: any) => ({ zone: str(x?.zone, 80), why: str(x?.why, 200) })).filter((x) => x.zone || x.why).slice(0, max);
+  const found: any[] = Array.isArray(j.remaining) ? j.remaining : [];
+  // Sans abuser : seul un défaut certain fait recommencer. Un doute (« sure » : false) part à la direction.
+  let remaining = points(found.filter((x) => x?.sure !== false), 12);
+  const doubts = points(found.filter((x) => x?.sure === false), 5);
   // Zones filmées avant mais absentes de la vidéo d'après : le nettoyeur doit les refilmer (3 au plus, pour ne pas le bloquer sur un détail).
   const missing = (Array.isArray(j.missing) ? j.missing : []).map((x: any) => str(x, 60)).filter(Boolean).slice(0, 3);
   for (const z of missing) if (remaining.length < 12) remaining.push({ zone: z, why: "zone filmée à l'arrivée mais absente de la vidéo de fin : refilmez-la sous le même angle" });
@@ -57,7 +67,9 @@ export function parseAfter(text: string, labels: string[] = []): AfterReport | n
   return {
     cleaned: (Array.isArray(j.cleaned) ? j.cleaned : []).map((x: any) => str(x, 120)).filter(Boolean).slice(0, 20), remaining, verdict,
     summary: str(j.summary, 500) || (verdict === "ok" ? "Le ménage paraît complet." : "Des points restent à nettoyer."),
-    confidence: j.confidence === "haute" || j.confidence === "faible" ? j.confidence : "moyenne",
+    // Un doute sans reprise : confiance « faible », donc jamais de validation automatique (un humain regarde).
+    confidence: doubts.length && !remaining.length ? "faible" : j.confidence === "haute" || j.confidence === "faible" ? j.confidence : "moyenne",
+    doubts, polish: points(j.polish, 3),
     objects_missing: flags(j.objects_missing), damage: flags(j.damage),
     missing, rework_minutes: remaining.length && Number.isFinite(rw) && rw >= 1 && rw <= 240 ? Math.round(rw) : null
   };
@@ -94,35 +106,27 @@ const imgs = (images: Img[]): Part[] => images.flatMap((i): Part[] => [...(i.roo
 export type AiPart = Part;
 export const aiImages = imgs;
 const CLEANING_SYSTEM = "Tu contrôles la propreté de lieux (logements, bureaux, commerces, parties communes) pour une entreprise de ménage. Tu regardes attentivement chaque image et tu décris uniquement ce que tu y vois réellement ; tu n'inventes rien et tu ne supposes jamais l'existence d'une pièce ou d'un objet qui n'apparaît sur aucune image. Réponds uniquement par un objet JSON valide, en français.";
-async function ask(content: Part[]) { return askWith(CLEANING_SYSTEM, content, 4000); }
+/** Limite large : la réflexion du modèle compte dedans ; trop courte, la réponse est coupée et devient illisible. */
+async function ask(content: Part[]) { return askWith(CLEANING_SYSTEM, content, 10_000); }
 /** Modèle rapide pour le relevé d'arrivée (le nettoyeur attend devant l'écran) ; en cas d'échec, on retombe sur le modèle habituel. Réglable par ANTHROPIC_MODEL_FAST. */
 const FAST_MODEL = process.env.ANTHROPIC_MODEL_FAST?.trim() || "claude-haiku-5-5";
 async function askFast(content: Part[]) {
-  const r = await askWith(CLEANING_SYSTEM, content, 3000, FAST_MODEL);
+  const r = await askWith(CLEANING_SYSTEM, content, 8000, FAST_MODEL);
   if (r.text) return r;
   console.error("[ia] modèle rapide en échec, repli sur le modèle habituel", { erreur: r.error });
   return ask(content);
 }
 
 /** Appel Anthropic générique (photos + consigne) : même clé, mêmes messages d'erreur que le contrôle des ménages. */
-export async function askWith(system: string, content: Part[], maxTokens: number, model?: string): Promise<{ text: string | null; error: string | null }> {
-  const key = process.env.ANTHROPIC_API_KEY?.trim();
-  if (!key) return { text: null, error: "clé d'API absente du serveur (ANTHROPIC_API_KEY)" };
+export async function askWith(system: string, content: Part[], maxTokens: number, model?: string, timeoutMs = 50_000): Promise<{ text: string | null; error: string | null }> {
+  if (!aiConfigured()) return { text: null, error: "clé d'API absente du serveur (ANTHROPIC_API_KEY)" };
   if (!content.some((c) => c.type === "image")) return { text: null, error: "aucune photo à analyser" };
   // La base renvoie le base64 coupé par des retours à la ligne : Anthropic le refuse (« invalid base64 data »). On les retire ici, pour toutes les analyses.
   const clean = content.map((c) => (c.type === "image" ? { ...c, source: { ...c.source, data: c.source.data.replace(/\s+/g, "") } } : c));
-  const body = JSON.stringify({
-    model: model || process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5", max_tokens: maxTokens,
-    system,
-    messages: [{ role: "user", content: clean }]
-  });
-  const call = (auth: Record<string, string>) => fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: AbortSignal.timeout(50_000), headers: { ...auth, "anthropic-version": "2023-06-01", "content-type": "application/json" }, body });
   try {
-    let res = await call({ "x-api-key": key });
-    // Certaines clés s'envoient en « Bearer » : second essai avant d'abandonner.
-    if (res.status === 401 && !key.startsWith("sk-ant-api")) res = await call({ authorization: `Bearer ${key}` });
-    if (!res.ok) return { text: null, error: aiErrorLabel(res.status, await res.text().catch(() => "")) };
-    const j: any = await res.json();
+    const r = await aiSend({ model: model || process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5", max_tokens: maxTokens, system, messages: [{ role: "user", content: clean }] }, timeoutMs);
+    if (!r.ok) return { text: null, error: aiErrorLabel(r.status, r.detail) };
+    const j = r.json;
     const text = (j.content ?? []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n");
     if (j.stop_reason === "max_tokens") console.error("[ia] réponse coupée (max_tokens)", { model: j.model, fin: text.slice(-200) });
     return text ? { text, error: null } : { text: null, error: "réponse vide de l'IA" };
@@ -160,6 +164,23 @@ export async function analyzeBefore(images: Img[], memory = "", place = ""): Pro
   return { report, error: report ? null : "réponse de l'IA illisible" };
 }
 
+export function parseDetails(text: string, images: number): Detail[] | null {
+  const j = json(text);
+  if (!j || !Array.isArray(j.details)) return null;
+  const seen = new Set<string>();
+  // Chaque détail doit citer une image réelle, dire ce qui s'y voit et quoi faire : sinon il est écarté.
+  return j.details.filter((x: any) => Number.isInteger(x?.image) && x.image >= 1 && x.image <= images)
+    .map((x: any): Detail => ({ zone: str(x.zone, 60), see: str(x.see, 120), do: str(x.do, 120) }))
+    .filter((d: Detail) => { const k = d.zone.toLowerCase(); if (!d.zone || !d.see || !d.do || seen.has(k)) return false; seen.add(k); return true; }).slice(0, 5);
+}
+
+/** Second regard sur le film d'arrivée, à part du relevé : les petits détails qu'on manque facilement. null si l'IA n'a pas répondu (rien n'est inventé). */
+export async function analyzeDetails(images: Img[], tasks: string[]): Promise<Detail[] | null> {
+  const shots: Part[] = images.flatMap((im, i): Part[] => [{ type: "text", text: `Image ${i + 1}${im.room ? ` (pièce : ${str(im.room, 60)})` : ""}` }, { type: "image", source: { type: "base64", media_type: im.content_type, data: im.b64 } }]);
+  const r = await askWith(CLEANING_SYSTEM, [...shots, { type: "text", text: `Ces ${images.length} images montrent un lieu avant le ménage. Le nettoyeur a déjà sa liste de tâches${tasks.length ? ` : ${tasks.map((t) => str(t, 160)).join(" ; ")}` : ""}. Aide-le à faire un travail soigné : repère les PETITS DÉTAILS visibles que l'œil manque en passant vite et qui ne sont pas déjà dans sa liste. Examine chaque image zone par zone, bords et arrière-plan compris : calcaire au pied des robinets et sur la paroi de douche, joints noircis, cheveux, traces de doigts sur interrupteurs, poignées, miroirs et inox, poussière sur plinthes, rebords, dessus de meubles et lampes, coulures sur façades et poubelle, miettes dans les coins et sous les meubles, dessous de cuvette, taches sur les textiles. Ces exemples servent à savoir où regarder : ne cite que ce que tu vois vraiment. Pour chaque détail : le numéro de l'image où il se voit ("image"), l'endroit précis ("zone", 5 mots au plus), ce que tu vois ("see", 8 mots au plus), le geste simple à faire ("do", 10 mots au plus, sans marque, sans jamais mélanger de produits, le plus doux si le matériau est incertain). Donne-en 5 au plus, les plus utiles d'abord, et seulement ceux dont tu es sûr : pas d'ombre, de reflet, d'usure normale ni de défaut du bâtiment. S'il n'y en a pas, renvoie une liste vide : c'est une bonne réponse. Ton d'un collègue qui aide, jamais de reproche. Réponds : {"details":[{"image":2,"zone":"Pied du robinet","see":"dépôt blanc de calcaire","do":"vinaigre blanc dilué, puis rincer"}]}` }], 6000);
+  return r.text ? parseDetails(r.text, images.length) : null;
+}
+
 /**
  * Contrôle à la fin du ménage. L'IA compare la vidéo de fin aux images de l'arrivée (mêmes zones, mêmes angles) et à la référence du propriétaire
  * (logement propre et rangé) : propreté, rien qui traîne, rangement conforme.
@@ -176,7 +197,7 @@ export async function analyzeAfter(images: Img[], before: BeforeReport | null, r
     + (before?.tasks?.length ? " Pour chaque tâche numérotée, dis si la vidéo de fin la montre faite (« tasks » : n, ok, why) ; ok=false seulement si elle n'est CLAIREMENT pas faite ou si sa zone n'est pas filmée." : "")
     + (beforeImages.length ? " Reprends chaque zone filmée à l'arrivée et vérifie-la sur les images de fin, sous le même angle : ce qui était sale est-il propre ? Si une zone filmée à l'arrivée n'apparaît sur aucune image de fin, cite-la dans \"missing\" (ne la compte pas comme sale)." : " Si une zone n'est pas filmée, ne la compte pas comme sale.")
     + (ref?.images.length ? " Compare aussi à la référence du propriétaire : signale ce qui n'est pas rendu comme sur la référence (lit non fait, coussins ou objets déplacés ou manquants, meuble mal replacé)." : "")
-    + ` Vérifie trois choses : la propreté, que rien ne traîne (linge, déchets, vaisselle, produits ou matériel de ménage oubliés), et que tout est rangé. Dis ce qui est propre, et ce qui ne l'est CLAIREMENT pas. Ne demande une reprise que pour des défauts visibles. Quand une pièce est indiquée avant une image, cite cette pièce. S'il y a des points à reprendre, estime le temps de reprise en minutes. Le nettoyeur lit ta réponse sur son téléphone : chaque \"why\" en 12 mots au plus, \"summary\" en une phrase de 20 mots au plus, des mots simples. Réponds : {"cleaned":["..."],"tasks":[{"n":1,"ok":true,"why":""}],"remaining":[{"zone":"...","why":"..."}],"missing":["zone non refilmée"],"rework_minutes":15,"verdict":"ok" ou "reprise","summary":"une ou deux phrases","confidence":"haute|moyenne|faible"}` });
+    + ` Vérifie trois choses : la propreté, que rien ne traîne (linge, déchets, vaisselle, produits ou matériel de ménage oubliés), et que tout est rangé. Dis ce qui est propre, et ce qui ne l'est CLAIREMENT pas. Ne demande une reprise que pour des défauts visibles qu'un client remarquerait. Regarde aussi les détails (robinets, joints, miroirs, plinthes, poignées, coins, cheveux), mais reste juste : "sure" vaut true seulement si le défaut se voit sans hésitation ; mets false si ce peut être une ombre, un reflet, une image floue ou de l'usure. Un détail minime (poussière fine, petite trace) ne va PAS dans "remaining" ni dans une tâche refusée : mets-le dans "polish", des conseils facultatifs, 3 au plus, dits gentiment. Regroupe les défauts d'un même endroit. Quand une pièce est indiquée avant une image, cite cette pièce. S'il y a des points à reprendre, estime le temps de reprise en minutes. Le nettoyeur lit ta réponse sur son téléphone : chaque \"why\" en 12 mots au plus, \"summary\" en une phrase de 20 mots au plus, des mots simples. Réponds : {"cleaned":["..."],"tasks":[{"n":1,"ok":true,"why":""}],"remaining":[{"zone":"...","why":"...","sure":true}],"polish":[{"zone":"...","why":"..."}],"missing":["zone non refilmée"],"rework_minutes":15,"verdict":"ok" ou "reprise","summary":"une ou deux phrases","confidence":"haute|moyenne|faible"}` });
   content.push({ type: "text", text: ` OBJETS (important, soit irréprochable) : ajoute au même JSON deux clés. "objects_missing" : [{"object":"nom","room":"pièce","why":"12 mots au plus"}] = objet CLAIREMENT visible à l'arrivée (ou dans l'inventaire/la référence) dont la zone est bien refilmée à la fin sous un angle comparable, mais qui n'apparaît sur aucune image de fin. "damage" : [{"object":"nom","room":"pièce","why":"12 mots au plus"}] = objet cassé, taché, abîmé ou rayé visible à la fin et absent des images d'arrivée. Si la zone n'est pas refilmée, si l'angle est différent ou si tu hésites, ne cite rien. Ne mentionne jamais de vol : décris seulement ce que les images montrent. Sinon [].` });
   const r = await ask(content);
   if (!r.text) return { report: null, error: r.error };

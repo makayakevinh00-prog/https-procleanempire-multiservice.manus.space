@@ -62,11 +62,12 @@ export async function runMissionAfter(id: string): Promise<{ status: "ok" | "rep
   await a.rpc("automation_set_mission_analysis", { p_secret: secret, p_id: id, p_kind: "apres", p_report: report ?? { summary }, p_status: status, p_tasks: null, p_memory: null });
   if (mailConfigured() && brief) {
     const where = [brief.client, brief.site].filter(Boolean).join(" — ");
+    const dbt = report && "remaining" in report && report.doubts?.length ? `\nÀ regarder par vous, l'IA n'est pas sûre :\n${report.doubts.map((x) => `- ${x.zone} : ${x.why}`).join("\n")}` : "";
     const rem = report && "remaining" in report ? report.remaining.map((x) => `- ${x.zone} : ${x.why}`).join("\n") : "";
     await sendMail({
       to: admin(),
       subject: status === "ok" ? `Mission contrôlée : ${where}` : status === "reprise" ? `Points à reprendre : ${where}` : `Mission à vérifier : ${where}`,
-      text: `${brief.agent ?? "L'agent"} a filmé la fin de la mission « ${brief.title ?? where} ».\n\n${status === "ok" ? "Avis de l'IA : rien à reprendre." : status === "reprise" ? `Avis de l'IA : des points sont à reprendre.\n${rem}` : "L'IA n'a pas pu donner d'avis : à vérifier par vous."}\n${summary ? `\n${summary}\n` : ""}\nCaptures et compte rendu dans le CRM : ${link(id)}\n\nL'équipe ProClean Empire`
+      text: `${brief.agent ?? "L'agent"} a filmé la fin de la mission « ${brief.title ?? where} ».\n\n${status === "ok" ? "Avis de l'IA : rien à reprendre." : status === "reprise" ? `Avis de l'IA : des points sont à reprendre.\n${rem}` : "L'IA n'a pas pu donner d'avis : à vérifier par vous."}${dbt}\n${summary ? `\n${summary}\n` : ""}\nCaptures et compte rendu dans le CRM : ${link(id)}\n\nL'équipe ProClean Empire`
     }).catch(() => undefined);
   }
   return { status, summary };

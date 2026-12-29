@@ -1,3 +1,4 @@
+import { aiKeys, aiSend } from "@/lib/ai-key";
 import "server-only";
 import { dayLabel, dict } from "@/lib/field-ui";
 import type { AgentMission } from "@/lib/agent";
@@ -197,41 +198,23 @@ export function fallbackReply(
   };
 }
 
-/** Appel au modèle (clé ANTHROPIC_API_KEY du serveur, la même que l'analyse des photos). Modèle rapide : la personne attend. */
+/** Appel au modèle (mêmes clés que l'analyse des photos, voir ai-key.ts). Modèle rapide : la personne attend. */
 export async function askModel(
   system: string,
   turns: Turn[],
 ): Promise<{ text: string | null; error: string | null }> {
-  const key = process.env.ANTHROPIC_API_KEY?.trim();
-  if (!key) return { text: null, error: "clé d'API absente du serveur" };
+  if (!aiKeys().length) return { text: null, error: "clé d'API absente du serveur" };
   const model =
     process.env.ANTHROPIC_MODEL_DIOR?.trim() ||
     process.env.ANTHROPIC_MODEL_FAST?.trim() ||
     "claude-haiku-5-5";
-  const body = JSON.stringify({
-    model,
-    max_tokens: 500,
-    system,
-    messages: turns,
-  });
-  const call = (auth: Record<string, string>) =>
-    fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      signal: AbortSignal.timeout(20_000),
-      headers: {
-        ...auth,
-        "anthropic-version": "2023-06-01",
-        "content-type": "application/json",
-      },
-      body,
-    });
   try {
-    let res = await call({ "x-api-key": key });
-    if (res.status === 401 && !key.startsWith("sk-ant-api"))
-      res = await call({ authorization: `Bearer ${key}` });
+    const res = await aiSend(
+      { model, max_tokens: 500, system, messages: turns },
+      20_000,
+    );
     if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      const why = /credit balance|billing/i.test(detail)
+      const why = /credit balance|billing/i.test(res.detail)
         ? "crédit Anthropic épuisé"
         : `erreur ${res.status}`;
       console.error("[dior] l'IA a refusé la demande", {
@@ -240,7 +223,7 @@ export async function askModel(
       });
       return { text: null, error: why };
     }
-    const j: any = await res.json();
+    const j = res.json;
     const text = (j.content ?? [])
       .filter((c: any) => c.type === "text")
       .map((c: any) => c.text)

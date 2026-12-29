@@ -1,6 +1,6 @@
 import "server-only";
 import { automationClient, automationSecret } from "@/lib/automation/deps";
-import { aiConfigured, analyzeAfter, analyzeBefore, placePrompt, type AfterReport, type BeforeReport, type Guide, type Img, type ObjFlag } from "@/lib/ai-inspect";
+import { aiConfigured, analyzeAfter, analyzeBefore, analyzeDetails, placePrompt, type AfterReport, type BeforeReport, type Guide, type Img, type ObjFlag } from "@/lib/ai-inspect";
 import { createAdmin } from "@/lib/supabase/server";
 import { isMemory, memoryPrompt, updateMemory } from "@/lib/marketplace/memory";
 import { outcomeNotice, startNotice, type JobBrief } from "@/lib/marketplace/job-notices";
@@ -84,6 +84,25 @@ export async function runBeforeAnalysis(jobId: string): Promise<string | null> {
     await tell(brief, n, { subject: d.subject, text: `${brief.client ? `Client : ${brief.client}\n\n` : ""}${d.text}\n\n${crmLink(jobId, att.length)}` }, att);
   }
   return r.error;
+}
+
+/**
+ * Petits détails du film d'arrivée, cherchés après le relevé pour ne pas faire attendre le nettoyeur. Ils complètent le relevé enregistré :
+ * ni tâche, ni reprise, ni message au client. Une fois par relevé ; si l'IA ne répond pas, rien n'est enregistré.
+ */
+export async function runDetails(jobId: string): Promise<boolean> {
+  if (!aiConfigured()) return false;
+  const a = automationClient(), secret = automationSecret();
+  const current = async () => ((await a.rpc("automation_job_context", { p_secret: secret, p_job: jobId })).data as { before_report?: BeforeReport | null } | null)?.before_report ?? null;
+  const [report, photos] = await Promise.all([current(), a.rpc("automation_job_photos", { p_secret: secret, p_job: jobId, p_kind: "avant" })]);
+  if (!report || Array.isArray(report.details)) return false;
+  const details = await analyzeDetails((photos.data ?? []) as Img[], report.tasks ?? []);
+  if (!details) return false;
+  // Le relevé a pu être refait entre-temps (zones refilmées) : on complète la version la plus récente, sans l'écraser.
+  const latest = await current();
+  if (!latest || Array.isArray(latest.details)) return false;
+  const { error } = await a.rpc("automation_set_job_analysis", { p_secret: secret, p_job: jobId, p_kind: "avant", p_report: { ...latest, details }, p_verdict: null });
+  return !error;
 }
 
 /** Après le contrôle de fin : la direction et le propriétaire sont prévenus (reprise demandée ou ménage terminé), avec les captures de fin. */
