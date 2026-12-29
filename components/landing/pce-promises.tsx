@@ -54,7 +54,6 @@ export function PceGuarantees() {
             </li>
           ))}
         </ol>
-        <p className="mt-8 text-lg font-semibold text-[#1e3a6e]">Nous prenons 2 nouveaux sites par mois seulement, pour garder la qualité.</p>
       </div>
     </section>
   );
