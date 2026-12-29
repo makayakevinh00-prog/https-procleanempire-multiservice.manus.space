@@ -20,6 +20,7 @@ import { commitments } from "@/lib/content/phase1";
 import { siteConfig } from "@/lib/site";
 import { Cta, FOCUS, H2, LABEL, LINK, NAVY, PAPER, SOFT } from "@/components/landing/ui";
 import { PceContrast, PceGuarantees } from "@/components/landing/pce-promises";
+import { PresenceMap } from "@/components/landing/presence-map";
 import { CleanStage } from "@/components/landing/clean-stage";
 import { SeoText } from "@/components/landing/seo-text";
 import { ReviewsPremiumSection } from "@/components/phase1/reviews-premium-section";
@@ -220,6 +221,8 @@ export function ImmersiveLanding() {
         </div>
       </section>
       <PceGuarantees />
+
+      <PresenceMap />
 
       {/* CHAPITRE 1 : AIRBNB */}
       <section className="bg-white">

@@ -1,3 +1,4 @@
+import { SceneHero } from "@/components/landing/scene-hero";
 import "@/components/landing/landing.css";
 import { ReactNode } from "react";
 import { Reveal } from "@/components/home/reveal";
@@ -154,19 +155,18 @@ export default function EspacePartenairesPage() {
   return (
     <>
       {/* HÉRO */}
-      <section className={NAVY} aria-label="Espace partenaires PCE">
-        <div className="mx-auto max-w-[1680px] px-6 py-20 md:px-12 md:py-32">
-          <p className={`${LABEL} text-[#667085]`}>Espace partenaires</p>
-          <h1 className="lp-serif mt-8 max-w-5xl text-[2.75rem] leading-[0.98] sm:text-7xl xl:text-[5.5rem]">
+      <SceneHero tall label="Espace partenaires PCE">
+          <p className={`${LABEL} text-[#8fbcff]`}>Espace partenaires</p>
+          <h1 className="lp-serif mt-6 max-w-5xl text-[2.4rem] leading-[1.02] sm:text-6xl xl:text-[4.5rem]">
             <LineRise delay={0.1}>
               Conciergeries, propriétaires, nettoyeurs.
             </LineRise>
-            <LineRise delay={0.24} className="text-[#1d6fe0]">
+            <LineRise delay={0.24} className="text-[#8fbcff]">
               <em>Conciergeries, propriétaires, nettoyage.</em>
             </LineRise>
           </h1>
           <FadeIn delay={0.5} className="mt-10 grid max-w-2xl gap-8">
-            <p className="text-lg leading-relaxed text-[#475467] sm:text-xl">
+            <p className="text-lg leading-relaxed text-slate-200 sm:text-xl">
               PCE met en relation les conciergeries et les propriétaires de
               logements en location courte durée avec des nettoyeurs vérifiés.
               Réservations synchronisées, ménages planifiés, suivi en direct.
@@ -176,17 +176,16 @@ export default function EspacePartenairesPage() {
               Devis en 30 min
             </p>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
-              <Cta href={SIGNUP}>Créer mon espace</Cta>
+              <Cta light href={SIGNUP}>Créer mon espace</Cta>
               <a
                 href={`${CRM}/connexion`}
-                className={`${LINK} self-start text-[#101828] focus-visible:outline-[#1e3a6e] sm:self-auto`}
+                className={`${LINK} self-start text-white focus-visible:outline-white sm:self-auto`}
               >
                 Se connecter
               </a>
             </div>
           </FadeIn>
-        </div>
-      </section>
+      </SceneHero>
 
       {/* TROIS ESPACES */}
       {audiences.map((a) => (

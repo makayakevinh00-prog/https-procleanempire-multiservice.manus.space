@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { ReactNode } from "react";
 
-/** Révèle son contenu au défilement (fondu + légère montée). */
+/** Révèle son contenu au défilement (fondu, montée et bascule en 3D). */
 export function Reveal({
   children,
   delay = 0,
@@ -23,8 +23,9 @@ export function Reveal({
   return (
     <Tag
       className={className}
-      initial={reduce ? false : { opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
+      style={{ transformPerspective: 1100, transformOrigin: "50% 100%" }}
+      initial={reduce ? false : { opacity: 0, y, rotateX: -14 }}
+      whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
       transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay }}
       viewport={{ once: true, amount: 0.2 }}
     >

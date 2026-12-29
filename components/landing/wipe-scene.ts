@@ -4,6 +4,7 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { createSoapMaterial } from "@/components/landing/soap";
 
 /*
  * Ouverture en 3D : un sol miroir caché sous la saleté. Le visiteur l'essuie et découvre le reflet du logo PCE.
@@ -219,30 +220,7 @@ export function createWipeScene(
   const rnd = random(42);
   const bubbleGeo = new THREE.SphereGeometry(1, 32, 20);
   // Film de savon : transparent au centre, irisé sur le bord.
-  const bubbleMat = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    vertexShader: `
-      varying vec3 vN; varying vec3 vV; varying vec3 vW;
-      void main() {
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        vN = normalize(normalMatrix * normal);
-        vV = normalize(-mv.xyz);
-        vW = (modelMatrix * vec4(position, 1.0)).xyz;
-        gl_Position = projectionMatrix * mv;
-      }`,
-    fragmentShader: `
-      varying vec3 vN; varying vec3 vV; varying vec3 vW;
-      void main() {
-        float f = 1.0 - max(dot(normalize(vN), normalize(vV)), 0.0);
-        vec3 film = 0.62 + 0.38 * cos(6.2831 * (f * 1.5 + vW.y * 0.22 + vec3(0.0, 0.28, 0.58)));
-        float glint = pow(max(dot(normalize(vN), normalize(vec3(-0.45, 0.62, 0.64))), 0.0), 90.0)
-          + 0.5 * pow(max(dot(normalize(vN), normalize(vec3(0.5, -0.55, 0.66))), 0.0), 60.0);
-        gl_FragColor = vec4(mix(film, vec3(0.72, 0.85, 1.0), 0.3) + glint, 0.05 + pow(f, 2.6) * 0.8 + glint * 0.9);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`
-  });
+  const bubbleMat = createSoapMaterial();
   const bubbles = Array.from({ length: light ? 14 : 34 }, () => {
     const mesh = new THREE.Mesh(bubbleGeo, bubbleMat);
     mesh.scale.setScalar(0.05 + rnd() * rnd() * 0.36);

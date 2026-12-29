@@ -89,3 +89,26 @@ a {
     scroll-padding-bottom: 5.5rem;
   }
 }
+
+/* Les cartes en grille de toutes les pages se redressent en 3D au défilement (sans JavaScript, ignoré si non pris en charge). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main .grid > .card {
+      animation: card-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+@keyframes card-rise {
+  from {
+    opacity: 0.2;
+    transform: perspective(1100px) rotateX(-28deg) translateY(50px);
+  }
+}
+
+/* Les bascules en 3D dépassent de quelques pixels pendant le mouvement : on coupe, sans créer de zone défilante. */
+main {
+  overflow-x: clip;
+}

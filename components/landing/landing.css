@@ -18,3 +18,8 @@ h2.lp-serif em {
   color: transparent;
   -webkit-text-stroke: 1.5px rgba(30, 58, 110, 0.55);
 }
+
+/* Sur fond nuit, le mot appuyé passe en bleu clair pour rester lisible. */
+.lp-night .lp-serif em {
+  color: #8fbcff;
+}

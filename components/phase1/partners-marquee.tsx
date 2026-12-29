@@ -1,7 +1,7 @@
-import { partners as defaultPartners } from "@/lib/content/phase1";
+import { partners as defaultPartners, type Partner } from "@/lib/content/phase1";
 
 /** Bannière défilante « Ils nous font confiance » (noms en texte, liste dans lib/content/phase1.ts). */
-export function PartnersMarquee({ items }: { items?: { name: string }[] } = {}) {
+export function PartnersMarquee({ items }: { items?: Partner[] } = {}) {
   const partners = items ?? defaultPartners;
   if (partners.length === 0) {
     return null;
@@ -31,7 +31,8 @@ export function PartnersMarquee({ items }: { items?: { name: string }[] } = {}) 
                 key={`${partner.name}-${index}`}
                 className="shrink-0 whitespace-nowrap font-display text-xl font-semibold tracking-tight text-slate-500 transition-colors hover:text-ink md:text-2xl"
               >
-                {partner.name}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {partner.logo ? <img src={partner.logo} alt="" className="h-10 w-auto max-w-40 object-contain" /> : partner.name}
               </span>
             ))}
           </div>
