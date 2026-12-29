@@ -19,6 +19,13 @@ const room = (name: string, aspect: number, focus = 0, push = 0.15, folder = "la
 });
 
 export const ROOMS = {
+  // Mises en scène : une personne au travail ajoutée dans nos vraies photos (image d'illustration).
+  menageMachine: room("menage-machine", 1, 0, 0.08),
+  menageMiroir: room("menage-miroir", 1, 0, 0.08),
+  menageSanitaires: room("menage-miroir-large", 2000 / 1333, 0.1, 0.1),
+  menageSalon: room("menage-salon", 1280 / 720, 0, 0.12),
+  menageCuisine: room("menage-cuisine", 1080 / 720, 0.3, 0.12),
+  menageChambre: room("menage-chambre", 1280 / 720, 0, 0.12),
   entree: room("appart-entree", 1770 / 1176, 0, 0.2),
   cuisine: room("appart-cuisine", 1772 / 1178, 0.1, 0.18),
   salon: room("appart-salon-large", 1774 / 1184, 0.1),
@@ -39,15 +46,15 @@ export type RoomName = keyof typeof ROOMS;
 /** Pièce de l'en-tête, choisie d'après l'adresse de la page. La première règle qui correspond l'emporte. */
 const rules: [RegExp, RoomName[]][] = [
   [/auto(mobile)?\b/, ["voiture"]],
-  [/vitrerie/, ["repas"]],
+  [/vitrerie/, ["menageMiroir"]],
   [/restaurant/, ["table"]],
-  [/airbnb|hotel/, ["chambre", "patio"]],
-  [/proprietaire|partenaire/, ["salon"]],
+  [/airbnb|hotel/, ["menageChambre"]],
+  [/proprietaire|partenaire/, ["menageCuisine"]],
   [/chantier|remise-en-etat/, ["parquet"]],
-  [/commerce/, ["attente"]],
-  [/bureaux|conciergerie/, ["attente"]],
+  [/commerce/, ["menageMiroir"]],
+  [/bureaux|conciergerie/, ["menageMachine"]],
   [/contact|devis|faq/, ["canape"]],
-  [/nettoyage-|copropriete|zones/, ["attente", "entree", "tele", "cuisine"]]
+  [/nettoyage-|copropriete|zones/, ["menageMachine", "menageMiroir"]]
 ];
 
 export function roomFor(pathname: string): RoomName {
@@ -56,3 +63,6 @@ export function roomFor(pathname: string): RoomName {
   const sum = [...pathname].reduce((total, letter) => total + letter.charCodeAt(0), 0);
   return choices[sum % choices.length];
 }
+
+/** Les mises en scène portent la mention « Image d'illustration ». */
+export const isStaged = (name: RoomName) => name.startsWith("menage");

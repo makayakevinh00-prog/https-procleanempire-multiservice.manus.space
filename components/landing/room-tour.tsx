@@ -7,15 +7,14 @@ import { RoomView } from "@/components/landing/room-view";
 import type { RoomName } from "@/components/landing/rooms";
 
 const stops: { room: RoomName; name: string; text: string }[] = [
-  { room: "entree", name: "L'entrée", text: "La première chose que l'on voit." },
-  { room: "cuisine", name: "La cuisine", text: "Plans de travail, évier et sol." },
-  { room: "salon", name: "Le salon", text: "Poussière, vitres, tables en verre." },
-  { room: "chambre", name: "La chambre", text: "Lit fait, serviettes pliées." },
-  { room: "terrasse", name: "La terrasse", text: "Même l'extérieur est prêt." }
+  { room: "menageSanitaires", name: "Les bureaux", text: "Sanitaires, miroirs, lavabos et sols." },
+  { room: "menageCuisine", name: "La cuisine", text: "Plans de travail, évier et sol." },
+  { room: "menageChambre", name: "La chambre", text: "Lit refait, draps changés, serviettes pliées." },
+  { room: "repas", name: "Le résultat", text: "Un logement prêt pour l'arrivée." }
 ];
 const rooms = stops.map((stop) => stop.room);
 
-/** Visite d'un appartement au défilement : la photo entière dans son cadre, la liste des pièces à côté. */
+/** Le ménage pièce par pièce, au défilement : la photo entière dans son cadre, la liste des pièces à côté. */
 export function RoomTour() {
   const track = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
@@ -37,11 +36,11 @@ export function RoomTour() {
 
   return (
     // La hauteur est réservée d'emblée : rien ne saute quand la visite démarre.
-    <section ref={track} aria-labelledby="lp-visite" className="bg-white text-ink motion-safe:h-[420svh]">
+    <section ref={track} aria-labelledby="lp-visite" className="bg-white text-ink motion-safe:h-[350svh]">
       <div className="mx-auto grid max-w-[1680px] content-center gap-6 px-6 py-10 md:px-12 motion-safe:sticky motion-safe:top-16 motion-safe:h-[calc(100svh-4rem)] motion-safe:py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)] lg:items-center lg:gap-12">
         <div className="order-2 lg:order-1">
           <h2 id="lp-visite" className="lp-serif hidden text-4xl leading-[1.04] [text-wrap:balance] lg:block xl:text-5xl">
-            Un appartement prêt, <em>pièce par pièce.</em>
+            On nettoie tout, <em>pièce par pièce.</em>
           </h2>
           <ol className="flex gap-1 lg:mt-8 lg:block">
             {stops.map((stop, index) => {
@@ -72,7 +71,7 @@ export function RoomTour() {
         </div>
         <div className="order-1 lg:order-2">
           <p className="lp-serif mb-6 text-3xl leading-[1.05] [text-wrap:balance] lg:hidden">
-            Un appartement prêt, <em className="text-[#1d6fe0]">pièce par pièce.</em>
+            On nettoie tout, <em className="text-[#1d6fe0]">pièce par pièce.</em>
           </p>
           <div className="relative -mx-6 aspect-[3/2] overflow-hidden bg-[#dbe6fc] sm:mx-auto sm:w-full sm:max-w-[calc((100svh-9rem)*1.5)] sm:rounded-2xl">
             <RoomView rooms={rooms} shown={current} track={track} sizes="(min-width: 1024px) 66vw, 100vw" />

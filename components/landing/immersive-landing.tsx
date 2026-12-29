@@ -299,12 +299,12 @@ export function ImmersiveLanding() {
             <div className="lg:sticky lg:top-28">
               <ParallaxPhoto
                 curtain
-                src={`${P}/boutique-presentoirs.webp`}
-                alt="Présentoirs de lunettes d'une boutique d'optique, étagères et vitrines nettoyées"
+                src={`${P}/menage-machine-portrait.webp`}
+                alt="Un agent lave le sol d'un couloir de bureaux à l'autolaveuse"
                 sizes="(min-width: 1024px) 32vw, 100vw"
                 className="aspect-[3/4] w-full"
               />
-              <p className={`${LABEL} mt-4 text-[#667085]`}>Boutique d&apos;optique · présentoirs</p>
+              <p className={`${LABEL} mt-4 text-[#667085]`}>Lavage des sols à la machine · image d&apos;illustration</p>
             </div>
           </div>
         </div>

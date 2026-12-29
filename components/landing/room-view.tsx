@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { RefObject, useEffect, useRef, useState } from "react";
 import { whenIdle } from "@/components/landing/quality";
-import { ROOMS, type RoomName } from "@/components/landing/rooms";
+import { isStaged, ROOMS, type RoomName } from "@/components/landing/rooms";
 
 /**
  * Une ou plusieurs vraies photos en relief, dans le cadre du parent.
@@ -52,6 +52,7 @@ export function RoomView({ rooms, shown = 0, track, priority, sizes }: { rooms: 
     <>
       <Image src={ROOMS[rooms[shown]].src} alt="" fill priority={priority} sizes={sizes} className="object-cover" />
       <div ref={host} aria-hidden className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`} />
+      {isStaged(rooms[shown]) ? <p className="absolute bottom-3 left-3 rounded-full bg-[#0b1730]/70 px-3 py-1 text-xs text-white">Image d&apos;illustration</p> : null}
     </>
   );
 }
