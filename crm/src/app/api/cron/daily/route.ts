@@ -8,7 +8,9 @@ import { automationClient, automationSecret } from "@/lib/automation/deps";
 import { sendMail, mailConfigured } from "@/lib/mail";
 import { photoReminderEmail } from "@/lib/mail-templates";
 import { syncMarketplace } from "@/lib/marketplace/sync";
-import { dayList, parisToUtc } from "@/lib/prospection";
+import { parisToUtc } from "@/lib/prospection";
+import { sendCallList } from "@/lib/call-list";
+import { isBusinessDay } from "@/lib/domain/reminders";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -93,15 +95,17 @@ export async function GET(req: Request) {
   // Prospection : la veille d'un jour ouvré, la liste d'appels du lendemain est envoyée au patron.
   let appels: unknown = "ignoré";
   const demain = addDays(parisToday(), 1);
-  if (!opts.dryRun && isoWeekday(demain) <= 5 && process.env.SUPABASE_SERVICE_ROLE_KEY && mailConfigured()) {
+  if (!opts.dryRun && isBusinessDay(demain) && process.env.SUPABASE_SERVICE_ROLE_KEY && mailConfigured()) {
     try {
-      const { data, error } = await createAdmin().from("clients").select("id, name, phone, city, last_call_outcome, call_count, next_call_at, appointment_at, next_call_note")
-        .eq("status", "prospect").eq("is_reserved", false);
+      const db = createAdmin();
+      const { data, error } = await db.from("clients").select("id, name, phone, city, last_call_at, last_call_outcome, call_count, next_call_at, appointment_at, next_call_note")
+        .eq("status", "prospect").eq("is_reserved", false).order("name");
       if (error) throw new Error(error.message);
-      const list = dayList((data ?? []) as any[], new Date(parisToUtc(demain, "08:00")));
-      if (list.length) await sendMail({ to: process.env.MAIL_ADMIN ?? "contact@procleanempire.com", subject: `${list.length} appel(s) de prospection pour demain`,
-        text: `${list.map((c) => `• ${c.name}${c.city ? ` (${c.city})` : ""} — ${c.phone}${c.next_call_note ? ` — ${c.next_call_note}` : ""}`).join("\n")}\n\nNoter les appels : https://proclean-crm.vercel.app/prospection` });
-      appels = { envoyes: list.length };
+      const to = process.env.MAIL_ADMIN ?? "contact@procleanempire.com";
+      const r = await sendCallList((data ?? []) as any[], new Date(parisToUtc(demain, "08:00")), (m) => sendMail({ to, ...m }));
+      // Un échec remonte dans « Actions à faire » (e-mails en échec), comme les autres envois.
+      if ("error" in r) await db.from("email_log").insert({ kind: "prospection", to_email: to, subject: r.subject, ok: false, error: r.error, origin: "auto" });
+      appels = r;
     } catch (e) { appels = { error: (e as Error).message }; }
   }
   return Response.json({ automation, qonto, concierge, nettoyeurs, photos, premiers, appels });
