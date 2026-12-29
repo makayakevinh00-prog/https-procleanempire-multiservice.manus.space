@@ -61,7 +61,7 @@ export type RoomScene = { dispose: () => void };
 export function createRoomScene(
   host: HTMLElement,
   rooms: Room[],
-  { track, onReady }: { track?: HTMLElement; onReady: () => void }
+  { track, onReady, onGiveUp }: { track?: HTMLElement; onReady: () => void; onGiveUp: () => void }
 ): RoomScene {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // les couleurs de la photo passent telles quelles
@@ -79,13 +79,13 @@ export function createRoomScene(
 
   async function load(index: number) {
     const room = rooms[index];
-    const [photo, depth] = await Promise.all([loader.loadAsync(room.src), loader.loadAsync(room.depth)]);
+    const [photo, depth] = await Promise.all([loader.loadAsync(window.innerWidth < 768 ? room.small : room.src), loader.loadAsync(room.depth)]);
     if (disposed) {
       photo.dispose();
       depth.dispose();
       return;
     }
-    photo.anisotropy = 4;
+    photo.anisotropy = 8;
     depth.generateMipmaps = false;
     depth.minFilter = THREE.LinearFilter;
     renderer.initTexture(photo);
@@ -125,8 +125,8 @@ export function createRoomScene(
     height = Math.max(host.clientHeight, 1);
     renderer.setSize(width, height, false);
   };
-  const governor = createGovernor((ratio, slow) => {
-    if (slow && !light) {
+  const governor = createGovernor((ratio) => {
+    if (!light) {
       // Appareil modeste : un relief plus simple avant de perdre en netteté.
       light = true;
       geometry.dispose();
@@ -137,7 +137,7 @@ export function createRoomScene(
     }
     renderer.setPixelRatio(ratio);
     resize();
-  });
+  }, onGiveUp);
   renderer.setPixelRatio(governor.ratio);
 
   let top = 0;

@@ -74,7 +74,7 @@ export function RoomTour() {
             On nettoie tout, <em className="text-[#1d6fe0]">pièce par pièce.</em>
           </p>
           <div className="relative -mx-6 aspect-[3/2] overflow-hidden bg-[#dbe6fc] sm:mx-auto sm:w-full sm:max-w-[calc((100svh-9rem)*1.5)] sm:rounded-2xl">
-            <RoomView rooms={rooms} shown={current} track={track} sizes="(min-width: 1024px) 66vw, 100vw" />
+            <RoomView rooms={rooms} shown={current} track={track} />
           </div>
         </div>
       </div>

@@ -1,15 +1,15 @@
 /**
- * Réglage automatique de la netteté : on mesure la durée réelle des images.
- * Trop lent, on allège ; largement fluide, on affine jusqu'à la définition de l'écran (2 au plus).
+ * La netteté passe avant l'effet : on part de la définition de l'écran (2 au plus) et on mesure la durée réelle des images.
+ * Trop lent : on simplifie le relief, puis on descend jusqu'à 1,5 au plus bas ; si cela ne suffit pas, `giveUp` rend la photo simple, toujours nette.
  */
-export function createGovernor(apply: (ratio: number, slow: boolean) => void) {
+export function createGovernor(apply: (ratio: number) => void, giveUp: () => void) {
   const best = Math.min(window.devicePixelRatio || 1, 2);
-  let ratio = Math.min(best, 1.5);
+  const floor = Math.min(best, 1.5);
+  let ratio = best;
   let frames = 0;
   let total = 0;
-  let calm = 0;
-  let lowered = false;
   let slow = 0;
+  let simplified = false;
   let warmup = 1; // la première seconde (chargement de la page) ne compte pas
   return {
     ratio,
@@ -26,24 +26,16 @@ export function createGovernor(apply: (ratio: number, slow: boolean) => void) {
       const average = total / frames;
       frames = 0;
       total = 0;
-      if (average > 0.021) {
-        calm = 0;
-        if (++slow < 2) return; // un à-coup isolé ne suffit pas
+      if (average <= 0.024) {
         slow = 0;
-        const next = Math.max(0.7, ratio * (average > 0.034 ? 0.68 : 0.84));
-        if (next < ratio || !lowered) {
-          lowered = true;
-          ratio = next;
-          apply(ratio, true);
-        }
         return;
       }
+      if (++slow < 2) return; // un à-coup isolé ne suffit pas
       slow = 0;
-      if (!lowered && ratio < best && ++calm >= 3) {
-        calm = 0;
-        ratio = Math.min(best, ratio + 0.25);
-        apply(ratio, false);
-      }
+      if (simplified && ratio <= floor) return giveUp();
+      simplified = true;
+      ratio = floor;
+      apply(ratio);
     }
   };
 }

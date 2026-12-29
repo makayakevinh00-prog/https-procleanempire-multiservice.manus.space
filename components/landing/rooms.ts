@@ -1,5 +1,8 @@
 /** Photos de prestations disponibles en relief : chacune a sa carte de profondeur dans /media/depth. */
 export type Room = {
+  /** Version téléphone. */
+  small: string;
+  /** Version haute définition, pour les grands écrans. */
   src: string;
   depth: string;
   /** Largeur / hauteur de la photo. */
@@ -11,7 +14,8 @@ export type Room = {
 };
 
 const room = (name: string, aspect: number, focus = 0, push = 0.15, folder = "landing/"): Room => ({
-  src: `/media/photos/${folder}${name}.webp`,
+  small: `/media/photos/${folder}${name}.webp`,
+  src: `/media/photos/${folder}${name}-hd.webp`,
   depth: `/media/depth/${name}.webp`,
   aspect,
   focus,
@@ -26,16 +30,9 @@ export const ROOMS = {
   menageSalon: room("menage-salon", 1280 / 720, 0, 0.12),
   menageCuisine: room("menage-cuisine", 1080 / 720, 0.3, 0.12),
   menageChambre: room("menage-chambre", 1280 / 720, 0, 0.12),
-  entree: room("appart-entree", 1770 / 1176, 0, 0.2),
-  cuisine: room("appart-cuisine", 1772 / 1178, 0.1, 0.18),
   salon: room("appart-salon-large", 1774 / 1184, 0.1),
   canape: room("appart-salon-canape", 1772 / 1182),
-  tele: room("appart-salon-tv", 1768 / 1180, 0.1),
   repas: room("appart-salle-a-manger", 1768 / 1182),
-  chambre: room("appart-chambre-fenetres", 1774 / 1174, 0.1),
-  patio: room("appart-chambre-patio", 1766 / 1176),
-  terrasse: room("appart-terrasse", 1770 / 1176),
-  attente: room("boutique-salon-attente", 0.75),
   parquet: room("sol-chambre", 0.75),
   table: room("table-fleurs", 0.75),
   voiture: room("interieur-mercedes-apres", 0.75, 0, 0.12, "")
