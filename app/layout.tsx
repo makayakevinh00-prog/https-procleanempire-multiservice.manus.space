@@ -4,6 +4,7 @@ import { Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { Header, HeaderSpacer } from "@/components/layout/header";
 import { BookingButton } from "@/components/layout/booking-button";
+import { CallbackPopup } from "@/components/layout/callback-popup";
 import { SourceTracker } from "@/components/layout/source-tracker";
 import { Footer } from "@/components/layout/footer";
 import { siteConfig } from "@/lib/site";
@@ -89,6 +90,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main-content">{children}</main>
         <Footer />
         <BookingButton />
+        <CallbackPopup />
         <SourceTracker />
         {vercelAnalyticsEnabled ? <Analytics /> : null}
         <script

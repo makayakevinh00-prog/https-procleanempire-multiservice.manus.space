@@ -10,13 +10,12 @@ const inputClass =
   "mt-2 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-[#101828] focus:border-[#1d6fe0] focus:outline-none focus:ring-1 focus:ring-[#1d6fe0]";
 
 /** Demande de rappel : prénom et numéro suffisent. Même route que le devis, marquée « rappel » dans le CRM. */
-export function CallbackForm() {
+export function CallbackForm({ compact = false }: { compact?: boolean }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [when, setWhen] = useState<string>(CALLBACK_TIMES[0]);
   const [consent, setConsent] = useState(false);
   const [trap, setTrap] = useState("");
-  const [startedAt] = useState(() => Date.now());
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "handoff">("idle");
   const [error, setError] = useState<string | null>(null);
   const [showWhatsapp, setShowWhatsapp] = useState(false);
@@ -53,7 +52,8 @@ export function CallbackForm() {
           sourceUrl: window.location.href,
           ...readLeadSource(),
           website: trap,
-          elapsedMs: Date.now() - startedAt
+          // Depuis l'ouverture de la page : la fenêtre peut être remplie très vite avec la saisie automatique.
+          elapsedMs: Math.round(performance.now())
         })
       });
       const data = await response.json().catch(() => null);
@@ -92,14 +92,14 @@ export function CallbackForm() {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="relative rounded-[28px] bg-white p-6 text-[#101828] shadow-soft md:p-10">
+    <form onSubmit={submit} noValidate className={`relative bg-white text-[#101828] shadow-soft ${compact ? "rounded-[22px] p-4 md:p-8" : "rounded-[28px] p-6 md:p-10"}`}>
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label>
           Site web (ne pas remplir)
           <input type="text" name="website" tabIndex={-1} autoComplete="off" value={trap} onChange={(event) => setTrap(event.target.value)} />
         </label>
       </div>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className={compact ? "grid grid-cols-[2fr,3fr] gap-3 md:grid-cols-2 md:gap-5" : "grid gap-5 sm:grid-cols-2"}>
         <label className="text-sm font-medium text-slate-700">
           Prénom
           <input type="text" name="given-name" required autoComplete="given-name" value={name} onChange={(event) => setName(event.target.value)} className={inputClass} />
@@ -109,20 +109,20 @@ export function CallbackForm() {
           <input type="tel" name="tel" required autoComplete="tel" inputMode="tel" value={phone} onChange={(event) => setPhone(event.target.value)} className={inputClass} />
         </label>
       </div>
-      <fieldset className="mt-6">
+      <fieldset className={compact ? "mt-4 md:mt-6" : "mt-6"}>
         <legend className="text-sm font-medium text-slate-700">Quand vous appeler ?</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {CALLBACK_TIMES.map((time) => (
             <label key={time} className="cursor-pointer">
               <input type="radio" name="callback-time" value={time} checked={when === time} onChange={() => setWhen(time)} className="peer sr-only" />
-              <span className="flex min-h-11 items-center rounded-full border border-slate-300 px-4 text-sm font-semibold text-slate-700 transition-colors peer-checked:border-[#1e3a6e] peer-checked:bg-[#1e3a6e] peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#1d6fe0]">
-                {time}
+              <span className={`flex min-h-11 items-center rounded-full border border-slate-300 ${compact ? "px-3" : "px-4"} text-sm font-semibold text-slate-700 transition-colors peer-checked:border-[#1e3a6e] peer-checked:bg-[#1e3a6e] peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#1d6fe0]`}>
+                {compact ? time.replace(/ \(.*\)/, "").replace(/^(Le |L')/, "").replace(/^./, (letter) => letter.toUpperCase()) : time}
               </span>
             </label>
           ))}
         </div>
       </fieldset>
-      <label className="mt-6 flex items-start gap-3 text-sm text-slate-600">
+      <label className={`flex items-start gap-3 text-sm text-slate-600 ${compact ? "mt-4 md:mt-6" : "mt-6"}`}>
         <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 accent-[#1d6fe0]" />
         <span>
           J&apos;accepte que PCE Facility Service m&apos;appelle au sujet de ma demande (
@@ -142,7 +142,7 @@ export function CallbackForm() {
           ) : null}
         </div>
       ) : null}
-      <button type="submit" disabled={status === "sending"} className="btn-pill mt-7 w-full disabled:opacity-60 sm:w-auto">
+      <button type="submit" disabled={status === "sending"} className={`btn-pill w-full disabled:opacity-60 ${compact ? "mt-4 md:mt-6" : "mt-7 sm:w-auto"}`}>
         {status === "sending" ? "Envoi…" : "Rappelez-moi"}
       </button>
     </form>

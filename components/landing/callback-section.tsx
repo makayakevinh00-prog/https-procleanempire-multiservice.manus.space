@@ -13,7 +13,7 @@ export function CallbackSection() {
             Pas le temps d&apos;écrire ? <em className="!text-[#8fbcff]">On vous rappelle.</em>
           </h2>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-slate-200">
-            Laissez votre prénom et votre numéro. Nous vous appelons sous 24 h, {siteConfig.hours}.
+            Laissez votre prénom et votre numéro. Nous vous appelons sous 24&nbsp;h, {siteConfig.hours}.
           </p>
         </Reveal>
         <div className="lg:col-span-6 lg:col-start-7">
