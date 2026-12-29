@@ -50,7 +50,7 @@ export default async function SitePage({ params }: { params: { id: string } }) {
           {s.frequency && <div><div className="text-[12px] font-medium uppercase tracking-wider text-muted-foreground">Fréquence de nettoyage</div><div className="mt-1 text-[15px]">{s.frequency}</div></div>}
           {s.access_notes && <div><div className="text-[12px] font-medium uppercase tracking-wider text-muted-foreground">Accès</div><div className="mt-1 whitespace-pre-line text-[15px]">{s.access_notes}</div></div>}
           {(s.specifics ?? []).length > 0 && <div className="sm:col-span-2"><div className="text-[12px] font-medium uppercase tracking-wider text-muted-foreground">Éléments spécifiques</div>
-            <div className="mt-1.5 flex flex-wrap gap-2">{(s.specifics as string[]).map((t) => <span key={t} className="rounded-full bg-[#e8edf5] px-3 py-1 text-[13px] font-medium text-[#2b4c7e]">{t}</span>)}</div></div>}
+            <div className="mt-1.5 flex flex-wrap gap-2">{(s.specifics as string[]).map((t) => <span key={t} className="rounded-full bg-[#e3edfb] px-3 py-1 text-[13px] font-medium text-[#004aad]">{t}</span>)}</div></div>}
         </CardContent></Card>
       )}
       {stock && (
@@ -71,14 +71,14 @@ export default async function SitePage({ params }: { params: { id: string } }) {
         <Card className="mb-4"><CardContent className="space-y-2 py-5">
           <div className="text-[12px] font-medium uppercase tracking-wider text-muted-foreground">Rotation : un élément par passage</div>
           <div className="text-[15px]">Au prochain passage : <b>{rot!.items![(rot!.next ?? 0) % rot!.items!.length]}</b></div>
-          <div className="flex flex-wrap gap-2">{rot!.items!.map((t, i) => <span key={t} className={`rounded-full px-3 py-1 text-[13px] font-medium ${i === (rot!.next ?? 0) % rot!.items!.length ? "bg-primary text-white" : "bg-[#e8edf5] text-[#2b4c7e]"}`}>{t}</span>)}</div>
+          <div className="flex flex-wrap gap-2">{rot!.items!.map((t, i) => <span key={t} className={`rounded-full px-3 py-1 text-[13px] font-medium ${i === (rot!.next ?? 0) % rot!.items!.length ? "bg-primary text-white" : "bg-[#e3edfb] text-[#004aad]"}`}>{t}</span>)}</div>
           <p className="text-xs text-muted-foreground">L&apos;élément du jour est annoncé à l&apos;agent quand il pointe son arrivée ; la liste se modifie ci-dessous, dans la fiche du site.</p>
         </CardContent></Card>
       )}
       {(mem?.visits ?? 0) > 0 && (
         <Card className="mb-4"><CardContent className="space-y-2 py-5">
           <div className="text-[12px] font-medium uppercase tracking-wider text-muted-foreground">Ce que l&apos;IA connaît de ce site ({mem!.visits} passage{mem!.visits! > 1 ? "s" : ""} filmé{mem!.visits! > 1 ? "s" : ""})</div>
-          {(mem!.zones ?? []).length > 0 && <div className="flex flex-wrap gap-2">{mem!.zones!.map((z) => <span key={z} className="rounded-full bg-[#e8edf5] px-3 py-1 text-[13px] font-medium text-[#2b4c7e]">{z}</span>)}</div>}
+          {(mem!.zones ?? []).length > 0 && <div className="flex flex-wrap gap-2">{mem!.zones!.map((z) => <span key={z} className="rounded-full bg-[#e3edfb] px-3 py-1 text-[13px] font-medium text-[#004aad]">{z}</span>)}</div>}
           {mem!.last?.[0]?.summary && <p className="text-[14px]">Dernier relevé ({formatDate(mem!.last[0].date)}) : {mem!.last[0].summary}</p>}
         </CardContent></Card>
       )}

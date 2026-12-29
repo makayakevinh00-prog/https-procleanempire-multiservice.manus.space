@@ -443,7 +443,7 @@ export default async function ConciergeriePage({
                             <div className="text-[11px] text-muted-foreground">{l.ical_url ? `${next30.pct} % à venir · ${last30.pct} % passé` : "sans calendrier"}</div></div>
                           {cells.map((c) => (
                             <span key={c.date} title={`${formatDate(c.date)} · ${c.busy ? "occupé" : "libre"}${c.in ? " · arrivée" : ""}${c.out ? " · départ (ménage)" : ""}`}
-                              className={`h-7 rounded-[3px] ${c.busy ? "bg-[#2b4c7e]" : "bg-secondary"} ${c.out ? "border-l-2 border-[#c98a2b]" : ""} ${c.date === today ? "ring-1 ring-foreground/60" : ""}`} />
+                              className={`h-7 rounded-[3px] ${c.busy ? "bg-[#004aad]" : "bg-secondary"} ${c.out ? "border-l-2 border-[#c98a2b]" : ""} ${c.date === today ? "ring-1 ring-foreground/60" : ""}`} />
                           ))}
                         </div>
                       );
@@ -453,7 +453,7 @@ export default async function ConciergeriePage({
               </CardContent>
             </Card>
             <div className="mt-3 flex flex-wrap gap-5 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1.5"><span className="inline-block h-3 w-4 rounded-sm bg-[#2b4c7e]" /> nuit occupée</span>
+              <span className="flex items-center gap-1.5"><span className="inline-block h-3 w-4 rounded-sm bg-[#004aad]" /> nuit occupée</span>
               <span className="flex items-center gap-1.5"><span className="inline-block h-3 w-4 rounded-sm bg-secondary" /> libre</span>
               <span className="flex items-center gap-1.5"><span className="inline-block h-3 w-4 border-l-2 border-[#c98a2b] bg-secondary" /> départ : ménage</span>
             </div>

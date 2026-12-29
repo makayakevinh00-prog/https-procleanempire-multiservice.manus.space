@@ -72,7 +72,7 @@ export function MissionCalendar({
                       <Link
                         href={`/missions/${m.id}`}
                         title={`${m.clients?.name ?? ""} · ${m.title}${none ? " · sans intervenant" : ` · ${m.assignee ?? ""}`}`}
-                        className={`block truncate rounded-md px-1.5 py-0.5 text-[11.5px] leading-snug ${none ? "bg-[#f7ecdb] text-[#8f5a12]" : done ? "bg-secondary text-muted-foreground" : "bg-[#e8edf5] text-[#2b4c7e]"} hover:opacity-80`}
+                        className={`block truncate rounded-md px-1.5 py-0.5 text-[11.5px] leading-snug ${none ? "bg-[#f7ecdb] text-[#8f5a12]" : done ? "bg-secondary text-muted-foreground" : "bg-[#e3edfb] text-[#004aad]"} hover:opacity-80`}
                       >
                         <span className="num font-medium">
                           {m.start_time ? String(m.start_time).slice(0, 5) : ""}

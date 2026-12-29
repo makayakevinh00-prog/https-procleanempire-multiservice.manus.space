@@ -3,7 +3,7 @@
  * Une famille enregistrée par le dirigeant l'emporte toujours ; sinon elle est déduite (lecture seule, jamais enregistrée sans clic).
  */
 export const ACTIVITIES = [
-  { key: "nettoyage_airbnb", label: "Nettoyage Airbnb", short: "Airbnb", hint: "Ménage et rotations de logements en courte durée", tone: "bg-[#e8edf5] text-[#2b4c7e]" },
+  { key: "nettoyage_airbnb", label: "Nettoyage Airbnb", short: "Airbnb", hint: "Ménage et rotations de logements en courte durée", tone: "bg-[#e3edfb] text-[#004aad]" },
   { key: "nettoyage_pro", label: "Bureaux & commerces", short: "Bureaux", hint: "Entretien régulier de locaux professionnels et de commerces", tone: "bg-[#e6f1ea] text-[#2f7a55]" },
   { key: "gestion_locative", label: "Gestion locative", short: "Gestion", hint: "Gestion de séjours Airbnb, Abritel, Booking", tone: "bg-[#efe7f3] text-[#6b3f86]" },
   { key: "ponctuel", label: "Prestations ponctuelles", short: "Ponctuel", hint: "Interventions uniques, sans contrat récurrent", tone: "bg-[#f7ecdb] text-[#8f5a12]" }

@@ -92,7 +92,7 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
   return (
     <>
       <header>
-        <h1 className="pce-title text-[26px] leading-tight text-foreground">{greeting}, <em>Kevinh.</em></h1>
+        <h1 className="pce-title text-[clamp(26px,3vw,36px)] leading-tight text-foreground">{greeting}, <em>Kevinh.</em></h1>
         <p className="mt-0.5 text-[13px] text-muted-foreground">{dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1)}</p>
       </header>
 
@@ -125,7 +125,7 @@ export default async function Dashboard({ searchParams }: { searchParams?: { moi
       <Objectives today={today} />
 
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Chiffre d&apos;affaires facturé par mois (HT)</CardTitle>

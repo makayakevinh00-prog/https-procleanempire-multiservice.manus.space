@@ -5,7 +5,7 @@ const badge = cva("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 tex
   variants: {
     tone: {
       gray: "bg-muted text-muted-foreground",
-      blue: "bg-[#e8edf5] text-[#2b4c7e]",
+      blue: "bg-[#e3edfb] text-[#004aad]",
       green: "bg-[#e6f1ea] text-[#2f7a55]",
       orange: "bg-[#f7ecdb] text-[#8f5a12]",
       red: "bg-[#f6e4e1] text-[#b3382c]",

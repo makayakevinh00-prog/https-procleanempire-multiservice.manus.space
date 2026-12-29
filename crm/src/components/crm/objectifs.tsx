@@ -60,7 +60,7 @@ export async function Objectives({ today }: { today: string }) {
         {monthTarget ? (
           <>
             <div className="num mt-1 text-[22px] font-semibold leading-tight tracking-tight text-foreground">{eur0(billedMonth)} <small className="text-[13px] font-medium text-muted-foreground">sur {eur0(monthTarget)} HT</small></div>
-            <div className="mt-2"><Bar pct={pctMonth} color="#2b4c7e" /></div>
+            <div className="mt-2"><Bar pct={pctMonth} color="#004aad" /></div>
             <p className="mt-1.5 text-xs text-muted-foreground">Calculé d&apos;après : {why}. La facturation part en fin de mois.</p>
           </>
         ) : <p className="mt-1 text-sm text-muted-foreground">Pas encore de facturation de référence pour calculer l&apos;objectif.</p>}

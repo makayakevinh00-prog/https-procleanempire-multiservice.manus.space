@@ -7,7 +7,7 @@ export const Table = ({ className, ...p }: React.TableHTMLAttributes<HTMLTableEl
   </div>
 );
 export const Th = ({ className, ...p }: React.ThHTMLAttributes<HTMLTableCellElement>) => (
-  <th className={cn("whitespace-nowrap bg-[#f0f4fc]/70 px-3 py-3 2xl:px-5 text-left text-xs font-semibold uppercase tracking-wider text-primary/70 first:rounded-tl-none", className)} {...p} />
+  <th className={cn("whitespace-nowrap bg-[#f0f4fc]/70 px-3 py-3 2xl:px-5 text-left text-xs font-semibold uppercase tracking-wider text-primary/90 first:rounded-tl-none", className)} {...p} />
 );
 export const Td = ({ className, ...p }: React.TdHTMLAttributes<HTMLTableCellElement>) => (
   <td className={cn("px-3 py-4 align-middle 2xl:px-5", className)} {...p} />

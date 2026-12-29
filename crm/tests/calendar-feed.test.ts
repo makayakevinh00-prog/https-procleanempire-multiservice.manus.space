@@ -36,7 +36,8 @@ describe("flux calendrier", () => {
   it("ne renvoie ni montant, ni note interne ; masque le contact réservé", async () => {
     const ev = (await q("select calendar_feed_events($1) as e", [TOKEN]))[0].e as any[];
     expect(ev).toHaveLength(2);
-    const raw = JSON.stringify(ev);
+    // Identifiants et horodatages tirés au hasard : ils peuvent contenir « 350 » ou « 500 » sans rien révéler.
+    const raw = JSON.stringify(ev, (k, v) => (k === "id" || k === "updated_at" ? undefined : v));
     expect(raw).not.toMatch(/350|500|note interne|unit_price/);
     const reserved = ev.find((e) => e.title.includes("réservé"))!;
     expect(reserved.client).toBeNull(); expect(reserved.address).toBeNull(); expect(raw).not.toContain("Contact Secret");

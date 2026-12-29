@@ -50,6 +50,12 @@ Un échec apparaît dans « Actions à faire », une réussite dans le Journal.
 - Restaurer : `scripts/restaurer-sauvegarde.ts` (mode d'emploi en tête du fichier), sur la base de test d'abord. Base neuve : appliquer d'abord les migrations.
 - Non inclus : les comptes de connexion (`auth`, à recréer) et les codes temporaires. Après une restauration complète, `automation_secret` est nouveau : reporter sa valeur dans `AUTOMATION_SECRET`.
 
+## Identité visuelle
+
+Couleurs du logo et du site : bleu royal `#004aad` (actions, graphiques), bleu nuit `#14213d` (menu, titres), accent clair `#5b9bff`. Les variables sont dans `src/app/globals.css` ; les réutiliser plutôt que d'écrire de nouveaux codes couleur.
+Écritures : celle du site pour tout le texte, Cinzel (proche du logo) seulement pour le nom et les titres (`.pce-brand`, `.pce-title`).
+Navigation : `nav-pending.tsx` fait réagir le menu et les onglets dès le clic et affiche une barre de progression. Toutes les animations s'arrêtent si l'appareil demande moins de mouvement.
+
 ## Hypothèses à confirmer
 
 - TVA 20 % par défaut (cohérent avec 129,17 € HT = 155 € TTC) ; modifiable ligne par ligne.
