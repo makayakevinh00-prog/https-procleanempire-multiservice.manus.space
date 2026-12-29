@@ -47,6 +47,7 @@ export async function updateQuoteAction(id: string, fd: FormData) {
   const supabase = createClient();
   const { data: cur } = await supabase.from("quotes").select("status, invoice_id, client_id").eq("id", id).single();
   if (cur?.invoice_id) flash(`/devis/${id}`, "error", "Ce devis est déjà facturé : il n'est plus modifiable.");
+  if (cur?.status === "accepte") flash(`/devis/${id}`, "error", "Devis accepté : rouvrez-le avant de le modifier.");
   const lines = parseLines(fd, back);
   await requireReservedAck(cur!.client_id, fd, back);
 
@@ -71,6 +72,7 @@ export async function setQuoteStatusAction(id: string, status: "envoye" | "accep
   const patch: Record<string, unknown> = { status };
   if (status === "envoye") patch.sent_at = new Date().toISOString();
   if (status === "accepte") patch.accepted_at = new Date().toISOString();
+  if (status === "brouillon") patch.accepted_at = null;
   const { error } = await supabase.from("quotes").update(patch).eq("id", id);
   if (error) flash(back, "error", dbMessage(error));
   revalidatePath("/devis");
@@ -168,8 +170,7 @@ export async function deleteQuoteAction(id: string, fd: FormData) {
   if (q!.invoice_id && inv && inv.status !== "annule") {
     flash(back, "error", `Ce devis a donné la facture ${inv.number ?? "(brouillon)"} : supprimez ou annulez d'abord la facture.`);
   }
-  const { error: le } = await supabase.from("quote_lines").delete().eq("quote_id", id);
-  if (le) flash(back, "error", dbMessage(le));
+  // Les lignes partent avec le devis (suppression en cascade) ; un devis signé est refusé par la base.
   const { error } = await supabase.from("quotes").delete().eq("id", id);
   if (error) flash(back, "error", dbMessage(error));
   revalidatePath("/devis"); revalidatePath("/", "layout");

@@ -12,6 +12,7 @@ export default async function EditQuotePage({ params }: { params: { id: string }
   const { data: q } = await supabase.from("quotes").select("*, clients(id, name, is_reserved), quote_lines(*)").eq("id", params.id).maybeSingle();
   if (!q) notFound();
   if (q.invoice_id) redirect(`/devis/${q.id}?error=${encodeURIComponent("Devis déjà facturé : non modifiable.")}`);
+  if (q.status === "accepte") redirect(`/devis/${q.id}?error=${encodeURIComponent("Devis accepté : rouvrez-le avant de le modifier.")}`);
   const [settings, services] = await Promise.all([getSettings(supabase), loadServices(supabase)]);
   const lines = [...q.quote_lines].sort((a: any, b: any) => a.position - b.position)
     .map((l: any) => ({ description: l.description, quantity: num(l.quantity), unit_price_ht: num(l.unit_price_ht), vat_rate: num(l.vat_rate) }));

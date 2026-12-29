@@ -29,6 +29,9 @@ export async function deleteClientAction(id: string, fd: FormData) {
   if (impact.issued > 0) {
     flash(back, "error", `${c!.name} a ${impact.issued} facture(s) émise(s) : la loi impose de les conserver. Archivez ce client à la place (il disparaît des listes, ses factures restent consultables).`);
   }
+  // Vérifié avant toute suppression : sinon les brouillons partiraient et le client resterait.
+  const { count: signed } = await sb.from("signature_requests").select("id", { count: "exact", head: true }).eq("client_id", id).eq("kind", "devis").eq("status", "signe");
+  if (signed) flash(back, "error", `${c!.name} a un devis signé, qui doit être conservé. Archivez ce client à la place.`);
   // Brouillons et devis d'abord (la base refuse de supprimer un client qui a encore des devis ou des factures).
   const e1 = await sb.from("invoices").delete().eq("client_id", id).eq("status", "brouillon");
   if (e1.error) flash(back, "error", dbMessage(e1.error));

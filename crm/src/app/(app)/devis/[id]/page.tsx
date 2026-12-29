@@ -28,10 +28,12 @@ export default async function QuotePage({ params }: { params: { id: string } }) 
   const large = isLargeAmount(num(q.total_ht), settings);
   const linked = q.invoices as { id: string; number: string | null; status: string } | null;
   const alreadyInvoiced = !!linked && linked.status !== "annule";
+  // Un devis accepté est figé ; signé, il ne se rouvre ni ne se supprime (garanti par la base).
+  const signed = q.status === "accepte" && !!(sigs as any[] | null)?.some((x) => x.status === "signe");
   const reservedName = c.is_reserved ? c.name : null;
   const largeAmount = large ? { totalHt: formatEUR(q.total_ht), threshold: formatEUR(settings.large_amount_threshold_ht) } : null;
 
-  const statusBtn = (status: "envoye" | "accepte" | "refuse", label: string, variant: "outline" | "default" | "destructive" = "outline") => (
+  const statusBtn = (status: "envoye" | "accepte" | "refuse" | "brouillon", label: string, variant: "outline" | "default" | "destructive" = "outline") => (
     <ConfirmAction action={setQuoteStatusAction.bind(null, q.id, status)} label={label} variant={variant} size="sm"
       title={`${label} ?`} confirmLabel="Confirmer" reservedName={reservedName} />
   );
@@ -41,7 +43,7 @@ export default async function QuotePage({ params }: { params: { id: string } }) 
       <PageHeader title={q.number} subtitle={q.subject ?? undefined}
         actions={<>
           <a href={`/api/devis/${q.id}/pdf`} className={cn(buttonVariants({ variant: "outline" }))}><Download className="h-4 w-4" /> PDF</a>
-          {!alreadyInvoiced && <Link href={`/devis/${q.id}/edit`} className={cn(buttonVariants({ variant: "outline" }))}><Pencil className="h-4 w-4" /> Modifier</Link>}
+          {!alreadyInvoiced && q.status !== "accepte" && <Link href={`/devis/${q.id}/edit`} className={cn(buttonVariants({ variant: "outline" }))}><Pencil className="h-4 w-4" /> Modifier</Link>}
         </>} />
       {c.is_reserved && <ReservedBanner name={c.name} reason={c.reserved_reason} />}
 
@@ -90,6 +92,7 @@ export default async function QuotePage({ params }: { params: { id: string } }) 
                 {q.status === "brouillon" && statusBtn("envoye", "Marquer envoyé (sans e-mail)")}
                 {["brouillon", "envoye"].includes(q.status) && statusBtn("accepte", "Marquer accepté")}
                 {["brouillon", "envoye"].includes(q.status) && statusBtn("refuse", "Marquer refusé")}
+                {q.status === "accepte" && !signed && !q.invoice_id && statusBtn("brouillon", "Rouvrir pour corriger")}
               </div>
               {q.status === "accepte" && (alreadyInvoiced ? (
                 <p className="text-sm">Facturé : <Link className="font-medium text-primary hover:underline" href={`/factures/${linked!.id}`}>{linked!.number ?? "facture brouillon"}</Link> <StatusBadge status={linked!.status} /></p>
@@ -112,12 +115,13 @@ export default async function QuotePage({ params }: { params: { id: string } }) 
                   </ul>
                 </div>
               )}
-              {(!alreadyInvoiced) && (
+              {!alreadyInvoiced && !signed && (
                 <ConfirmAction action={deleteQuoteAction.bind(null, q.id)} label="Supprimer le devis" variant="outline" size="sm" className="w-full text-red-700"
                   title={`Supprimer le devis ${q.number} ?`}
                   description={q.status === "accepte" ? "Ce devis est ACCEPTÉ : le supprimer efface la trace de l'acceptation (elle reste visible dans le journal des modifications). Cette action est définitive." : "Le devis et ses lignes seront supprimés définitivement (la trace reste dans le journal des modifications)."}
                   confirmLabel="Oui, supprimer" reservedName={reservedName} />
               )}
+              {signed && <p className="text-xs text-muted-foreground">Devis signé : il est conservé tel quel. Pour changer quelque chose, créez un nouveau devis.</p>}
               {alreadyInvoiced && <p className="text-xs text-muted-foreground">Ce devis est lié à une facture : pour le supprimer, supprimez ou annulez d&apos;abord la facture.</p>}
               {linked?.status === "annule" && <p className="text-xs text-muted-foreground">La facture précédente est annulée : une nouvelle peut être créée.</p>}
             </CardContent>
