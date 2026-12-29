@@ -1,9 +1,8 @@
-import Image from "next/image";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
-import { Card, CardContent } from "@/components/ui/card";
+import { Porte } from "@/components/crm/porte";
 
 export default function LoginPage({ searchParams }: { searchParams: { error?: string; next?: string } }) {
   async function signIn(fd: FormData) {
@@ -18,23 +17,21 @@ export default function LoginPage({ searchParams }: { searchParams: { error?: st
     redirect(safe);
   }
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#1e3a6e] p-4">
-      <Card className="w-full max-w-sm">
-        <CardContent className="space-y-4 p-6">
-          <div className="flex flex-col items-center gap-2 pb-2 text-center">
-            <Image src="/logo.png" alt="ProClean Empire" width={187} height={344} className="h-24 w-auto" priority />
-            <h1 className="text-lg font-bold text-slate-900">Espace de gestion</h1>
+    <Porte className="bg-background text-foreground">
+      <main className="w-full max-w-md space-y-5 px-4 py-8 lg:py-12">
+          <div>
+            <h1 className="text-[32px] leading-tight">Espace de gestion</h1>
+            <p className="mt-1 text-[16px] text-muted-foreground">Votre e-mail et votre mot de passe.</p>
           </div>
           {searchParams.error && <p role="alert" className="rounded-md bg-red-50 p-2 text-sm text-red-900">{searchParams.error}</p>}
           <form action={signIn} className="space-y-4">
             <input type="hidden" name="next" value={searchParams.next ?? ""} />
-            <Field label="E-mail"><Input name="email" type="email" required autoComplete="username" /></Field>
-            <Field label="Mot de passe"><Input name="password" type="password" required autoComplete="current-password" /></Field>
-            <Button className="w-full">Se connecter</Button>
+            <Field label="E-mail"><Input className="h-12 rounded-xl text-base" name="email" type="email" required autoComplete="username" /></Field>
+            <Field label="Mot de passe"><Input className="h-12 rounded-xl text-base" name="password" type="password" required autoComplete="current-password" /></Field>
+            <Button className="h-12 w-full rounded-xl text-base">Se connecter</Button>
           </form>
-          <p className="text-center text-xs text-slate-500">Nettoyeur, agent, livreur ou conciergerie ? <a href="/connexion?autre=1" className="font-medium text-slate-900 underline">Connexion par code</a></p>
-        </CardContent>
-      </Card>
-    </main>
+          <p className="text-center text-sm text-muted-foreground">Nettoyeur, agent, livreur ou conciergerie ? <a href="/connexion?autre=1" className="font-medium text-primary underline">Connexion par code</a></p>
+      </main>
+    </Porte>
   );
 }
