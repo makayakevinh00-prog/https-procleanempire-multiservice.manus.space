@@ -18,7 +18,8 @@ export type Source =
   | "contracts"
   | "interventions"
   | "staff"
-  | "supplier_payments";
+  | "supplier_payments"
+  | "payments";
 
 export interface Kpi {
   id: string;
@@ -88,6 +89,11 @@ export interface StaffRow {
   active: boolean;
   updated_at: string;
 }
+/** Virements clients reçus (nature « encaissement client »). */
+export interface PaymentRow {
+  amount: number;
+  received_at: string;
+}
 export interface SupplierPaymentRow {
   paid_on: string;
   amount: number;
@@ -105,6 +111,7 @@ export interface KpiSnapshot {
   interventions: IntervRow[] | null;
   staff: StaffRow[] | null;
   supplierPayments: SupplierPaymentRow[] | null;
+  payments: PaymentRow[] | null;
   /** Message d'erreur par source illisible (jamais avalé en silence). */
   errors: Partial<Record<Source, string>>;
 }
@@ -238,25 +245,20 @@ export function computeKpis(s: KpiSnapshot): KpiSet {
       };
     },
   );
-  F(
-    "fin.encaisse_mois",
-    "Encaissé ce mois (TTC)",
-    "eur",
-    "Factures payées dont la date de règlement tombe ce mois",
-    (inv) => {
-      const x = inv.filter(
-        (i) =>
-          i.status === "paye" &&
-          i.paid_at &&
-          monthOf(parisDay(i.paid_at)) === month,
-      );
-      return {
-        value: sum(x.map((i) => i.paid_amount)),
+  {
+    const label = "Encaissé ce mois (TTC)", source = "Virements clients reçus ce mois (acomptes compris)";
+    if (!s.payments)
+      out.push(absent("fin.encaisse_mois", "finance", label, "eur", source, err("payments")));
+    else {
+      const x = s.payments.filter((p) => monthOf(parisDay(p.received_at)) === month);
+      out.push({
+        id: "fin.encaisse_mois", dept: "finance", label, unit: "eur", source, reason: null,
+        value: sum(x.map((p) => p.amount)),
         detail: `${plural(x.length, "règlement")}`,
-        lastChangeAt: latest(x.map((i) => i.updated_at)),
-      };
-    },
-  );
+        lastChangeAt: latest(x.map((p) => p.received_at)),
+      });
+    }
+  }
   F(
     "fin.encaisse_total",
     "Encaissé au total (TTC)",

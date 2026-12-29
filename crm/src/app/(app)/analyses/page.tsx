@@ -12,6 +12,7 @@ import {
   toPeriod,
 } from "@/lib/analyses";
 import { ACTIVITY, MONTH_NAMES } from "@/lib/prix";
+import { depenseHt } from "@/lib/indicateurs";
 import { PageHeader } from "@/components/crm/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -50,7 +51,7 @@ export default async function AnalysesPage({
   const [inv, pay, sup, ct] = await Promise.all([
     sb
       .from("invoices")
-      .select("client_id, total_ht, issue_date")
+      .select("client_id, total_ht, total_ttc, issue_date")
       .not("status", "in", "(brouillon,annule)")
       .gte("issue_date", start),
     sb
@@ -61,7 +62,7 @@ export default async function AnalysesPage({
       .gte("received_at", start),
     sb
       .from("supplier_payments")
-      .select("amount, paid_on, suppliers(category)")
+      .select("amount, vat_amount, paid_on, suppliers(category)")
       .gte("paid_on", start),
     sb.from("contracts").select("client_id, activity"),
   ]);
@@ -86,9 +87,17 @@ export default async function AnalysesPage({
   const spent = sumByMonth(
     spends,
     (x) => x.paid_on,
-    (x) => num(x.amount),
+    (x) => depenseHt(x),
     months,
   );
+  // L'encaissé est TTC : il se compare au facturé TTC.
+  const billedTtc = sumByMonth(
+    invoices,
+    (i) => i.issue_date,
+    (i) => num(i.total_ttc),
+    months,
+  );
+  const sansTva = spends.filter((x) => x.vat_amount == null).length;
   const labels = months.map((m) => SHORT[Number(m.slice(5)) - 1]);
   const total = (a: number[]) => round2(a.reduce((x, y) => x + y, 0));
   const last = period - 2,
@@ -111,7 +120,7 @@ export default async function AnalysesPage({
   const byCategory = new Map<string, number>();
   for (const x of spends) {
     const c = SUPPLIER_CATEGORY[x.suppliers?.category ?? "autre"] ?? "Autre";
-    byCategory.set(c, round2((byCategory.get(c) ?? 0) + num(x.amount)));
+    byCategory.set(c, round2((byCategory.get(c) ?? 0) + depenseHt(x)));
   }
   const costParts = groupSmall(
     [...byCategory].map(([label, value]) => ({ label, value })),
@@ -144,7 +153,7 @@ export default async function AnalysesPage({
   const bestIdx = billed.slice(0, -1).reduce((b, v, i, a) => (v > (a[b] ?? 0) ? i : b), 0);
   const topAct = activityRows[0];
   const summary: string[] = [];
-  summary.push(`Sur ${period} mois, vous avez facturé ${eur0(revenue)} HT et encaissé ${eur0(total(cashed))}.`);
+  summary.push(`Sur ${period} mois, vous avez facturé ${eur0(revenue)} HT et encaissé ${eur0(total(cashed))} TTC.`);
   if (beforeBilled > 0) {
     const d = Math.round(((lastBilled - beforeBilled) / beforeBilled) * 100);
     summary.push(`${label(months[last]).replace(/^./, (c) => c.toUpperCase())} : ${eur0(lastBilled)} facturés, soit ${d >= 0 ? `${d} % de plus` : `${Math.abs(d)} % de moins`} que ${label(months[before])}.`);
@@ -187,10 +196,10 @@ export default async function AnalysesPage({
             </span>
           </CardHeader>
           <CardContent className="pt-3">
-            <How>chaque mois a deux barres : ce que vous avez facturé (bleu) et ce que vous avez réellement reçu sur le compte (orange). Si l&apos;orange est souvent plus bas, des clients paient en retard.</How>
+            <How>chaque mois a deux barres : ce que vous avez facturé TTC (bleu) et ce que vous avez réellement reçu sur le compte (orange). Si l&apos;orange est souvent plus bas, des clients paient en retard.</How>
             <Legend
               items={[
-                { label: "Facturé (HT)", color: PALETTE[0] },
+                { label: "Facturé (TTC)", color: PALETTE[0] },
                 {
                   label: "Encaissé (virements reçus)",
                   color: PALETTE[1],
@@ -206,7 +215,7 @@ export default async function AnalysesPage({
               labels={labels}
               label="Évolution du facturé, de l'encaissé et des dépenses"
               series={[
-                { name: "Facturé", color: PALETTE[0], values: billed },
+                { name: "Facturé", color: PALETTE[0], values: billedTtc },
                 {
                   name: "Encaissé",
                   color: PALETTE[1],
@@ -238,11 +247,11 @@ export default async function AnalysesPage({
               names={[label(months[before]), label(months[last]), "Moyenne"]}
               groups={[
                 {
-                  label: "Facturé",
+                  label: "Facturé TTC",
                   values: [
-                    billed[before],
-                    billed[last],
-                    averageComplete(billed),
+                    billedTtc[before],
+                    billedTtc[last],
+                    averageComplete(billedTtc),
                   ],
                 },
                 {
@@ -322,6 +331,7 @@ export default async function AnalysesPage({
             <p className="mt-2 text-xs text-muted-foreground">
               Estimation : seules les dépenses enregistrées dans Fournisseurs
               sont déduites (ni charges, ni impôts).{" "}
+              {sansTva > 0 && <>{sansTva} dépense(s) sans TVA saisie sont comptées TTC.{" "}</>}
               {revenue > 0 && (
                 <>
                   Marge estimée :{" "}

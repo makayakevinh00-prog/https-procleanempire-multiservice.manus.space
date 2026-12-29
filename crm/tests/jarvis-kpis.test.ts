@@ -11,7 +11,7 @@ const inv = (o: Partial<InvoiceRow> = {}): InvoiceRow => ({ number: "F-2026-001"
 const iv = (o: Partial<IntervRow> = {}): IntervRow => ({ status: "planifie", scheduled_date: "2026-11-10", staff_id: "s1", assignee: null, client_name: "Client A", title: "Ménage", updated_at: "2026-11-05T10:00:00Z", ...o });
 const qt = (o: Partial<QuoteRow> = {}): QuoteRow => ({ status: "envoye", issue_date: "2026-10-20", sent_at: "2026-10-20T09:00:00Z", accepted_at: null, total_ht: 200, updated_at: "2026-10-20T09:00:00Z", ...o });
 const snap = (o: Partial<KpiSnapshot> = {}): KpiSnapshot => ({
-  today: TODAY, computedAt: NOW.toISOString(), invoices: [], quotes: [], requests: [], clients: [], contracts: [], interventions: [], staff: [{ id: "s1", full_name: "Awa Diop", active: true, updated_at: "2026-10-01T00:00:00Z" }], supplierPayments: [], errors: {}, ...o
+  today: TODAY, computedAt: NOW.toISOString(), invoices: [], quotes: [], requests: [], clients: [], contracts: [], interventions: [], staff: [{ id: "s1", full_name: "Awa Diop", active: true, updated_at: "2026-10-01T00:00:00Z" }], supplierPayments: [], payments: [], errors: {}, ...o
 });
 const k = (s: KpiSnapshot, id: string) => computeKpis(s).kpis.find((x) => x.id === id)!;
 
@@ -27,13 +27,17 @@ describe("indicateurs — Finance", () => {
       inv({ status: "paye", total_ttc: 60, paid_amount: 60, paid_at: "2026-10-03T10:00:00Z", issue_date: "2026-10-01" }),
       inv({ number: "F-2", status: "envoye", total_ttc: 240, due_date: "2026-11-30" }),
       inv({ number: "F-3", status: "envoye", total_ttc: 360, due_date: "2026-11-01", client_name: "Retardataire" })
-    ] });
+    ], payments: [{ amount: 120, received_at: "2026-11-03T10:00:00Z" }, { amount: 60, received_at: "2026-10-03T10:00:00Z" }] });
     expect(k(s, "fin.encaisse_mois").value).toBe(120);
     expect(k(s, "fin.encaisse_total").value).toBe(180);
     expect(k(s, "fin.en_attente")).toMatchObject({ value: 600, detail: "2 factures ouvertes" });
     const imp = k(s, "fin.impayes");
     expect(imp.value).toBe(360);
     expect(imp.lines).toEqual([{ label: "F-3 · Retardataire", value: expect.stringContaining("6 j") }]);
+  });
+  it("encaissé ce mois : les virements clients reçus, acomptes compris, comme dans Analyses", () => {
+    const s = snap({ invoices: [inv({ status: "envoye", total_ttc: 500, paid_amount: 200 })], payments: [{ amount: 200, received_at: "2026-11-02T09:00:00Z" }] });
+    expect(k(s, "fin.encaisse_mois").value).toBe(200);
   });
   it("aucun impayé : 0 réel avec explication, pas « non disponible »", () => {
     const x = k(snap({ invoices: [inv()] }), "fin.impayes");
@@ -141,7 +145,7 @@ describe("indicateurs — règles générales", () => {
 
 describe("chargeur d'indicateurs — lecture seule", () => {
   const fake = (rows: Record<string, unknown[] | { error: string }>) => ({
-    from: (t: string) => { const r = rows[t] ?? []; const res = Array.isArray(r) ? { data: r, error: null } : { data: null, error: { message: r.error } }; const q: any = { select: () => q, limit: () => q, then: (ok: any) => ok(res) }; return q; }
+    from: (t: string) => { const r = rows[t] ?? []; const res = Array.isArray(r) ? { data: r, error: null } : { data: null, error: { message: r.error } }; const q: any = { select: () => q, limit: () => q, gt: () => q, eq: () => q, then: (ok: any) => ok(res) }; return q; }
   });
   it("transmet les lignes lues et signale une source illisible sans arrêter les autres", async () => {
     const { loadKpis } = await import("@/lib/jarvis/load-kpis");

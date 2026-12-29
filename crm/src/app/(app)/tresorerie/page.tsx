@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fetchTreasury, type Treasury } from "@/lib/qonto";
 import { monthLabel, monthOf, parisToday } from "@/lib/domain/dates";
 import { num } from "@/lib/data";
+import { tvaRestante } from "@/lib/indicateurs";
 import { PageHeader, Empty } from "@/components/crm/page-header";
 import { Card } from "@/components/ui/card";
 import { Stat } from "@/components/ui/stat";
@@ -19,7 +20,7 @@ export default async function TreasuryPage() {
   try { bank = await fetchTreasury(`${since}T00:00:00Z`); } catch (e) { problem = (e as Error).message; }
 
   const [inv, pay, sup] = await Promise.all([
-    sb.from("invoices").select("total_ttc, paid_amount, status").in("status", ["envoye", "en_retard"]),
+    sb.from("invoices").select("total_ht, total_ttc, paid_amount, status").in("status", ["envoye", "en_retard"]),
     sb.from("payments").select("amount").gt("amount", 0).gte("received_at", since),
     sb.from("supplier_payments").select("amount").gte("paid_on", since)
   ]);
@@ -27,6 +28,7 @@ export default async function TreasuryPage() {
   const sum = (rows: unknown[] | null, f: (r: any) => number) => Math.round((rows ?? []).reduce<number>((a, r) => a + f(r), 0) * 100) / 100;
   const due = sum(inv.data, (i) => num(i.total_ttc) - num(i.paid_amount));
   const late = sum((inv.data ?? []).filter((i: any) => i.status === "en_retard"), (i) => num(i.total_ttc) - num(i.paid_amount));
+  const tva = tvaRestante((inv.data ?? []) as any[]);
   const crmIn = sum(pay.data, (p) => num(p.amount)), crmOut = sum(sup.data, (p) => num(p.amount));
 
   return (
@@ -35,7 +37,7 @@ export default async function TreasuryPage() {
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <Stat label="Solde en banque" value={bank ? formatEUR(bank.total) : "—"} />
         <Stat label="Factures à encaisser (TTC)" value={formatEUR(due)} sub={late ? `dont ${formatEUR(late)} en retard` : undefined} href="/factures" tone={late ? "orange" : "blue"} />
-        <Stat label="Solde après encaissement" value={bank ? formatEUR(bank.total + due) : "—"} sub="si tout est payé, avant vos dépenses à venir" />
+        <Stat label="Solde après encaissement" value={bank ? formatEUR(bank.total + due) : "—"} sub={`si tout est payé, avant dépenses${tva > 0 ? ` ; dont ${formatEUR(tva)} de TVA à reverser` : ""}`} />
       </div>
       {!bank ? (
         <Card><Empty>La banque ne répond pas : {problem}</Empty></Card>

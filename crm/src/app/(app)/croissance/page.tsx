@@ -2,7 +2,6 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getSettings, num, numOrNull } from "@/lib/data";
 import {
-  monthlyRevenueHt,
   summarize,
   weeklyHours,
   weeklyRevenueHt,
@@ -31,6 +30,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/form";
 import { round2 } from "@/lib/utils";
+
+import { debutDouzeMois, depenseHt, recurrentHt } from "@/lib/indicateurs";
 
 export const dynamic = "force-dynamic";
 type Tone = "green" | "blue" | "orange" | "gray";
@@ -62,7 +63,7 @@ export default async function GrowthPage() {
   const today = parisToday();
   const month = today.slice(0, 7);
   const since6 = `${shiftMonth(month, -6)}-01`,
-    since12 = `${shiftMonth(month, -12)}-01`;
+    since12 = debutDouzeMois(month);
   const [settings, contracts, invoices, pay, sup, thr, open] =
     await Promise.all([
       getSettings(sb),
@@ -77,10 +78,11 @@ export default async function GrowthPage() {
         .from("payments")
         .select("amount, received_at")
         .gt("amount", 0)
+        .eq("nature", "encaissement_client")
         .gte("received_at", since6),
       sb
         .from("supplier_payments")
-        .select("amount, paid_on")
+        .select("amount, vat_amount, paid_on")
         .gte("paid_on", since12),
       sb.from("growth_thresholds").select("key, value"),
       sb
@@ -116,9 +118,7 @@ export default async function GrowthPage() {
     };
   });
   const rec = summarize(rows, settings);
-  const mrr = round2(
-    rows.reduce((a, r) => a + (monthlyRevenueHt(r.contract) ?? 0), 0),
-  );
+  const mrr = recurrentHt((contracts.data ?? []) as any[], today).total;
   const inv = (invoices.data ?? []) as any[];
   const byClient = new Map<string, number>();
   for (const i of inv)
@@ -136,7 +136,7 @@ export default async function GrowthPage() {
     round2(
       ((sup.data ?? []) as any[])
         .filter((x) => String(x.paid_on).startsWith(m))
-        .reduce((a, x) => a + num(x.amount), 0),
+        .reduce((a, x) => a + depenseHt(x), 0),
     );
   const billed = (m: string) =>
     round2(
