@@ -1,0 +1,38 @@
+import { router } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
+import { createContext, useContext } from "react";
+import { Linking } from "react-native";
+
+export const SITE = (process.env.EXPO_PUBLIC_SITE_URL ?? "https://proclean-crm.vercel.app").replace(/\/$/, "");
+
+/** L'écran affiché : son adresse (la même que sur le site) et ce qu'on peut lui demander. */
+export type Ecran = { path: string; query: Record<string, string>; refresh: () => void; scrollTo: (y: number) => void; focus: (on: boolean) => void; router: { refresh: () => void; push: (u: string) => void; replace: (u: string) => void; back: () => void } };
+export const EcranCtx = createContext<Ecran | null>(null);
+export const useEcran = () => useContext(EcranCtx);
+let courant: Ecran | null = null;
+export const ecranCourant = () => courant;
+export const setCourant = (e: Ecran | null) => { courant = e; };
+
+const ONGLETS = /^\/nettoyeur\/[0-9a-f]{64}(\/(demandes|missions|gains|profil))?$/;
+export const estOnglet = (path: string) => ONGLETS.test(path);
+/** Les écrans qui existent dans l'application ; le reste (mentions légales, autres espaces) s'ouvre dans le navigateur intégré. */
+const DANS_APP = /^\/(nettoyeur|connexion)(\/|$)/;
+
+export function decoupe(url: string): { path: string; query: Record<string, string> } {
+  const [p = "/", q = ""] = url.split("#")[0]!.split("?");
+  const query: Record<string, string> = {};
+  for (const kv of q.split("&")) { if (!kv) continue; const i = kv.indexOf("="), k = i < 0 ? kv : kv.slice(0, i), v = i < 0 ? "" : kv.slice(i + 1); try { query[decodeURIComponent(k)] = decodeURIComponent(v.replace(/\+/g, " ")); } catch { query[k] = v; } }
+  return { path: p.replace(/\/$/, "") || "/", query };
+}
+
+/** Suit un lien du site : écran natif, page dans le navigateur intégré, ou application du téléphone (Plans, Waze, Mail, Téléphone). */
+export function va(url: string, remplace = false) {
+  if (url.startsWith("#")) return;
+  if (url.startsWith(SITE)) url = url.slice(SITE.length) || "/";
+  if (/^(mailto|tel|sms):/.test(url) || /^https:\/\/(waze\.com|maps\.apple\.com|maps\.google\.com|www\.google\.com\/maps)/.test(url)) { void Linking.openURL(url).catch(() => undefined); return; }
+  if (/^https?:/.test(url)) { void WebBrowser.openBrowserAsync(url).then(() => courant?.refresh()).catch(() => undefined); return; }
+  const { path } = decoupe(url);
+  if (!DANS_APP.test(path)) { void WebBrowser.openBrowserAsync(SITE + url).catch(() => undefined); return; }
+  if (remplace || courant?.path === path || (estOnglet(path) && estOnglet(courant?.path ?? ""))) router.replace(url as any);
+  else router.push(url as any);
+}

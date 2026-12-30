@@ -1,22 +1,37 @@
-# ProClean Nettoyeur — application native (Expo / React Native)
+# ProClean Nettoyeur — application iPhone et Android (Expo / React Native)
 
-Vraie application iPhone et Android, à la place de la coque qui chargeait le site. Elle appelle les mêmes fonctions de la base Supabase que le site (`cleaner_*`), avec le lien personnel du nettoyeur comme clé.
+L'application affiche **les écrans du site lui-même** (`../src/app/nettoyeur`, `../src/app/connexion` et leurs composants) avec de vrais composants natifs : mêmes textes, mêmes couleurs, mêmes étapes, même logo 3D. Un changement fait sur le site arrive dans l'application à la prochaine version, sans être réécrit.
 
-## Écrans (première version)
-- Connexion par lien personnel (stocké dans le trousseau sécurisé du téléphone)
-- **Mes ménages** : liste, détail, arrivée, photos avant/après (caméra), fin de ménage
-- **Disponibles** : passer en ligne, accepter un ménage (badge sur l'onglet, retour haptique)
-- **Gains** : aujourd'hui, semaine, à payer, demande de virement, historique
-- **Profil** : notifications iPhone (jeton Apple enregistré comme sur le site), déconnexion
+Ce n'est pas un site affiché dans une fenêtre : il n'y a aucune vue web pour les écrans, chaque texte, bouton et champ est un composant du téléphone.
 
-## Lancer en développement
-1. `cp .env.example .env` et renseigner `EXPO_PUBLIC_SUPABASE_ANON_KEY` (la même clé publique que le site).
-2. `npm install` puis `npx expo start` (application Expo Go sur le téléphone, ou simulateur).
+## Comment c'est fait
+- `metro.config.js` : lit les fichiers du site tels quels et remplace ce qui n'existe que dans un navigateur ou sur le serveur. Le code du serveur est refusé à l'assemblage.
+- `src/pont/` : le pont. `tw.ts` traduit les classes de mise en forme, `dom.tsx` dessine les balises, le reste remplace Next, les icônes, le navigateur, les cookies (trousseau sécurisé du téléphone).
+- `src/ecrans/` : adresses des pages, affichage d'une page, caméra du film (images nettes toutes les 2,5 s, mêmes réglages que le site).
+- Données : lues avec les mêmes fonctions `cleaner_*` que le site. Actions : une seule adresse du site, `/api/nettoyeur/app`, qui n'accepte que la liste de `../src/lib/app-actions.ts`.
+- Logo 3D : `scripts/logo.mjs` filme le logo du site (en-tête, connexion) et en tire l'icône et l'écran de démarrage. `scripts/icones.mjs` copie les icônes du site.
 
-## Envoyer à Apple (par Kevinh, avec son compte)
-1. Compte Expo + `npm i -g eas-cli` puis `eas login`.
-2. `eas build --platform ios` (identifiant `com.procleanempire.nettoyeur`, comme l'application actuelle).
-3. `eas submit --platform ios` : l'envoi passe par App Store Connect, où tu te connectes toi-même.
+## Différences voulues avec le site
+- Listes de choix et dates : sélecteurs du téléphone.
+- Facture en PDF : la phrase parle du bouton Partager au lieu du menu du navigateur.
+- Titres sur deux lignes : la coupure peut tomber un mot plus loin.
 
-## Pas encore fait
-Position en continu, formation et vérification d'identité, suivi des draps, IBAN, messages, version Android testée, icône et écran de démarrage définitifs. Les notifications doivent être testées sur un vrai iPhone.
+## Vérifier
+```bash
+npm install
+```
+```bash
+npx tsc --noEmit
+```
+```bash
+npx expo export --platform ios
+```
+Les tests `../tests/app-native-identique.test.ts` et `../tests/app-actions.test.ts` échouent si le site change d'une façon que l'application ne sait pas suivre (page, couleur, action, icône, mise en forme, réglage du film).
+
+## Envoyer à Apple (par Kevinh, avec ses comptes)
+1. Mettre d'abord le site en ligne avec la route `/api/nettoyeur/app` : sans elle, aucun bouton de l'application ne fonctionne.
+2. `npx eas-cli login`, puis `npx eas-cli build --platform ios` (identifiant `com.procleanempire.nettoyeur`).
+3. Essayer la version sur un vrai iPhone avec TestFlight (liste dans `store/soumission-apple.md`).
+4. `npx eas-cli submit --platform ios`, puis envoi en validation depuis App Store Connect.
+
+Le workflow `ios-testflight.yml` et le dossier `../mobile` concernent l'ancienne coque et ne servent pas ici.

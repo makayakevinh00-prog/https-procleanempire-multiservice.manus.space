@@ -1,9 +1,8 @@
 import { Redirect } from "expo-router";
-import { ActivityIndicator, View } from "react-native";
-import { useSession } from "../lib/session";
+import { coffre } from "../pont/coffre";
 
-export default function Index() {
-  const { ready, token } = useSession();
-  if (!ready) return <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><ActivityIndicator /></View>;
-  return <Redirect href={token ? "/(tabs)/missions" : "/connexion"} />;
+/** Ouverture : le compte de ce téléphone s'il est connu, sinon la page d'accueil de l'application, comme sur le site. */
+export default function Entree() {
+  const v = coffre.getItem("pc_cleaner_link") ?? "";
+  return <Redirect href={(/^\/nettoyeur\/[0-9a-f]{64}$/.test(v) ? v : "/nettoyeur") as any} />;
 }
