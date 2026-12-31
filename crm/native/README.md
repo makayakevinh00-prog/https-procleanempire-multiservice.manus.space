@@ -28,10 +28,14 @@ npx expo export --platform ios
 ```
 Les tests `../tests/app-native-identique.test.ts` et `../tests/app-actions.test.ts` échouent si le site change d'une façon que l'application ne sait pas suivre (page, couleur, action, icône, mise en forme, réglage du film).
 
-## Envoyer à Apple (par Kevinh, avec ses comptes)
-1. Mettre d'abord le site en ligne avec la route `/api/nettoyeur/app` : sans elle, aucun bouton de l'application ne fonctionne.
-2. `npx eas-cli login`, puis `npx eas-cli build --platform ios` (identifiant `com.procleanempire.nettoyeur`).
-3. Essayer la version sur un vrai iPhone avec TestFlight (liste dans `store/soumission-apple.md`).
-4. `npx eas-cli submit --platform ios`, puis envoi en validation depuis App Store Connect.
+## Fabrication sur un Mac prêté par GitHub
+- `ios-verification.yml` : à chaque PR qui touche l'application, elle est construite, ouverte dans un iPhone simulé (capture à télécharger dans la page du contrôle) et préparée pour un vrai iPhone. Aucun secret.
+- `ios-testflight.yml` : envoi vers TestFlight, seulement quand la branche `envoi/testflight` est poussée. La version est réservée à l'essai interne : elle ne peut pas partir en validation.
+- Les deux passent par `scripts/ios-ci.sh`. Ni Mac, ni compte Expo.
 
-Le workflow `ios-testflight.yml` et le dossier `../mobile` concernent l'ancienne coque et ne servent pas ici.
+## Envoyer à Apple (par Kevinh, avec ses comptes)
+1. Une fois : clé App Store Connect (Utilisateurs et accès › Intégrations, accès Admin, nécessaire pour la signature automatique), puis quatre secrets dans les réglages du dépôt : `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`. Jamais dans le code ni dans une conversation.
+2. Envoi vers TestFlight, puis essai sur un vrai iPhone (liste dans `store/soumission-apple.md`).
+3. Pour la vraie sortie : retirer `testFlightInternalTestingOnly`, renvoyer une version, puis demander la validation depuis App Store Connect.
+
+`ios-testflight.yml` visait l'ancienne coque (`../mobile`), qui porte le même identifiant : elle n'est plus envoyée. L'ancien fichier reste dans l'historique.
