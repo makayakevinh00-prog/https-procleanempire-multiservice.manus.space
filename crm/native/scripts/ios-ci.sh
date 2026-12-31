@@ -39,9 +39,19 @@ case "${1:-}" in
       find ~/Library/Logs/DiagnosticReports -name '*.ips' -newer "$APP/Info.plist" -exec head -c 6000 {} \; || true
       exit 1
     fi
-    TEXTE="$(swift scripts/lire-ecran.swift "$SORTIE/ouverture.png" | tr '\n' '|')"
-    echo "::notice title=Écran lu sur l'iPhone simulé::${TEXTE:0:900}"
-    grep -qi "connexion" <<< "$TEXTE" || { echo "::error title=ouverture::La page de connexion ne s'affiche pas"; exit 1; } ;;
+    lire() { swift scripts/lire-ecran.swift "$SORTIE/$1.png" | tr '\n' '|'; }
+    TEXTE="$(lire ouverture)"
+    echo "::notice title=Accueil lu sur l'iPhone simulé::${TEXTE:0:900}"
+    # Sans compte connecté, l'application s'ouvre sur l'accueil du site.
+    for attendu in "Me connecter" "Créer mon compte"; do
+      grep -qi "$attendu" <<< "$TEXTE" || { echo "::error title=ouverture::« $attendu » ne s'affiche pas à l'ouverture"; exit 1; }
+    done
+    # Pour information seulement : l'iPhone peut demander une confirmation avant d'ouvrir un lien.
+    xcrun simctl openurl "$TEL" "proclean://connexion" || true
+    sleep 8
+    xcrun simctl io "$TEL" screenshot "$SORTIE/connexion.png"
+    TEXTE="$(lire connexion)"
+    echo "::notice title=Connexion lue sur l'iPhone simulé::${TEXTE:0:900}" ;;
   archive)
     projet
     # Signature provisoire : elle garde les droits de l'application (notifications), qu'Apple reprend à l'export.
