@@ -37,6 +37,9 @@ export function isCustomerPayment(t: QontoTx, ownIbans: string[] = []): boolean 
   return true;
 }
 
+/** Versement de Stripe sur le compte : le regroupement de paiements de clients déjà enregistrés un par un. */
+export const isStripePayout = (t: QontoTx): boolean => t.side === "credit" && /^stripe\b/i.test((t.label ?? "").trim());
+
 async function bankAccountParams(): Promise<URLSearchParams> {
   const p = new URLSearchParams();
   if (process.env.QONTO_IBAN) { p.set("iban", process.env.QONTO_IBAN); return p; }
@@ -88,13 +91,22 @@ export async function syncQonto(db: SupabaseClient, sinceDays = 90): Promise<Syn
   const report: SyncReport = { fetched: txs.length, inserted: 0, autoMatched: 0, proposed: 0 };
   if (!txs.length) return report;
 
+  // Dès que des clients paient en ligne, le versement de Stripe ne doit pas compter une seconde fois comme encaissement.
+  const payouts = txs.some(isStripePayout)
+    ? await db.from("payments").select("received_at").eq("source", "stripe").order("received_at").limit(1).maybeSingle() : null;
+  if (payouts?.error) throw new Error(`Import des paiements : ${payouts.error.message}`);
+  const firstOnline = (payouts?.data as any)?.received_at as string | undefined;
+  const counted = (t: QontoTx) => !!firstOnline && isStripePayout(t) && Date.parse(t.settled_at ?? t.emitted_at ?? "") >= Date.parse(firstOnline);
+
   const rows = txs.filter((t) => t.amount > 0).map((t) => ({
     source: "qonto", qonto_transaction_id: t.transaction_id, amount: t.amount, currency: t.currency,
     received_at: t.settled_at ?? t.emitted_at ?? new Date().toISOString(),
-    counterparty: t.label, label: t.label, reference: t.reference
+    counterparty: t.label, label: t.label, reference: t.reference,
+    nature: counted(t) ? "autre" : "encaissement_client", match_status: counted(t) ? "ignore" : "non_rapproche",
+    note: counted(t) ? "Versement Stripe : paiements en ligne déjà enregistrés un par un" : null
   }));
   const { data: inserted, error } = await db.from("payments")
-    .upsert(rows, { onConflict: "qonto_transaction_id", ignoreDuplicates: true }).select("id, amount, label, reference, counterparty");
+    .upsert(rows, { onConflict: "qonto_transaction_id", ignoreDuplicates: true }).select("id, amount, label, reference, counterparty, match_status");
   if (error) throw new Error(`Import des paiements : ${error.message}`);
   report.inserted = inserted?.length ?? 0;
   if (!inserted?.length) return report;
@@ -107,6 +119,7 @@ export async function syncQonto(db: SupabaseClient, sinceDays = 90): Promise<Syn
   }));
 
   for (const p of inserted) {
+    if (p.match_status === "ignore") continue;
     const m = matchPayment({ amount: Number(p.amount), label: p.label, reference: p.reference, counterparty: p.counterparty }, candidates);
     if (!m) continue;
     if (m.confidence === "certain") {

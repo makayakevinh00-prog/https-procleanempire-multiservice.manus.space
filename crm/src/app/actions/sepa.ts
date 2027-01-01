@@ -7,6 +7,7 @@ import { checked, dbMessage, flash, getSettings } from "@/lib/data";
 import { requireReservedAck } from "@/lib/action-helpers";
 import { loadPriceCheck } from "@/lib/price-check-data";
 import { stripe, stripeConfigured, StripeError, toCents } from "@/lib/stripe";
+import { stripeCustomer } from "@/lib/online-payment";
 import { sendMail } from "@/lib/mail";
 import { mandateLinkEmail } from "@/lib/mail-templates";
 import { logEmail } from "@/lib/email-log";
@@ -21,12 +22,7 @@ const NOT_READY = "Le prélèvement SEPA n'est pas encore branché : la clé Str
  */
 async function makeMandateLink(supabase: ReturnType<typeof createClient>, client: any): Promise<{ url: string } | { failure: string }> {
   try {
-    let customerId: string | null = client.stripe_customer_id;
-    if (!customerId) {
-      const customer = await stripe<{ id: string }>("POST", "/customers", { name: client.name, email: client.email ?? undefined, preferred_locales: ["fr"], metadata: { client_id: client.id } }, `client-${client.id}`);
-      customerId = customer.id;
-      await supabase.from("clients").update({ stripe_customer_id: customerId }).eq("id", client.id);
-    }
+    const customerId = await stripeCustomer(stripe, client, async (id) => supabase.from("clients").update({ stripe_customer_id: id }).eq("id", client.id));
     const session = await stripe<{ url: string }>("POST", "/checkout/sessions", {
       mode: "setup", customer: customerId, allowed_payment_method_types: ["sepa_debit"], locale: "fr",
       success_url: `${site()}/mandat/merci`, cancel_url: `${site()}/mandat/merci?annule=1`,

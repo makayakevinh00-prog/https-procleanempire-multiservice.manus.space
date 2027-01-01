@@ -20,6 +20,7 @@ import { cn, daysBetween, dueInfo, formatDate, formatEUR } from "@/lib/utils";
 import { REMINDER_FEE_EUR, REMINDER_FEE_LEVEL, feeApplies } from "@/lib/domain/reminders";
 import { markInvoicePaidAction, reconcileFromInvoiceAction } from "@/app/actions/payments";
 import { chargeInvoiceSepaAction } from "@/app/actions/sepa";
+import { payLinks } from "@/lib/online-payment";
 import { isOwner } from "@/lib/auth";
 import { suggestInvoices } from "@/lib/domain/matching";
 import { ACTIVITIES, invoiceActivity, isActivity, type Activity } from "@/lib/domain/activity";
@@ -69,6 +70,7 @@ export default async function InvoicePage({ params }: { params: { id: string } }
     : null;
   const canDebit = sepaClient?.sepa_mandate_status === "actif" && i.sepa_status !== "en_cours";
   const debitPrice = canDebit ? await loadPriceCheck(supabase, i) : null;
+  const payUrl = open ? (await payLinks(supabase, [i.id]))[i.id] : undefined;
   const lastReminderDays = i.last_reminder_at ? daysBetween(i.last_reminder_at) : null;
   const tooSoon = lastReminderDays !== null && lastReminderDays < settings.reminder_interval_days;
 
@@ -89,7 +91,7 @@ export default async function InvoicePage({ params }: { params: { id: string } }
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
         <Card className="lg:col-span-2">
           <CardHeader><CardTitle>Prestations</CardTitle><StatusBadge status={i.status} /></CardHeader>
           <Table>
@@ -192,8 +194,16 @@ export default async function InvoicePage({ params }: { params: { id: string } }
                       ))}
                     </ul>
                   ) : <p className="text-xs text-muted-foreground">Aucun virement Qonto ne correspond pour l&apos;instant. Il arrive peut-être dans les prochaines minutes (import toutes les 5 minutes), ou le client a payé autrement.</p>}
-                  {i.sepa_status === "en_cours" && <p className="rounded-lg bg-[#f0f4fc] p-3 text-sm text-foreground"><b>Prélèvement SEPA en cours.</b> La banque du client confirme sous quelques jours ; la facture passera alors « payée » toute seule.</p>}
-                  {(i.sepa_status === "rejete" || i.sepa_status === "conteste") && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-900"><b>{i.sepa_status === "rejete" ? "Prélèvement rejeté." : "Prélèvement contesté."}</b> {i.sepa_failure}</p>}
+                  {payUrl && i.sepa_status !== "en_cours" && (
+                    <div className="rounded-lg bg-card p-3">
+                      <label className="block text-[13px] font-medium text-foreground">Lien de paiement en ligne
+                        <input readOnly value={payUrl} className="mt-1.5 w-full select-all rounded-lg border bg-white px-3 py-2 text-[13px] font-normal" />
+                      </label>
+                      <p className="mt-1.5 text-xs text-muted-foreground">Déjà ajouté aux e-mails de facture et de relance. Vous pouvez aussi l&apos;envoyer par message. <a href={payUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">Voir la page du client</a></p>
+                    </div>
+                  )}
+                  {i.sepa_status === "en_cours" && <p className="rounded-lg bg-[#f0f4fc] p-3 text-sm text-foreground"><b>Prélèvement ou paiement en ligne en cours.</b> La banque du client confirme sous quelques jours ; la facture passera alors « payée » toute seule.</p>}
+                  {(i.sepa_status === "rejete" || i.sepa_status === "conteste") && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-900"><b>{i.sepa_status === "rejete" ? "Paiement rejeté." : "Paiement contesté."}</b> {i.sepa_failure}</p>}
                   {canDebit && debitPrice?.verdict !== "bloquant" && (
                     <ConfirmAction action={chargeInvoiceSepaAction.bind(null, i.id)} label={`Prélever ${formatEUR(remaining)} par SEPA…`} className="w-full"
                       title={`Prélever la facture ${i.number}`} confirmLabel="Lancer le prélèvement"
@@ -272,6 +282,7 @@ export default async function InvoicePage({ params }: { params: { id: string } }
                   title="Annuler cette facture ?" description="Le numéro est conservé (numérotation continue). Un devis lié pourra être refacturé."
                   confirmLabel="Annuler la facture" extra={<Field label="Motif *"><Input name="reason" required /></Field>} />
               )}
+              {i.status === "paye" && i.sepa_status === "conteste" && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-900"><b>Paiement contesté.</b> {i.sepa_failure}</p>}
               {i.status === "paye" && <p className="text-sm text-emerald-700">Facture soldée.</p>}
               {i.status === "annule" && <p className="text-sm text-muted-foreground">Facture annulée.</p>}
             </CardContent>

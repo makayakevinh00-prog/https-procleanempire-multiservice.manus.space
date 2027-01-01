@@ -40,6 +40,16 @@ export async function saveSettingsAction(fd: FormData) {
   flash("/parametres", "ok", "Paramètres enregistrés.");
 }
 
+/** Ouvre ou ferme le paiement en ligne des factures. Fermé, les liens déjà envoyés affichent « par virement ». */
+export async function setOnlinePaymentAction(on: boolean) {
+  await requireOwner();
+  if (on && (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET)) flash("/parametres", "error", "Stripe n'est pas branché ici : le paiement en ligne ne peut pas être activé.");
+  const { error } = await createClient().from("app_settings").update({ online_payment_enabled: on }).eq("id", true);
+  if (error) flash("/parametres", "error", dbMessage(error));
+  revalidatePath("/", "layout");
+  flash("/parametres", "ok", on ? "Paiement en ligne activé." : "Paiement en ligne désactivé.");
+}
+
 /** Crée (ou remplace) le lien d'abonnement calendrier. Seule l'empreinte est stockée ; le lien s'affiche une fois (cookie de 2 minutes). */
 export async function generateCalendarLinkAction() {
   await requireOwner();

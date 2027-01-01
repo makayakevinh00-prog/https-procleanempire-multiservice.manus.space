@@ -9,7 +9,8 @@ import { buildPdf } from "@/lib/pdf/load";
 import { sendMail } from "@/lib/mail";
 import { sendInvoiceCore } from "@/lib/send-docs";
 import { formatEUR, formatDate } from "@/lib/utils";
-import { mandateInvoiceEmail, reminderEmail } from "@/lib/mail-templates";
+import { mandateInvoiceEmail, payLine, reminderEmail } from "@/lib/mail-templates";
+import { payLinks } from "@/lib/online-payment";
 import { REMINDER_FEE_EUR, REMINDER_FEE_LEVEL, feeApplies } from "@/lib/domain/reminders";
 import { senderName, signatureLines } from "@/lib/mail-identity";
 import { sentJustNow } from "@/lib/send-guard";
@@ -74,10 +75,10 @@ export async function deleteDraftAction(id: string) {
 const BILLING_FROM = senderName("ProClean Empire", "facturation");
 const BILLING_SIGN = signatureLines("ProClean Empire", "facturation").join("\n");
 
-const mailText = (inv: { number: string; total_ttc: number | string; due_date: string | null; status: string; paid_at: string | null }) =>
+const mailText = (inv: { number: string; total_ttc: number | string; due_date: string | null; status: string; paid_at: string | null }, payUrl?: string) =>
   inv.status === "paye"
     ? `Bonjour,\n\nVeuillez trouver ci-joint la facture ${inv.number} d'un montant de ${formatEUR(inv.total_ttc)} TTC, acquittée${inv.paid_at ? ` le ${formatDate(inv.paid_at)}` : ""}. Aucun règlement n'est à effectuer : merci pour votre confiance.\n\nCordialement,\n${BILLING_SIGN}`
-    : `Bonjour,\n\nVeuillez trouver ci-joint la facture ${inv.number} d'un montant de ${formatEUR(inv.total_ttc)} TTC, à régler avant le ${formatDate(inv.due_date)}.\n\nCordialement,\n${BILLING_SIGN}`;
+    : `Bonjour,\n\nVeuillez trouver ci-joint la facture ${inv.number} d'un montant de ${formatEUR(inv.total_ttc)} TTC, à régler avant le ${formatDate(inv.due_date)}.${payUrl ? `\n\n${payLine(payUrl)}` : ""}\n\nCordialement,\n${BILLING_SIGN}`;
 
 /**
  * « Valider & Envoyer » — SEUL chemin d'émission d'une facture (règle 2).
@@ -125,7 +126,7 @@ export async function validateInvoiceAction(id: string, fd: FormData) {
   const pdf = await buildPdf("facture", id);
   if (!pdf) flash(back, "error", `Facture ${inv.number} validée, mais le PDF est introuvable.`);
   const res = await sendMail({
-    to, subject: `Facture ${inv.number} — ProClean Empire`, text: mailText(fresh as any), fromName: BILLING_FROM, track: { entity: "invoice", entityId: id },
+    to, subject: `Facture ${inv.number} — ProClean Empire`, text: mailText(fresh as any, (await payLinks(supabase, [id]))[id]), fromName: BILLING_FROM, track: { entity: "invoice", entityId: id },
     attachment: { filename: pdf!.filename, bytes: pdf!.bytes }
   });
   await logEmail(supabase, { kind: "facture", to: to.join(", "), subject: `Facture ${inv.number}`, ok: res.sent, error: res.sent ? undefined : res.reason, entity: "invoice", entityId: id });
@@ -171,7 +172,8 @@ export async function sendClientInvoicesAction(clientId: string, fd: FormData) {
   await requireReservedAck(clientId, fd, back);
   const pdfs = await Promise.all(list.map((i) => buildPdf("facture", i.id)));
   if (pdfs.some((p) => !p)) flash(back, "error", "Un PDF est introuvable : envoyez cette facture depuis sa fiche.");
-  const mail = batchEmail(list, BILLING_SIGN);
+  const links = await payLinks(supabase, list.map((i) => i.id));
+  const mail = batchEmail(list.map((i) => ({ ...i, pay_url: links[i.id] })), BILLING_SIGN);
   const res = await sendMail({ to, subject: mail.subject, text: mail.text, fromName: BILLING_FROM, attachments: pdfs.map((p) => ({ filename: p!.filename, bytes: p!.bytes })) });
   for (const i of list) await logEmail(supabase, { kind: "facture", to: to.join(", "), subject: `Facture ${i.number} (envoi groupé)`, ok: res.sent, error: res.sent ? undefined : res.reason, entity: "invoice", entityId: i.id });
   if (!res.sent) flash(back, "error", `Factures non envoyées : ${res.reason}.`);
@@ -240,7 +242,7 @@ export async function remindInvoiceAction(id: string, fd: FormData) {
       professional: feeApplies(client?.kind), remaining: formatEUR(remaining), daysLate: i.due_date ? daysBetween(i.due_date) : null,
       previousDate: (before as any)?.last_reminder_at ? formatDate((before as any).last_reminder_at) : null,
       period: i.billing_month ? monthLabel(i.billing_month) : null, interventionDate: i.service_date ? formatDate(i.service_date) : null,
-      iban: settings.company_iban ?? null, attached: !!pdf
+      iban: settings.company_iban ?? null, attached: !!pdf, payUrl: (await payLinks(supabase, [id]))[id]
     });
     const res = await sendMail({
       to,

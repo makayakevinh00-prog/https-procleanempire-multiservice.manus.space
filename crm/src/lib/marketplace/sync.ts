@@ -30,6 +30,20 @@ export async function syncMarketplace(o: { minutes?: number; force?: boolean } =
       await a.rpc("automation_listing_sync_error", { p_secret: secret, p_listing: l.id, p_error: (e as Error).message });
     }
   }
+  // Calendriers ajoutés (Booking, Abritel…) : chacun ne gère que ses propres séjours.
+  const extra = await a.rpc("automation_concierge_calendars", { p_secret: secret });
+  for (const k of ((extra.data ?? []) as { id: string; ical_url: string; platform: Platform }[])) {
+    try {
+      const events = parseIcal(await fetchIcal(k.ical_url), k.platform).filter((e) => e.checkOut >= addDays(today, -60));
+      const r = await a.rpc("automation_concierge_apply_calendar", { p_secret: secret, p_calendar: k.id, p_events: events });
+      if (r.error) throw new Error(r.error.message);
+      const d = r.data as { created?: number; moved?: number; cancelled?: number };
+      out.created += d.created ?? 0; out.moved += d.moved ?? 0; out.cancelled += d.cancelled ?? 0;
+    } catch (e) {
+      out.errors++;
+      await a.rpc("automation_calendar_sync_error", { p_secret: secret, p_calendar: k.id, p_error: (e as Error).message });
+    }
+  }
   const pub = await publishPendingNow();
   out.published = pub.published; out.geocoded = pub.geocoded;
   return out;
