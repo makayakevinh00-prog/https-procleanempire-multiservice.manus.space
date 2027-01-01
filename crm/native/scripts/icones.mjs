@@ -6,8 +6,8 @@ const parcourt = (d) => { for (const f of readdirSync(new URL(d, SRC), { withFil
 ["app/nettoyeur/", "components/nettoyeur/", "components/partenaire/"].forEach(parcourt);
 fichiers.push("app/connexion/page.tsx", "components/crm/page-header.tsx", ...["cleaner-tabs", "cleaner-photo", "depart", "permissions", "header", "gate", "route-choice"].map((f) => `components/agent/${f}.tsx`));
 // PCE Gestion : les écrans du CRM.
-const CRM = ["", "bienvenue/", "actions/", "recherche/", "clients/", "clients/new/", "clients/[id]/", "clients/[id]/edit/", "planning/", "missions/", "missions/a-verifier/", "missions/problemes/", "missions/[id]/", "factures/", "factures/new/", "factures/[id]/", "factures/[id]/edit/", "messages/"];
-fichiers.push("lib/nav-sections.ts", ...CRM.map((d) => `app/(app)/${d}page.tsx`), ...readdirSync(new URL("components/crm/", SRC)).filter((f) => f.endsWith(".tsx")).map((f) => `components/crm/${f}`));
+parcourt("app/(app)/"); parcourt("lib/");
+fichiers.push("lib/nav-sections.ts", ...readdirSync(new URL("components/crm/", SRC)).filter((f) => f.endsWith(".tsx")).map((f) => `components/crm/${f}`));
 // Icônes appelées par leur nom dans les écrans natifs (src/natif, accueil).
 const NATIFS = ["Home", "Users", "ClipboardList", "Receipt", "TrendingUp", "MessageCircle", "LayoutGrid", "Search", "Bell", "ExternalLink", "ChevronRight", "Check", "Repeat", "Clock",
   "Minus", "Plus", "OctagonAlert", "CheckCircle2", "Building2", "CalendarDays", "CalendarPlus", "Shirt", "UserCheck", "UserPlus", "KeyRound", "Palette", "Plug", "ArrowLeftRight", "Mail", "Trash2", "ShieldCheck", "LogOut", "Sparkles", "Navigation", "Hourglass", "PenLine", "Camera", "Phone", "FileText"];

@@ -3,7 +3,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ICONS } from "../native/src/components/icons-data";
 import { CRM as COULEURS } from "../native/src/pont/theme";
-import { bearer, CRM_ACTIONS, crmDocument, crmModuleOf, type CrmModule } from "@/lib/crm-app";
+import { PROFILE_LINKS, SECTIONS_NAV } from "@/lib/nav-sections";
+import { bearer, CRM_ACTIONS, CRM_DOCUMENTS, crmDocument, crmModuleOf, type CrmModule } from "@/lib/crm-app";
 
 /** PCE Gestion : la porte d'entrée n'ouvre que ce qui est prévu, et l'application suit le site. */
 const CRM = path.resolve(__dirname, ".."), lis = (f: string) => readFileSync(path.join(CRM, f), "utf8");
@@ -20,9 +21,11 @@ describe("porte d'entrée de PCE Gestion", () => {
     for (const a of ["toString", "constructor", "__proto__", "supprimerToutAction", "", null, 3, {}]) expect(crmModuleOf(a)).toBeNull();
     expect(crmModuleOf("createClientAction")).toBe("clients");
   });
-  it("ne rend que le PDF d'une facture", () => {
+  it("ne rend que les documents prévus", () => {
     const id = "1b2d9a3b-dc35-4215-9275-15941195b936";
-    expect(crmDocument(`/api/factures/${id}/pdf`)).toEqual({ kind: "facture", id });
+    expect(crmDocument(`/api/factures/${id}/pdf`)).toEqual({ kind: "facture", params: { id }, query: "" });
+    expect(crmDocument("/api/compta/export?type=ventes&periode=2026-12")).toEqual({ kind: "export", params: {}, query: "type=ventes&periode=2026-12" });
+    for (const k of CRM_DOCUMENTS) expect(lis("src/app/api/crm/app/route.ts")).toContain(`${k}: () => import(`);
     for (const p of [`/api/factures/${id}/pdf/..`, `/api/factures/${id}`, "/api/factures/../pdf", `//x/api/factures/${id}/pdf`, null, 1]) expect(crmDocument(p)).toBeNull();
   });
   it("lit la durée restante du jeton et refuse une forme inconnue", () => {
@@ -38,27 +41,52 @@ describe("porte d'entrée de PCE Gestion", () => {
 
 describe("application PCE Gestion", () => {
   const routes = lis("native/src/ecrans/routes.gestion.ts"), pages = [...routes.matchAll(/require\("site\/(.+?)"\)/g)].map((m) => `src/${m[1]}.tsx`);
+  /** Espace nettoyeur : ces pages n'y prennent que la préparation des photos, aucun de ses boutons. */
+  const IMAGES = "src/components/nettoyeur/live.tsx", AILLEURS = ["bookingLiveAction", "ownerLiveAction", "partnerLiveAction"]; // suivi vu par un client, jamais depuis le CRM
   /** Code du site atteint par ces pages. */
   const vus = new Set<string>(), file = [...pages, "src/components/crm/section-tabs.tsx", "src/components/crm/flash.tsx", "src/lib/accueil.ts"];
   while (file.length) {
     const f = file.pop()!; if (vus.has(f)) continue; vus.add(f);
     for (const [, n] of lis(f).matchAll(/from\s*"([@.][^"]+)"/g)) {
-      if (/^@\/(app\/actions\/|lib\/supabase\/|lib\/online-payment$|components\/crm\/logo-3d$)/.test(n!)) continue;
+      if (/^@\/(app\/actions\/|lib\/supabase\/|lib\/(?:online-payment|serveur|qonto|veille-api)$|next\/|components\/crm\/logo-3d$)/.test(n!)) continue;
       const base = n!.startsWith("@/") ? `src/${n!.slice(2)}` : path.join(path.dirname(f), n!), g = [".tsx", ".ts"].map((e) => base + e).find((x) => existsSync(path.join(CRM, x)));
       if (g) file.push(g);
     }
   }
+  it("possède toutes les pages du CRM : aucune ne s'ouvre sur le site", () => {
+    const toutes = (readdirSync(path.join(CRM, "src/app/(app)"), { recursive: true }) as string[]).filter((f) => /(^|\/)page\.tsx$/.test(f)).map((f) => `src/app/(app)/${f}`);
+    // L'accueil a son écran dessiné ; l'« open space » animé est une démonstration sortie du menu.
+    expect(toutes.filter((p) => !pages.includes(p))).toEqual(["src/app/(app)/page.tsx", "src/app/(app)/jarvis/openspace/page.tsx"].filter((p) => !pages.includes(p)).sort((a, b) => toutes.indexOf(a) - toutes.indexOf(b)));
+    for (const { href } of [...SECTIONS_NAV.flatMap((s) => s.tabs), ...PROFILE_LINKS]) expect([href, pages.some((p) => p === `src/app/(app)${href === "/" ? "" : href}/page.tsx`) || href === "/"]).toEqual([href, true]);
+  });
+  it("sait ouvrir tous les documents que ces pages proposent", () => {
+    const liens = new Set([...vus].flatMap((f) => [...lis(f).matchAll(/(?:href|action)=(?:"|\{`)(\/api\/[^"`]+)/g)].map((m) => m[1]!.replace(/\$\{[^}]*(?:slug|type)\}/g, "modele").replace(/\$\{[^}]*number\)\}/g, "F-1").replace(/\$\{[^}]+\}/g, "1b2d9a3b-dc35-4215-9275-15941195b936"))));
+    expect(liens.size).toBeGreaterThan(8);
+    expect([...liens].filter((l) => !crmDocument(l) && !/^\/api\/(missions\/photo|nettoyeurs\/photo|conciergerie\/reference)\//.test(l))).toEqual([]);
+  });
   it("ouvre des pages qui existent", () => { expect(pages.length).toBeGreaterThan(15); expect(pages.filter((p) => !existsSync(path.join(CRM, p)))).toEqual([]); });
   it("sait faire passer toutes les actions de ces pages", () => {
-    const utiles = new Set([...vus].flatMap((f) => [...lis(f).matchAll(/import\s*\{([^}]+)\}\s*from\s*"@\/app\/actions\/[^"]+"/g)].flatMap((m) => m[1]!.split(",").map((x) => x.trim().split(" ")[0]!).filter((x) => /Action$/.test(x)))));
+    const utiles = new Set([...vus].filter((f) => f !== IMAGES).flatMap((f) => [...lis(f).matchAll(/import\s*\{([^}]+)\}\s*from\s*"@\/app\/actions\/[^"]+"/g)].flatMap((m) => m[1]!.split(",").map((x) => x.trim().split(" ")[0]!).filter((x) => /Action$/.test(x)))));
     for (const a of ["approveAndSendEmailAction", "rejectPreparedEmailAction"]) { expect(crmModuleOf(a)).toBeNull(); utiles.delete(a); } // validés sur le site seulement
+    AILLEURS.forEach((a) => utiles.delete(a));
     expect(utiles.size).toBeGreaterThan(30); expect([...utiles].filter((a) => !crmModuleOf(a))).toEqual([]);
   });
   it("fournit à l'iPhone tout ce que ces pages demandent au navigateur", () => {
     const pont = lis("native/src/pont/navigateur.ts"), a = (k: string) => new RegExp(`ajoute\\((g|nav), "${k}"|g\\.${k} = |"${k}"|\\b${k}:|get ${k}\\(|(?:body|cookie)\\b.*${k}`).test(pont);
     const moteur = ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "requestAnimationFrame", "cancelAnimationFrame"];
-    const demandes = new Set([...vus].flatMap((f) => [...lis(f).matchAll(/\b(?:window|document|navigator)\??\.(\w+)|\b(matchMedia|IntersectionObserver|ResizeObserver|MutationObserver|structuredClone)\b/g)].map((m) => m[1] ?? m[2]!)));
+    const demandes = new Set([...vus].filter((f) => f !== IMAGES).flatMap((f) => [...lis(f).matchAll(/\b(?:window|document|navigator)\??\.(\w+)|\b(matchMedia|IntersectionObserver|ResizeObserver|MutationObserver|structuredClone)\b/g)].map((m) => m[1] ?? m[2]!)));
     expect([...demandes].filter((k) => !moteur.includes(k) && !a(k))).toEqual([]);
+  });
+  it("sait faire ce que ces pages demandent à leurs blocs (ref)", () => {
+    // Sur l'iPhone un bloc n'a ni closest() ni scrollIntoView() : une seule de ces demandes oubliée, et toute la page tombe.
+    const dom = lis("native/src/pont/dom.tsx"), feuille = lis("native/src/pont/gestion/leaflet.ts");
+    const demandes = new Set([...vus].filter((f) => f !== IMAGES && f.startsWith("src/")).flatMap((f) => { const s = lis(f), refs = new Set([...s.matchAll(/(\w+) = useRef<HTML/g)].map((m) => m[1])); return [...s.matchAll(/(\w+)\.current\??\s*\.(\w+)\(/g)].filter((m) => refs.has(m[1])).map((m) => m[2]!); }));
+    expect(demandes.size).toBeGreaterThan(4);
+    expect([...demandes].filter((d) => !new RegExp(`\\b${d}(?::|\\()`).test(dom) && !feuille.includes(`${d}(`))).toEqual([]);
+  });
+  it("lit les logements sans ambiguïté entre le client et le propriétaire", () => {
+    const fichiers = (readdirSync(path.join(CRM, "src"), { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f)).map((f) => `src/${f}`);
+    expect(fichiers.filter((f) => /from\("concierge_listings"\)\s*\.select\(\s*"[^"]*\bclients\(|concierge_listings\([^)]*\bclients\(/.test(lis(f)))).toEqual([]);
   });
   it("n'embarque aucune clé ni service du serveur", () => {
     expect([...vus].filter((f) => /^src\/lib\/(pdf|stripe|pay-link|email|qonto)/.test(f))).toEqual([]);

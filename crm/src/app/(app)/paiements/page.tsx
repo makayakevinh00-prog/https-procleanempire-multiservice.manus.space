@@ -1,3 +1,4 @@
+import { etatServeur } from "@/lib/serveur";
 import { RefreshCw } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getSettings, num } from "@/lib/data";
@@ -30,7 +31,7 @@ export default async function PaymentsPage() {
   const todo = (pay.data ?? []).filter((p: any) => ["non_rapproche", "propose"].includes(p.match_status));
   const done = (pay.data ?? []).filter((p: any) => !["non_rapproche", "propose"].includes(p.match_status));
   const late = open.filter((i) => i.status === "en_retard" && i.due_date && daysBetween(i.due_date) >= settings.unpaid_alert_days);
-  const qontoConfigured = !!(process.env.QONTO_ACCESS_TOKEN || (process.env.QONTO_ORGANIZATION_SLUG && process.env.QONTO_SECRET_KEY));
+  const qontoConfigured = (await etatServeur()).banque;
 
   return (
     <>

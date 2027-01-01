@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { automationClient } from "@/lib/automation/deps";
-import { mailConfigured } from "@/lib/mail";
+import { etatServeur, moisAutomatique } from "@/lib/serveur";
 import { getSettings, numOrNull } from "@/lib/data";
 import { manualStartMonth, planMonthlyInvoices } from "@/lib/domain/billing-plan";
 import { contractIssues } from "@/lib/domain/contract-check";
@@ -30,13 +29,12 @@ export default async function AutoBillingPage() {
   const settings = await getSettings(supabase);
   const today = parisToday();
   const month = monthOf(today);
-  const secret = process.env.AUTOMATION_SECRET;
-  const mail = mailConfigured();
+  const { automatisation: secret, mail } = await etatServeur();
 
   let plan: ReturnType<typeof planMonthlyInvoices> = [];
   let loadError: string | null = null;
   if (secret) {
-    const { data, error } = await automationClient().rpc("automation_month_data", { p_secret: secret, p_month: month });
+    const { data, error } = await moisAutomatique(month);
     if (error) loadError = error.message;
     else plan = planMonthlyInvoices({ month, today, settings: { ...data.settings, auto_invoicing_start_month: manualStartMonth(month, data.settings.auto_invoicing_start_month) }, clients: data.clients, contracts: data.contracts, interventions: data.interventions, invoicedClientIds: data.invoiced_clients, manualInvoiceClientIds: data.manual_invoice_clients });
   }

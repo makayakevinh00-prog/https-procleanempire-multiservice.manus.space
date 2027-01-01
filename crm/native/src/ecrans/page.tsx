@@ -44,7 +44,7 @@ export function Page({ path, query }: { path: string; query: Record<string, stri
         if (n === rang.current) { setVueNative(vraiNatif); setVueNue(vraiNatif ? (x as ReactNode) : suite(x)); setPanne(""); }
       } catch (e) {
         if (n !== rang.current) return;
-        if (e instanceof Redirige) { va(e.url, true); return; }
+        if (e instanceof Redirige) { visite.note?.(path, "renvoi", e.url); va(e.url, true); return; }
         if (GESTION && !(e instanceof HorsLigne) && /network|fetch/i.test(String((e as Error)?.message))) e = new HorsLigne("Pas de connexion internet.");
         visite.note?.(path, "ko", String((e as Error)?.message ?? e));
         setPanne(e instanceof HorsLigne ? e.message : "Cet écran n'a pas pu s'ouvrir.");

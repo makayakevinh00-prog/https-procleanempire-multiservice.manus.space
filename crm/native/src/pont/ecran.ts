@@ -17,7 +17,7 @@ export const setCourant = (e: Ecran | null) => { courant = e; };
 
 const ONGLETS = /^\/(nettoyeur\/[0-9a-f]{64}(\/(demandes|missions|gains|profil))?|partenaire\/[0-9a-f]{64})$/;
 /** PCE Gestion : les premières pages de chaque rubrique se remplacent, comme des onglets. */
-const ONGLETS_CRM = /^\/(actions|clients|planning|missions|factures|messages|bienvenue)?$/;
+const ONGLETS_CRM = /^\/(actions|calendrier|clients|prospection|demandes|devis|contrats|catalogue|planning|missions|conciergerie|activites|sur-place|equipe|nettoyeurs|recrutement|factures|tresorerie|paiements|facturation-auto|comptabilite|fournisseurs|analyses|croissance|veille|processus|documents|messages|bienvenue)?$/;
 export const estOnglet = (path: string) => (GESTION ? ONGLETS_CRM : ONGLETS).test(path);
 /** Les écrans qui existent dans l'application ; le reste (mentions légales, autres espaces) s'ouvre dans le navigateur intégré. */
 const DANS_APP = /^\/(nettoyeur|connexion)(\/|$)|^\/partenaire\/[0-9a-f]{64}(\/|$)/;
@@ -41,9 +41,9 @@ export function va(url: string, remplace = false) {
   if (/^(mailto|tel|sms):/.test(url) || /^https:\/\/(waze\.com|maps\.apple\.com|maps\.google\.com|www\.google\.com\/maps)/.test(url)) { void Linking.openURL(url).catch(() => undefined); return; }
   if (/^https?:/.test(url)) { void WebBrowser.openBrowserAsync(url).then(() => courant?.refresh()).catch(() => undefined); return; }
   const { path } = decoupe(url);
-  if (GESTION && /^\/api\/missions\/photo\//.test(path)) return; // la photo s'agrandit sur place (photo.gestion.tsx)
+  if (GESTION && /^\/api\/(missions|nettoyeurs)\/photo\/|^\/api\/conciergerie\/reference\//.test(path)) return; // la photo s'agrandit sur place (photo.gestion.tsx)
   // Un PDF du CRM demande la connexion : l'application le reçoit elle-même (actions.gestion.ts).
-  if (GESTION && /^\/api\/factures\/[0-9a-f-]{36}\/pdf$/.test(path)) { void (require("./actions") as { ouvreDocument: (p: string) => Promise<void> }).ouvreDocument(path); return; } // eslint-disable-line @typescript-eslint/no-require-imports
+  if (GESTION && path.startsWith("/api/")) { void (require("./actions") as { ouvreDocument: (p: string) => Promise<void> }).ouvreDocument(url.split("#")[0]!); return; } // eslint-disable-line @typescript-eslint/no-require-imports
   if (!dansApp(url)) { void WebBrowser.openBrowserAsync(SITE + url).then(() => courant?.refresh()).catch(() => undefined); return; }
   if (remplace || courant?.path === path || (estOnglet(path) && estOnglet(courant?.path ?? ""))) router.replace(url as any);
   else router.push(url as any);

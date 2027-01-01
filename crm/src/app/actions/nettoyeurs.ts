@@ -509,7 +509,7 @@ export async function inviteListingOwnerAction(listingId: string) {
   await requireOwner();
   const LIST = "/conciergerie?tab=logements";
   const sb = createClient();
-  const { data: l } = await sb.from("concierge_listings").select("name, client_id, clients(name, email, is_reserved)").eq("id", listingId).maybeSingle();
+  const { data: l } = await sb.from("concierge_listings").select("name, client_id, clients!concierge_listings_client_id_fkey(name, email, is_reserved)").eq("id", listingId).maybeSingle();
   const k = (l as any)?.clients;
   if (!l || !k) flash(LIST, "error", "Rattachez d'abord ce logement à un client (son propriétaire ou sa conciergerie).");
   if (k.is_reserved) flash(LIST, "error", `${k.name} est un contact réservé : pas d'invitation automatique.`);

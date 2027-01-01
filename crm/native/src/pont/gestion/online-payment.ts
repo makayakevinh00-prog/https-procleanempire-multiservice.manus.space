@@ -15,3 +15,9 @@ export async function payLinks(_sb: unknown, ids: string[]): Promise<Record<stri
   const r = await appelle("payLinks", [ids]);
   return r && !r.__panne && typeof r === "object" ? r : {};
 }
+/** Interrupteur « paiement en ligne » : même lecture que le site. */
+export async function onlinePaymentEnabled(sb: { from: any; rpc: any }): Promise<boolean> {
+  const { data } = await sb.from("app_settings").select("online_payment_enabled").maybeSingle();
+  if (data) return data.online_payment_enabled === true;
+  return (await sb.rpc("team_settings")).data?.online_payment_enabled === true;
+}
