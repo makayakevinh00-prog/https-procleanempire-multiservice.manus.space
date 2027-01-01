@@ -44,14 +44,14 @@ case "${1:-}" in
     echo "::notice title=Ouverture lue sur l'iPhone simulé::${TEXTE:0:900}"
     # Sans compte connecté, l'application s'ouvre sur la connexion, commune à tous.
     # PCE Gestion (essai) : l'accueil en 3D, avec des chiffres inventés.
-    if [ "${EXPO_PUBLIC_APP:-}" = gestion ]; then ATTENDUS=("Bonjour" "Décembre 2026" "Objectif du mois" "Menu"); else ATTENDUS=("Recevoir mon code" "Créer mon compte"); fi
+    if [ "${EXPO_PUBLIC_APP:-}" = gestion ]; then ATTENDUS=("Bonjour" "Décembre 2026" "Menu"); else ATTENDUS=("Recevoir mon code" "Créer mon compte"); fi
     for attendu in "${ATTENDUS[@]}"; do
       grep -qi "$attendu" <<< "$TEXTE" || { echo "::error title=ouverture::« $attendu » ne s'affiche pas à l'ouverture"; exit 1; }
     done
     if [ "${EXPO_PUBLIC_APP:-}" = gestion ]; then
-      # La visite d'essai ouvre ensuite clients, planning et factures : chaque écran doit être vu.
-      RESTE="Atelier Bleu|cette semaine|encaisser"; VUS=""
-      for k in $(seq 1 14); do
+      # La visite d'essai fait défiler l'accueil, puis ouvre clients, planning et factures : chaque écran doit être vu.
+      RESTE="Objectif du mois|Atelier Bleu|cette semaine|encaisser"; VUS=""
+      for k in $(seq 1 18); do
         sleep 6; xcrun simctl io "$TEL" screenshot "$SORTIE/visite-$k.png" > /dev/null 2>&1; VUS="$VUS|$(lire "visite-$k")"
       done
       kill -0 "$PID" 2>/dev/null || { echo "::error title=visite::L'application s'est fermée pendant la visite"; exit 1; }
