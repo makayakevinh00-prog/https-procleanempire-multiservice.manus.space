@@ -1,7 +1,7 @@
 import { CallbackForm } from "@/components/forms/callback-form";
 import { Reveal } from "@/components/home/reveal";
 import { siteConfig } from "@/lib/site";
-import { H2 } from "@/components/landing/ui";
+import { H2, LINK } from "@/components/landing/ui";
 
 /** Bloc « On vous rappelle » (accueil et contact). */
 export function CallbackSection() {
@@ -15,6 +15,9 @@ export function CallbackSection() {
           <p className="mt-6 max-w-md text-lg leading-relaxed text-[#344054]">
             Laissez votre prénom et votre numéro. Nous vous appelons sous 24&nbsp;h, {siteConfig.hours}.
           </p>
+          <a href={siteConfig.phoneHref} className={`${LINK} mt-6 text-[#1e3a6e] focus-visible:outline-[#1d6fe0]`}>
+            Ou appelez-nous maintenant
+          </a>
         </Reveal>
         <div className="lg:col-span-6 lg:col-start-7">
           <CallbackForm />

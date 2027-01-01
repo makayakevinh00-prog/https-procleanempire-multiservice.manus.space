@@ -49,6 +49,9 @@ export function CallbackPopup() {
       // On n'interrompt ni une saisie, ni une fenêtre déjà ouverte, ni la lecture du bloc de rappel de la page.
       if (document.activeElement?.matches("input, textarea, select, iframe")) return;
       if (document.querySelector('[role="dialog"], dialog[open], [aria-expanded="true"][aria-controls]')) return;
+      // Sur l'accueil, la visite 3D passe d'abord : la fenêtre vient juste après.
+      const visite = document.querySelector("[data-visite]")?.getBoundingClientRect();
+      if (visite && visite.bottom > window.innerHeight * 0.9) return;
       const block = document.getElementById("rappel")?.getBoundingClientRect();
       if (block && block.top < window.innerHeight && block.bottom > 0) return;
       window.clearInterval(timer);

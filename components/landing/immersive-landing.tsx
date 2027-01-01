@@ -1,11 +1,10 @@
 import "./landing.css";
-import Image from "next/image";
 import Link from "next/link";
 import { QuoteForm } from "@/components/forms/quote-form";
 import { BeforeAfter } from "@/components/landing/before-after";
 import { CallbackSection } from "@/components/landing/callback-section";
-import { PHOTOS, type Photo } from "@/components/landing/photos";
 import { PresenceMap } from "@/components/landing/presence-map";
+import { Visite } from "@/components/landing/visite";
 import { Cta, FOCUS, H2, LINK } from "@/components/landing/ui";
 import { partners, premiumReviewsData } from "@/lib/content/phase1";
 import { siteConfig } from "@/lib/site";
@@ -13,14 +12,6 @@ import { siteConfig } from "@/lib/site";
 const WRAP = "mx-auto max-w-[1400px] px-6 py-16 md:px-12 md:py-24";
 const TEXT = "text-lg leading-relaxed text-[#475467]";
 const A = "font-semibold text-[#1559bd] underline decoration-[#1559bd]/30 underline-offset-4 transition-colors hover:decoration-[#1559bd]";
-
-/** Les métiers sont mélangés : l'accueil ne doit pas donner l'impression de ne faire que de l'Airbnb. */
-const trades: { name: string; text: string; href: string; photo: Photo }[] = [
-  { name: "Bureaux", text: "Postes, salles de pause, sanitaires et sols, en dehors de vos heures.", href: "/nettoyage-bureaux", photo: PHOTOS.bureau },
-  { name: "Boutiques", text: "Vitrines, présentoirs et accueil, avant l'ouverture.", href: "/nettoyage-commerces", photo: PHOTOS.boutique },
-  { name: "Logements Airbnb à Paris", text: "Entre 11 h et 14 h, entre deux voyageurs.", href: "/menage-airbnb", photo: PHOTOS.chambre },
-  { name: "Véhicules", text: "Sièges, tapis et habitacle, voitures et utilitaires.", href: "/nettoyage-automobile", photo: PHOTOS.vehicule }
-];
 
 const guarantees = [
   { title: "Essai gratuit", text: "Montrez-nous votre pire tache. Nous la traitons, vous jugez." },
@@ -61,57 +52,21 @@ function Stars() {
 export function ImmersiveLanding() {
   return (
     <div className="bg-white text-ink">
-      {/* OUVERTURE */}
-      <section className="bg-[#f0f4fc]">
-        <div className="mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)] items-center gap-10 px-6 pb-14 pt-10 md:px-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16 lg:py-20">
-          <div>
-            <h1 className="lp-serif text-[2.9rem] leading-[1.02] [text-wrap:balance] sm:text-6xl xl:text-7xl">
-              Des locaux <em>propres</em>, chaque semaine.
-            </h1>
-            <p className={`mt-6 max-w-xl ${TEXT} sm:text-xl`}>
-              PCE Facility Service, entreprise de nettoyage à Pontoise. Bureaux, boutiques, logements et véhicules, dans le Val-d&apos;Oise et à Paris.
-            </p>
-            <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-8">
-              <Cta href="#devis">Demander un devis</Cta>
-              <Link href="#garanties" className={`${LINK} self-start text-[#1e3a6e] focus-visible:outline-[#1d6fe0] sm:self-auto`}>
-                Voir l&apos;essai gratuit
-              </Link>
-            </div>
-            <a href={siteConfig.googleReviewsUrl} target="_blank" rel="noreferrer" className={`mt-8 inline-flex min-h-11 items-center gap-3 text-base font-semibold text-[#101828] ${FOCUS} focus-visible:outline-[#1d6fe0]`}>
-              <Stars />
-              {siteConfig.googleRating.value}/5 sur {siteConfig.googleRating.count} avis Google
-            </a>
-          </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[28px]">
-            <Image src={PHOTOS.equipe.src} alt={PHOTOS.equipe.alt} fill priority sizes="(min-width: 1400px) 680px, (min-width: 1024px) 50vw, 100vw" className="object-cover" />
-          </div>
+      {/* OUVERTURE ET VISITE */}
+      <Visite>
+        <h1 className="lp-serif text-[2.7rem] leading-[1.02] [text-wrap:balance] sm:text-6xl xl:text-7xl">
+          Des locaux <em>propres</em>, chaque semaine.
+        </h1>
+        <p className="mt-4 text-base leading-relaxed text-[#475467] sm:mt-6 sm:text-xl">
+          PCE Facility Service, entreprise de nettoyage à Pontoise. Dans le Val-d&apos;Oise et à Paris.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3 sm:mt-9">
+          <Cta href="#rappel">Être rappelé</Cta>
+          <a href="#devis" className={`${LINK} text-[#1e3a6e] focus-visible:outline-[#1d6fe0]`}>
+            Demander un devis
+          </a>
         </div>
-      </section>
-
-      {/* MÉTIERS */}
-      <section className={WRAP} aria-labelledby="lp-metiers">
-        <h2 id="lp-metiers" className={H2}>
-          Ce que nous <em>nettoyons.</em>
-        </h2>
-        <ul className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 md:mt-12">
-          {trades.map((trade) => (
-            <li key={trade.href}>
-              <Link href={trade.href} className={`group block rounded-[28px] ${FOCUS} focus-visible:outline-[#1d6fe0]`}>
-                <span className="relative block aspect-[4/3] overflow-hidden rounded-[28px] bg-[#dbe6fc]">
-                  <Image src={trade.photo.src} alt={trade.photo.alt} fill sizes="(min-width: 1400px) 640px, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none" style={{ objectPosition: trade.photo.position }} />
-                </span>
-                <span className="mt-5 block text-2xl font-bold tracking-tight text-ink group-hover:text-[#1559bd]">{trade.name}</span>
-                <span className={`mt-1 block ${TEXT}`}>{trade.text}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        {partners.length ? (
-          <p className={`mt-14 border-t border-[#dbe6fc] pt-8 ${TEXT}`}>
-            Ils nous font confiance : <strong className="font-semibold text-ink">{partners.map((partner) => partner.name).join(", ")}</strong>.
-          </p>
-        ) : null}
-      </section>
+      </Visite>
 
       {/* AVANT / APRÈS ET GARANTIES */}
       <section id="garanties" className="scroll-mt-16 bg-[#f7f9fd]" aria-labelledby="lp-tache">
@@ -155,9 +110,16 @@ export function ImmersiveLanding() {
             </li>
           ))}
         </ul>
+        {partners.length ? (
+          <p className={`mt-14 border-t border-[#dbe6fc] pt-8 ${TEXT}`}>
+            Ils nous font confiance : <strong className="font-semibold text-ink">{partners.map((partner) => partner.name).join(", ")}</strong>.
+          </p>
+        ) : null}
       </section>
 
       <PresenceMap />
+
+      <CallbackSection />
 
       {/* DEVIS */}
       <section id="devis" className="scroll-mt-16" aria-labelledby="lp-devis">
@@ -171,8 +133,6 @@ export function ImmersiveLanding() {
           <QuoteForm />
         </div>
       </section>
-
-      <CallbackSection />
 
       {/* PRÉSENTATION ET QUESTIONS */}
       <section aria-labelledby="entreprise-nettoyage">
