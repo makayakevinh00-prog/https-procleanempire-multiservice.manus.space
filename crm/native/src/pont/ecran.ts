@@ -21,8 +21,8 @@ const ONGLETS_CRM = /^\/(actions|clients|planning|missions|factures|messages|bie
 export const estOnglet = (path: string) => (GESTION ? ONGLETS_CRM : ONGLETS).test(path);
 /** Les écrans qui existent dans l'application ; le reste (mentions légales, autres espaces) s'ouvre dans le navigateur intégré. */
 const DANS_APP = /^\/(nettoyeur|connexion)(\/|$)|^\/partenaire\/[0-9a-f]{64}(\/|$)/;
-/** Réglages faits une fois, sur un grand écran (logo et couleurs, clé pour un logiciel) : ils s'ouvrent dans le navigateur intégré. */
-const SUR_LE_SITE = /^\/partenaire\/[0-9a-f]{64}\?v=(marque|api)\b/;
+/** La clé pour brancher un logiciel se crée sur un ordinateur : elle s'ouvre dans le navigateur intégré. */
+const SUR_LE_SITE = /^\/partenaire\/[0-9a-f]{64}\?v=api\b/;
 
 export function decoupe(url: string): { path: string; query: Record<string, string> } {
   const [p = "/", q = ""] = url.split("#")[0]!.split("?");

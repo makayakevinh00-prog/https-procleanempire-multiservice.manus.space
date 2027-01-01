@@ -17,7 +17,7 @@ import { trouve } from "./routes";
 export function Page({ path, query }: { path: string; query: Record<string, string> }) {
   const safe = useSafeAreaInsets(), visible = useIsFocused(), q = JSON.stringify(query), route = useMemo(() => trouve(path, query), [path, q]); // eslint-disable-line react-hooks/exhaustive-deps
   const [vue, setVueNue] = useState<ReactNode>(null), [vueNative, setVueNative] = useState(false), [panne, setPanne] = useState(""), [tour, setTour] = useState(0), [mission, setMission] = useState(false);
-  const voulu = (route?.genre as string) === "natif", crm = voulu || (route?.genre as string) === "crm", natif = vue ? vueNative : voulu;
+  const secours = route && "secours" in route ? route.secours : undefined, voulu = (route?.genre as string) === "natif", crm = !secours && (voulu || (route?.genre as string) === "crm"), natif = vue ? vueNative : voulu;
   const [bas, setBas] = useState<ReactNode>(null);
   const defile = useRef<any>(null), y = useRef(new Animated.Value(0)).current, rang = useRef(0);
   const refresh = useCallback(() => setTour((n) => n + 1), []);
@@ -34,11 +34,12 @@ export function Page({ path, query }: { path: string; query: Record<string, stri
         const ailleurs = crm ? await cadre.garde(path) : null, avant = cadre.lectures();
         if (n !== rang.current) return;
         if (ailleurs) { va(ailleurs, true); return; }
-        const page = Promise.resolve(route.charge().default({ params: route.params, searchParams: query }));
+        let vraiNatif = voulu;
+        const demande = { params: route.params, searchParams: query }, page = Promise.resolve(route.charge().default(demande)).then((x) => { if (x !== null || !secours) return x; vraiNatif = false; return secours().default(demande); });
         // Réseau coupé : le dire vite, au lieu d'attendre toutes les nouvelles tentatives.
         const x = await (crm ? Promise.race([page, coupure(() => cadre.lectures() > avant, () => n !== rang.current, page)]) : page);
         if (n === rang.current && cadre.lectures() > avant) throw new HorsLigne("Pas de connexion internet.");
-        if (n === rang.current) { setVueNative(voulu); setVueNue(voulu ? (x as ReactNode) : suite(x)); setPanne(""); }
+        if (n === rang.current) { setVueNative(vraiNatif); setVueNue(vraiNatif ? (x as ReactNode) : suite(x)); setPanne(""); }
       } catch (e) {
         if (n !== rang.current) return;
         if (e instanceof Redirige) { va(e.url, true); return; }
@@ -50,7 +51,7 @@ export function Page({ path, query }: { path: string; query: Record<string, stri
   // Un message « enregistré » ou « erreur » s'affiche en haut : on y remonte, comme le site.
   useEffect(() => { if (query.ok || query.error) defile.current?.scrollTo({ y: 0, animated: true }); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const compte = route?.genre === "compte", client = route?.genre === "client", token = route?.params.token;
+  const compte = route?.genre === "compte", client = route?.genre === "client" || !!secours, token = route?.params.token;
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const Barre = compte ? composant(require("site/components/agent/cleaner-dock").CleanerDock) : null;
   return (
@@ -65,7 +66,7 @@ export function Page({ path, query }: { path: string; query: Record<string, stri
           {panne && !vue ? <HorsLigneVue texte={panne} refaire={refresh} /> : null}
         </Animated.ScrollView>}
         {crm && <cadre.Bas path={path} />}
-        {client && <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: safe.top, backgroundColor: "#ffffff", zIndex: 20 }} />}
+        {client && !(natif && vue) && <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: safe.top, backgroundColor: "#ffffff", zIndex: 20 }} />}
         {bas}
         {Barre && !mission && <BarreCtx.Provider value={true}><Barre token={token} /></BarreCtx.Provider>}
       </KeyboardAvoidingView>

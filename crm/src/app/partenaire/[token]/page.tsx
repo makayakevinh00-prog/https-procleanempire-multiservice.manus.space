@@ -15,6 +15,7 @@ import { PartnerShell } from "@/components/partenaire/shell";
 import { TeamView, type Team } from "@/components/partenaire/equipe";
 import { LaundryView, type Laundry, type LaundryStep } from "@/components/partenaire/linge";
 import { nearbyLaundries, type Laundromat } from "@/lib/laveries";
+import { readable } from "@/lib/marque";
 import { geocode } from "@/lib/zone";
 import { OwnerSpace, OwnersView, type OwnerView, type Owners } from "@/components/partenaire/proprietaires";
 import { PageHeader } from "@/components/crm/page-header";
@@ -37,13 +38,6 @@ type Cleaner = { id: string; name: string; state: string; online: boolean; last_
 type Cal = { primary: { platform: string; has_ical: boolean; host: string | null; last_sync_at: string | null; last_sync_error: string | null }; extras: { id: string; platform: string; host: string | null; last_sync_at: string | null; last_sync_error: string | null }[]; blocks: { id: string; start: string; end: string; reason: string | null }[]; feeds: { platform: string; token: string }[] };
 type Conflict = { listing_id: string; listing: string; a_start: string; a_end: string; a_source: string; b_start: string; b_end: string; b_source: string };
 
-/** Couleur de marque lisible avec du texte blanc : on fonce tant que le contraste est insuffisant (4,5 : seuil d'accessibilité). */
-function readable(hex: string): string {
-  const lum = (h: string) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0]! + 0.7152 * v[1]! + 0.0722 * v[2]!; };
-  let h = /^#[0-9a-f]{6}$/i.test(hex) ? hex.toLowerCase() : "#1d6fe0";
-  for (let i = 0; i < 12 && 1.05 / (lum(h) + 0.05) < 4.5; i++) h = "#" + [1, 3, 5].map((k) => Math.round(parseInt(h.slice(k, k + 2), 16) * 0.88).toString(16).padStart(2, "0")).join("");
-  return h;
-}
 const STATE: Record<string, [string, string]> = { en_route: ["En route", "bg-[var(--a-soft)] text-[var(--a-pri)]"], sur_place: ["Sur place", "bg-[var(--a-okbg)] text-[var(--a-ok)]"], en_controle: ["Contrôle en cours", "bg-[var(--a-warnbg)] text-[var(--a-warn)]"], a_venir: ["Ménage aujourd'hui", "bg-[var(--a-soft)] text-[var(--a-pri)]"], en_ligne: ["En ligne", "bg-[var(--a-okbg)] text-[var(--a-ok)]"], hors_ligne: ["Hors ligne", "bg-[var(--a-bg)] text-[var(--a-mute)]"], suspendu: ["Suspendu", "bg-[var(--a-badbg)] text-[var(--a-bad)]"] };
 const hm = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" }).replace(":", " h ");
 const ago = (iso: string | null) => { if (!iso) return "jamais"; const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 2 ? "à l'instant" : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} j`; };

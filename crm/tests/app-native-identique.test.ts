@@ -12,7 +12,7 @@ const pages = [...liste("src/app/nettoyeur"), ...liste("src/app/connexion"), ...
 const routes = lis("native/src/ecrans/routes.ts");
 
 /** Tous les fichiers du site atteints depuis les pages de l'application (sans ceux que l'application remplace). */
-const remplaces = new Set(["@/lib/agent", "@/lib/identity", "@/lib/native", "@/lib/utils", "@/components/crm/logo-3d", "@/components/nettoyeur/video-capture", "@/components/live/job-map", "@/components/partenaire/planning-grid"]);
+const remplaces = new Set(["@/lib/agent", "@/lib/identity", "@/lib/native", "@/lib/utils", "@/components/crm/logo-3d", "@/components/nettoyeur/video-capture", "@/components/live/job-map", "@/components/partenaire/planning-grid", "@/components/partenaire/dock"]);
 function atteints() {
   const vus = new Set<string>(), file = pages.filter((p) => routes.includes(p.replace("src/", "site/").replace(".tsx", "")));
   file.push("src/components/agent/cleaner-dock.tsx");
@@ -76,7 +76,7 @@ describe("application iPhone identique au site", () => {
   });
 
   it("ne laisse entrer ni abonnement, ni clé, ni paiement du serveur", () => {
-    for (const a of ["partnerCheckoutAction", "partnerPortalAction", "partnerApiKeyAction", "partnerBrandAction", "partnerSignupAction"]) expect(APP_ACTIONS as readonly string[]).not.toContain(a);
+    for (const a of ["partnerCheckoutAction", "partnerPortalAction", "partnerApiKeyAction", "partnerSignupAction"]) expect(APP_ACTIONS as readonly string[]).not.toContain(a);
     const interdits = ["src/lib/partner-billing.ts", "src/lib/pay-link.ts", "src/lib/online-payment.ts", "src/lib/stripe.ts"];
     expect(fichiers.filter((f) => interdits.includes(f) || f.startsWith("src/lib/pdf"))).toEqual([]);
     expect(lis("native/src/pont/dom.tsx")).toContain("partenaire\\/inscription");

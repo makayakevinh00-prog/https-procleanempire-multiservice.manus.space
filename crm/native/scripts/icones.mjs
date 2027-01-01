@@ -9,7 +9,8 @@ fichiers.push("app/connexion/page.tsx", "components/crm/page-header.tsx", ...["c
 const CRM = ["", "bienvenue/", "actions/", "recherche/", "clients/", "clients/new/", "clients/[id]/", "clients/[id]/edit/", "planning/", "missions/", "missions/a-verifier/", "missions/problemes/", "missions/[id]/", "factures/", "factures/new/", "factures/[id]/", "factures/[id]/edit/", "messages/"];
 fichiers.push("lib/nav-sections.ts", ...CRM.map((d) => `app/(app)/${d}page.tsx`), ...readdirSync(new URL("components/crm/", SRC)).filter((f) => f.endsWith(".tsx")).map((f) => `components/crm/${f}`));
 // Icônes appelées par leur nom dans les écrans natifs (src/natif, accueil).
-const NATIFS = ["Home", "Users", "ClipboardList", "Receipt", "TrendingUp", "MessageCircle", "LayoutGrid", "Search", "Bell", "ExternalLink", "ChevronRight", "Check", "Repeat", "Clock"];
+const NATIFS = ["Home", "Users", "ClipboardList", "Receipt", "TrendingUp", "MessageCircle", "LayoutGrid", "Search", "Bell", "ExternalLink", "ChevronRight", "Check", "Repeat", "Clock",
+  "Minus", "Plus", "OctagonAlert", "CheckCircle2", "Building2", "CalendarDays", "CalendarPlus", "Shirt", "UserCheck", "UserPlus", "KeyRound", "Palette", "Plug", "ArrowLeftRight", "Mail", "Trash2", "ShieldCheck", "LogOut", "Sparkles", "Navigation", "Hourglass", "PenLine", "Camera", "Phone", "FileText"];
 const NAMES = [...new Set([...NATIFS, ...fichiers.flatMap((f) => (/import\s*\{([^}]*)\}\s*from "lucide-react"/.exec(readFileSync(new URL(f, SRC), "utf8"))?.[1] ?? "").split(",").map((x) => x.trim()).filter((x) => x && !x.startsWith("type ")))])].sort();
 const dir = new URL("../../node_modules/lucide-react/", import.meta.url);
 const index = readFileSync(new URL("dist/esm/lucide-react.js", dir), "utf8");

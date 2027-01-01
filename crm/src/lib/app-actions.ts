@@ -5,18 +5,26 @@ export const APP_ACTIONS = [
   "cleanerProfileAction", "cleanerPhoneAction", "cleanerIbanAction", "cleanerAvatarAction", "cleanerZoneAction", "cleanerOnlineAction", "cleanerPingAction", "cleanerTripAction", "cleanerPushAction",
   "cleanerPostMessageAction", "cleanerReportProblemAction", "cleanerDeleteRequestAction",
   "cleanerSignupAction", "cleanerSiretAction", "cleanerRecoverAction", "loginStartAction", "loginVerifyAction", "loginPasswordAction", "logoutAction",
-  // Espace client (conciergerie, propriétaire). Le paiement, la marque et la clé d'API restent sur le site.
+  // Espace client (conciergerie, propriétaire). Le paiement et la clé d'API restent sur le site.
   "partnerLiveAction", "ownerLiveAction", "partnerInvoicesAction", "partnerSaveListingAction", "partnerLinenAction", "partnerRoomsAction", "partnerAttentionAction", "partnerAnalyzeAction", "partnerPostMessageAction", "partnerRateAction",
   "partnerCleanerPrefAction", "partnerAddCalendarAction", "partnerRemoveCalendarAction", "partnerAddBlockAction", "partnerRemoveBlockAction", "partnerFeedAction",
   "partnerTeamAddAction", "partnerTeamSettingsAction", "partnerTeamStatusAction", "partnerTeamListingAction", "partnerTeamDocAddAction", "partnerTeamDocRemoveAction",
   "partnerOwnerInviteAction", "partnerOwnerListingsAction", "partnerOwnerActiveAction", "partnerOwnerNewLinkAction", "partnerLaundrySaveAction", "partnerLaundryDeleteAction", "partnerListingLaundryAction", "partnerLaundrySendAction",
-  "partnerTrialAction"
+  "partnerTrialAction", "partnerBrandAction"
 ] as const;
 export type AppAction = (typeof APP_ACTIONS)[number];
 export const isAppAction = (a: unknown): a is AppAction => typeof a === "string" && (APP_ACTIONS as readonly string[]).includes(a);
 
 /** Petites mémoires de l'appareil (cookies sur le site) que l'application garde dans son coffre et renvoie avec la connexion. */
 export const APP_JAR = ["pc_login_email", "pc_spaces", "cleaner_welcome"] as const;
+
+/** Une petite image choisie sur le téléphone (logo) : { __fichier: { type, base64 } }. Tout autre fichier, ou plus de 300 Ko, est ignoré comme un texte vide. */
+function fichier(v: unknown): File | string | null {
+  const f = v && typeof v === "object" ? (v as { __fichier?: { type?: unknown; base64?: unknown } }).__fichier : null;
+  if (!f) return null;
+  if (typeof f.base64 !== "string" || f.base64.length > 410_000 || !/^[A-Za-z0-9+/=\s]+$/.test(f.base64) || !["image/png", "image/jpeg", "image/webp"].includes(String(f.type))) return "";
+  return new File([Buffer.from(f.base64, "base64")], "logo", { type: String(f.type) });
+}
 
 /** Un formulaire voyage sous la forme { __fd: [[nom, valeur], …] } ; le reste doit être une valeur simple. */
 export function readArgs(raw: unknown): unknown[] | null {
@@ -25,7 +33,7 @@ export function readArgs(raw: unknown): unknown[] | null {
     const list = a && typeof a === "object" ? (a as { __fd?: unknown }).__fd : null;
     if (!Array.isArray(list)) return a;
     const fd = new FormData();
-    for (const e of list) if (Array.isArray(e) && typeof e[0] === "string") fd.append(e[0], String(e[1] ?? ""));
+    for (const e of list) if (Array.isArray(e) && typeof e[0] === "string") fd.append(e[0], fichier(e[1]) ?? String(e[1] ?? ""));
     return fd;
   });
 }
