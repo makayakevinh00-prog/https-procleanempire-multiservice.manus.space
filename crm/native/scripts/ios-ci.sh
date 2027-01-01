@@ -31,47 +31,36 @@ case "${1:-}" in
     TEL="$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")).devices;const t=Object.entries(d).filter(([k])=>/iOS/.test(k)).sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true})).flatMap(([,v])=>v).filter(x=>/^iPhone/.test(x.name));console.log(t.at(-1).udid)')"
     xcrun simctl bootstatus "$TEL" -b > /dev/null
     xcrun simctl install "$TEL" "$APP"
-    # Le lecteur de texte est fabriqué avant l'ouverture : la visite se photographie ensuite sans attendre, puis se lit.
+    # Le lecteur de texte est fabriqué avant l'ouverture. La visite se photographie en continu pendant 200 s, puis se lit :
+    # aucun écran n'est attendu à une seconde précise, car un Mac chargé prend les photos en retard.
     swiftc -O scripts/lire-ecran.swift -o "$SORTIE/lire-ecran"
-    PID="$(xcrun simctl launch "$TEL" "$ID" | awk '{print $NF}')"
-    ( for k in $(seq 1 36); do sleep 4; xcrun simctl io "$TEL" screenshot "$SORTIE/visite-$k.png" > /dev/null 2>&1 || true; done ) &
-    PHOTOS=$!
-    sleep 30
-    xcrun simctl io "$TEL" screenshot "$SORTIE/ouverture.png"
-    if ! kill -0 "$PID" 2>/dev/null; then
-      echo "::error title=ouverture::L'application s'est fermée toute seule au démarrage"
-      find ~/Library/Logs/DiagnosticReports -name '*.ips' -newer "$APP/Info.plist" -exec head -c 6000 {} \; || true
-      exit 1
-    fi
     lire() { "$SORTIE/lire-ecran" "$SORTIE/$1.png" | tr '\n' '|'; }
-    visite() { # photographie pendant la visite d'essai : chaque mot attendu doit être vu au moins une fois
-      local VUS="" m k
-      wait "$PHOTOS"
-      kill -0 "$PID" 2>/dev/null || { echo "::error title=visite::L'application s'est fermée pendant la visite"; exit 1; }
-      for k in $(seq 1 36); do [ -f "$SORTIE/visite-$k.png" ] && VUS="$VUS|$(lire "visite-$k" || true)"; done
-      IFS='|' read -ra MOTS <<< "$1"
-      for m in "${MOTS[@]}"; do grep -qi "$m" <<< "$VUS" || { echo "::error title=visite::« $m » n'a jamais été vu. Lu : ${VUS: -900}"; exit 1; }; done
-      echo "::notice title=Visite des écrans::$2 ${VUS: -700}"
-    }
-    TEXTE="$(lire ouverture)"
-    echo "::notice title=Ouverture lue sur l'iPhone simulé::${TEXTE:0:900}"
-    # Sans compte connecté, l'application s'ouvre sur la connexion, commune à tous.
-    # PCE Gestion (essai) : l'accueil en 3D, avec des chiffres inventés.
-    if [ "${EXPO_PUBLIC_APP:-}" = gestion ]; then ATTENDUS=("Bonjour" "Décembre 2026" "Menu"); else ATTENDUS=("Recevoir mon code" "Créer mon compte"); fi
-    for attendu in "${ATTENDUS[@]}"; do
-      grep -qi "$attendu" <<< "$TEXTE" || { echo "::error title=ouverture::« $attendu » ne s'affiche pas à l'ouverture"; exit 1; }
+    PID="$(xcrun simctl launch "$TEL" "$ID" | awk '{print $NF}')"
+    FIN=$((SECONDS + ${DUREE:-200})); N=0
+    while [ $SECONDS -lt $FIN ]; do
+      N=$((N + 1)); xcrun simctl io "$TEL" screenshot "$SORTIE/visite-$N.png" > /dev/null 2>&1 || true
+      if ! kill -0 "$PID" 2>/dev/null; then
+        echo "::error title=visite::L'application s'est fermée toute seule (photo $N)"
+        find ~/Library/Logs/DiagnosticReports -name '*.ips' -newer "$APP/Info.plist" -exec head -c 6000 {} \; || true
+        exit 1
+      fi
+      sleep 3
     done
-    if [ "${EXPO_PUBLIC_APP:-}" = gestion ]; then
-      # La visite d'essai fait défiler l'accueil, puis ouvre clients, planning et factures : chaque écran doit être vu.
-      visite "Objectif du mois|Atelier Bleu|cette semaine|encaisser" "Clients, planning et factures s'ouvrent."
-      exit 0
-    fi
-    visite "En direct|Terminés|Ajouter un logement|Qui fait le ménage" "L'espace client s'ouvre : accueil, ménages, logements, équipe."
+    VUS=""
+    for k in $(seq 1 $N); do T="$(lire "visite-$k" 2>/dev/null || true)"; echo "photo $k : $T"; VUS="$VUS|$T"; done
+    # Sans compte connecté, PCE s'ouvre sur la connexion, puis la visite d'essai montre l'espace client avec des données inventées.
+    # PCE Gestion (essai) : l'accueil en 3D, qui défile, puis clients, planning et factures, avec des chiffres inventés.
+    if [ "${EXPO_PUBLIC_APP:-}" = gestion ]; then ATTENDUS=("Bonjour" "Décembre 2026" "Menu" "Objectif du mois" "Atelier Bleu" "cette semaine" "encaisser")
+    else ATTENDUS=("Recevoir mon code" "Créer mon compte" "En direct" "Terminés" "Ajouter un logement" "Qui fait le ménage"); fi
+    MANQUE=""; for m in "${ATTENDUS[@]}"; do grep -qi "$m" <<< "$VUS" || MANQUE="$MANQUE « $m »"; done
+    if [ -n "$MANQUE" ]; then echo "::error title=visite::Jamais vu sur $N photos :$MANQUE. Lu : ${VUS:0:600} … $(tail -c 600 <<< "$VUS")"; exit 1; fi
+    echo "::notice title=Visite des écrans::$N photos, tout a été vu : ${ATTENDUS[*]}"
+    if [ "${EXPO_PUBLIC_APP:-}" = gestion ]; then exit 0; fi
     # Pour information seulement : l'iPhone peut demander une confirmation avant d'ouvrir un lien.
     xcrun simctl openurl "$TEL" "proclean://connexion" || true
     sleep 8
     xcrun simctl io "$TEL" screenshot "$SORTIE/connexion.png"
-    TEXTE="$(lire connexion)"
+    TEXTE="$(lire connexion || true)"
     echo "::notice title=Connexion lue sur l'iPhone simulé::${TEXTE:0:900}" ;;
   archive)
     projet
