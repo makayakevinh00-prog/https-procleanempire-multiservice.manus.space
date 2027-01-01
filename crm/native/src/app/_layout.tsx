@@ -27,7 +27,7 @@ export default function Racine() {
   // Une notification touchée ouvre les demandes du compte de ce téléphone.
   useEffect(() => {
     if (Platform.OS === "web") return;
-    const s = Notifications.addNotificationResponseReceivedListener(() => { const p = coffre.getItem("pc_cleaner_link"); if (p) va(`${p}/demandes`); });
+    const s = Notifications.addNotificationResponseReceivedListener(() => { const p = coffre.getItem("pc_cleaner_link"); if (p) va(p.startsWith("/nettoyeur/") ? `${p}/demandes` : p); });
     return () => s.remove();
   }, []);
   if (!ok) return null;

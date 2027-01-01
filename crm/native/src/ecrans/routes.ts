@@ -3,7 +3,7 @@
 type Charge = () => { default: (p: { params: Record<string, string>; searchParams: Record<string, string> }) => unknown };
 const T = "([0-9a-f]{64})";
 /* eslint-disable @typescript-eslint/no-require-imports */
-export const ROUTES: [RegExp, string[], Charge, "compte" | "seul"][] = [
+export const ROUTES: [RegExp, string[], Charge, "compte" | "client" | "seul"][] = [
   [/^\/nettoyeur$/, [], () => require("site/app/nettoyeur/page"), "seul"],
   [/^\/nettoyeur\/inscription$/, [], () => require("site/app/nettoyeur/inscription/page"), "seul"],
   [new RegExp(`^/nettoyeur/attente/${T}$`), ["token"], () => require("site/app/nettoyeur/attente/[token]/page"), "seul"],
@@ -26,7 +26,9 @@ export const ROUTES: [RegExp, string[], Charge, "compte" | "seul"][] = [
   [new RegExp(`^/nettoyeur/${T}/formation$`), ["token"], () => require("site/app/nettoyeur/[token]/formation/page"), "compte"],
   [new RegExp(`^/nettoyeur/${T}/formation/([a-z]+)$`), ["token", "module"], () => require("site/app/nettoyeur/[token]/formation/[module]/page"), "compte"],
   [new RegExp(`^/nettoyeur/${T}/formation/([a-z]+)/examen$`), ["token", "module"], () => require("site/app/nettoyeur/[token]/formation/[module]/examen/page"), "compte"],
-  [new RegExp(`^/nettoyeur/${T}/factures/([^/]+)$`), ["token", "id"], () => require("site/app/nettoyeur/[token]/factures/[id]/page"), "compte"]
+  [new RegExp(`^/nettoyeur/${T}/factures/([^/]+)$`), ["token", "id"], () => require("site/app/nettoyeur/[token]/factures/[id]/page"), "compte"],
+  [new RegExp(`^/partenaire/${T}$`), ["token"], () => require("site/app/partenaire/[token]/page"), "client"],
+  [new RegExp(`^/partenaire/${T}/menage/([0-9a-f-]{36})$`), ["token", "job"], () => require("site/app/partenaire/[token]/menage/[job]/page"), "client"]
 ];
 export function trouve(path: string) {
   for (const [re, noms, charge, genre] of ROUTES) { const m = re.exec(path); if (m) return { params: Object.fromEntries(noms.map((n, i) => [n, m[i + 1]!])), charge, genre }; }

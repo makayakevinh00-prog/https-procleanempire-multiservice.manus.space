@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "ProClean Nettoyeur",
+    "name": "PCE",
     "slug": "proclean-nettoyeur",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "orientation": "portrait",
     "scheme": "proclean",
     "icon": "./assets/images/icon.png",
@@ -15,7 +15,7 @@
         "NSCameraUsageDescription": "La caméra sert à filmer et photographier le logement avant et après le ménage.",
         "NSLocationWhenInUseUsageDescription": "Votre position sert à vous proposer les ménages autour de vous et à prévenir le client de votre heure d'arrivée.",
         "ITSAppUsesNonExemptEncryption": false,
-        "NSPhotoLibraryUsageDescription": "Vos photos servent uniquement à choisir votre photo de profil.",
+        "NSPhotoLibraryUsageDescription": "Vos photos servent à choisir votre photo de profil et à montrer l'état de référence de votre logement.",
         "CFBundleDevelopmentRegion": "fr",
         "CFBundleLocalizations": [
           "fr"
@@ -178,7 +178,7 @@
         "expo-image-picker",
         {
           "cameraPermission": "La caméra sert à filmer et photographier le logement avant et après le ménage.",
-          "photosPermission": "Vos photos servent uniquement à choisir votre photo de profil.",
+          "photosPermission": "Vos photos servent à choisir votre photo de profil et à montrer l'état de référence de votre logement.",
           "microphonePermission": false
         }
       ],

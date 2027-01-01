@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { agentClient, agentMessage, agentPrefs, isToken } from "@/lib/agent";
-import { ownerLiveAction, partnerAddBlockAction, partnerAddCalendarAction, partnerAnalyzeAction, partnerApiKeyAction, partnerAttentionAction, partnerBrandAction, partnerCleanerPrefAction, partnerFeedAction, partnerLinenAction, partnerRemoveBlockAction, partnerRemoveCalendarAction, partnerRoomsAction, partnerSaveListingAction } from "@/app/actions/nettoyeur";
+import { ownerLiveAction, partnerAddBlockAction, partnerAddCalendarAction, partnerAnalyzeAction, partnerApiKeyAction, partnerAttentionAction, partnerBrandAction, partnerCleanerPrefAction, partnerFeedAction, partnerInvoicesAction, partnerLinenAction, partnerRemoveBlockAction, partnerRemoveCalendarAction, partnerRoomsAction, partnerSaveListingAction } from "@/app/actions/nettoyeur";
 import Link from "next/link";
 import { JOB_STATUS, dayFr, eur, slot } from "@/lib/cleaner-ui";
 import { PLATFORMS } from "@/lib/concierge/ical";
@@ -17,7 +17,11 @@ import { nearbyLaundries, type Laundromat } from "@/lib/laveries";
 import { geocode } from "@/lib/zone";
 import { OwnerSpace, OwnersView, type OwnerView, type Owners } from "@/components/partenaire/proprietaires";
 import { PageHeader } from "@/components/crm/page-header";
-import { AgendaCard, AlertsCard, KpiRow, PlanningGrid, type Plan } from "@/components/partenaire/planning";
+import { AgendaCard, AlertsCard, KpiRow, type Plan } from "@/components/partenaire/planning";
+import { PlanningGrid } from "@/components/partenaire/planning-grid";
+import { InvoicesView } from "@/components/partenaire/factures";
+import { MoreView } from "@/components/partenaire/plus";
+import { DOCK } from "@/components/partenaire/views";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -77,10 +81,10 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
       <div className="mx-auto max-w-3xl px-4 pb-16 pt-5">{children}</div>
     </div>
   );
-  if (!isToken(token)) return shell(<Gate text="Ce lien n'est pas valide. Demandez un nouveau lien à ProClean Empire." />);
+  if (!isToken(token)) return shell(<Gate text="Ce lien n'est pas valide. Demandez un nouveau lien à ProClean Empire." back={{ href: "/connexion", label: "Me connecter" }} />);
   const c = agentClient();
   const { data, error } = await c.rpc("partner_overview", { p_secret: token });
-  if (error) return shell(<Gate text={agentMessage(error.message)} />);
+  if (error) return shell(<Gate text={agentMessage(error.message)} back={{ href: "/connexion", label: "Me connecter" }} />);
   const o = data as { name: string; today: string; has_api_key: boolean; stats: Stats; listings: Listing[]; jobs: Job[] };
   // Profil et marque : tant que la migration 0104 n'est pas appliquée, l'espace reste celui d'avant.
   const pr = await c.rpc("partner_profile", { p_secret: token });
@@ -89,9 +93,10 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
   if (profile) { const pri = readable(profile.primary); brandCss = `.agent-app{--a-pri:${pri};--a-soft:color-mix(in srgb, ${pri} 12%, white)}[data-theme="dark"].agent-app,[data-theme="dark"] .agent-app{--a-soft:color-mix(in srgb, ${pri} 25%, black)}`; }
   const managed = !!profile?.managed;
   const VIEWS: readonly (readonly [string, string])[] = managed ? [["tableau", "Tableau de bord"], ["menages", "Ménages"]] : !profile ? [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["logements", "Logements"], ["linge", "Linge"], ["api", "Connexion"]]
-    : kind === "conciergerie" ? [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["nettoyeurs", "Nettoyeurs"], ["equipe", "Mon équipe"], ["proprietaires", "Propriétaires"], ["logements", "Logements"], ["calendriers", "Calendriers"], ["linge", "Linge"], ["marque", "Ma marque"], ["api", "Connexion"]]
-    : [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["nettoyeurs", "Nettoyeurs"], ["logements", "Logements"], ["calendriers", "Calendriers"], ["linge", "Linge"]];
-  const view = VIEWS.some(([k]) => k === searchParams.v) ? searchParams.v! : "tableau";
+    : kind === "conciergerie" ? [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["nettoyeurs", "Nettoyeurs"], ["equipe", "Mon équipe"], ["proprietaires", "Propriétaires"], ["logements", "Logements"], ["factures", "Factures"], ["calendriers", "Calendriers"], ["linge", "Linge"], ["marque", "Ma marque"], ["api", "Connexion"]]
+    : [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["nettoyeurs", "Nettoyeurs"], ["logements", "Logements"], ["factures", "Factures"], ["calendriers", "Calendriers"], ["linge", "Linge"]];
+  const view = VIEWS.some(([k]) => k === searchParams.v) || (profile && searchParams.v === "plus") ? searchParams.v! : "tableau";
+  const invoices = view === "factures" ? await partnerInvoicesAction(token) : null;
   const ownerView = managed ? (((await c.rpc("partner_owner_view", { p_secret: token })).data ?? null) as OwnerView | null) : null;
   const ownerLive = managed && view === "tableau" ? (await ownerLiveAction(token)) : [];
   const owners = profile && kind === "conciergerie" && !managed && view === "proprietaires" ? (((await c.rpc("partner_owners", { p_secret: token })).data ?? null) as Owners | null) : null;
@@ -116,15 +121,14 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
   const upcoming = o.jobs.filter((j) => j.date >= today && j.status !== "validee"), past = o.jobs.filter((j) => j.date < today || j.status === "validee").reverse();
   const pill = (j: Job) => <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-extrabold ${j.status === "validee" ? "bg-[var(--a-okbg)] text-[var(--a-ok)]" : j.status === "ouverte" ? "bg-[var(--a-warnbg)] text-[var(--a-warn)]" : j.status === "a_reprendre" ? "bg-[var(--a-badbg)] text-[var(--a-bad)]" : "bg-[var(--a-soft)] text-[var(--a-pri)]"}`}>{j.status === "ouverte" ? "Recherche d'un nettoyeur" : j.status === "acceptee" ? (j.arrived ? "En cours" : "Accepté") : j.status === "validee" ? "Fait et contrôlé" : j.status === "a_verifier" ? "En contrôle" : JOB_STATUS[j.status] ?? j.status}</span>;
   const jobRow = (j: Job) => (
-    <div key={j.id} className={`${card} flex items-center gap-3`}>
-      <div className="min-w-0 flex-1">
+    <div key={j.id} className={`${card} flex flex-col gap-3 sm:flex-row sm:items-center`}>
+      <div className="min-w-0 sm:flex-1">
         <div className="truncate text-[16px] font-extrabold">{j.title}</div>
         <div className="text-[13px] text-[var(--a-mute)]">{j.date === today ? "Aujourd'hui" : dayFr(j.date)} · {slot(j.window_start, j.window_end)}{j.cleaner ? ` · ${j.cleaner}` : ""}{j.price != null ? ` · ${eur(j.price)} HT` : ""}</div>
         {(j.tasks > 0 || j.photos > 0) && j.status !== "ouverte" && <div className="text-[12px] text-[var(--a-mute)]">{j.tasks > 0 ? `Tâches ${j.tasks_done}/${j.tasks}` : ""}{j.tasks > 0 && j.photos > 0 ? " · " : ""}{j.photos > 0 ? `${j.photos} photo${j.photos > 1 ? "s" : ""}` : ""}{j.redo ? " · reprise demandée" : ""}</div>}
         {j.status === "validee" && j.summary && j.ai_status === "ok" && <div className="mt-0.5 text-[12px] text-[var(--a-mute)]">Contrôle : {j.summary}</div>}
       </div>
-      {j.cleaner && <Link href={`/partenaire/${token}/menage/${j.id}`} className="shrink-0 rounded-full bg-[var(--a-bg)] px-3 py-1.5 text-xs font-extrabold text-[var(--a-pri)]">💬 Avis</Link>}
-      {pill(j)}
+      <div className="flex shrink-0 items-center justify-between gap-3">{pill(j)}{j.cleaner && <Link href={`/partenaire/${token}/menage/${j.id}`} className="flex h-10 shrink-0 items-center rounded-full bg-[var(--a-bg)] px-4 text-[13px] font-extrabold text-[var(--a-pri)]">Messages et avis</Link>}</div>
     </div>
   );
   // Ce qu''il reste à faire pour que tout tourne tout seul.
@@ -148,15 +152,19 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
     logements: ["Logements", "Vos logements, leur référence, leurs consignes et leur calendrier."],
     calendriers: ["Calendriers", "Reliez vos plateformes, bloquez des dates et protégez vos calendriers."],
     linge: ["Linge", "Le stock de linge propre de chaque logement."],
+    factures: ["Factures", "Vos factures ProClean, ce qui reste à régler et vos reçus."],
+    plus: ["Plus", ""],
     marque: ["Ma marque", "Votre logo, votre nom et vos couleurs sur cet espace."],
     api: ["Connexion", "Branchez votre logiciel de gestion."]
   };
   const frame = (children: React.ReactNode) => profile
     ? <PartnerShell token={token} views={VIEWS} view={view} name={brand} logo={profile.logo} primaryHex={/^#[0-9a-f]{6}$/i.test(profile.primary) ? profile.primary : "#1d6fe0"} kind={kind}>
-        <PageHeader title={TITLES[view]?.[0] ?? brand} subtitle={TITLES[view]?.[1]} />
+        <PageHeader title={TITLES[view]?.[0] ?? brand} subtitle={TITLES[view]?.[1] || undefined} />
         {children}
       </PartnerShell>
     : shell(children);
+  const more = view === "plus" && <MoreView token={token} items={VIEWS.filter(([k]) => !DOCK.some(([d]) => d === k)).map(([key, label]) => ({ key, label, sub: TITLES[key]?.[1] ?? "" }))} />;
+  if (managed && more) return frame(more);
   if (managed && ownerView) return frame(<OwnerSpace token={token} view={view} data={ownerView} live={ownerLive} name={profile?.name ?? ""} />);
   return frame(
     <>
@@ -260,6 +268,10 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
           </details>
         </div>
       )}
+
+      {more}
+
+      {view === "factures" && <InvoicesView token={token} invoices={invoices} />}
 
       {view === "nettoyeurs" && (
         <>

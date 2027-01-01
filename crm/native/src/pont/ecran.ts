@@ -13,10 +13,12 @@ let courant: Ecran | null = null;
 export const ecranCourant = () => courant;
 export const setCourant = (e: Ecran | null) => { courant = e; };
 
-const ONGLETS = /^\/nettoyeur\/[0-9a-f]{64}(\/(demandes|missions|gains|profil))?$/;
+const ONGLETS = /^\/(nettoyeur\/[0-9a-f]{64}(\/(demandes|missions|gains|profil))?|partenaire\/[0-9a-f]{64})$/;
 export const estOnglet = (path: string) => ONGLETS.test(path);
 /** Les écrans qui existent dans l'application ; le reste (mentions légales, autres espaces) s'ouvre dans le navigateur intégré. */
-const DANS_APP = /^\/(nettoyeur|connexion)(\/|$)/;
+const DANS_APP = /^\/(nettoyeur|connexion)(\/|$)|^\/partenaire\/[0-9a-f]{64}(\/|$)/;
+/** Réglages faits une fois, sur un grand écran (logo et couleurs, clé pour un logiciel) : ils s'ouvrent dans le navigateur intégré. */
+const SUR_LE_SITE = /^\/partenaire\/[0-9a-f]{64}\?v=(marque|api)\b/;
 
 export function decoupe(url: string): { path: string; query: Record<string, string> } {
   const [p = "/", q = ""] = url.split("#")[0]!.split("?");
@@ -32,7 +34,7 @@ export function va(url: string, remplace = false) {
   if (/^(mailto|tel|sms):/.test(url) || /^https:\/\/(waze\.com|maps\.apple\.com|maps\.google\.com|www\.google\.com\/maps)/.test(url)) { void Linking.openURL(url).catch(() => undefined); return; }
   if (/^https?:/.test(url)) { void WebBrowser.openBrowserAsync(url).then(() => courant?.refresh()).catch(() => undefined); return; }
   const { path } = decoupe(url);
-  if (!DANS_APP.test(path)) { void WebBrowser.openBrowserAsync(SITE + url).catch(() => undefined); return; }
+  if (!DANS_APP.test(path) || SUR_LE_SITE.test(url)) { void WebBrowser.openBrowserAsync(SITE + url).then(() => courant?.refresh()).catch(() => undefined); return; }
   if (remplace || courant?.path === path || (estOnglet(path) && estOnglet(courant?.path ?? ""))) router.replace(url as any);
   else router.push(url as any);
 }

@@ -1,6 +1,6 @@
-# ProClean Nettoyeur — application iPhone et Android (Expo / React Native)
+# PCE — application iPhone et Android (Expo / React Native)
 
-L'application affiche **les écrans du site lui-même** (`../src/app/nettoyeur`, `../src/app/connexion` et leurs composants) avec de vrais composants natifs : mêmes textes, mêmes couleurs, mêmes étapes, même logo 3D. Un changement fait sur le site arrive dans l'application à la prochaine version, sans être réécrit.
+L'application affiche **les écrans du site lui-même** (`../src/app/nettoyeur`, `../src/app/partenaire`, `../src/app/connexion` et leurs composants) avec de vrais composants natifs : mêmes textes, mêmes couleurs, mêmes étapes, même logo 3D. Un changement fait sur le site arrive dans l'application à la prochaine version, sans être réécrit.
 
 Ce n'est pas un site affiché dans une fenêtre : il n'y a aucune vue web pour les écrans, chaque texte, bouton et champ est un composant du téléphone.
 
@@ -13,6 +13,7 @@ Ce n'est pas un site affiché dans une fenêtre : il n'y a aucune vue web pour l
 
 ## Différences voulues avec le site
 - Listes de choix et dates : sélecteurs du téléphone.
+- Espace client : couleurs PCE pour tous, trajet ouvert dans Plans, planning redessiné ; marque et clé d'API dans le navigateur ; aucun lien vers l'abonnement.
 - Facture en PDF : la phrase parle du bouton Partager au lieu du menu du navigateur.
 - Titres sur deux lignes : la coupure peut tomber un mot plus loin.
 

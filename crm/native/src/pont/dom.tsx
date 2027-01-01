@@ -52,7 +52,8 @@ const useId1 = () => useRef(`c${++numero}`).current;
 /** Textes du site qui parlent du navigateur : dans l'application, ils parlent de l'application. */
 const TEXTES: [RegExp, string][] = [
   [/menu de votre navigateur › Imprimer › Enregistrer en PDF/, "touchez ici, puis Partager › Imprimer"],
-  [/réglages du téléphone, puis le navigateur \(Safari ou Chrome\)/, "Réglages de l'iPhone, puis ProClean Nettoyeur"],
+  [/réglages du téléphone, puis le navigateur \(Safari ou Chrome\)/, "Réglages de l'iPhone, puis PCE"],
+  [/votre abonnement n'est pas actif : démarrez ou reprenez votre abonnement pour retrouver votre espace/, "Votre espace n'est pas actif pour le moment. Écrivez-nous à contact@procleanempire.com"],
   [/Autorisez la localisation dans votre navigateur/, "Autorisez la localisation dans les Réglages de l'iPhone"]
 ];
 const adapte = (s: string) => TEXTES.reduce((x, [a, b]) => x.replace(a, b), s);
@@ -131,10 +132,15 @@ function Contenu({ list, k, t, estBouton, haut = 0 }: { list: any[]; k: Tw; t: T
   const inj = (e: any, i: number, v: Inj) => <InjCtx.Provider key={e.key ?? i} value={v}>{e}</InjCtx.Provider>;
   if (k.disp === "grid" && k.cols && k.cols.length > 1) {
     const n = k.cols.length, rows: any[][] = [];
-    items.forEach((e, i) => { if (i % n === 0) rows.push([]); rows[rows.length - 1]!.push(e); });
+    let libre = 0; const large = new Set<any[]>();
+    items.forEach((e) => {
+      const pleine = typeof e !== "string" && tag(e) && (lis(classe(e)).span ?? 1) >= n;
+      if (pleine) { const r = [e]; large.add(r); rows.push(r); libre = 0; return; }
+      if (!libre) { rows.push([]); libre = n; } rows[rows.length - 1]!.push(e); libre--;
+    });
     return <>{rows.map((r, y) => (
       <View key={y} style={{ flexDirection: "row", columnGap: k.s.columnGap as number, alignItems: (k.s.alignItems as any) ?? "stretch" }}>
-        {k.cols!.map((c, x) => <View key={r[x]?.key ?? x} style={typeof c === "string" ? { width: Number(c) } : { flex: c, minWidth: 0 }}>{r[x] == null ? null : typeof r[x] === "string" ? <Phrase parts={[r[x]]} t={t} /> : inj(r[x], x, { grow: true })}</View>)}
+        {(large.has(r) ? [1] : k.cols!).map((c, x) => <View key={r[x]?.key ?? x} style={typeof c === "string" ? { width: Number(c) } : { flex: c, minWidth: 0 }}>{r[x] == null ? null : typeof r[x] === "string" ? <Phrase parts={[r[x]]} t={t} /> : inj(r[x], x, { grow: true })}</View>)}
       </View>
     ))}</>;
   }
@@ -282,9 +288,13 @@ export function El({ tag: t, p, r }: { tag: string; p: any; r?: any }): any {
   // Un bloc qui reste en haut quand la page défile (chronomètre de l'examen).
   const colle = k.pos === "sticky";
 
+  // Créer un espace client (abonnement) se fait sur le site : aucun lien vers cet achat dans l'application.
+  if (t === "a" && /^\/partenaire\/inscription/.test(p.href ?? "")) return null;
   if (t === "style") return <CacheBarre css={String(p.dangerouslySetInnerHTML?.__html ?? "")} />;
   if (t === "script" || t === "video") return null;
   if (t === "br") return "\n";
+  if (t === "input" && p.type === "date") return <ChampDate p={p} k={k} T={T} inj={inj} />;
+  if (t === "input" && p.type === "time") return <Choix p={{ ...p, defaultValue: String(p.defaultValue ?? "11:00").slice(0, 5) }} k={k} T={T} list={HEURES} />;
   if (t === "input") return <Champ p={p} k={k} T={T} r={r} inj={inj} />;
   if (t === "select") return <Choix p={p} k={k} T={T} list={list} />;
   if (t === "textarea") return <Champ p={{ ...p, multiline: true }} k={k} T={T} r={r} inj={inj} />;
@@ -448,14 +458,14 @@ function Champ({ p, k, T, r, inj }: { p: any; k: Tw; T: Texte; r?: any; inj: Inj
   const bascule = () => { if (p.disabled) return; const n = type === "radio" ? true : !v.current.on; if (p.checked == null) setOn(n); p.onChange?.({ target: { checked: n, value: p.value } }); };
   if (label) label.cible.current = coche ? bascule : () => ref.current?.focus();
 
-  const donne = (f: Image1) => p.onChange?.({ target: { files: [f], value: "" } });
+  const donne = (...f: Image1[]) => p.onChange?.({ target: { files: f, value: "" } });
   const choisir = async () => {
     if (/video/.test(p.accept ?? "")) { setFilm(true); return; }
     const camera = !!p.capture;
     const droit = camera ? await ImagePicker.requestCameraPermissionsAsync() : { granted: true };
-    if (!droit.granted) { Alert.alert("Caméra", "Autorisez la caméra dans Réglages, ProClean Nettoyeur."); return; }
-    const o = { mediaTypes: "images" as const, quality: 0.9, exif: false }, x = camera ? await ImagePicker.launchCameraAsync(o) : await ImagePicker.launchImageLibraryAsync(o), a = x.canceled ? null : x.assets[0];
-    if (a) donne({ uri: a.uri, width: a.width, height: a.height, type: "image/jpeg", name: "photo.jpg" });
+    if (!droit.granted) { Alert.alert("Caméra", "Autorisez la caméra dans Réglages, PCE."); return; }
+    const o = { mediaTypes: "images" as const, quality: 0.9, exif: false, ...(p.multiple && !camera ? { allowsMultipleSelection: true, selectionLimit: 20 } : {}) }, x = camera ? await ImagePicker.launchCameraAsync(o) : await ImagePicker.launchImageLibraryAsync(o), l = x.canceled ? [] : x.assets;
+    if (l.length) donne(...l.map((a) => ({ uri: a.uri, width: a.width, height: a.height, type: "image/jpeg", name: "photo.jpg" })));
   };
   useImperativeHandle(type === "file" ? r : undefined, () => ({ click: () => void choisir(), value: "", files: null }), [p.onChange, p.accept]); // eslint-disable-line react-hooks/exhaustive-deps
   if (type === "file") { const Film = film ? require("../ecrans/video-capture").FilmSimple : null; return Film ? <Film onFerme={() => setFilm(false)} onFilm={(images: Image1[]) => { setFilm(false); donne({ uri: images[0]!.uri, images }); }} /> : null; } // eslint-disable-line @typescript-eslint/no-require-imports
@@ -475,6 +485,38 @@ function Champ({ p, k, T, r, inj }: { p: any; k: Tw; T: Texte; r?: any; inj: Inj
     style={[ts, { minWidth: 0 }, p.multiline ? { minHeight: (p.rows ?? 3) * 24.8 + 22, lineHeight: 24.8, marginBottom: /\bblock\b/.test(String(p.className)) || inj?.item ? 0 : 7, textAlignVertical: "top", paddingTop: 10 } : null, s, focus ? { borderColor: VARS["--a-pri"], ...(halo ? { boxShadow: "0 0 0 4px rgba(0,74,173,0.22)" } : {}) } : null, Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : null] as any} />;
 }
 
+const HEURES = Array.from({ length: 96 }, (_, i) => { const v = `${String(Math.floor(i / 4)).padStart(2, "0")}:${String((i % 4) * 15).padStart(2, "0")}`; return <El key={v} tag="option" p={{ value: v, children: v.replace(":", " h ") }} />; });
+const MOIS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+const jourIso = (a: number, m: number, j: number) => `${a}-${String(m + 1).padStart(2, "0")}-${String(j).padStart(2, "0")}`;
+/** Une date : un petit calendrier, mois par mois, lundi en premier. */
+function ChampDate({ p, k, T, inj }: { p: any; k: Tw; T: Texte; inj: Inj | null }) {
+  const form = useContext(FormCtx), label = useContext(LabelCtx), id = useId1(), safe = useSafeAreaInsets(), auj = new Date();
+  const [val, setVal] = useState(String(p.defaultValue ?? "")), [o, setO] = useState(false), [vu, setVu] = useState(() => { const d = val ? new Date(`${val}T12:00:00`) : auj; return [d.getFullYear(), d.getMonth()] as [number, number]; });
+  useEffect(() => { if (!form || !p.name) return; form.champs.set(id, () => [p.name, val]); form.verifie.set(id, () => (p.required && !val ? "Choisissez une date." : null)); return () => { form.champs.delete(id); form.verifie.delete(id); }; });
+  if (label) label.cible.current = () => setO(true);
+  const [a, m] = vu, vides = (new Date(a, m, 1).getDay() + 6) % 7, nb = new Date(a, m + 1, 0).getDate(), ceJour = jourIso(auj.getFullYear(), auj.getMonth(), auj.getDate());
+  const bouge = (n: number) => { const d = new Date(a, m + n, 1); setVu([d.getFullYear(), d.getMonth()]); };
+  const txt = (x: Partial<Texte>) => styleTexte({ ...BASE, ...x }), { lineHeight: _l, ...ts } = styleTexte(T);
+  const fleche = (n: number, d: string, nom: string) => <Pressable accessibilityRole="button" accessibilityLabel={nom} onPress={() => bouge(n)} style={{ width: 48, height: 48, alignItems: "center", justifyContent: "center" }}><Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={VARS["--a-pri"]} strokeWidth={2.5}><Path d={d} /></Svg></Pressable>;
+  return (
+    <>
+      <Pressable accessibilityRole="button" accessibilityLabel={p["aria-label"] ?? "Choisir une date"} onPress={() => setO(true)} style={[k.s as any, { justifyContent: "center" }, inj && !inj.item && inj.mt ? { marginTop: inj.mt } : null]}><Text allowFontScaling={false} numberOfLines={1} style={[ts, { fontSize: 16, color: val ? T.color : "#9ca3af" }]}>{val ? val.split("-").reverse().join("/") : "Choisir"}</Text></Pressable>
+      <Modal transparent visible={o} animationType="slide" onRequestClose={() => setO(false)}>
+        <Pressable accessible={false} style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(20,33,61,0.35)" }} onPress={() => setO(false)}>
+          <Pressable accessible={false} style={{ backgroundColor: "#fff", borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 16, paddingBottom: 16 + safe.bottom }}>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>{fleche(-1, "m15 18-6-6 6-6", "Mois précédent")}<Text allowFontScaling={false} style={txt({ size: 18, weight: 800 })}>{MOIS[m]} {a}</Text>{fleche(1, "m9 18 6-6-6-6", "Mois suivant")}</View>
+            <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+              {["L", "M", "M", "J", "V", "S", "D"].map((x, i) => <Text key={i} allowFontScaling={false} style={[txt({ size: 13, weight: 700, color: VARS["--a-mute"], align: "center" }), { width: `${100 / 7}%` }]}>{x}</Text>)}
+              {Array.from({ length: vides }, (_, i) => <View key={`v${i}`} style={{ width: `${100 / 7}%`, height: 46 }} />)}
+              {Array.from({ length: nb }, (_, i) => { const v = jourIso(a, m, i + 1), on = v === val; return <Pressable key={v} accessibilityRole="button" accessibilityLabel={`${i + 1} ${MOIS[m]} ${a}`} accessibilityState={{ selected: on }} onPress={() => { setVal(v); setO(false); }} style={{ width: `${100 / 7}%`, height: 46, alignItems: "center", justifyContent: "center" }}><View style={{ width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: on ? VARS["--a-pri"] : v === ceJour ? VARS["--a-soft"] : "transparent" }}><Text allowFontScaling={false} style={txt({ size: 16, weight: on || v === ceJour ? 800 : 500, color: on ? "#ffffff" : VARS["--a-ink"] })}>{i + 1}</Text></View></Pressable>; })}
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </>
+  );
+}
+
 function Choix({ p, k, T, list }: { p: any; k: Tw; T: Texte; list: any[] }) {
   const form = useContext(FormCtx), label = useContext(LabelCtx), id = useId1(), safe = useSafeAreaInsets();
   const opts = list.filter((e) => tag(e) === "option").map((e: any) => { const o = e.props.p, l = plat(o.children).join(""); return { v: String(o.value ?? l), l }; });
@@ -484,7 +526,7 @@ function Choix({ p, k, T, list }: { p: any; k: Tw; T: Texte; list: any[] }) {
   const { lineHeight: _l, ...ts } = styleTexte(T);
   return (
     <>
-      <Pressable accessibilityRole="combobox" onPress={() => setO(true)} style={[k.s as any, { flexDirection: "row", alignItems: "center" }, typeof k.s.paddingLeft === "number" ? { paddingLeft: k.s.paddingLeft + 4 } : null]}><Text allowFontScaling={false} numberOfLines={1} style={[ts, { fontSize: 16 }, { flex: 1, textAlign: "left" }]}>{opts.find((x) => x.v === cur)?.l}</Text><Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={T.color} strokeWidth={2}><Path d="m6 9 6 6 6-6" /></Svg></Pressable>
+      <Pressable accessibilityRole="combobox" onPress={() => setO(true)} style={[k.s as any, { flexDirection: "row", alignItems: "center" }, typeof k.s.paddingLeft === "number" ? { paddingLeft: k.s.paddingLeft + 4 } : null]}><Text allowFontScaling={false} numberOfLines={1} style={[ts, { fontSize: 16 }, { flex: 1, textAlign: "left" }]}>{opts.find((x) => x.v === cur)?.l ?? cur}</Text><Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={T.color} strokeWidth={2}><Path d="m6 9 6 6 6-6" /></Svg></Pressable>
       <Modal transparent visible={o} animationType="slide" onRequestClose={() => setO(false)}>
         <Pressable accessible={false} style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(20,33,61,0.35)" }} onPress={() => setO(false)}>
           <ScrollView style={{ flexGrow: 0, maxHeight: "70%", backgroundColor: "#fff", borderTopLeftRadius: 24, borderTopRightRadius: 24 }} contentContainerStyle={{ padding: 16, paddingBottom: 16 + safe.bottom }}>

@@ -35,11 +35,11 @@ export async function POST(req: Request) {
   const link = `proclean://connexion?e=${encodeURIComponent(email)}&c=${code.replace("-", "")}`;
   const sent = await sendMail({
     to: email,
-    subject: "Votre code de connexion ProClean Nettoyeur",
-    text: `Bonjour ${first},\n\nVotre code de connexion : ${code}\n\nSaisissez-le dans l'application ProClean Nettoyeur. Il est valable 10 minutes.\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message.\n\nProClean Empire`,
+    subject: "Votre code de connexion PCE",
+    text: `Bonjour ${first},\n\nVotre code de connexion : ${code}\n\nSaisissez-le dans l'application PCE. Il est valable 10 minutes.\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message.\n\nProClean Empire`,
     html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#0B1B3A">
 <p>Bonjour ${first.replace(/[<>&]/g, "")},</p>
-<p>Votre code de connexion à l'application <b>ProClean Nettoyeur</b> :</p>
+<p>Votre code de connexion à l'application <b>PCE</b> :</p>
 <p style="font-size:30px;font-weight:800;letter-spacing:4px;margin:16px 0">${code}</p>
 <p><a href="${link}" style="display:inline-block;background:#1B6EF3;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px">Ouvrir l'application</a></p>
 <p style="color:#5B6B86">Ce code est valable 10 minutes. Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.</p>

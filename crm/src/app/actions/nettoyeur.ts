@@ -26,6 +26,8 @@ import { stripe } from "@/lib/stripe";
 import type { CleanerIdentity } from "@/lib/identity";
 import { tripPing } from "@/lib/marketplace/trip";
 import type { LiveJob } from "@/lib/live";
+import { invoicePayUrl } from "@/lib/pay-link";
+import type { ClientInvoice } from "@/lib/partner-invoices";
 import {
   MODULES,
   isModule,
@@ -613,6 +615,15 @@ export async function partnerLiveAction(token: string): Promise<LiveJob[]> {
     p_secret: token,
   });
   return error ? [] : ((data ?? []) as LiveJob[]);
+}
+
+/** Factures du client, avec l'adresse de paiement signée quand le paiement en ligne est ouvert. Rien si la lecture échoue. */
+export async function partnerInvoicesAction(token: string): Promise<ClientInvoice[] | null> {
+  if (!isToken(token)) return null;
+  const { data, error } = await agentClient().rpc("partner_invoices", { p_secret: token });
+  if (error) return null;
+  const r = data as { online: boolean; invoices: Omit<ClientInvoice, "pay">[] };
+  return r.invoices.map((i) => ({ ...i, pay: i.processing ? null : invoicePayUrl({ id: i.id, status: i.status, remaining: Number(i.remaining), reserved: false, enabled: r.online }) }));
 }
 
 export type CleanerTrip = {
@@ -1958,7 +1969,7 @@ export async function partnerTeamAddAction(token: string, fd: FormData) {
     await sendMail({
       to: email,
       subject: "Vous rejoignez une équipe de ménage sur ProClean",
-      text: `Bonjour ${name.split(" ")[0]},\n\nUne conciergerie vous a ajouté(e) à son équipe de ménage sur ProClean.\n\nPour recevoir ses ménages : ouvrez ${origin()}/connexion avec cette adresse e-mail, saisissez le code reçu, puis suivez les étapes demandées (vérification d'identité de 2 minutes, et formation si la conciergerie l'exige). Vous verrez ensuite ses ménages dans l'application « ProClean Nettoyeur ».\n\nVous êtes payé(e) directement par la conciergerie.\n\nProClean Empire`,
+      text: `Bonjour ${name.split(" ")[0]},\n\nUne conciergerie vous a ajouté(e) à son équipe de ménage sur ProClean.\n\nPour recevoir ses ménages : ouvrez ${origin()}/connexion avec cette adresse e-mail, saisissez le code reçu, puis suivez les étapes demandées (vérification d'identité de 2 minutes, et formation si la conciergerie l'exige). Vous verrez ensuite ses ménages dans l'application « PCE ».\n\nVous êtes payé(e) directement par la conciergerie.\n\nProClean Empire`,
     }).catch(() => undefined);
   revalidatePath(`/partenaire/${token}`);
   pBack(
