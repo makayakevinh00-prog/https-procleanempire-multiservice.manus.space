@@ -6,8 +6,8 @@ import { appelle } from "../pont/actions";
 import { useEcran, va } from "../pont/ecran";
 import { Appui, C, Entre, Icone, Nuit, T, vibre } from "./kit";
 
-/** Un écran de PCE Gestion : un haut couleur nuit qui recule au défilement, puis le contenu. Tirer vers le bas relit les données. */
-export function Scene({ id, titre, sous, plus, haut, children, lu }: { id: string; titre: string; sous?: string; plus?: { nom: string; href: string }; haut: ReactNode; children: ReactNode; /** change quand de nouvelles données arrivent */ lu: unknown }) {
+/** Un écran natif (PCE Gestion, espace des propriétaires) : un haut couleur nuit qui recule au défilement, puis le contenu. Tirer vers le bas relit les données. */
+export function Scene({ id, teinte, titre, sous, plus, haut, children, lu }: { id: string; teinte?: string; titre: string; sous?: string; plus?: { nom: string; href: string }; haut: ReactNode; children: ReactNode; /** change quand de nouvelles données arrivent */ lu: unknown }) {
   const safe = useSafeAreaInsets(), ecran = useEcran(), y = useSharedValue(0), [tire, setTire] = useState(false), { width } = useWindowDimensions();
   useEffect(() => setTire(false), [lu]);
   const defile = useAnimatedScrollHandler((e) => { y.value = e.contentOffset.y; });
@@ -16,7 +16,7 @@ export function Scene({ id, titre, sous, plus, haut, children, lu }: { id: strin
     <Animated.ScrollView onScroll={defile} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" style={{ flex: 1, backgroundColor: C.fond }} contentContainerStyle={{ paddingBottom: 130 + safe.bottom, minHeight: "100%" }} showsVerticalScrollIndicator={false}
       refreshControl={<RefreshControl tintColor="#fff" refreshing={tire} progressViewOffset={safe.top} onRefresh={() => { setTire(true); vibre.leger(); ecran?.refresh(); setTimeout(() => setTire(false), 6000); }} />}>
       <View style={{ overflow: "hidden", borderBottomLeftRadius: 38, borderBottomRightRadius: 38, paddingTop: safe.top + 62, paddingBottom: 20 }}>
-        <Nuit id={id} />
+        <Nuit id={id} teinte={teinte} />
         <Animated.View style={[{ width }, recul]}>
           <Entre style={{ paddingHorizontal: 22, flexDirection: "row", alignItems: "center", gap: 12 }}>
             <View style={{ flex: 1 }}><T marque s={27} c="#fff" numberOfLines={1} adjustsFontSizeToFit>{titre}</T>{sous ? <T s={14} c="rgba(255,255,255,0.72)" style={{ marginTop: 3 }}>{sous}</T> : null}</View>
@@ -32,9 +32,9 @@ export function Scene({ id, titre, sous, plus, haut, children, lu }: { id: strin
 /** Lance une action du CRM sans pouvoir la lancer deux fois, et dit clairement si elle a échoué. */
 export function useAction() {
   const pris = useRef(false), [occupe, setOccupe] = useState(false), ecran = useEcran();
-  const fait = async (action: string, args: unknown[]) => {
+  const fait = async (action: string, args: unknown[], suite?: (url: string) => string | null) => {
     if (pris.current) return; pris.current = true; setOccupe(true);
-    try { const r = await appelle(action, args); if (r?.__panne) { Alert.alert("PCE Gestion", r.error); ecran?.refresh(); } } finally { pris.current = false; setOccupe(false); }
+    try { const r = await appelle(action, args, suite); if (r?.__panne) { Alert.alert("Pas enregistré", r.error); ecran?.refresh(); } return r; } finally { pris.current = false; setOccupe(false); }
   };
   return { fait, occupe };
 }

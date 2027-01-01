@@ -40,6 +40,16 @@ case "${1:-}" in
       exit 1
     fi
     lire() { swift scripts/lire-ecran.swift "$SORTIE/$1.png" | tr '\n' '|'; }
+    visite() { # photographie pendant la visite d'essai : chaque mot attendu doit être vu au moins une fois
+      local VUS="" m k
+      for k in $(seq 1 18); do
+        sleep 6; xcrun simctl io "$TEL" screenshot "$SORTIE/visite-$k.png" > /dev/null 2>&1; VUS="$VUS|$(lire "visite-$k")"
+      done
+      kill -0 "$PID" 2>/dev/null || { echo "::error title=visite::L'application s'est fermée pendant la visite"; exit 1; }
+      IFS='|' read -ra MOTS <<< "$1"
+      for m in "${MOTS[@]}"; do grep -qi "$m" <<< "$VUS" || { echo "::error title=visite::« $m » n'a jamais été vu. Lu : ${VUS: -900}"; exit 1; }; done
+      echo "::notice title=Visite des écrans::$2 ${VUS: -700}"
+    }
     TEXTE="$(lire ouverture)"
     echo "::notice title=Ouverture lue sur l'iPhone simulé::${TEXTE:0:900}"
     # Sans compte connecté, l'application s'ouvre sur la connexion, commune à tous.
@@ -50,14 +60,7 @@ case "${1:-}" in
     done
     if [ "${EXPO_PUBLIC_APP:-}" = gestion ]; then
       # La visite d'essai fait défiler l'accueil, puis ouvre clients, planning et factures : chaque écran doit être vu.
-      RESTE="Objectif du mois|Atelier Bleu|cette semaine|encaisser"; VUS=""
-      for k in $(seq 1 18); do
-        sleep 6; xcrun simctl io "$TEL" screenshot "$SORTIE/visite-$k.png" > /dev/null 2>&1; VUS="$VUS|$(lire "visite-$k")"
-      done
-      kill -0 "$PID" 2>/dev/null || { echo "::error title=visite::L'application s'est fermée pendant la visite"; exit 1; }
-      IFS='|' read -ra MOTS <<< "$RESTE"
-      for m in "${MOTS[@]}"; do grep -qi "$m" <<< "$VUS" || { echo "::error title=visite::« $m » n'a jamais été vu. Lu : ${VUS: -900}"; exit 1; }; done
-      echo "::notice title=Visite des écrans::Clients, planning et factures s'ouvrent. ${VUS: -700}"
+      visite "Objectif du mois|Atelier Bleu|cette semaine|encaisser" "Clients, planning et factures s'ouvrent."
       exit 0
     fi
     # Pour information seulement : l'iPhone peut demander une confirmation avant d'ouvrir un lien.
@@ -65,7 +68,8 @@ case "${1:-}" in
     sleep 8
     xcrun simctl io "$TEL" screenshot "$SORTIE/connexion.png"
     TEXTE="$(lire connexion)"
-    echo "::notice title=Connexion lue sur l'iPhone simulé::${TEXTE:0:900}" ;;
+    echo "::notice title=Connexion lue sur l'iPhone simulé::${TEXTE:0:900}"
+    visite "En direct|Terminés|Ajouter un logement|Qui fait le ménage" "L'espace client s'ouvre : accueil, ménages, logements, équipe." ;;
   archive)
     projet
     # Signature provisoire : elle garde les droits de l'application (notifications), qu'Apple reprend à l'export.

@@ -2365,7 +2365,7 @@ export async function partnerCheckoutAction(token: string, fd?: FormData) {
 export async function partnerTrialAction(token: string) {
   pGuard(token);
   const { data, error } = await agentClient().rpc("partner_trial_start", { p_secret: token });
-  if (error) pBack(token, "error", "L'essai n'a pas pu démarrer. Réessayez dans quelques minutes.");
+  if (error) pBack(token, "error", "L'essai n'a pas pu démarrer. Réessayez dans quelques minutes.", "tableau");
   const r = data as { started: boolean; trial_ends_at: string | null };
   if (r.started && mailConfigured()) {
     const b = await partnerBilling(token).catch(() => null);
@@ -2377,8 +2377,8 @@ export async function partnerTrialAction(token: string) {
         text: `Bonjour,\n\nVotre mois d'essai est actif jusqu'au ${fin}.\n\nPour continuer ensuite, enregistrez votre carte sur votre espace : ${origin()}/partenaire/${token}\nVous choisissez ${prix(PLANS.mensuel.euros)} TTC par mois, ou ${prix(PLANS.annuel.euros)} TTC pour l'année (${REMISE_ANNUELLE} % de remise). Rien n'est prélevé avant la fin de l'essai. Sans carte, l'espace se met en pause et vos données sont conservées.\n\nProClean Empire`,
       }).catch(() => undefined);
   }
-  if (!r.started) pBack(token, "error", "Votre mois d'essai a déjà été utilisé.");
-  pBack(token, "ok", "Votre mois d'essai est activé. Bienvenue !");
+  if (!r.started) pBack(token, "error", "Votre mois d'essai a déjà été utilisé.", "tableau");
+  pBack(token, "ok", "Votre mois d'essai est activé. Bienvenue !", "tableau");
 }
 
 /** Ouvre l'espace Stripe pour changer de carte, voir les factures ou résilier. */

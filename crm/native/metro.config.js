@@ -19,7 +19,7 @@ const REMPLACE = {
   "lucide-react": pont("lucide.tsx"),
   "@/lib/agent": pont("agent.ts"), "@/lib/identity": pont("identity.ts"), "@/lib/native": pont("native.ts"), "@/lib/utils": pont("utils.ts"),
   "@/app/actions/nettoyeur": pont("actions.ts"), "@/app/actions/agent": pont("actions.ts"), "@/app/actions/live": pont("actions.ts"), "class-variance-authority": pont("cva.ts"),
-  "@/components/live/job-map": pont("job-map.tsx"), "@/components/partenaire/planning-grid": pont("planning-grid.tsx"),
+  "@/components/live/job-map": pont("job-map.tsx"), "@/components/partenaire/planning-grid": pont("planning-grid.tsx"), "@/components/partenaire/dock": pont("partner-dock.tsx"),
   "@/components/crm/logo-3d": pont("logo-3d.tsx"), "@/components/nettoyeur/video-capture": path.join(ECRANS, "video-capture.tsx")
 };
 /** PCE Gestion : la base avec le compte connecté ; tout ce qui demande une clé du serveur passe par /api/crm/app. */

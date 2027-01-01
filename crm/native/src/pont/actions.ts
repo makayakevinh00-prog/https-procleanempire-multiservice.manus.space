@@ -4,7 +4,7 @@ import { Formulaire } from "./formulaire";
 
 const JAR = ["pc_login_email", "pc_spaces", "cleaner_welcome"];
 /** Appelle l'action du site par sa porte d'entrée (/api/nettoyeur/app). Une redirection du site devient un changement d'écran. */
-export async function appelle(action: string, args: unknown[]): Promise<any> {
+export async function appelle(action: string, args: unknown[], /** change l'écran suivant, ou reste ici (null) */ suite: (url: string) => string | null = (u) => u): Promise<any> {
   let j: { result?: any; redirect?: string; error?: string; jar?: Record<string, string | null> } | null = null, ok = false;
   try {
     const r = await fetch(`${SITE}/api/nettoyeur/app`, {
@@ -15,7 +15,7 @@ export async function appelle(action: string, args: unknown[]): Promise<any> {
   } catch { return { ok: false, error: "Pas de connexion internet. Réessayez.", __panne: true }; }
   if (!ok || !j) return { ok: false, error: j?.error ?? "Une erreur est survenue. Réessayez dans un instant.", __panne: true };
   for (const [k, v] of Object.entries(j.jar ?? {})) jar.set(k, v);
-  if (j.redirect) { va(j.redirect, true); return { ok: false, __redirige: true }; }
+  if (j.redirect) { const u = suite(j.redirect); if (u) va(u, true); return { ok: false, __redirige: true, vers: j.redirect }; }
   return j.result;
 }
 /** Ces lectures rendent une liste : sans réseau, une liste vide, comme sur le site. */

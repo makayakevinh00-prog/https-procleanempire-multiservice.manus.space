@@ -30,7 +30,12 @@ export const ROUTES: [RegExp, string[], Charge, "compte" | "client" | "seul"][] 
   [new RegExp(`^/partenaire/${T}$`), ["token"], () => require("site/app/partenaire/[token]/page"), "client"],
   [new RegExp(`^/partenaire/${T}/menage/([0-9a-f-]{36})$`), ["token", "job"], () => require("site/app/partenaire/[token]/menage/[job]/page"), "client"]
 ];
-export function trouve(path: string, _query?: Record<string, string>) {
-  for (const [re, noms, charge, genre] of ROUTES) { const m = re.exec(path); if (m) return { params: Object.fromEntries(noms.map((n, i) => [n, m[i + 1]!])), charge, genre }; }
+/** Écrans natifs de l'espace client. « complet=1 », ou une rubrique qui n'y est pas, affiche la page du site ; l'écran natif peut aussi lui rendre la main (null). */
+const NATIFS = new Set(["tableau", "menages", "logements", "equipe", "marque"]);
+const CLIENT = new RegExp(`^/partenaire/${T}$`);
+export function trouve(path: string, query?: Record<string, string>): { params: Record<string, string>; charge: Charge; genre: string; secours?: Charge } | null {
+  const m = query && !query.complet && NATIFS.has(query.v ?? "tableau") ? CLIENT.exec(path) : null;
+  if (m) return { params: { token: m[1]! } as Record<string, string>, charge: (() => require("./client")) as Charge, genre: "natif" as const, secours: () => trouve(path)!.charge() };
+  for (const [re, noms, charge, genre] of ROUTES) { const m = re.exec(path); if (m) return { params: Object.fromEntries(noms.map((n, i) => [n, m[i + 1]!])), charge, genre, secours: undefined }; }
   return null;
 }

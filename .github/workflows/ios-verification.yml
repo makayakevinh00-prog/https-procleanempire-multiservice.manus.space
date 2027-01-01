@@ -26,7 +26,7 @@ jobs:
     # PCE Gestion s'ouvre ici avec des chiffres inventés : aucun compte, aucune donnée lue.
     env:
       EXPO_PUBLIC_APP: ${{ matrix.app }}
-      EXPO_PUBLIC_ESSAI: ${{ matrix.app == 'gestion' && matrix.etape == 'simulateur' && '1' || '' }}
+      EXPO_PUBLIC_ESSAI: ${{ matrix.etape == 'simulateur' && '1' || '' }}
     defaults:
       run:
         working-directory: crm/native

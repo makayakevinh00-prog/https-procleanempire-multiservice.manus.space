@@ -16,6 +16,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { coffre } from "../pont/coffre";
 import { estOnglet, va } from "../pont/ecran";
 import { installe } from "../pont/navigateur";
+import { GESTION } from "../pont/theme";
 
 installe();
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -30,6 +31,12 @@ export default function Racine() {
     const s = Notifications.addNotificationResponseReceivedListener(() => { const p = coffre.getItem("pc_cleaner_link"); if (p) va(p.startsWith("/nettoyeur/") ? `${p}/demandes` : p); });
     return () => s.remove();
   }, []);
+  // iPhone simulé (jamais dans une vraie fabrication) : après la connexion, visite de l'espace client avec des données inventées.
+  useEffect(() => {
+    if (!ok || GESTION || process.env.EXPO_PUBLIC_ESSAI !== "1") return;
+    const l = ["tableau", "menages", "logements", "equipe"].map((v, i) => setTimeout(() => va(`/partenaire/${"e".repeat(64)}?v=${v}`), 75_000 + i * 20_000));
+    return () => l.forEach(clearTimeout);
+  }, [ok]);
   if (!ok) return null;
   return (
     <SafeAreaProvider>

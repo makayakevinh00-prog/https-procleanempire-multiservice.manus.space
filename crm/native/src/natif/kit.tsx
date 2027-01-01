@@ -7,6 +7,9 @@ import Animated, { Easing, runOnJS, useAnimatedReaction, useAnimatedStyle, useRe
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Polygon, Polyline, RadialGradient, Rect, Stop } from "react-native-svg";
 import { ICONS } from "../components/icons-data";
 
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { readable } = require("site/lib/marque") as { readable: (hex: string) => string };
+
 /** Le langage visuel de PCE Gestion : couleurs de la marque, grands arrondis, ressorts, verre et petites vibrations. */
 export const C = { nuit: "#0b1428", marine: "#14213d", roi: "#004aad", vif: "#1d6fe0", ciel: "#5b9bff", pale: "#b9d4ff", fond: "#f2f5fb", carte: "#ffffff", encre: "#0f192e", gris: "#667085", doux: "#eaf0fa", vert: "#12a150", rouge: "#d92d20", ambre: "#f79009" };
 export const RESSORT = { damping: 17, stiffness: 190, mass: 0.9 };
@@ -54,12 +57,14 @@ export function Verre({ children, style, sombre }: { children?: ReactNode; style
   if (natif && isLiquidGlassAvailable()) return <GlassView glassEffectStyle="regular" colorScheme={sombre ? "dark" : "light"} isInteractive style={style}>{children}</GlassView>;
   return <BlurView intensity={sombre ? 40 : 70} tint={sombre ? "dark" : "light"} style={[{ backgroundColor: sombre ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.72)" }, style, { overflow: "hidden", borderWidth: 1, borderColor: sombre ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.9)" }]}>{children}</BlurView>;
 }
+const fonce = (h: string, k: number) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
 /** Fond nuit de la marque, avec sa lueur. */
-export function Nuit({ id }: { id: string }) {
+export function Nuit({ id, teinte }: { id: string; /** couleur de marque d'une conciergerie */ teinte?: string }) {
+  const fin = teinte ? readable(teinte) : C.roi, milieu = teinte ? fonce(fin, 0.5) : "#0d2c66";
   return (
     <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
       <Svg width="100%" height="100%" preserveAspectRatio="none"><Defs>
-        <LinearGradient id={`${id}a`} x1="0" y1="0" x2="0.7" y2="1"><Stop offset="0" stopColor={C.nuit} /><Stop offset="0.5" stopColor="#0d2c66" /><Stop offset="1" stopColor={C.roi} /></LinearGradient>
+        <LinearGradient id={`${id}a`} x1="0" y1="0" x2="0.7" y2="1"><Stop offset="0" stopColor={C.nuit} /><Stop offset="0.5" stopColor={milieu} /><Stop offset="1" stopColor={fin} /></LinearGradient>
         <RadialGradient id={`${id}b`} cx="0.72" cy="0.46" r="0.62"><Stop offset="0" stopColor={C.ciel} stopOpacity="0.5" /><Stop offset="1" stopColor={C.ciel} stopOpacity="0" /></RadialGradient>
       </Defs><Rect width="100%" height="100%" fill={`url(#${id}a)`} /><Rect width="100%" height="100%" fill={`url(#${id}b)`} /></Svg>
     </View>
