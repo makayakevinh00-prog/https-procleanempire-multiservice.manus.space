@@ -8,13 +8,15 @@ export const confirmation = { faite: false };
 
 /** Ce qui part chez un client, touche à l'argent ou efface : jamais sans une question, même si le site n'en pose pas. */
 const A_CONFIRMER: Record<string, string> = {
-  approveAndSendEmailAction: "Envoyer cet e-mail au client ?", validateInvoiceAction: "Valider cette facture ?", resendInvoiceAction: "Renvoyer la facture au client ?", remindInvoiceAction: "Relancer le client ?",
+  validateInvoiceAction: "Valider cette facture ?", resendInvoiceAction: "Renvoyer la facture au client ?", remindInvoiceAction: "Relancer le client ?",
   sendClientInvoicesAction: "Envoyer ces factures au client ?", sendMandateInvoiceAction: "Envoyer la facture et le mandat ?", cancelInvoiceAction: "Annuler cette facture ?", markInvoicePaidAction: "Enregistrer ce paiement ?",
   reconcileFromInvoiceAction: "Rapprocher ce paiement ?", chargeInvoiceSepaAction: "Lancer le prélèvement ?", createAndSendMandateAction: "Envoyer le mandat au client ?", sendMandateLinkAction: "Envoyer le lien de mandat au client ?",
   createMandateLinkAction: "Créer un lien de mandat ?", deleteDraftAction: "Supprimer ce brouillon ?", deleteClientAction: "Supprimer ce client ?", archiveClientAction: "Changer l'état de ce client ?", deleteInteractionAction: "Supprimer cet échange ?",
   deleteMissionAction: "Supprimer cette mission ?", deleteInterventionAction: "Supprimer ce passage ?", deleteClientEmailAction: "Supprimer cette adresse ?", deletePhotoAction: "Supprimer cette photo ?",
   publishMissionToAppAction: "Proposer ce ménage aux nettoyeurs ?", generateFromContractsAction: "Créer les passages du mois d'après les contrats ?", markPastDoneAction: "Marquer tous les passages passés comme réalisés ?", validateMissionsAction: "Valider ces missions ?"
 };
+/** E-mails rédigés par l'assistant : ils ne s'approuvent que sur le site (règle vérifiée par tests/agent-mail-guard). */
+const SUR_SITE = /^(approveAndSendEmail|rejectPreparedEmail)Action$/;
 const demande = (titre: string) => new Promise<boolean>((ok) => {
   if (Platform.OS === "web") { ok((globalThis as any).confirm?.(titre) ?? true); return; }
   Alert.alert(titre, undefined, [{ text: "Non", style: "cancel", onPress: () => ok(false) }, { text: "Oui", onPress: () => ok(true) }], { cancelable: true, onDismiss: () => ok(false) });
@@ -22,6 +24,7 @@ const demande = (titre: string) => new Promise<boolean>((ok) => {
 
 /** Appelle l'action du CRM par sa porte d'entrée (/api/crm/app), avec le compte connecté. Une redirection du site devient un changement d'écran. */
 export async function appelle(action: string, args: unknown[]): Promise<any> {
+  if (SUR_SITE.test(action)) { confirmation.faite = false; return { ok: false, error: "Par sécurité, les e-mails préparés par l'assistant se valident sur le site. Rien n'a été envoyé.", __panne: true }; }
   const question = A_CONFIRMER[action], deja = confirmation.faite; confirmation.faite = false;
   if (question && !deja && !(await demande(question))) return { __annule: true };
   const t = await jeton().catch(() => null);

@@ -3,7 +3,6 @@
  * Chaque action vérifie elle-même, en première ligne, que la personne est le patron ou a le droit demandé : rien de plus n'est ouvert ici.
  */
 export const CRM_ACTIONS = {
-  "agent-mail": ["approveAndSendEmailAction", "rejectPreparedEmailAction"],
   activity: ["setInvoiceActivityAction"],
   clients: ["createClientAction", "updateClientAction", "addInteractionAction", "setPipelineAction", "addClientEmailAction", "deleteClientEmailAction", "toggleClientEmailInvoicesAction", "enrichClientAction"],
   invoices: ["createInvoiceAction", "updateInvoiceAction", "deleteDraftAction", "validateInvoiceAction", "resendInvoiceAction", "sendClientInvoicesAction", "syncQontoForInvoiceAction", "cancelInvoiceAction", "remindInvoiceAction", "sendMandateInvoiceAction"],

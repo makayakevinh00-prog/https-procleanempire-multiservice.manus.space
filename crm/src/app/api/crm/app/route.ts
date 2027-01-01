@@ -1,7 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import * as activity from "@/app/actions/activity";
-import * as agentMail from "@/app/actions/agent-mail";
 import * as clients from "@/app/actions/clients";
 import * as invoices from "@/app/actions/invoices";
 import * as manage from "@/app/actions/manage";
@@ -25,7 +24,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const FICHIERS: Record<CrmModule, Record<string, unknown>> = { activity, "agent-mail": agentMail, clients, invoices, manage, messages, missions, objectifs, payments, planning, prospection, sepa, todo };
+const FICHIERS: Record<CrmModule, Record<string, unknown>> = { activity, clients, invoices, manage, messages, missions, objectifs, payments, planning, prospection, sepa, todo };
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "cache-control": "no-store" } });
 
 /**

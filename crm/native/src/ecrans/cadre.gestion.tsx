@@ -1,12 +1,12 @@
 import { useIsFocused } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { createElement, useEffect, useState } from "react";
-import { View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BarreCtx, composant, DefileCtx, surLaLigne } from "../pont/dom";
+import { composant, surLaLigne } from "../pont/dom";
 import { va } from "../pont/ecran";
 import { createClient, pannes } from "../pont/gestion/supabase";
 import { oubliePhotos } from "../pont/photo.gestion";
+import { Barre, Dessus, type Rubrique } from "../natif/barre";
+import { Entre } from "../natif/kit";
 import type { Cadre } from "./cadre";
 type Droits = { kind: "owner" } | { kind: "team"; perms: Record<string, string> } | { kind: "accountant" } | { kind: "none" };
 /* eslint-disable @typescript-eslint/no-require-imports */
@@ -14,7 +14,8 @@ const { getAccess } = require("site/lib/auth") as { getAccess: () => Promise<Dro
 const { homeFor, pathAllowed } = require("site/lib/team") as { homeFor: (p: Record<string, string>) => string; pathAllowed: (p: Record<string, string>, path: string) => boolean };
 const { menuCountsFrom } = require("site/lib/actions") as { menuCountsFrom: (a: unknown) => Record<string, number> };
 const { loadActionsCached } = require("site/lib/actions-request") as { loadActionsCached: () => Promise<unknown> };
-const Menu = composant(require("site/components/crm/nav").Sidebar), Onglets = composant(require("site/components/crm/section-tabs").SectionTabs), Message = composant(require("site/components/crm/flash").Flash);
+const { PROFILE_LINKS, SECTIONS_NAV, sectionOfPath } = require("site/lib/nav-sections") as { PROFILE_LINKS: { href: string; label: string }[]; SECTIONS_NAV: Rubrique[]; sectionOfPath: (p: string) => Rubrique | null | undefined };
+const Onglets = composant(require("site/components/crm/section-tabs").SectionTabs), Message = composant(require("site/components/crm/flash").Flash);
 
 const { Badge, ReservedBadge, StatusBadge } = require("site/components/ui/badge"), { Button } = require("site/components/ui/button");
 surLaLigne([require("site/components/ui/animated-value").AnimatedValue], "texte");
@@ -60,17 +61,17 @@ function usePastilles(path: string) {
   }, [path]);
   return compte.n;
 }
-/** Barre du haut, barre du bas et menu : ceux du CRM sur téléphone. */
-function Haut({ path }: { path: string }) {
-  const safe = useSafeAreaInsets(), n = usePastilles(path), visible = useIsFocused();
-  return (
-    <>
-      {visible && <StatusBar style="light" />}
-      <View style={{ height: safe.top, backgroundColor: "#14213d" }} />
-      <BarreCtx.Provider value={true}><DefileCtx.Provider value={null}>{createElement(Menu, { signOut: sortir, counts: n, perms: droits() })}</DefileCtx.Provider></BarreCtx.Provider>
-    </>
-  );
+/** Rubriques ouvertes à la personne connectée : mêmes règles que le menu du site. */
+function rubriques(): Rubrique[] {
+  const p = droits(); if (!p) return SECTIONS_NAV;
+  return [{ key: "espace", label: "Mon espace", tabs: [{ href: "/bienvenue", label: "Mon espace" }] }, ...SECTIONS_NAV.map((s) => ({ ...s, tabs: s.tabs.filter((t) => t.href !== "/" && pathAllowed(p, t.href)) })).filter((s) => s.tabs.length)];
 }
+const courante = (path: string) => sectionOfPath(path)?.key ?? (path.startsWith("/bienvenue") ? "espace" : null);
+function Haut({ path }: { path: string }) {
+  const n = usePastilles(path), visible = useIsFocused(), nuit = path === "/";
+  return <>{visible && <StatusBar style={nuit ? "light" : "dark"} />}<Dessus sombre={nuit} titre={nuit ? "" : rubriques().find((r) => r.key === courante(path))?.label} aFaire={n["/actions"] ?? 0} /></>;
+}
+function Bas({ path }: { path: string }) { const n = usePastilles(path); return <Barre rubriques={rubriques()} courante={courante(path)} compte={n} sortir={() => void sortir()} profil={droits() ? [] : PROFILE_LINKS} />; }
 function Entete({ path }: { path: string }) { const n = usePastilles(path); return <>{createElement(Message)}{createElement(Onglets, { counts: n, perms: droits() })}</>; }
-const cadre: Cadre = { garde, lectures: () => pannes.n, Haut, Entete };
+const cadre: Cadre = { garde, lectures: () => pannes.n, Haut, Bas, Entete, Scene: Entre };
 export default cadre;

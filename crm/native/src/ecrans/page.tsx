@@ -17,7 +17,7 @@ import { trouve } from "./routes";
 export function Page({ path, query }: { path: string; query: Record<string, string> }) {
   const safe = useSafeAreaInsets(), visible = useIsFocused(), route = useMemo(() => trouve(path), [path]);
   const [vue, setVue] = useState<ReactNode>(null), [panne, setPanne] = useState(""), [tour, setTour] = useState(0), [mission, setMission] = useState(false);
-  const crm = (route?.genre as string) === "crm";
+  const natif = (route?.genre as string) === "natif", crm = natif || (route?.genre as string) === "crm";
   const [bas, setBas] = useState<ReactNode>(null);
   const defile = useRef<any>(null), y = useRef(new Animated.Value(0)).current, q = JSON.stringify(query), rang = useRef(0);
   const refresh = useCallback(() => setTour((n) => n + 1), []);
@@ -34,9 +34,11 @@ export function Page({ path, query }: { path: string; query: Record<string, stri
         const ailleurs = crm ? await cadre.garde(path) : null, avant = cadre.lectures();
         if (n !== rang.current) return;
         if (ailleurs) { va(ailleurs, true); return; }
-        const x = await route.charge().default({ params: route.params, searchParams: query });
+        const page = Promise.resolve(route.charge().default({ params: route.params, searchParams: query }));
+        // Réseau coupé : le dire vite, au lieu d'attendre toutes les nouvelles tentatives.
+        const x = await (crm ? Promise.race([page, coupure(() => cadre.lectures() > avant, () => n !== rang.current, page)]) : page);
         if (n === rang.current && cadre.lectures() > avant) throw new HorsLigne("Pas de connexion internet.");
-        if (n === rang.current) { setVue(suite(x)); setPanne(""); }
+        if (n === rang.current) { setVue(natif ? (x as ReactNode) : suite(x)); setPanne(""); }
       } catch (e) {
         if (n !== rang.current) return;
         if (e instanceof Redirige) { va(e.url, true); return; }
@@ -53,21 +55,29 @@ export function Page({ path, query }: { path: string; query: Record<string, stri
   const Barre = compte ? composant(require("site/components/agent/cleaner-dock").CleanerDock) : null;
   return (
     <EcranCtx.Provider value={ecran}><DefileCtx.Provider value={{ y, vue: defile }}>
-      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: crm ? "#f5f8fc" : "#ffffff" }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: crm ? "#f2f5fb" : "#ffffff" }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         {crm && <cadre.Haut path={path} />}
-        <Animated.ScrollView ref={defile} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" scrollEventThrottle={16} contentInsetAdjustmentBehavior="never"
+        {natif && vue ? <Filet cle={`${path}#${tour}`} refaire={refresh}>{vue}</Filet> : <Animated.ScrollView ref={defile} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" scrollEventThrottle={16} contentInsetAdjustmentBehavior="never"
           onScroll={Animated.event([{ nativeEvent: { contentOffset: { y } } }], { useNativeDriver: Platform.OS !== "web" })}
-          contentContainerStyle={crm ? { paddingHorizontal: 16, paddingTop: 24, paddingBottom: 96 + safe.bottom, flexGrow: 1 } : compte ? { paddingHorizontal: 16, paddingTop: 20 + safe.top, paddingBottom: 128, flexGrow: 1 } : client ? { flexGrow: 1, paddingTop: safe.top, paddingBottom: safe.bottom } : { flexGrow: 1, paddingBottom: safe.bottom }}>
-          <PoseCtx.Provider value={setBas}><Filet cle={`${path}?${q}#${tour}`} refaire={refresh}>{crm && vue ? <cadre.Entete path={path} /> : null}{vue}</Filet></PoseCtx.Provider>
+          contentContainerStyle={crm ? { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 110 + safe.bottom, flexGrow: 1 } : compte ? { paddingHorizontal: 16, paddingTop: 20 + safe.top, paddingBottom: 128, flexGrow: 1 } : client ? { flexGrow: 1, paddingTop: safe.top, paddingBottom: safe.bottom } : { flexGrow: 1, paddingBottom: safe.bottom }}>
+          <PoseCtx.Provider value={setBas}><Filet cle={`${path}?${q}#${tour}`} refaire={refresh}>{crm && vue ? <cadre.Entete path={path} /> : null}{crm && vue ? <cadre.Scene>{vue}</cadre.Scene> : vue}</Filet></PoseCtx.Provider>
           {vue || panne ? null : <View style={{ paddingVertical: 160 }}><ActivityIndicator size="large" color="#004aad" /></View>}
           {panne && !vue ? <HorsLigneVue texte={panne} refaire={refresh} /> : null}
-        </Animated.ScrollView>
+        </Animated.ScrollView>}
+        {crm && <cadre.Bas path={path} />}
         {client && <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: safe.top, backgroundColor: "#ffffff", zIndex: 20 }} />}
         {bas}
         {Barre && !mission && <BarreCtx.Provider value={true}><Barre token={token} /></BarreCtx.Provider>}
       </KeyboardAvoidingView>
     </DefileCtx.Provider></EcranCtx.Provider>
   );
+}
+/** Échoue deux secondes et demie après la première lecture perdue, si la page n'est toujours pas prête. */
+function coupure(perdue: () => boolean, finie: () => boolean, page: Promise<unknown>) {
+  return new Promise<never>((_, non) => {
+    let depuis = 0; const t = setInterval(() => { if (finie()) { clearInterval(t); return; } if (perdue()) { depuis ||= Date.now(); if (Date.now() - depuis > 2500) { clearInterval(t); non(new HorsLigne("Pas de connexion internet.")); } } }, 250);
+    void page.finally(() => clearInterval(t)).catch(() => undefined);
+  });
 }
 /** Un écran qui ne peut pas se dessiner n'éteint jamais l'application : message clair et « Réessayer ». */
 class Filet extends Component<{ cle: string; refaire: () => void; children?: ReactNode }, { panne: boolean }> {

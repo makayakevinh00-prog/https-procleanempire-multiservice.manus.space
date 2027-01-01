@@ -2,9 +2,9 @@
 type Charge = () => { default: (p: { params: Record<string, string>; searchParams: Record<string, string> }) => unknown };
 const ID = "([0-9a-f]{8}-[0-9a-f-]{27})";
 /* eslint-disable @typescript-eslint/no-require-imports */
-export const ROUTES: [RegExp, string[], Charge, "crm" | "seul"][] = [
+export const ROUTES: [RegExp, string[], Charge, "crm" | "natif" | "seul"][] = [
   [/^\/login$/, [], () => require("site/app/login/page"), "seul"],
-  [/^\/$/, [], () => require("site/app/(app)/page"), "crm"],
+  [/^\/$/, [], () => require("./accueil.gestion"), "natif"],
   [/^\/bienvenue$/, [], () => require("site/app/(app)/bienvenue/page"), "crm"],
   [/^\/actions$/, [], () => require("site/app/(app)/actions/page"), "crm"],
   [/^\/recherche$/, [], () => require("site/app/(app)/recherche/page"), "crm"],
