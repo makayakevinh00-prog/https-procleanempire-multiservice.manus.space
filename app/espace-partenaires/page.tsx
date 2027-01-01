@@ -190,10 +190,6 @@ export default function EspacePartenairesPage() {
           <div className="mx-auto grid max-w-[1680px] gap-12 px-6 py-20 md:px-12 md:py-32 lg:grid-cols-12 lg:gap-16">
             <Reveal className="lg:col-span-5">
               <p className={`${LABEL} flex items-center gap-4 text-[#667085]`}>
-                <span className="lp-serif whitespace-nowrap text-2xl normal-case tracking-normal">
-                  <em>N° {a.index}</em>
-                </span>
-                <span aria-hidden className="h-px w-10 bg-slate-400" />
                 {a.label}
               </p>
               <h2

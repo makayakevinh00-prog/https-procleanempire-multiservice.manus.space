@@ -9,9 +9,11 @@ type PageHeroProps = {
   description: string;
   breadcrumbs: Array<{ label: string; href?: string }>;
   actions?: ReactNode;
+  /** Sans marge sous l'en-tête, pour les pages en bandes pleine largeur. */
+  flush?: boolean;
 };
 
-export function PageHero({ title, description, breadcrumbs, actions }: PageHeroProps) {
+export function PageHero({ title, description, breadcrumbs, actions, flush }: PageHeroProps) {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -31,7 +33,7 @@ export function PageHero({ title, description, breadcrumbs, actions }: PageHeroP
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-200">{description}</p>
           {actions ? <div className="mt-9 flex flex-wrap gap-3 [&_.btn-primary]:bg-[#1d6fe0] [&_.btn-primary]:shadow-none [&_.btn-primary:hover]:bg-[#1559bd]">{actions}</div> : null}
       </SceneHero>
-      <div aria-hidden className="h-12 md:h-16" />
+      {flush ? null : <div aria-hidden className="h-12 md:h-16" />}
       <script
         type="application/ld+json"
         // eslint-disable-next-line react/no-danger

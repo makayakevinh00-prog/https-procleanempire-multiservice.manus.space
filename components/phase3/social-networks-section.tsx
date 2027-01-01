@@ -1,36 +1,22 @@
 import { socialLinks } from "@/lib/content/phase3";
 
-const realSocialLinks = socialLinks.filter((social) => !social.href.startsWith("["));
-
 export function SocialNetworksSection() {
-  if (realSocialLinks.length === 0) {
-    return null;
-  }
-
   return (
-    <section className="section pt-0">
-      <div className="rounded-[28px] border border-[#dbe6fc] bg-white p-6 md:p-10">
-        <h2 className="text-3xl lp-serif text-[#101828] md:text-4xl">Réseaux sociaux</h2>
-        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[#475467]">
-          Suivez PCE Facility Service sur les plateformes qui comptent pour valider notre niveau
-          d&apos;exigence, notre régularité et nos résultats terrain.
-        </p>
-        <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {realSocialLinks.map((social) => (
-            <article key={social.label} className="rounded-[24px] border border-[#dbe6fc] bg-[#f7f9fd] p-5">
-              <h3 className="text-xl font-semibold text-[#101828]">{social.label}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#475467]">{social.description}</p>
-              <a
-                href={social.href}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-4 inline-flex text-sm font-semibold text-[#101828] underline"
-              >
-                Ouvrir {social.label}
+    <section className="bg-[#f0f4fc]" aria-labelledby="reseaux">
+      <div className="mx-auto max-w-[1400px] px-6 py-16 md:px-12 md:py-20">
+        <h2 id="reseaux" className="lp-serif text-4xl leading-[1.05] sm:text-5xl">
+          Suivez <em>les chantiers.</em>
+        </h2>
+        <ul className="mt-8 border-b border-[#1e3a6e]/15">
+          {socialLinks.map((social) => (
+            <li key={social.label} className="border-t border-[#1e3a6e]/15">
+              <a href={social.href} target="_blank" rel="noreferrer" className="flex min-h-16 flex-wrap items-center justify-between gap-x-6 py-3 transition-colors hover:text-[#1d6fe0]">
+                <span className="text-xl font-bold tracking-tight">{social.label}</span>
+                <span className="text-lg text-[#475467]">{social.description}</span>
               </a>
-            </article>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

@@ -4,7 +4,7 @@ import { ReactNode } from "react";
 export const NAVY = "bg-[#f0f4fc]";
 export const SOFT = "bg-[#dbe6fc]";
 export const PAPER = "bg-[#f7f9fd]";
-export const LABEL = "text-[12px] font-semibold uppercase tracking-[0.24em]";
+export const LABEL = "text-base font-semibold";
 export const H2 = "lp-serif text-4xl leading-[1.05] [text-wrap:balance] sm:text-5xl";
 export const LINK =
   "inline-flex min-h-11 items-center gap-2 whitespace-nowrap border-b border-current pb-0.5 text-base font-semibold transition-opacity duration-200 hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";

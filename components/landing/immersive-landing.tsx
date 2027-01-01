@@ -25,7 +25,7 @@ const team = [
   { src: `${E}/autolaveuse.webp`, title: "Sols à l'autolaveuse", text: "Couloirs, halls, grandes surfaces.", alt: "Un intervenant en polo ProClean Empire conduit une autolaveuse dans un couloir", staged: true },
   { src: `${E}/avion.webp`, title: "Carrosserie d'avion", text: "Lustrée à la main, en hangar.", alt: "Un intervenant ganté lustre la dérive d'un avion léger" },
   { src: `${E}/miroir.webp`, title: "Miroirs et vitres", text: "Raclette et microfibre, sans trace.", alt: "Un intervenant en polo ProClean Empire nettoie un grand miroir à la raclette", staged: true },
-  { src: `${E}/tapis.webp`, title: "Véhicules de société", text: "Tapis et coffres brossés sur votre parking.", alt: "Un intervenant brosse un tapis de coffre à la brosse électrique" }
+  { src: `${E}/tapis.webp`, title: "Tapis et coffres", text: "Brossés à la machine, sur votre parking.", alt: "Un intervenant brosse un tapis de coffre à la brosse électrique" }
 ];
 
 const faq = [
@@ -159,6 +159,14 @@ export function ImmersiveLanding() {
               Votre devis <em>sous 24 h.</em>
             </h2>
             <p className={`mt-6 ${TEXT}`}>Décrivez vos locaux en deux minutes. Nous venons les voir gratuitement, puis vous recevez un prix fixe.</p>
+            <ol className="mt-8 hidden border-b border-[#1e3a6e]/15 lg:block">
+              {["Vous décrivez vos locaux.", "Nous venons les voir, gratuitement.", "Vous recevez un prix fixe."].map((step, index) => (
+                <li key={step} className="flex items-baseline gap-5 border-t border-[#1e3a6e]/15 py-4 text-lg">
+                  <span aria-hidden className="text-2xl font-extrabold text-[#1d6fe0]">{index + 1}</span>
+                  {step}
+                </li>
+              ))}
+            </ol>
           </div>
           <QuoteForm />
         </div>

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ReactNode } from "react";
 import { Reveal } from "@/components/home/reveal";
 import { QuoteForm } from "@/components/forms/quote-form";
-import { FadeIn, ParallaxPhoto, ScrollProgress } from "@/components/landing/motion";
+import { FadeIn, ScrollProgress } from "@/components/landing/motion";
+import { photoSetFor } from "@/components/landing/photos";
 import { SceneHero } from "@/components/landing/scene-hero";
 import { Cta, FOCUS, H2, LABEL, LINK, NAVY, PAPER, SOFT } from "@/components/landing/ui";
 import { siteConfig } from "@/lib/site";
@@ -13,7 +14,6 @@ export type PremiumServiceProps = {
   eyebrow: string;
   title: string;
   lead: string;
-  image: { src: string; alt: string };
   serviceId: string;
   ctaLabel: string;
   intro: { title: string; text: string }[];
@@ -28,6 +28,7 @@ export type PremiumServiceProps = {
 
 /** Gabarit commun des pages services : même direction éditoriale que l'accueil, fin de page = devis contextualisé. */
 export function PremiumService(props: PremiumServiceProps) {
+  const photos = props.photos ?? photoSetFor(props.serviceId);
   const faq = [...props.faq, { question: "Sous quel délai répondez-vous ?", answer: siteConfig.promise }];
   const faqSchema = {
     "@context": "https://schema.org",
@@ -60,29 +61,24 @@ export function PremiumService(props: PremiumServiceProps) {
           Sans engagement · Pontoise, Val-d&apos;Oise et Île-de-France
         </FadeIn>
       </SceneHero>
-      <ParallaxPhoto src={props.image.src} alt={props.image.alt} curtain sizes="100vw" className="aspect-[3/2] w-full md:aspect-[21/9]" />
 
       {/* Points clés */}
       <section className={PAPER}>
-        <div className="mx-auto grid max-w-[1680px] gap-10 px-6 py-20 md:grid-cols-3 md:gap-0 md:px-12 md:py-28">
+        <div className="mx-auto grid max-w-[1400px] gap-10 px-6 py-14 md:grid-cols-3 md:gap-0 md:px-12 md:py-20">
           {props.intro.map((item, index) => (
             <Reveal key={item.title} delay={0.08 * index} y={20} className="border-t border-ink/80 pt-6 md:border-l md:border-t-0 md:border-ink/20 md:px-10 md:pt-0 md:first:border-l-0 md:first:pl-0">
-              <span className="lp-serif block text-3xl text-slate-500" aria-hidden>
-                <em>{String(index + 1).padStart(2, "0")}</em>
-              </span>
-              <h2 className="lp-serif mt-5 text-3xl leading-tight text-ink sm:text-4xl">{item.title}</h2>
+              <h2 className="lp-serif text-3xl leading-tight text-ink sm:text-4xl">{item.title}</h2>
               <p className="mt-4 text-lg leading-relaxed text-slate-700">{item.text}</p>
             </Reveal>
           ))}
         </div>
       </section>
 
-      {props.photos?.length ? (
+      {photos.length ? (
         <section className="bg-white">
-          <div className="mx-auto max-w-[1680px] px-6 pt-20 md:px-12 md:pt-28">
-            <p className={`${LABEL} text-slate-600`}>En images</p>
-            <ul className="mt-8 grid gap-3 sm:grid-cols-2 md:gap-5 lg:grid-cols-3">
-              {props.photos.map((photo, index) => (
+          <div className="mx-auto max-w-[1400px] px-6 pt-16 md:px-12 md:pt-24">
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-2 md:gap-5 lg:grid-cols-3">
+              {photos.map((photo, index) => (
                 <Reveal as="li" key={photo.src} y={20} delay={0.05 * (index % 3)}>
                   <div className="relative aspect-[3/2] overflow-hidden rounded-2xl bg-[#dbe6fc]">
                     <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 32vw, (min-width: 640px) 48vw, 100vw" className="object-cover" />
@@ -97,15 +93,10 @@ export function PremiumService(props: PremiumServiceProps) {
       {/* Contenu détaillé */}
       {props.blocks.map((block, blockIndex) => (
         <section key={block.heading} className={blockIndex % 2 === 0 ? "bg-white" : PAPER}>
-          <div className="mx-auto grid max-w-[1680px] gap-12 px-6 py-24 md:px-12 md:py-36 lg:grid-cols-12 lg:gap-10">
+          <div className="mx-auto grid max-w-[1400px] gap-12 px-6 py-16 md:px-12 md:py-24 lg:grid-cols-12 lg:gap-10">
             <Reveal className="lg:col-span-5">
               <div className="lg:sticky lg:top-32">
-                <p className={`${LABEL} text-slate-600`}>
-                  <span className="lp-serif text-2xl normal-case tracking-normal">
-                    <em>N° {String(blockIndex + 1).padStart(2, "0")}</em>
-                  </span>
-                </p>
-                <h2 className={`${H2} mt-6`}>{block.heading}</h2>
+                <h2 className={H2}>{block.heading}</h2>
               </div>
             </Reveal>
             <ul className="lg:col-span-6 lg:col-start-7">
@@ -124,19 +115,19 @@ export function PremiumService(props: PremiumServiceProps) {
 
       {/* Comment ça se passe */}
       <section className={`lp-grain ${NAVY} text-[#101828]`}>
-        <div className="mx-auto max-w-[1680px] px-6 py-24 md:px-12 md:py-36">
+        <div className="mx-auto max-w-[1400px] px-6 py-16 md:px-12 md:py-24">
           <Reveal>
             <h2 className={H2}>
               Comment <em>ça se passe ?</em>
             </h2>
           </Reveal>
-          <ol className="mt-16 grid gap-12 lg:mt-24 lg:grid-cols-3 lg:gap-0">
+          <ol className="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-3 lg:gap-0">
             {props.steps.map((step, index) => (
               <Reveal as="li" key={step.title} delay={0.1 * index} y={24} className="border-t border-[#101828]/15 pt-6 lg:border-l lg:border-t-0 lg:border-[#101828]/15 lg:px-10 lg:pt-0 lg:first:border-l-0 lg:first:pl-0">
-                <span className="lp-serif block text-8xl text-[#1d6fe0] xl:text-9xl" aria-hidden>
+                <span className="lp-serif block text-6xl text-[#1d6fe0] xl:text-7xl" aria-hidden>
                   <em>{index + 1}</em>
                 </span>
-                <h3 className="mt-8 text-2xl font-semibold tracking-tight">{step.title}</h3>
+                <h3 className="mt-5 text-2xl font-semibold tracking-tight">{step.title}</h3>
                 <p className="mt-3 text-lg leading-relaxed text-[#475467]">{step.text}</p>
               </Reveal>
             ))}
@@ -146,7 +137,7 @@ export function PremiumService(props: PremiumServiceProps) {
 
       {/* Questions */}
       <section>
-        <div className="mx-auto grid max-w-[1680px] gap-12 px-6 py-24 md:px-12 md:py-36 lg:grid-cols-12 lg:gap-10">
+        <div className="mx-auto grid max-w-[1400px] gap-12 px-6 py-16 md:px-12 md:py-24 lg:grid-cols-12 lg:gap-10">
           <h2 className={`${H2} lg:col-span-5`}>
             Questions <em>fréquentes</em>
           </h2>
@@ -169,11 +160,10 @@ export function PremiumService(props: PremiumServiceProps) {
       {/* Devis contextualisé */}
       <section id="devis" className="scroll-mt-16">
         <div className={`lp-grain ${SOFT} text-[#101828]`}>
-          <div className="mx-auto max-w-[1680px] px-6 py-24 md:px-12 md:py-36">
+          <div className="mx-auto max-w-[1400px] px-6 py-16 md:px-12 md:py-24">
             <Reveal>
-              <p className={`${LABEL} text-[#667085]`}>Devis gratuit</p>
-              <h2 className="lp-serif mt-8 max-w-5xl text-[2.9rem] leading-[0.98] [text-wrap:balance] sm:text-7xl xl:text-8xl">{props.ctaLabel}</h2>
-              <p className="mt-10 max-w-2xl text-lg leading-relaxed text-[#475467] sm:text-xl">
+              <h2 className="lp-serif max-w-4xl text-4xl leading-[1.02] [text-wrap:balance] sm:text-6xl">{props.ctaLabel}</h2>
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[#475467]">
                 {siteConfig.promise} Vous préférez en parler ?{" "}
                 <a href={siteConfig.bookingUrl} className="font-semibold text-[#101828] underline underline-offset-4">
                   Réservez un échange de 20 min

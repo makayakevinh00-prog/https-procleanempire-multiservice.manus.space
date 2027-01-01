@@ -26,8 +26,8 @@ export default function FaqPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <PageHero
-        title="FAQ"
-        description="Toutes les informations utiles pour cadrer votre projet de prestations de propreté."
+        title="Vos questions"
+        description="Devis, horaires, produits, contrat : les réponses avant de nous appeler."
         breadcrumbs={[
           { label: "Accueil", href: "/" },
           { label: "FAQ" }

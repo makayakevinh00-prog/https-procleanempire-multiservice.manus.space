@@ -15,7 +15,6 @@ export default function OfficeCleaningPage() {
       eyebrow="Bureaux · Commerces · Halls d'immeuble"
       title="Des locaux impeccables, sans y penser."
       lead="Bureaux, boutiques, cabinets et parties communes : nous entretenons vos locaux à la fréquence et aux horaires qui conviennent à votre activité, pour que vos équipes et vos clients entrent dans un lieu net, chaque jour."
-      image={{ src: "/media/photos/landing/boutique-accueil.webp", alt: "Accueil d'une boutique entretenue par PCE Facility Service" }}
       serviceId="bureaux"
       ctaLabel="Demander un devis pour mes locaux"
       intro={[
@@ -59,8 +58,8 @@ export default function OfficeCleaningPage() {
       ]}
       aside={
         <section className="border-t border-slate-200 bg-white">
-          <div className="mx-auto max-w-[1680px] px-6 py-16 md:px-12 md:py-20">
-            <h2 className="text-[12px] font-semibold uppercase tracking-[0.24em] text-slate-600">Nettoyage de bureaux près de vos locaux</h2>
+          <div className="mx-auto max-w-[1400px] px-6 py-16 md:px-12 md:py-20">
+            <h2 className="text-2xl font-bold tracking-tight text-ink">Nettoyage de bureaux près de vos locaux</h2>
             <ul className="mt-6 flex flex-wrap gap-x-10 gap-y-3">
               {[
                 { href: "/nettoyage-bureaux-pontoise", label: "Nettoyage de bureaux à Pontoise" },

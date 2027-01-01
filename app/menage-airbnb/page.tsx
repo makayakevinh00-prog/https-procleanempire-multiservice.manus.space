@@ -15,12 +15,12 @@ export default function MenageAirbnbPage() {
       eyebrow="Ménage Airbnb · Location courte durée"
       title="Ménage Airbnb à Paris : vos logements prêts pour chaque voyageur."
       lead="Pour les conciergeries, les gestionnaires et les bailleurs : nous préparons vos logements entre le départ et l'arrivée, le jour que vous fixez, avec le même niveau d'exigence à chaque passage."
-      image={{ src: "/media/photos/landing/chambre-serviettes.webp", alt: "Chambre d'un logement Airbnb préparée pour l'arrivée des voyageurs : lit fait, serviettes roulées" }}
       photos={[
         { src: "/media/photos/landing/appart-salon-large.webp", alt: "Grand salon haussmannien lumineux, canapé blanc et table basse en verre" },
         { src: "/media/photos/landing/appart-salon-canape.webp", alt: "Salon d'angle : canapé blanc et table basse en verre" },
         { src: "/media/photos/landing/appart-cuisine.webp", alt: "Cuisine blanche ouverte sur le séjour" },
         { src: "/media/photos/landing/appart-chambre-patio.webp", alt: "Seconde chambre : lit blanc et coussins colorés" },
+        { src: "/media/photos/landing/appart-salle-a-manger.webp", alt: "Salle à manger : table en verre et fauteuils verts" },
         { src: "/media/photos/landing/appart-terrasse.webp", alt: "Petite terrasse avec deux fauteuils" },
       ]}
       serviceId="airbnb"
@@ -77,8 +77,8 @@ export default function MenageAirbnbPage() {
       ]}
       aside={
         <section className="border-t border-slate-200 bg-white">
-          <div className="mx-auto max-w-[1680px] px-6 py-16 md:px-12 md:py-20">
-            <h2 className="text-[12px] font-semibold uppercase tracking-[0.24em] text-slate-600">Ménage Airbnb à Paris</h2>
+          <div className="mx-auto max-w-[1400px] px-6 py-16 md:px-12 md:py-20">
+            <h2 className="text-2xl font-bold tracking-tight text-ink">Ménage Airbnb à Paris</h2>
             <ul className="mt-6 flex flex-wrap gap-x-10 gap-y-3">
               {[
                 { href: "/menage-airbnb-paris", label: "Ménage fin de séjour à Paris" },
