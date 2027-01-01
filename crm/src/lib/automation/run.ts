@@ -9,6 +9,8 @@ import { invoiceDoc } from "../pdf/doc-mapper";
 import { REMINDER_FEE_EUR, REMINDER_FEE_LEVEL } from "../domain/reminders";
 import { digestEmail, invoiceEmail, quoteFollowupEmail, reminderEmail, type Mail } from "../mail-templates";
 import type { MailInput, MailResult } from "../mail";
+import { invoicePayUrl } from "../pay-link";
+import { remainingDue } from "../online-payment";
 
 /** Dépendances injectées : le vrai client Supabase/Resend en production, des faux dans les tests. */
 export interface Deps {
@@ -56,6 +58,9 @@ export interface Report {
 const eur = (n: unknown) => pdfMoney(Number(n)).replace(/ /g, " ");
 const fr = (d?: string | null) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : "");
 
+/** Prélèvement ou paiement en ligne que la banque n'a pas encore confirmé : on ne relance pas. Au-delà de 15 jours sans nouvelle, la relance reprend. */
+const paymentInProgress = (inv: any, now: Date) => inv.sepa_status === "en_cours" && !!inv.sepa_requested_at && now.getTime() - Date.parse(inv.sepa_requested_at) < 15 * 86_400_000;
+
 export async function runDaily(deps: Deps, opts: RunOptions = {}): Promise<Report> {
   const today = parisToday(deps.now ?? new Date());
   const month = opts.month ?? monthOf(today);
@@ -65,6 +70,7 @@ export async function runDaily(deps: Deps, opts: RunOptions = {}): Promise<Repor
     planning: { created: 0, incompleteContracts: [] }, skippedDrafts: [], expiredQuotes: 0,
     alerts: { unassigned_next7: 0, to_confirm: 0, requests_late: 0, overdue_15: 0 }, pendingMail: 0, digestSent: "rien à signaler"
   };
+  const linkFor = (inv: any, client: any, s: any) => invoicePayUrl({ id: inv.id, status: inv.status, remaining: remainingDue(inv), reserved: client.is_reserved !== false, enabled: s.online_payment_enabled === true, secret: deps.secret });
   const call = async (name: string, args: Record<string, unknown>) => {
     const r = await deps.rpc(name, { p_secret: deps.secret, ...args });
     if (r.error) throw new Error(`${name} : ${r.error.message}`);
@@ -164,7 +170,8 @@ export async function runDaily(deps: Deps, opts: RunOptions = {}): Promise<Repor
           const bytes = await renderPdf(doc, pending.settings);
           const mail: Mail = invoiceEmail({
             company, phone: pending.settings.company_phone, number: inv.number, totalTtc: eur(inv.total_ttc),
-            dueDate: fr(inv.due_date), period: inv.billing_month ? monthLabel(inv.billing_month) : null, iban: pending.settings.company_iban
+            dueDate: fr(inv.due_date), period: inv.billing_month ? monthLabel(inv.billing_month) : null, iban: pending.settings.company_iban,
+            payUrl: linkFor(inv, client, pending.settings)
           });
           // Adresse principale + adresses supplémentaires « reçoit les factures » (dédoublonnées)
           const everyone = [client.email, ...((it.extra_emails as string[] | undefined) ?? [])].filter((e, k, a) => e && a.findIndex((x) => x.toLowerCase() === e.toLowerCase()) === k);
@@ -209,7 +216,7 @@ export async function runDaily(deps: Deps, opts: RunOptions = {}): Promise<Repor
         const now = deps.now ?? new Date();
         const due = await call("automation_due_reminders", {});
         // Qui est à relancer aujourd'hui, et à quelles adresses (là où la facture est partie, l'adresse du client, ses adresses « reçoit les factures »).
-        const ready = ((due.items ?? []) as any[]).map((it) => ({ it, to: reminderRecipients(it.client?.email, it.invoice?.sent_to, it.extra_emails) })).filter(({ it, to }) => to.length > 0 && autoReminderDecision({
+        const ready = ((due.items ?? []) as any[]).map((it) => ({ it, to: reminderRecipients(it.client?.email, it.invoice?.sent_to, it.extra_emails) })).filter(({ it, to }) => to.length > 0 && !paymentInProgress(it.invoice, now) && autoReminderDecision({
           status: it.invoice.status, due_date: it.invoice.due_date, reminder_count: it.invoice.reminder_count, last_reminder_at: it.invoice.last_reminder_at,
           client_is_reserved: it.client.is_reserved, total_ht: Number(it.invoice.total_ht)
         }, due.settings, now).allowed);
@@ -248,7 +255,7 @@ export async function runDaily(deps: Deps, opts: RunOptions = {}): Promise<Repor
             professional: feeApplies(client.kind), remaining: eur(remaining), daysLate: inv.due_date ? daysBetween(inv.due_date, now) : null,
             previousDate: inv.last_reminder_at ? fr(parisToday(new Date(inv.last_reminder_at))) : null,
             period: inv.billing_month ? monthLabel(inv.billing_month) : null, interventionDate: inv.service_date ? fr(inv.service_date) : null,
-            iban: settings.company_iban ?? null, attached: !!attachment
+            iban: settings.company_iban ?? null, attached: !!attachment, payUrl: linkFor(inv, client, due.settings)
           });
           const res = await send("relance_facture", { to, subject: mail.subject, text: mail.text, html: mail.html, fromName: mail.fromName, attachment }, "invoice", inv.id);
           if (res.sent) report.reminders.push({ number: inv.number, to: to.join(", "), level: reminder.level });

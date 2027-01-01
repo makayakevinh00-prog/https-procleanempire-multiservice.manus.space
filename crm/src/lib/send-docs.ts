@@ -5,7 +5,8 @@ import { buildPdf } from "@/lib/pdf/load";
 import { buildReportPdf } from "@/lib/pdf/report-load";
 import { sendMail } from "@/lib/mail";
 import { logEmail } from "@/lib/email-log";
-import { quoteEmail, reportEmail, listFr } from "@/lib/mail-templates";
+import { quoteEmail, reportEmail, listFr, payLine } from "@/lib/mail-templates";
+import { payLinks } from "@/lib/online-payment";
 import { createSignatureRequest } from "@/lib/signature-server";
 import { isLargeAmount } from "@/lib/domain/billing";
 import { sentJustNow } from "@/lib/send-guard";
@@ -180,10 +181,10 @@ export const invoiceMailText = (inv: {
   due_date: string | null;
   status: string;
   paid_at: string | null;
-}) =>
+}, payUrl?: string) =>
   inv.status === "paye"
     ? `Bonjour,\n\nVeuillez trouver ci-joint la facture ${inv.number} d'un montant de ${formatEUR(inv.total_ttc)} TTC, acquittée${inv.paid_at ? ` le ${formatDate(inv.paid_at)}` : ""}. Aucun règlement n'est à effectuer : merci pour votre confiance.\n\nCordialement,\n${BILLING_SIGN}`
-    : `Bonjour,\n\nVeuillez trouver ci-joint la facture ${inv.number} d'un montant de ${formatEUR(inv.total_ttc)} TTC, à régler avant le ${formatDate(inv.due_date)}.\n\nCordialement,\n${BILLING_SIGN}`;
+    : `Bonjour,\n\nVeuillez trouver ci-joint la facture ${inv.number} d'un montant de ${formatEUR(inv.total_ttc)} TTC, à régler avant le ${formatDate(inv.due_date)}.${payUrl ? `\n\n${payLine(payUrl)}` : ""}\n\nCordialement,\n${BILLING_SIGN}`;
 
 /** Renvoi d'une facture DÉJÀ émise. Un brouillon ne part jamais d'ici : il se valide sur sa fiche (numéro définitif, contrôle des prix). */
 export async function sendInvoiceCore(
@@ -219,7 +220,7 @@ export async function sendInvoiceCore(
   const res = await sendMail({
     to: o.to,
     subject: `Facture ${i.number} — ProClean Empire`,
-    text: invoiceMailText(i),
+    text: invoiceMailText(i, (await payLinks(sb, [id]))[id]),
     fromName: senderName("ProClean Empire", "facturation"),
     track: { entity: "invoice", entityId: id },
     attachment: { filename: pdf.filename, bytes: pdf.bytes },

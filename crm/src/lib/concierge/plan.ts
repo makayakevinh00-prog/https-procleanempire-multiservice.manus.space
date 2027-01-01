@@ -45,12 +45,12 @@ export const sameDayArrival = (stay: Stay, all: Stay[]) =>
       s.check_in === stay.check_out,
   );
 
-/** Un ménage à chaque départ des 60 prochains jours (par défaut), à l'heure de départ du logement. */
+/** Un ménage à chaque départ des 6 prochains mois (par défaut, comme dans la base), à l'heure de départ du logement. */
 export function desiredCleanings(
   listing: Listing,
   stays: Stay[],
   today: string,
-  horizonDays = 60,
+  horizonDays = 180,
 ): Desired[] {
   const mine = stays.filter((s) => s.listing_id === listing.id);
   const limit = addDays(today, horizonDays);
@@ -125,6 +125,8 @@ export function buildAlerts(i: {
     lastSyncAt: string | null;
     lastSyncError: string | null;
     price: number | null;
+    /** Départs à venir : sans prix, aucun n'est proposé aux nettoyeurs. */
+    departures?: number;
   }[];
   idleOwners: { name: string; days: number }[];
 }): Alert[] {
@@ -173,8 +175,10 @@ export function buildAlerts(i: {
     if (l.price == null)
       out.push({
         key: `prix-${l.name}`,
-        tone: "warn",
-        text: `« ${l.name} » : prix du ménage non renseigné, ses ménages ne seront pas facturables`,
+        tone: l.departures ? "err" : "warn",
+        text: l.departures
+          ? `« ${l.name} » : prix du ménage non renseigné, ${l.departures > 1 ? `ses ${l.departures} prochains départs ne sont proposés` : "son prochain départ n'est proposé"} à aucun nettoyeur`
+          : `« ${l.name} » : prix du ménage non renseigné, ses ménages ne seront pas facturables`,
         href: "/conciergerie?tab=logements",
       });
   }

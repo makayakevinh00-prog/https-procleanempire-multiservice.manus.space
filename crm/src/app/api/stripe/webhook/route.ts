@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdmin } from "@/lib/supabase/server";
 import { stripe, verifyStripeSignature } from "@/lib/stripe";
+import { handleOnlinePayment } from "@/lib/online-payment";
 import { syncIdentity } from "@/lib/identity";
 import { automationClient, automationSecret } from "@/lib/automation/deps";
 import { periodEnd, statusFromStripe, trialEnd } from "@/lib/partner-billing";
@@ -91,6 +92,9 @@ export async function POST(req: Request) {
   const sb = createAdmin();
 
   try {
+    // Facture payée par le client depuis son lien (/payer).
+    if (await handleOnlinePayment(sb, event, stripe))
+      return NextResponse.json({ received: true });
     if (
       typeof event.type === "string" &&
       event.type.startsWith("identity.verification_session.") &&
