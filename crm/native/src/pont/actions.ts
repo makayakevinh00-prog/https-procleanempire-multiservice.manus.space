@@ -21,6 +21,8 @@ export async function appelle(action: string, args: unknown[]): Promise<any> {
 /** Ces lectures rendent une liste : sans réseau, une liste vide, comme sur le site. */
 const LISTES = new Set(["partnerLiveAction", "ownerLiveAction"]), OU_RIEN = new Set(["partnerInvoicesAction"]);
 const lit = async (n: string, a: unknown[]) => { const r = await appelle(n, a); return LISTES.has(n) ? (Array.isArray(r) ? r : []) : OU_RIEN.has(n) ? (Array.isArray(r) ? r : null) : r; };
+/** Sert à PCE Gestion (voir actions.gestion.ts). */
+export const confirmation = { faite: false };
 /** « Se déconnecter » : le jeton de ce téléphone cesse de fonctionner et l'espace est oublié ici. */
 export async function deconnecte(token: string) {
   await fetch(`${SITE}/connexion/sortir`, { method: "POST", credentials: "omit", headers: { "content-type": "application/x-www-form-urlencoded" }, body: `t=${encodeURIComponent(token)}` }).catch(() => undefined);
@@ -32,6 +34,6 @@ export async function deconnecte(token: string) {
   coffre.removeItem("pc_cleaner_link");
   va("/connexion?bye=1", true);
 }
-module.exports = new Proxy({ appelle, deconnecte, __esModule: true } as Record<string, unknown>, {
+module.exports = new Proxy({ appelle, confirmation, deconnecte, __esModule: true } as Record<string, unknown>, {
   get: (t, n) => (typeof n !== "string" ? undefined : n in t ? t[n] : /Action$/.test(n) ? (t[n] = (...a: unknown[]) => lit(n, a)) : undefined)
 });

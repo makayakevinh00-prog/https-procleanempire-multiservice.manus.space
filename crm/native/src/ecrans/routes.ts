@@ -30,7 +30,7 @@ export const ROUTES: [RegExp, string[], Charge, "compte" | "client" | "seul"][] 
   [new RegExp(`^/partenaire/${T}$`), ["token"], () => require("site/app/partenaire/[token]/page"), "client"],
   [new RegExp(`^/partenaire/${T}/menage/([0-9a-f-]{36})$`), ["token", "job"], () => require("site/app/partenaire/[token]/menage/[job]/page"), "client"]
 ];
-export function trouve(path: string) {
+export function trouve(path: string, _query?: Record<string, string>) {
   for (const [re, noms, charge, genre] of ROUTES) { const m = re.exec(path); if (m) return { params: Object.fromEntries(noms.map((n, i) => [n, m[i + 1]!])), charge, genre }; }
   return null;
 }

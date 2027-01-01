@@ -8,6 +8,7 @@ import * as Notifications from "expo-notifications";
 import { AppState, Platform } from "react-native";
 import { coffre, jar } from "./coffre";
 import { ecranCourant, SITE, va } from "./ecran";
+import { GESTION } from "./theme";
 
 /**
  * Ce que les écrans du site attendent d'un navigateur (position, vibration, écran allumé, petites mémoires, images),
@@ -105,6 +106,6 @@ export function imprime() { const p = ecranCourant()?.path; if (p) void import("
 /** Délai maximal d'un appel : absent de certains moteurs de téléphone. */
 function delais() { const A = g.AbortSignal; if (A && !A.timeout) A.timeout = (ms: number) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; }; }
 /** Le site appelle « /api/… » : ici, l'adresse complète est ajoutée. */
-function adresses() { const f = g.fetch; g.fetch = (u: any, o?: any) => f(typeof u === "string" && u.startsWith("/") ? SITE + u : u, o); }
+function adresses() { const f = g.fetch, libre = "/api/entreprises?q="; g.fetch = (u: any, o?: any) => GESTION && typeof u === "string" && u.startsWith(libre) ? (require("./actions") as { entreprises: (q: string) => Promise<Response> }).entreprises(decodeURIComponent(u.slice(libre.length))) : f(typeof u === "string" && u.startsWith("/") ? SITE + u : u, o); }
 /** Aperçu dans un navigateur (vérifications) : seules les adresses et les mémoires changent. */
 function installeWeb() { adresses(); }

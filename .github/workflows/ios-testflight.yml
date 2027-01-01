@@ -1,66 +1,94 @@
-name: iPhone — envoi vers App Store Connect (TestFlight)
+name: iPhone — envoi vers TestFlight
 
-# À lancer à la main : Actions › « iPhone — envoi vers App Store Connect » › Run workflow.
-# Aucun Mac nécessaire : GitHub fournit un Mac. Il faut seulement 4 secrets (voir crm/mobile/README.md) :
-#   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (contenu du fichier .p8 de la clé App Store Connect).
+# Fabrique l'application (crm/native) et l'envoie à App Store Connect, pour un essai sur iPhone avec TestFlight.
+# Ne demande JAMAIS la validation d'Apple : la version est marquée « essai interne seulement », Apple refuse de la publier.
+# Départ : un envoi sur la branche envoi/testflight, fait seulement avec l'accord de Kevinh.
+# Secrets du dépôt (Settings › Secrets and variables › Actions) : APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8.
 on:
+  push:
+    branches: [envoi/testflight]
   workflow_dispatch:
 
+permissions:
+  contents: read
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
 jobs:
-  ios:
-    runs-on: macos-14
-    timeout-minutes: 60
-    defaults:
-      run:
-        working-directory: crm/mobile
+  # Contrôle rapide, sans attendre un Mac.
+  codes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Dépendances
-        run: npm ci
-      - name: Icônes (depuis public/icons/icon-512.png)
-        run: |
-          mkdir -p resources
-          cp ../public/icons/icon-512.png resources/icon-only.png || true
-      - name: Synchroniser le projet iPhone
-        run: npx cap sync ios
-      - name: Clé App Store Connect
+      - name: Les quatre secrets sont là
         env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          mkdir -p "$RUNNER_TEMP/asc"
-          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey_${{ secrets.ASC_KEY_ID }}.p8"
-      - name: Numéro de build
+          manque=0
+          for s in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            [ -n "${!s}" ] || { echo "::error title=Secret manquant::$s"; manque=1; }
+          done
+          exit $manque
+
+  envoi:
+    needs: codes
+    runs-on: macos-26
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: crm/native
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: sudo xcode-select --switch /Applications/Xcode_26.4.1.app
+      - run: npm ci
+      - run: ./scripts/ios-ci.sh variables >> "$GITHUB_ENV"
+      - run: ./scripts/ios-ci.sh preparer
+        env:
+          NUMERO: ${{ github.run_number }}.${{ github.run_attempt }}
+      - run: ./scripts/ios-ci.sh archive
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      # La clé Apple n'arrive qu'ici, une fois tout le code extérieur exécuté.
+      - name: Signer et envoyer
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          cd ios/App
-          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = ${{ github.run_number }};/" App.xcodeproj/project.pbxproj
-      - name: Archiver
-        run: |
-          cd ios/App
-          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
-            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            DEVELOPMENT_TEAM=${{ secrets.APPLE_TEAM_ID }} CODE_SIGN_STYLE=Automatic \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_${{ secrets.ASC_KEY_ID }}.p8" \
-            -authenticationKeyID ${{ secrets.ASC_KEY_ID }} \
-            -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }} \
-            archive
-      - name: Exporter et envoyer à App Store Connect
-        run: |
-          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          set -euo pipefail
+          S="$RUNNER_TEMP/ios"; CLE="$RUNNER_TEMP/private_keys/AuthKey_$ASC_KEY_ID.p8"
+          mkdir -p "$(dirname "$CLE")"; trap 'rm -f "$CLE"' EXIT
+          (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$CLE")
+          cat > "$S/export.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
             <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
-            <key>teamID</key><string>${{ secrets.APPLE_TEAM_ID }}</string>
+            <key>destination</key><string>export</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
             <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>testFlightInternalTestingOnly</key><true/>
           </dict></plist>
           PLIST
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_${{ secrets.ASC_KEY_ID }}.p8" \
-            -authenticationKeyID ${{ secrets.ASC_KEY_ID }} \
-            -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
+          erreurs() { grep -iE "error" "$1" | sort -u | head -8 | while IFS= read -r l; do echo "::error title=$2::${l:0:900}"; done || true; tail -40 "$1"; exit 1; }
+          xcodebuild -exportArchive -archivePath "$S/app.xcarchive" -exportPath "$S/export" -exportOptionsPlist "$S/export.plist" \
+            -allowProvisioningUpdates -authenticationKeyPath "$CLE" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            > "$S/export.log" 2>&1 || erreurs "$S/export.log" "Signature"
+          IPA="$(ls "$S"/export/*.ipa)"
+          unzip -q "$IPA" -d "$S/ipa"
+          codesign -d --entitlements - --xml "$S"/ipa/Payload/*.app 2>/dev/null | plutil -convert xml1 -o - - | grep -A1 "aps-environment" | grep -q "production" \
+            || { echo "::error title=Signature::Le droit aux notifications a disparu"; exit 1; }
+          cd "$RUNNER_TEMP"
+          xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" > "$S/envoi.log" 2>&1 || erreurs "$S/envoi.log" "Envoi"
+          echo "::notice title=TestFlight::Version envoyée. Apple la prépare, puis elle apparaît dans TestFlight."

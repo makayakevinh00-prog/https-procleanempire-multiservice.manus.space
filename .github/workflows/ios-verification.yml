@@ -1,0 +1,53 @@
+name: iPhone — vérification
+
+# À chaque changement de l'application : elle se construit, s'ouvre dans un iPhone simulé, et l'archive pour un vrai iPhone est valide.
+# Aucun secret, aucun envoi à Apple.
+on:
+  pull_request:
+    paths: ["crm/native/**", "crm/src/app/nettoyeur/**", "crm/src/app/connexion/**", "crm/src/components/nettoyeur/**", "crm/src/app/partenaire/**", "crm/src/components/partenaire/**", "crm/src/lib/accueil.ts", ".github/workflows/ios-*.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: ios-verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    name: ${{ matrix.etape }} ${{ matrix.app }}
+    strategy:
+      fail-fast: false
+      matrix:
+        etape: [simulateur, archive]
+        app: [pce, gestion]
+    runs-on: macos-26
+    timeout-minutes: 60
+    # PCE Gestion s'ouvre ici avec des chiffres inventés : aucun compte, aucune donnée lue.
+    env:
+      EXPO_PUBLIC_APP: ${{ matrix.app }}
+      EXPO_PUBLIC_ESSAI: ${{ matrix.app == 'gestion' && matrix.etape == 'simulateur' && '1' || '' }}
+    defaults:
+      run:
+        working-directory: crm/native
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: sudo xcode-select --switch /Applications/Xcode_26.4.1.app
+      - run: npm ci
+      - run: ./scripts/ios-ci.sh variables >> "$GITHUB_ENV"
+      - run: ./scripts/ios-ci.sh preparer
+      - run: ./scripts/ios-ci.sh ${{ matrix.etape }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone-${{ matrix.etape }}-${{ matrix.app }}
+          path: |
+            ${{ runner.temp }}/ios/*.png
+            ${{ runner.temp }}/ios/*.log
+          if-no-files-found: ignore
+          retention-days: 7
