@@ -16,6 +16,8 @@ const SANS_GARDE: Record<string, string> = {
     "Application des nettoyeurs : accès par lien privé (jeton) ou inscription publique ; refus d'un jeton invalide vérifié par direct-access.test.ts.",
   "agent.ts":
     "Application des agents : accès par lien privé (jeton), pas de session du patron. Refus d'un jeton invalide vérifié par direct-access.test.ts.",
+  "payer.ts":
+    "Page publique de paiement : accès par lien signé, montant lu dans la base. Refus d'un lien invalide vérifié par direct-access.test.ts.",
 };
 
 function actions(file: string) {
@@ -165,6 +167,7 @@ describe("réglages lus par l'application", () => {
     expect(demandees.filter((c) => !reelles.includes(c))).toEqual([]);
     expect(reelles.filter((c) => !demandees.includes(c))).toEqual([
       "automation_secret",
+      "online_payment_enabled", // lu à part (onlinePaymentEnabled) : absent tant que la migration 0119 n'est pas appliquée
     ]);
     await expect(
       db.query(`select ${SETTINGS_COLUMNS} from app_settings`),

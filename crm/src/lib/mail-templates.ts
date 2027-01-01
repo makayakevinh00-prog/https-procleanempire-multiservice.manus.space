@@ -20,6 +20,9 @@ export const listFr = (l: string[]) => (l.length <= 1 ? l.join("") : `${l.slice(
 /** Signature d'un e-mail client : le service concerné, jamais le nom d'une personne. */
 const sign = (company: string, service: Service, phone?: string | null) => signatureLines(company, service, phone);
 
+/** Phrase commune à tous les e-mails de facture quand le paiement en ligne est possible. */
+export const payLine = (url: string) => `Vous pouvez aussi la régler en ligne, en toute sécurité : ${url}`;
+
 export function quoteEmail(a: { company: string; phone?: string | null; clientName: string; number: string; subject?: string | null; totalTtc: string; validUntil?: string | null; signUrl?: string | null; replaces?: string[]; intro?: string | null }): Mail {
   const subject = `Devis ${a.number}${a.subject ? ` — ${a.subject}` : ""} — ${a.company}`;
   const body = wrap(a.company, [
@@ -47,12 +50,13 @@ export function quoteFollowupEmail(a: { company: string; phone?: string | null; 
   return { subject, ...body, fromName: senderName(a.company, "commercial") };
 }
 
-export function invoiceEmail(a: { company: string; phone?: string | null; number: string; totalTtc: string; dueDate?: string | null; period?: string | null; iban?: string | null }): Mail {
+export function invoiceEmail(a: { company: string; phone?: string | null; number: string; totalTtc: string; dueDate?: string | null; period?: string | null; iban?: string | null; payUrl?: string | null }): Mail {
   const subject = `Facture ${a.number}${a.period ? ` — ${a.period}` : ""} — ${a.company}`;
   const body = wrap(a.company, [
     "Bonjour,",
     `Veuillez trouver ci-joint la facture ${a.number}${a.period ? ` relative à nos prestations de ${a.period}` : ""}, d'un montant de ${a.totalTtc} TTC${a.dueDate ? `, à régler avant le ${a.dueDate}` : ""}.`,
     a.iban ? `Règlement par virement bancaire — IBAN : ${a.iban}. Merci d'indiquer le numéro de facture en référence.` : "Règlement par virement bancaire. Merci d'indiquer le numéro de facture en référence.",
+    ...(a.payUrl ? [payLine(a.payUrl)] : []),
     "Pour toute question, répondez simplement à ce message.",
     "Cordialement,"
   ], sign(a.company, "facturation", a.phone));
@@ -72,7 +76,7 @@ export function reminderEmail(a: {
   company: string; phone?: string | null; number: string; totalTtc: string; dueDate: string; level?: number;
   fee?: string; feeLevel?: number; totalWithFee?: string; interventionDate?: string | null;
   professional?: boolean; remaining?: string | null; daysLate?: number | null; previousDate?: string | null;
-  period?: string | null; iban?: string | null; attached?: boolean;
+  period?: string | null; iban?: string | null; attached?: boolean; payUrl?: string | null;
 }): Mail {
   const level = Math.max(1, a.level ?? 1);
   const feeLevel = a.feeLevel ?? 3;
@@ -107,6 +111,8 @@ export function reminderEmail(a: {
     ...(a.iban ? [`Règlement par virement bancaire — IBAN : ${a.iban}. Merci d'indiquer le numéro ${a.number} en référence.`] : [])
   ].join(" ");
   if (pay) paras.push(pay);
+  // Avec des frais, le total demandé dépasse la facture : le lien ne réclamerait pas le bon montant.
+  if (a.payUrl && !withFee) paras.push(payLine(a.payUrl));
   paras.push("Si votre règlement a été effectué entre-temps, merci de ne pas tenir compte de ce message.");
   paras.push("Cordialement,");
   return { subject, ...wrap(a.company, paras, sign(a.company, "facturation", a.phone)), fromName: senderName(a.company, "facturation") };

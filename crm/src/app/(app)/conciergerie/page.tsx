@@ -102,7 +102,7 @@ export default async function ConciergeriePage({
         .from("concierge_stays")
         .select("id, listing_id, check_in, check_out, cancelled")
         .gte("check_out", addDays(today, -30))
-        .lte("check_in", addDays(today, 60)),
+        .lte("check_in", addDays(today, 180)),
       sb
         .from("interventions")
         .select(
@@ -224,6 +224,7 @@ export default async function ConciergeriePage({
       lastSyncAt: l.last_sync_at,
       lastSyncError: l.last_sync_error,
       price: l.cleaning_price_ht == null ? null : num(l.cleaning_price_ht),
+      departures: new Set(((stays.data ?? []) as any[]).filter((s) => s.listing_id === l.id && !s.cancelled && s.check_out >= today).map((s) => s.check_out)).size,
     })),
     idleOwners,
   });
