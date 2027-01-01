@@ -15,7 +15,7 @@ Une connexion commune, puis chacun arrive dans son espace. Le nettoyeur voit ses
 ## Règles
 - **Factures** : le client voit seulement ses propres factures, émises, et déjà envoyées ou payées. Un propriétaire invité par une conciergerie n'en voit aucune. Lecture seule : rien n'est créé ni modifié.
 - **Payer** : le bouton n'existe que si le paiement en ligne est activé et s'il reste quelque chose à régler. Il ouvre la page de paiement existante.
-- **Étoiles** : 3, 6 et 10 ménages validés dans la semaine ; 10, 20 et 30 dans le mois. Elles ne changent pas la paie.
+- **Étoiles** : 3, 6 et 10 ménages faits (validés ou en cours de contrôle) dans la semaine ; 10, 20 et 30 dans le mois. Elles ne changent pas la paie.
 - **Abonnement d'une conciergerie** : il se prend sur le site. L'application ne montre ni prix ni lien vers cet achat.
 - **Marque et clé pour un logiciel** : ces réglages s'ouvrent dans le navigateur.
 
