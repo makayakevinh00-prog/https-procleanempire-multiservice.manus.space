@@ -16,15 +16,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  envoi:
-    runs-on: macos-26
-    timeout-minutes: 75
-    defaults:
-      run:
-        working-directory: crm/native
+  # Contrôle rapide, sans attendre un Mac.
+  codes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Les quatre secrets sont là
-        working-directory: .
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -36,6 +33,15 @@ jobs:
             [ -n "${!s}" ] || { echo "::error title=Secret manquant::$s"; manque=1; }
           done
           exit $manque
+
+  envoi:
+    needs: codes
+    runs-on: macos-26
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: crm/native
+    steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
