@@ -1,7 +1,7 @@
 import { useEffect, useState, type ComponentType } from "react";
 import { Modal, Platform, Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
-import Animated, { interpolate, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { interpolate, runOnJS, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { trouve } from "../ecrans/routes";
 import { va } from "../pont/ecran";
@@ -16,6 +16,15 @@ export function Dessus({ sombre, titre, aFaire }: { sombre: boolean; titre?: str
   const safe = useSafeAreaInsets(), c = sombre ? "#fff" : C.encre;
   const rond = (nom: string, icone: string, href: string, n = 0) => <Appui nom={n ? `${nom}, ${n}` : nom} onPress={() => va(href)} force={0.9}><Verre sombre={sombre} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: sombre ? "rgba(13,32,74,0.62)" : "rgba(255,255,255,0.8)", alignItems: "center", justifyContent: "center" }}><Icone nom={icone} c={c} t={20} /></Verre>{n > 0 && <View style={{ position: "absolute", top: -3, right: -5, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: "#ef4444", alignItems: "center", justifyContent: "center" }}><T s={11} w={700} c="#fff">{n > 99 ? "99+" : n}</T></View>}</Appui>;
   return <View style={[{ paddingTop: safe.top + 8, paddingHorizontal: 18, paddingBottom: 8, flexDirection: "row", alignItems: "center", gap: 10, zIndex: 20 }, sombre ? { position: "absolute", top: 0, left: 0, right: 0 } : null]}><T s={17} w={700} c={c} style={{ flex: 1 }} numberOfLines={1}>{titre ?? ""}</T>{rond("Rechercher", "Search", "/recherche")}{rond("Actions à faire", "Bell", "/actions", aFaire)}</View>;
+}
+
+/** Résultat d'une action : une bulle qui descend, se lit, puis s'en va. Une erreur reste plus longtemps. */
+export function Avis({ query }: { query?: Record<string, string> }) {
+  const safe = useSafeAreaInsets(), erreur = query?.error, texte = erreur ?? query?.ok, y = useSharedValue(-160), cle = JSON.stringify(query ?? {});
+  useEffect(() => { if (!texte) { y.value = -160; return; } if (!erreur) vibre.bravo(); y.value = withSequence(withSpring(0, RESSORT), withDelay(erreur ? 7000 : 2800, withTiming(-160, { duration: 260 }))); }, [cle]); // eslint-disable-line react-hooks/exhaustive-deps
+  const st = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
+  if (!texte) return null;
+  return <Animated.View pointerEvents="none" accessibilityLiveRegion="polite" style={[{ position: "absolute", top: safe.top + 8, left: 18, right: 18, zIndex: 40, borderRadius: 24, backgroundColor: "#fff", padding: 15, flexDirection: "row", alignItems: "center", gap: 11 }, ombre, { shadowOpacity: 0.28 }, st]}><Icone nom={erreur ? "X" : "CheckCircle2"} c={erreur ? C.rouge : C.vert} t={22} /><T s={15} w={600} style={{ flex: 1, lineHeight: 20 }}>{texte}</T></Animated.View>;
 }
 
 /** Barre flottante en verre : la bulle glisse sous l'onglet choisi. */

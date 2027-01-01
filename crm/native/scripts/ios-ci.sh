@@ -48,7 +48,18 @@ case "${1:-}" in
     for attendu in "${ATTENDUS[@]}"; do
       grep -qi "$attendu" <<< "$TEXTE" || { echo "::error title=ouverture::« $attendu » ne s'affiche pas à l'ouverture"; exit 1; }
     done
-    [ "${EXPO_PUBLIC_APP:-}" = gestion ] && exit 0
+    if [ "${EXPO_PUBLIC_APP:-}" = gestion ]; then
+      # La visite d'essai ouvre ensuite clients, planning et factures : chaque écran doit être vu.
+      RESTE="Atelier Bleu|cette semaine|encaisser"; VUS=""
+      for k in $(seq 1 14); do
+        sleep 6; xcrun simctl io "$TEL" screenshot "$SORTIE/visite-$k.png" > /dev/null 2>&1; VUS="$VUS|$(lire "visite-$k")"
+      done
+      kill -0 "$PID" 2>/dev/null || { echo "::error title=visite::L'application s'est fermée pendant la visite"; exit 1; }
+      IFS='|' read -ra MOTS <<< "$RESTE"
+      for m in "${MOTS[@]}"; do grep -qi "$m" <<< "$VUS" || { echo "::error title=visite::« $m » n'a jamais été vu. Lu : ${VUS: -900}"; exit 1; }; done
+      echo "::notice title=Visite des écrans::Clients, planning et factures s'ouvrent. ${VUS: -700}"
+      exit 0
+    fi
     # Pour information seulement : l'iPhone peut demander une confirmation avant d'ouvrir un lien.
     xcrun simctl openurl "$TEL" "proclean://connexion" || true
     sleep 8

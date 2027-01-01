@@ -32,3 +32,13 @@ Les autres écrans (clients, planning, missions, factures, messages, recherche) 
 
 ## Retour arrière
 Aucune modification de la base. Revenir au déploiement précédent du site suffit ; l'application PCE n'en dépend pas.
+
+## Écrans rapides : clients, planning, factures
+
+Trois écrans dessinés pour l'iPhone (`native/src/ecrans/*.gestion.tsx`), avec les briques communes de `native/src/natif` (`scene.tsx`, `tours.tsx`).
+
+- **Clients** : les plus importants en cartes qui tournent, recherche immédiate, appel et Messages depuis la liste.
+- **Planning** : la semaine en relief (glisser pour changer de semaine), la journée passage par passage, « réalisé » d'un geste.
+- **Factures** : ce qui doit rentrer et quand, puis chaque facture avec son parcours (créée, envoyée, ouverte, payée).
+
+Rien n'est retiré : dès qu'une demande sort de ces écrans (formulaire d'ajout, filtre rare, « liste complète »), la page entière du CRM s'affiche (`RAPIDES` dans `routes.gestion.ts`). Les totaux des factures viennent de `src/lib/factures-liste.ts`, partagé avec le site. Enregistrer un paiement, supprimer un passage ou tout marquer réalisé demande toujours une confirmation. « Écrire dans Messages » prépare un texte ; rien ne part sans appuyer sur Envoyer.

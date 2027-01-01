@@ -19,6 +19,7 @@ import { cn, daysBetween, dueInfo, formatDate, formatEUR } from "@/lib/utils";
 import { ActivityChip, ActivityTabs } from "@/components/crm/activity-ui";
 import { invoiceActivity, isActivity, type Activity } from "@/lib/domain/activity";
 import { loadActivityModel } from "@/lib/activity-data";
+import { filtresFactures, totauxFactures } from "@/lib/factures-liste";
 
 const n = (v: unknown) => (v === null || v === undefined ? 0 : Number(v));
 
@@ -42,21 +43,12 @@ export default async function InvoicesPage({ searchParams }: { searchParams: { s
   for (const i of allRows) if (i.status !== "annule") famCounts[famOf(i)] = (famCounts[famOf(i)] ?? 0) + 1;
   const rows = allRows.filter((i) => !famSel || famOf(i) === famSel);
 
-  const toSend = (i: any) => i.billing_month && !i.sent_at && ["envoye", "en_retard"].includes(i.status);
-  const filters: Record<string, (i: any) => boolean> = {
-    a_valider: (i) => i.status === "brouillon", a_envoyer: toSend, envoye: (i) => i.status === "envoye", en_retard: (i) => i.status === "en_retard", paye: (i) => i.status === "paye", annule: (i) => i.status === "annule",
-    ce_mois: (i) => i.status !== "brouillon" && i.status !== "annule" && !!i.issue_date?.startsWith(new Date().toISOString().slice(0, 7))
-  };
+  const filters: Record<string, (i: any) => boolean> = filtresFactures();
   const current = searchParams.statut && filters[searchParams.statut] ? searchParams.statut : "";
   const data = current ? rows.filter(filters[current]) : rows;
   const count = (k: string) => rows.filter(filters[k]).length;
 
-  const open = rows.filter((i) => ["envoye", "en_retard"].includes(i.status));
-  const outstanding = open.reduce((a, i) => a + n(i.total_ttc) - n(i.paid_amount), 0);
-  const late = rows.filter(filters.en_retard);
-  const drafts = rows.filter(filters.a_valider);
-  const month = new Date().toISOString().slice(0, 7);
-  const billedMonth = rows.filter((i) => i.status !== "brouillon" && i.status !== "annule" && i.issue_date?.startsWith(month)).reduce((a, i) => a + n(i.total_ht), 0);
+  const { ouvertes: open, retard: late, brouillons: drafts, aEncaisser: outstanding, enRetard, brouillonsHt, factureMois: billedMonth } = totauxFactures(rows);
 
   const tabs = [
     { href: "/factures", label: "Toutes", count: rows.length, active: !current },
@@ -76,8 +68,8 @@ export default async function InvoicesPage({ searchParams }: { searchParams: { s
 
       <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat label="À encaisser (TTC)" value={formatEUR(outstanding)} sub={`${open.length} facture(s) ouverte(s)`} tone="orange" icon={Wallet} href="/factures?statut=envoye" />
-        <Stat label="En retard" value={late.length} sub={late.length ? formatEUR(late.reduce((a, i) => a + n(i.total_ttc) - n(i.paid_amount), 0)) : "rien en retard"} tone={late.length ? "red" : "green"} icon={AlertTriangle} href="/factures?statut=en_retard" />
-        <Stat label="Brouillons à valider" value={drafts.length} sub={formatEUR(drafts.reduce((a, i) => a + n(i.total_ht), 0)) + " HT"} tone="violet" icon={FilePen} href="/factures?statut=a_valider" />
+        <Stat label="En retard" value={late.length} sub={late.length ? formatEUR(enRetard) : "rien en retard"} tone={late.length ? "red" : "green"} icon={AlertTriangle} href="/factures?statut=en_retard" />
+        <Stat label="Brouillons à valider" value={drafts.length} sub={formatEUR(brouillonsHt) + " HT"} tone="violet" icon={FilePen} href="/factures?statut=a_valider" />
         <Stat label="Facturé ce mois (HT)" value={formatEUR(billedMonth)} sub={`${count("ce_mois")} facture(s) : voir la liste`} tone="green" icon={Send} href="/factures?statut=ce_mois" />
       </div>
 

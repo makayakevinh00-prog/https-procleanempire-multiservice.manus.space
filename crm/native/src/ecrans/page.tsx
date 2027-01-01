@@ -15,11 +15,11 @@ import { trouve } from "./routes";
  * La page est recalculée quand le site ferait « refresh » (retour à l'écran, action réussie, nouvelles demandes).
  */
 export function Page({ path, query }: { path: string; query: Record<string, string> }) {
-  const safe = useSafeAreaInsets(), visible = useIsFocused(), route = useMemo(() => trouve(path), [path]);
-  const [vue, setVue] = useState<ReactNode>(null), [panne, setPanne] = useState(""), [tour, setTour] = useState(0), [mission, setMission] = useState(false);
-  const natif = (route?.genre as string) === "natif", crm = natif || (route?.genre as string) === "crm";
+  const safe = useSafeAreaInsets(), visible = useIsFocused(), q = JSON.stringify(query), route = useMemo(() => trouve(path, query), [path, q]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [vue, setVueNue] = useState<ReactNode>(null), [vueNative, setVueNative] = useState(false), [panne, setPanne] = useState(""), [tour, setTour] = useState(0), [mission, setMission] = useState(false);
+  const voulu = (route?.genre as string) === "natif", crm = voulu || (route?.genre as string) === "crm", natif = vue ? vueNative : voulu;
   const [bas, setBas] = useState<ReactNode>(null);
-  const defile = useRef<any>(null), y = useRef(new Animated.Value(0)).current, q = JSON.stringify(query), rang = useRef(0);
+  const defile = useRef<any>(null), y = useRef(new Animated.Value(0)).current, rang = useRef(0);
   const refresh = useCallback(() => setTour((n) => n + 1), []);
   const ecran = useMemo<Ecran>(() => ({ path, query, refresh, scrollTo: (h) => defile.current?.scrollTo({ y: h, animated: true }), focus: setMission, router: { refresh, push: (u) => va(u), replace: (u) => va(u, true), back: () => nav.back() } }), [path, q, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -38,7 +38,7 @@ export function Page({ path, query }: { path: string; query: Record<string, stri
         // Réseau coupé : le dire vite, au lieu d'attendre toutes les nouvelles tentatives.
         const x = await (crm ? Promise.race([page, coupure(() => cadre.lectures() > avant, () => n !== rang.current, page)]) : page);
         if (n === rang.current && cadre.lectures() > avant) throw new HorsLigne("Pas de connexion internet.");
-        if (n === rang.current) { setVue(natif ? (x as ReactNode) : suite(x)); setPanne(""); }
+        if (n === rang.current) { setVueNative(voulu); setVueNue(voulu ? (x as ReactNode) : suite(x)); setPanne(""); }
       } catch (e) {
         if (n !== rang.current) return;
         if (e instanceof Redirige) { va(e.url, true); return; }
@@ -56,7 +56,7 @@ export function Page({ path, query }: { path: string; query: Record<string, stri
   return (
     <EcranCtx.Provider value={ecran}><DefileCtx.Provider value={{ y, vue: defile }}>
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: crm ? "#f2f5fb" : "#ffffff" }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        {crm && <cadre.Haut path={path} />}
+        {crm && <cadre.Haut path={path} natif={natif && !!vue} query={query} />}
         {natif && vue ? <Filet cle={`${path}#${tour}`} refaire={refresh}>{vue}</Filet> : <Animated.ScrollView ref={defile} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" scrollEventThrottle={16} contentInsetAdjustmentBehavior="never"
           onScroll={Animated.event([{ nativeEvent: { contentOffset: { y } } }], { useNativeDriver: Platform.OS !== "web" })}
           contentContainerStyle={crm ? { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 110 + safe.bottom, flexGrow: 1 } : compte ? { paddingHorizontal: 16, paddingTop: 20 + safe.top, paddingBottom: 128, flexGrow: 1 } : client ? { flexGrow: 1, paddingTop: safe.top, paddingBottom: safe.bottom } : { flexGrow: 1, paddingBottom: safe.bottom }}>

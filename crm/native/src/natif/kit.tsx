@@ -2,9 +2,9 @@ import { BlurView } from "expo-blur";
 import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
 import * as Haptics from "expo-haptics";
 import { useEffect, useState, type ReactNode } from "react";
-import { Platform, Pressable, Text, View, type StyleProp, type TextProps, type ViewStyle } from "react-native";
+import { Platform, Pressable, ScrollView, Text, View, type StyleProp, type TextProps, type ViewStyle } from "react-native";
 import Animated, { Easing, runOnJS, useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming } from "react-native-reanimated";
-import Svg, { Circle, Defs, Line, LinearGradient, Path, Polyline, RadialGradient, Rect, Stop } from "react-native-svg";
+import Svg, { Circle, Defs, Line, LinearGradient, Path, Polygon, Polyline, RadialGradient, Rect, Stop } from "react-native-svg";
 import { ICONS } from "../components/icons-data";
 
 /** Le langage visuel de PCE Gestion : couleurs de la marque, grands arrondis, ressorts, verre et petites vibrations. */
@@ -19,7 +19,7 @@ const POLICE = { 400: "Inter_400Regular", 500: "Inter_500Medium", 600: "Inter_60
 export function T({ s = 15, w = 400, c = C.encre, a, marque, style, ...p }: TextProps & { s?: number; w?: keyof typeof POLICE; c?: string; a?: "center" | "right"; marque?: boolean }) {
   return <Text maxFontSizeMultiplier={1.25} {...p} style={[{ fontFamily: marque ? "Cinzel_700Bold" : POLICE[w], fontSize: s, color: c, textAlign: a, letterSpacing: s >= 24 && !marque ? -s * 0.025 : 0, fontVariant: ["tabular-nums"] }, style]} />;
 }
-const FORMES: Record<string, any> = { path: Path, circle: Circle, rect: Rect, line: Line, polyline: Polyline };
+const FORMES: Record<string, any> = { path: Path, circle: Circle, rect: Rect, line: Line, polyline: Polyline, polygon: Polygon };
 export function Icone({ nom, t = 22, c = C.encre, e = 2 }: { nom: string; t?: number; c?: string; e?: number }) {
   const l = (ICONS as unknown as Record<string, [string, Record<string, string>][]>)[nom] ?? [];
   return <Svg width={t} height={t} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={e} strokeLinecap="round" strokeLinejoin="round">{l.map(([f, p], i) => { const F = FORMES[f]; return F ? <F key={i} {...p} /> : null; })}</Svg>;
@@ -67,3 +67,31 @@ export function Nuit({ id }: { id: string }) {
 }
 export const ombre = Platform.select({ default: { shadowColor: "#14213d", shadowOpacity: 0.08, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } }, android: { elevation: 3 } }) as ViewStyle;
 export function Carte({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) { return <View style={[{ backgroundColor: C.carte, borderRadius: 26, padding: 18, borderCurve: "continuous" }, ombre, style]}>{children}</View>; }
+
+const TEINTE = [["#5b9bff", "#004aad"], ["#9b7bff", "#5a2fd0"], ["#4fd1c5", "#0b7f8a"], ["#ffb76b", "#d9730d"], ["#ff8fb1", "#c42a63"], ["#6ee7a8", "#0f8f4a"]] as const;
+const rangDe = (nom: string) => [...nom].reduce((a, x) => (a * 31 + x.charCodeAt(0)) % 997, 7) % TEINTE.length;
+/** Pastille d'un client : ses initiales sur une couleur qui reste toujours la sienne. */
+export function Pastille({ nom, t = 46 }: { nom: string; t?: number }) {
+  const k = rangDe(nom), [a, b] = TEINTE[k]!, ini = nom.replace(/[^\p{L}\p{N} ]/gu, " ").trim().split(/\s+/).slice(0, 2).map((x) => x.charAt(0)).join("").toUpperCase() || "?";
+  return <View style={{ width: t, height: t, borderRadius: t * 0.34, borderCurve: "continuous", overflow: "hidden", alignItems: "center", justifyContent: "center" }}><View style={{ position: "absolute", top: 0, left: 0 }}><Svg width={t} height={t}><Defs><LinearGradient id={`p${k}`} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={a} /><Stop offset="1" stopColor={b} /></LinearGradient></Defs><Rect width={t} height={t} fill={`url(#p${k})`} /></Svg></View><T s={t * 0.36} w={700} c="#fff" maxFontSizeMultiplier={1}>{ini}</T></View>;
+}
+/** Choix courts posés sur une ligne qui défile. */
+export function Puces({ l, choisi, onChoix, sombre }: { l: { k: string; t: string; n?: number }[]; choisi: string; onChoix: (k: string) => void; sombre?: boolean }) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }} style={{ flexGrow: 0 }}>
+      {l.map((x) => { const on = x.k === choisi, c = on ? (sombre ? C.encre : "#fff") : sombre ? "#fff" : C.encre; return (
+        <Appui key={x.k} role="tab" nom={x.n == null ? x.t : `${x.t}, ${x.n}`} actif={on} onPress={() => { vibre.cran(); onChoix(x.k); }} style={{ minHeight: 44, borderRadius: 22, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: on ? (sombre ? "#fff" : C.roi) : sombre ? "rgba(255,255,255,0.13)" : "#fff" }}>
+          <T s={14} w={600} c={c}>{x.t}</T>{x.n != null && <T s={13} w={500} c={c} style={{ opacity: 0.65 }}>{x.n}</T>}
+        </Appui>); })}
+    </ScrollView>
+  );
+}
+/** Bouton large d'une feuille ou d'un écran. */
+export function Bouton({ t, icone, onPress, genre = "plein" }: { t: string; icone?: string; onPress: () => void; genre?: "plein" | "doux" | "rouge" }) {
+  const c = genre === "plein" ? "#fff" : genre === "rouge" ? C.rouge : C.roi;
+  return <Appui nom={t} force={0.97} onPress={onPress} style={{ minHeight: 52, borderRadius: 20, borderCurve: "continuous", paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, backgroundColor: genre === "plein" ? C.roi : genre === "rouge" ? "#fdecea" : "#fff" }}>{icone ? <Icone nom={icone} c={c} t={19} /> : null}<T s={16} w={600} c={c}>{t}</T></Appui>;
+}
+/** Petit rond d'action (appeler, écrire, itinéraire). */
+export function Rond({ nom, icone, onPress, c = C.roi, fond = C.doux }: { nom: string; icone: string; onPress: () => void; c?: string; fond?: string }) {
+  return <Appui nom={nom} force={0.88} onPress={onPress} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: fond, alignItems: "center", justifyContent: "center" }}><Icone nom={icone} c={c} t={19} /></Appui>;
+}

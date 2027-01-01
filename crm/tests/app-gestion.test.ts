@@ -69,8 +69,17 @@ describe("application PCE Gestion", () => {
   });
   it("possède le dessin de chaque icône", () => {
     const noms = new Set([...vus].flatMap((f) => [...lis(f).matchAll(/import\s*\{([^}]*)\}\s*from "lucide-react"/g)].flatMap((m) => m[1]!.split(",").map((x) => x.trim()).filter((x) => x && !x.startsWith("type ")))));
-    for (const f of ["natif/barre.tsx", "ecrans/accueil.gestion.tsx"]) for (const [, n] of lis(`native/src/${f}`).matchAll(/(?:<Icone nom|icone)="([A-Z]\w+)"/g)) noms.add(n!);
+    for (const f of ["natif/barre.tsx", "natif/scene.tsx", ...["accueil", "clients", "planning", "factures"].map((e) => `ecrans/${e}.gestion.tsx`)]) for (const [, n] of lis(`native/src/${f}`).matchAll(/(?:<Icone nom|icone)="([A-Z]\w+)"/g)) noms.add(n!);
     expect([...noms].filter((n) => !(n in ICONS))).toEqual([]);
+  });
+  it("garde la page entière du CRM derrière chaque écran rapide", () => {
+    for (const p of ["clients", "planning", "factures"]) expect(routes).toContain(`require("site/app/(app)/${p}/page")`);
+    for (const p of ["planning", "factures"]) expect(lis(`native/src/ecrans/${p}.gestion.tsx`)).toContain(`/${p}?complet=1`);
+  });
+  it("n'appelle, depuis ses écrans rapides, que des actions permises, avec une question avant l'argent et les suppressions", () => {
+    const code = ["clients", "planning", "factures"].map((e) => lis(`native/src/ecrans/${e}.gestion.tsx`)).join("\n"), actions = new Set([...code.matchAll(/"(\w+Action)"/g)].map((m) => m[1]!)), question = lis("native/src/pont/actions.gestion.ts");
+    expect([...actions].sort()).toEqual(["deleteInterventionAction", "markInvoicePaidAction", "markPastDoneAction", "setInterventionStatusAction"]);
+    for (const a of actions) { expect(crmModuleOf(a)).not.toBeNull(); if (a !== "setInterventionStatusAction") expect(question).toContain(`${a}: "`); }
   });
   it("ne sort jamais en mode essai", () => { expect(lis("native/eas.json")).not.toContain("EXPO_PUBLIC_ESSAI"); expect(readFileSync(path.join(CRM, "../.github/workflows/ios-testflight.yml"), "utf8")).not.toContain("EXPO_PUBLIC_ESSAI"); });
   it("a son nom, son identifiant et son icône, sans toucher à PCE", () => {

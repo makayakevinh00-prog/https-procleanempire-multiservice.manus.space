@@ -5,7 +5,7 @@ import { composant, surLaLigne } from "../pont/dom";
 import { va } from "../pont/ecran";
 import { createClient, pannes } from "../pont/gestion/supabase";
 import { oubliePhotos } from "../pont/photo.gestion";
-import { Barre, Dessus, type Rubrique } from "../natif/barre";
+import { Avis, Barre, Dessus, type Rubrique } from "../natif/barre";
 import { Entre } from "../natif/kit";
 import type { Cadre } from "./cadre";
 type Droits = { kind: "owner" } | { kind: "team"; perms: Record<string, string> } | { kind: "accountant" } | { kind: "none" };
@@ -68,9 +68,9 @@ function rubriques(): Rubrique[] {
   return [{ key: "espace", label: "Mon espace", tabs: [{ href: "/bienvenue", label: "Mon espace" }] }, ...SECTIONS_NAV.map((s) => ({ ...s, tabs: s.tabs.filter((t) => t.href !== "/" && pathAllowed(p, t.href)) })).filter((s) => s.tabs.length)];
 }
 const courante = (path: string) => sectionOfPath(path)?.key ?? (path.startsWith("/bienvenue") ? "espace" : null);
-function Haut({ path }: { path: string }) {
-  const n = usePastilles(path), visible = useIsFocused(), nuit = path === "/";
-  return <>{visible && <StatusBar style={nuit ? "light" : "dark"} />}<Dessus sombre={nuit} titre={nuit ? "" : rubriques().find((r) => r.key === courante(path))?.label} aFaire={n["/actions"] ?? 0} /></>;
+function Haut({ path, natif: nuit = false, query }: { path: string; natif?: boolean; query?: Record<string, string> }) {
+  const n = usePastilles(path), visible = useIsFocused();
+  return <>{visible && <StatusBar style={nuit ? "light" : "dark"} />}<Dessus sombre={nuit} titre={nuit ? "" : rubriques().find((r) => r.key === courante(path))?.label} aFaire={n["/actions"] ?? 0} />{nuit && visible && <Avis query={query} />}</>;
 }
 function Bas({ path }: { path: string }) { const n = usePastilles(path); return <Barre rubriques={rubriques()} courante={courante(path)} compte={n} sortir={() => void sortir()} profil={droits() ? [] : PROFILE_LINKS} />; }
 function Entete({ path }: { path: string }) { const n = usePastilles(path); return <>{createElement(Message)}{createElement(Onglets, { counts: n, perms: droits() })}</>; }

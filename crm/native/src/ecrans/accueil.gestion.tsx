@@ -20,6 +20,8 @@ const { palierState } = require("site/lib/domain/palier") as { palierState: (n: 
 /** L'accueil de PCE Gestion : les mêmes chiffres que le site (lib/accueil), présentés comme une application iPhone. */
 /** Chiffres inventés, pour voir cet écran sur l'iPhone simulé sans compte. Jamais dans une version envoyée (voir eas.json et le test). */
 const ESSAI = process.env.EXPO_PUBLIC_ESSAI === "1";
+// Sur l'iPhone simulé, l'application passe seule d'un écran à l'autre, pour que chacun soit photographié et lu.
+if (ESSAI) ["/clients", "/planning", "/factures"].forEach((u, k) => setTimeout(() => va(u), 50_000 + k * 20_000));
 export default async function Accueil() { if (ESSAI) return <Vue d={demo()} />; const d = await loadAccueil(createClient()); return <Vue d={d} />; }
 
 function demo(): Donnees {
