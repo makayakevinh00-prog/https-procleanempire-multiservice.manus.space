@@ -8,10 +8,9 @@ import { siteConfig } from "@/lib/site";
 
 const V = "/media/photos/visite";
 const stops = [
-  { name: "Une salle de pause", text: "Sol lavé, tables essuyées, chaises alignées avant le retour des équipes.", link: "Nettoyage de bureaux", href: "/nettoyage-bureaux", src: `${V}/bureau.webp`, alt: "Salle de pause d'une entreprise, sol lavé et tables rangées" },
-  { name: "Une boutique d'optique", text: "Vitrines et présentoirs sans une trace de doigt, à l'ouverture.", link: "Nettoyage de commerces", href: "/nettoyage-commerces", src: `${V}/boutique.webp`, alt: "Espace d'accueil d'une boutique d'optique après l'entretien" },
-  { name: "Un appartement parisien", text: "Entre un départ et une arrivée : lit refait, serviettes pliées, rien ne traîne.", link: "Ménage Airbnb à Paris", href: "/menage-airbnb", src: `${V}/logement.webp`, alt: "Chambre lumineuse prête pour les voyageurs" },
-  { name: "Une banquette de voiture", text: "Injecteur-extracteur, siège par siège, pour les flottes et les particuliers.", link: "Nettoyage automobile", href: "/nettoyage-automobile", src: `${V}/vehicule.webp`, alt: "Un intervenant nettoie une banquette de voiture à l'injecteur-extracteur" },
+  { name: "Une salle de réunion", text: "Sol lavé, tableau essuyé, chaises en place avant le premier rendez-vous.", link: "Nettoyage de bureaux", href: "/nettoyage-bureaux", src: `${V}/salle-reunion.webp`, alt: "Salle de réunion lumineuse, sol lavé et chaises en place" },
+  { name: "Un bureau", text: "Le sol reflète la fenêtre. C'est à ça qu'on reconnaît un bureau bien entretenu.", link: "Tous nos services", href: "/services", src: `${V}/bureau-sol-brillant.webp`, alt: "Sol de bureau foncé qui brille à la lumière de la fenêtre" },
+  { name: "Des sanitaires", text: "La pièce que vos clients jugent en premier. Lavabo, cuvette, robinetterie : tout est net.", link: "Nettoyage de commerces", href: "/nettoyage-commerces", src: `${V}/sanitaires-blancs.webp`, alt: "Sanitaires blancs et propres, lavabo et sol nets" },
   { name: "Un cockpit d'avion", text: "À la main, instrument par instrument. Ici, l'à-peu-près n'existe pas. Dans vos locaux non plus.", link: "Toutes nos réalisations", href: "/realisations", src: `${V}/avion.webp`, alt: "Mains gantées nettoyant le tableau de bord d'un avion léger" }
 ];
 
@@ -101,7 +100,7 @@ export function Visite({ children }: { children: ReactNode }) {
       <section className="bg-[#e6eefc]">
         <div className="mx-auto max-w-[1400px] px-6 py-16 md:px-12 md:py-24">
           <div className="max-w-2xl">{children}</div>
-          <ul className="mt-14 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-14 grid gap-x-6 gap-y-10 sm:grid-cols-2">
             {stops.map((stop) => (
               <li key={stop.href}>
                 <Link href={stop.href} className={`block rounded-[28px] ${FOCUS} focus-visible:outline-[#1d6fe0]`}>
@@ -121,7 +120,7 @@ export function Visite({ children }: { children: ReactNode }) {
   }
 
   return (
-    <section ref={track} data-visite className="relative h-[680svh] bg-[#e6eefc] text-ink motion-reduce:h-auto">
+    <section ref={track} data-visite className="relative h-[580svh] bg-[#e6eefc] text-ink motion-reduce:h-auto">
       <div ref={stage} className="sticky top-16 h-[calc(100svh-4rem)] touch-pan-y overflow-hidden">
         <div ref={host} aria-hidden className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`} />
 

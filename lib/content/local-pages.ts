@@ -107,7 +107,7 @@ export const localPages: LocalPage[] = [
       eyebrow: "Cergy · Agglomération de Cergy-Pontoise",
       title: "Des locaux nets à Cergy, à vos horaires.",
       lead: "Entreprises et commerces de Cergy : nous entretenons vos espaces de travail et vos points de vente, depuis notre base voisine de Pontoise.",
-      image: { src: "/media/photos/landing/bureau-salle-pause.webp", alt: "Salle de pause d'une entreprise entretenue par PCE Facility Service" },
+      image: { src: "/media/photos/landing/salle-reunion.webp", alt: "Salle de réunion entretenue par PCE Facility Service" },
       serviceId: "bureaux",
       ctaLabel: "Demander un devis à Cergy",
       intro: [
@@ -306,7 +306,7 @@ export const localPages: LocalPage[] = [
       eyebrow: "Nettoyage de bureaux · Pontoise (95300)",
       title: "Nettoyage de bureaux à Pontoise.",
       lead: "Cabinets, agences, plateaux de bureaux et petites entreprises de Pontoise : notre siège est dans la ville. Vos locaux sont entretenus avant l'arrivée de vos équipes ou après leur départ, par une équipe qui peut repasser dans l'heure en cas d'imprévu.",
-      image: { src: "/media/photos/landing/bureau-salle-pause.webp", alt: "Salle de pause d'une entreprise entretenue par PCE Facility Service" },
+      image: { src: "/media/photos/landing/salle-reunion.webp", alt: "Salle de réunion entretenue par PCE Facility Service" },
       serviceId: "bureaux",
       ctaLabel: "Demander un devis gratuit",
       intro: [
@@ -379,7 +379,7 @@ export const localPages: LocalPage[] = [
       eyebrow: "Entreprise de nettoyage · Cergy (95000)",
       title: "Entreprise de nettoyage à Cergy.",
       lead: "Bureaux, commerces, agences et halls d'immeuble de Cergy : nous assurons l'entretien régulier de vos locaux, quartier par quartier, depuis notre base de Pontoise, dans la même agglomération.",
-      image: { src: "/media/photos/landing/bureau-salle-pause.webp", alt: "Salle de pause d'une entreprise entretenue par PCE Facility Service" },
+      image: { src: "/media/photos/landing/salle-reunion.webp", alt: "Salle de réunion entretenue par PCE Facility Service" },
       serviceId: "bureaux",
       ctaLabel: "Obtenir un devis à Cergy",
       intro: [
@@ -583,7 +583,7 @@ export const localPages: LocalPage[] = [
       eyebrow: "Seine-Saint-Denis · 93",
       title: "Entreprise de nettoyage en Seine-Saint-Denis",
       lead: "Bureaux de zones d'activité, commerces, locaux mixtes, halls d'immeuble et logements en location courte durée : nous intervenons déjà régulièrement dans le 93, avec des créneaux faciles à caler.",
-      image: { src: "/media/photos/landing/bureau-salle-pause.webp", alt: "Salle de pause d'une entreprise entretenue par PCE Facility Service" },
+      image: { src: "/media/photos/landing/salle-reunion.webp", alt: "Salle de réunion entretenue par PCE Facility Service" },
       serviceId: "bureaux",
       ctaLabel: "Demander un devis dans le 93",
       intro: [
@@ -798,7 +798,7 @@ export const localPages: LocalPage[] = [
       eyebrow: "Nettoyage de bureaux · Cergy (95)",
       title: "Des bureaux propres à Cergy, avant l'arrivée de vos équipes.",
       lead: "Plateaux, cabinets, agences, coworkings : nous entretenons vos bureaux de Cergy depuis notre base de Pontoise, à quelques minutes. Vous recevez un devis sous 24 h.",
-      image: { src: "/media/photos/landing/bureau-salle-pause.webp", alt: "Salle de pause d'une entreprise entretenue par PCE Facility Service" },
+      image: { src: "/media/photos/landing/salle-reunion.webp", alt: "Salle de réunion entretenue par PCE Facility Service" },
       serviceId: "bureaux",
       ctaLabel: "Demander un devis pour mes bureaux",
       intro: [
