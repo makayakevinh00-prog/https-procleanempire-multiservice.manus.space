@@ -4,6 +4,7 @@ import { eur } from "@/lib/cleaner-ui";
 import { Gate } from "@/components/agent/gate";
 import Link from "next/link";
 import { cleanerRequestPayoutAction } from "@/app/actions/nettoyeur";
+import { Rewards } from "@/components/nettoyeur/stars";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Gains — ProClean Empire", robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -18,6 +19,7 @@ export default async function CleanerEarnings({ params, searchParams }: { params
   if (error) return <Gate text={agentMessage(error.message)} />;
   const o = data as CleanerOverview;
   const invs = ((await agentClient().rpc("cleaner_invoices", { p_token: params.token })).data ?? []) as Inv[];
+  const pg = await agentClient().rpc("cleaner_progress", { p_token: params.token }), progress = (pg.error ? null : pg.data) as { week: number; month: number } | null;
   const toPay = Number(o.to_pay_amount);
   const tile = "rounded-3xl border border-[var(--a-line)] p-4";
   return (
@@ -39,6 +41,7 @@ export default async function CleanerEarnings({ params, searchParams }: { params
       )}
       {!o.has_iban && <p className="mb-4 rounded-2xl bg-[var(--a-warnbg)] p-4 text-[14px] font-bold text-[var(--a-warn)]">Ajoutez votre IBAN dans Profil pour être payé.</p>}
       <p className="mb-4 rounded-2xl bg-[var(--a-card)] p-4 text-[14px] text-[var(--a-mute)]">Vous êtes payé par virement après validation de chaque ménage par la direction, au début de chaque semaine ou en fin de mois. Votre part est affichée sur chaque demande avant d&apos;accepter.</p>
+      {progress && <Rewards week={progress.week} month={progress.month} />}
       {invs.length > 0 && (<>
         <h2 className="mb-2 text-[20px] font-extrabold">Mes factures</h2>
         <ul className="mb-5 space-y-2">{invs.map((f) => (

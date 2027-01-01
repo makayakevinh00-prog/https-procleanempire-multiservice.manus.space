@@ -54,7 +54,7 @@ const films = new Map<string, Image1[]>();
 export const champs: Record<string, { value: string }> = {};
 
 export function installe() {
-  if (g.__pont) return; g.__pont = true;
+  if (g.__pont) return; g.__pont = true; delais();
   if (web) { g.__ls = g.localStorage; return installeWeb(); }
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   try { require("expo-sqlite/localStorage/install"); g.__simple = g.localStorage; } catch { /* mémoire simple indisponible */ }
@@ -62,7 +62,7 @@ export function installe() {
 
   const nav = g.navigator ?? (g.navigator = {});
   const ajoute = (o: any, k: string, v: any) => { try { Object.defineProperty(o, k, { value: v, configurable: true, writable: true }); } catch { o[k] = v; } };
-  ajoute(nav, "userAgent", "ProClean Nettoyeur iPhone");
+  ajoute(nav, "userAgent", "PCE iPhone");
   ajoute(nav, "vibrate", (p: number | number[]) => { void (Array.isArray(p) ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success) : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => undefined); return true; });
   const pos = (l: Location.LocationObject) => ({ coords: { latitude: l.coords.latitude, longitude: l.coords.longitude, accuracy: l.coords.accuracy ?? 999 } });
   const refus = { code: 1, PERMISSION_DENIED: 1, message: "refus" };
@@ -102,6 +102,8 @@ export function installe() {
 }
 /** Imprimer ou enregistrer en PDF : la page s'ouvre dans le navigateur intégré, dont le bouton Partager imprime et enregistre. */
 export function imprime() { const p = ecranCourant()?.path; if (p) void import("expo-web-browser").then((w) => w.openBrowserAsync(SITE + p)).catch(() => undefined); }
+/** Délai maximal d'un appel : absent de certains moteurs de téléphone. */
+function delais() { const A = g.AbortSignal; if (A && !A.timeout) A.timeout = (ms: number) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; }; }
 /** Le site appelle « /api/… » : ici, l'adresse complète est ajoutée. */
 function adresses() { const f = g.fetch; g.fetch = (u: any, o?: any) => f(typeof u === "string" && u.startsWith("/") ? SITE + u : u, o); }
 /** Aperçu dans un navigateur (vérifications) : seules les adresses et les mémoires changent. */

@@ -4,7 +4,12 @@ export const APP_ACTIONS = [
   "cleanerLinenAction", "cleanerLinenWashedAction", "cleanerLinenPrefAction", "cleanerTrainingSubmitAction", "cleanerRequestPayoutAction", "startIdentityAction",
   "cleanerProfileAction", "cleanerPhoneAction", "cleanerIbanAction", "cleanerAvatarAction", "cleanerZoneAction", "cleanerOnlineAction", "cleanerPingAction", "cleanerTripAction", "cleanerPushAction",
   "cleanerPostMessageAction", "cleanerReportProblemAction", "cleanerDeleteRequestAction",
-  "cleanerSignupAction", "cleanerSiretAction", "cleanerRecoverAction", "loginStartAction", "loginVerifyAction", "loginPasswordAction", "logoutAction"
+  "cleanerSignupAction", "cleanerSiretAction", "cleanerRecoverAction", "loginStartAction", "loginVerifyAction", "loginPasswordAction", "logoutAction",
+  // Espace client (conciergerie, propriétaire). L'abonnement, la marque et la clé d'API restent sur le site.
+  "partnerLiveAction", "ownerLiveAction", "partnerInvoicesAction", "partnerSaveListingAction", "partnerLinenAction", "partnerRoomsAction", "partnerAttentionAction", "partnerAnalyzeAction", "partnerPostMessageAction", "partnerRateAction",
+  "partnerCleanerPrefAction", "partnerAddCalendarAction", "partnerRemoveCalendarAction", "partnerAddBlockAction", "partnerRemoveBlockAction", "partnerFeedAction",
+  "partnerTeamAddAction", "partnerTeamSettingsAction", "partnerTeamStatusAction", "partnerTeamListingAction", "partnerTeamDocAddAction", "partnerTeamDocRemoveAction",
+  "partnerOwnerInviteAction", "partnerOwnerListingsAction", "partnerOwnerActiveAction", "partnerOwnerNewLinkAction", "partnerLaundrySaveAction", "partnerLaundryDeleteAction", "partnerListingLaundryAction", "partnerLaundrySendAction"
 ] as const;
 export type AppAction = (typeof APP_ACTIONS)[number];
 export const isAppAction = (a: unknown): a is AppAction => typeof a === "string" && (APP_ACTIONS as readonly string[]).includes(a);

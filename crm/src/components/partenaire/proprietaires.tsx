@@ -2,7 +2,8 @@ import { UserPlus, Link2 } from "lucide-react";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { LiveTracking } from "@/components/live/live-map";
-import { AgendaCard, PlanningGrid, type Plan } from "@/components/partenaire/planning";
+import { AgendaCard, type Plan } from "@/components/partenaire/planning";
+import { PlanningGrid } from "@/components/partenaire/planning-grid";
 import { dayFr } from "@/lib/cleaner-ui";
 import type { LiveJob } from "@/lib/live";
 import { partnerOwnerActiveAction, partnerOwnerInviteAction, partnerOwnerListingsAction, partnerOwnerNewLinkAction } from "@/app/actions/nettoyeur";
@@ -22,8 +23,8 @@ export function OwnersView({ token, data }: { token: string; data: Owners }) {
           <form action={partnerOwnerInviteAction.bind(null, token)} className="grid gap-3 p-5 sm:grid-cols-2">
             <label className="block"><span className="mb-1 block text-[13px] font-medium">Nom *</span><input name="name" required minLength={2} className={inp} /></label>
             <label className="block"><span className="mb-1 block text-[13px] font-medium">E-mail *</span><input name="email" type="email" required className={inp} /></label>
-            <fieldset className="sm:col-span-2"><legend className="mb-1 text-[13px] font-medium">Ses logements *</legend>
-              <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm">{data.listings.map((l) => <label key={l.id} className="flex items-center gap-2"><input type="checkbox" name="listings" value={l.id} />{l.name}</label>)}</div></fieldset>
+            <div role="group" aria-label="Ses logements" className="sm:col-span-2"><p className="text-[13px] font-medium">Ses logements *</p>
+              <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">{data.listings.map((l) => <label key={l.id} className="flex items-center gap-2"><input type="checkbox" name="listings" value={l.id} />{l.name}</label>)}</div></div>
             <button className="h-11 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground sm:col-span-2">Inviter par e-mail</button>
             <p className="text-xs text-muted-foreground sm:col-span-2">Il reçoit un lien personnel, à votre marque. Son espace est en lecture seule : ménages, suivi en direct, arrivées et départs. Il ne voit ni vos tarifs, ni vos nettoyeurs, ni leurs coordonnées.</p>
           </form>

@@ -35,7 +35,7 @@ export default async function CleanerProfile({ params, searchParams }: { params:
         <AvatarPicker token={token} initials={initials(o.name)} current={photo} />
         <h1 className="mt-3 text-[28px] font-extrabold tracking-tight">{o.name}</h1>
         <p className="text-[15px] text-[var(--a-mute)]">{o.email}</p>
-        {tr?.certified_at && <Link href={`${base}/certificat`} className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full bg-[var(--a-okbg)] px-4 py-2 text-[14px] font-extrabold text-[var(--a-ok)]"><Award className="h-5 w-5" />Certifié ProClean · {tr.score} %</Link>}
+        {tr?.certified_at && <Link href={`${base}/certificat`} className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full bg-[var(--a-okbg)] px-4 py-2 text-[14px] font-extrabold text-[var(--a-ok)]"><Award className="h-5 w-5" />Certifié ProClean{tr.score != null ? ` · ${tr.score} %` : ""}</Link>}
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-[var(--a-card)] p-3"><b className="num block text-[34px] leading-tight text-[var(--a-pri)]">{o.done}</b><span className="text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--a-mute)]">Ménages validés</span></div>
           <div className="rounded-2xl bg-[var(--a-card)] p-3"><b className="num block text-[34px] leading-tight text-[var(--a-ok)]">{score == null ? "—" : `${score} %`}</b><span className="text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--a-mute)]">Fiabilité</span></div>
@@ -47,7 +47,7 @@ export default async function CleanerProfile({ params, searchParams }: { params:
       <h2 className={sectionLabel}>Mon activité</h2>
       <RowList>
         <Row href={`${base}/profil/fiabilite`} icon={Star} title="Ma fiabilité" sub={score == null ? "S'affiche à partir de 3 ménages" : `${score} % · détermine l'ordre des demandes`} />
-        {tr && <Row href={tr.certified_at ? `${base}/certificat` : `${base}/formation`} icon={GraduationCap} title="Formation et certificat" sub={tr.certified_at ? `Certifié · ${tr.score} %` : `À passer · ${passed}/3 modules`} warn={!tr.certified_at} />}
+        {tr && <Row href={tr.certified_at ? `${base}/certificat` : `${base}/formation`} icon={GraduationCap} title="Formation et certificat" sub={tr.certified_at ? tr.score != null ? `Certifié · ${tr.score} %` : "Certifié" : `À passer · ${passed}/3 modules`} warn={!tr.certified_at} />}
         {idn && idn.status !== "non_requis" && <Row href={`${base}/identite`} icon={idn.status === "verifie" ? ShieldCheck : UserCheck} title="Vérification d'identité" sub={idSub} warn={idn.status !== "verifie"} />}
         <Row href={`${base}/gains`} icon={FileText} title="Mes factures et virements" sub="Gains, demandes de virement, factures" />
       </RowList>
@@ -82,7 +82,7 @@ export default async function CleanerProfile({ params, searchParams }: { params:
         <input type="hidden" name="t" value={token} />
         <button className="fx-press flex h-14 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--a-line)] text-[16px] font-extrabold text-[var(--a-bad)]"><LogOut className="h-5 w-5" />Se déconnecter</button>
       </form>
-      <a href="/connexion?choisir=1" className="mt-3 block text-center text-[14px] font-bold text-[var(--a-mute)]">Changer d&apos;espace</a>
+      <a href="/connexion?choisir=1" className="mt-2 flex h-12 items-center justify-center text-[15px] font-bold text-[var(--a-mute)]">Changer d&apos;espace</a>
     </>
   );
 }

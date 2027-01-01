@@ -1,11 +1,11 @@
 /** Recopie les icônes du site (lucide-react, même version) dans src/components/icons-data.ts. À relancer si le site change de version : `node scripts/icones.mjs`. */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-/** Toutes les icônes importées par les écrans du nettoyeur. */
+/** Toutes les icônes importées par les écrans de l'application. */
 const SRC = new URL("../../src/", import.meta.url), fichiers = [];
-const parcourt = (d) => { for (const f of readdirSync(new URL(d, SRC), { withFileTypes: true })) f.isDirectory() ? parcourt(`${d}${f.name}/`) : f.name.endsWith(".tsx") && fichiers.push(d + f.name); };
-["app/nettoyeur/", "components/nettoyeur/"].forEach(parcourt);
-fichiers.push("app/connexion/page.tsx", ...["cleaner-tabs", "cleaner-photo", "depart", "permissions", "header", "gate", "route-choice"].map((f) => `components/agent/${f}.tsx`));
-const NAMES = [...new Set(fichiers.flatMap((f) => (/import\s*\{([^}]*)\}\s*from "lucide-react"/.exec(readFileSync(new URL(f, SRC), "utf8"))?.[1] ?? "").split(",").map((x) => x.trim()).filter(Boolean)))].sort();
+const parcourt = (d) => { for (const f of readdirSync(new URL(d, SRC), { withFileTypes: true })) f.isDirectory() ? parcourt(`${d}${f.name}/`) : /\.tsx?$/.test(f.name) && fichiers.push(d + f.name); };
+["app/nettoyeur/", "components/nettoyeur/", "components/partenaire/"].forEach(parcourt);
+fichiers.push("app/connexion/page.tsx", "components/crm/page-header.tsx", ...["cleaner-tabs", "cleaner-photo", "depart", "permissions", "header", "gate", "route-choice"].map((f) => `components/agent/${f}.tsx`));
+const NAMES = [...new Set(fichiers.flatMap((f) => (/import\s*\{([^}]*)\}\s*from "lucide-react"/.exec(readFileSync(new URL(f, SRC), "utf8"))?.[1] ?? "").split(",").map((x) => x.trim()).filter((x) => x && !x.startsWith("type "))))].sort();
 const dir = new URL("../../node_modules/lucide-react/", import.meta.url);
 const index = readFileSync(new URL("dist/esm/lucide-react.js", dir), "utf8");
 const out = {};
