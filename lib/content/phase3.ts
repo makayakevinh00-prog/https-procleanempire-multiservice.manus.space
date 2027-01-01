@@ -191,7 +191,7 @@ export const blogPosts: BlogPost[] = [
     title: "Offre exclusive 2026 : bien démarrer l'année avec des espaces conformes à vos standards",
     category: "Entreprise",
     excerpt:
-      "L'année 2026 pointe le bout de son nez et avec elle, l'envie de renouveau. Pour bien démarrer, PCE Facility Service a préparé une offre exclusive dédiée aussi bien aux entreprises qu'aux particuliers.",
+      "L'année 2026 pointe le bout de son nez et avec elle, l'envie de renouveau. Pour bien démarrer, PCE Facility Service a préparé une offre exclusive dédiée aux entreprises.",
     date: "28 décembre 2025"
   },
   {

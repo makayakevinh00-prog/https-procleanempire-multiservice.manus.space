@@ -33,7 +33,7 @@ export function Footer() {
     { label: "Questions fréquentes", href: "/faq" },
     { label: "Réalisations", href: "/realisations" },
     { label: "Galerie photos", href: "/galerie" },
-    { label: "Propriétaires", href: "/proprietaires" },
+    { label: "Bailleurs et investisseurs", href: "/proprietaires" },
     { label: "Bureaux à Cergy-Pontoise : quelle fréquence ?", href: "/blog/nettoyage-bureaux-cergy-pontoise-frequence" },
     { label: "Ménage Airbnb entre deux voyageurs", href: "/blog/menage-airbnb-paris-entre-deux-voyageurs" },
     { label: "Décorer ses locaux pour Noël", href: "/blog/decoration-noel-bureaux-commerces-val-doise" }
@@ -51,7 +51,7 @@ export function Footer() {
         <div className="col-span-2 space-y-4 lg:col-span-1">
           <BrandLockup inverted size="lg" />
           <p className="text-sm leading-relaxed text-slate-300">
-            Ménage Airbnb, nettoyage des bureaux et commerces, conciergerie
+            Nettoyage de bureaux et commerces, ménage Airbnb pour les pros, conciergerie
             d&apos;entreprise. Pontoise, Val-d&apos;Oise et Île-de-France.
           </p>
           <p className="text-sm text-slate-300">
@@ -175,9 +175,9 @@ export function Footer() {
         <p>© {new Date().getFullYear()} PCE Facility Service. Tous droits réservés.</p>
         <p className="mt-1">PCE Facility Service est le nom commercial de {legalInfo.companyName}.</p>
         <p className="mt-2">
-          Propriétaire ?{" "}
+          Bailleur ou investisseur ?{" "}
           <Link href="/proprietaires" className="underline transition hover:text-white">
-            Nous pouvons aussi gérer votre bien
+            Nous gérons aussi vos locations
           </Link>
           .
         </p>

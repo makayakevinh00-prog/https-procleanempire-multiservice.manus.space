@@ -5,7 +5,7 @@ import { buildMetadata, siteConfig } from "@/lib/site";
 export const metadata = buildMetadata({
   title: "Ménage Airbnb à Paris – entre deux voyageurs",
   description:
-    "Ménage Airbnb entre deux voyageurs à Paris : passage entre 11h et 14h le jour que vous fixez, checklist complète, linge en option. Devis sous 24 h.",
+    "Ménage Airbnb à Paris pour les conciergeries et les gestionnaires de locations : passage entre 11h et 14h le jour que vous fixez, checklist complète, linge en option. Devis sous 24 h.",
   path: "/menage-airbnb"
 });
 
@@ -13,8 +13,8 @@ export default function MenageAirbnbPage() {
   return (
     <PremiumService
       eyebrow="Ménage Airbnb · Location courte durée"
-      title="Ménage Airbnb à Paris : un logement prêt pour chaque voyageur."
-      lead="Pour les conciergeries et les propriétaires : nous préparons votre logement entre le départ et l'arrivée, le jour que vous fixez, avec le même niveau d'exigence à chaque passage."
+      title="Ménage Airbnb à Paris : vos logements prêts pour chaque voyageur."
+      lead="Pour les conciergeries, les gestionnaires et les bailleurs : nous préparons vos logements entre le départ et l'arrivée, le jour que vous fixez, avec le même niveau d'exigence à chaque passage."
       image={{ src: "/media/photos/landing/chambre-serviettes.webp", alt: "Chambre d'un logement Airbnb préparée pour l'arrivée des voyageurs : lit fait, serviettes roulées" }}
       photos={[
         { src: "/media/photos/landing/appart-salon-large.webp", alt: "Grand salon haussmannien lumineux, canapé blanc et table basse en verre" },
@@ -24,7 +24,7 @@ export default function MenageAirbnbPage() {
         { src: "/media/photos/landing/appart-terrasse.webp", alt: "Petite terrasse avec deux fauteuils" },
       ]}
       serviceId="airbnb"
-      ctaLabel="Demander un devis pour mon Airbnb"
+      ctaLabel="Demander un devis pour mes logements"
       intro={[
         { title: "Le jour, c'est vous qui le fixez", text: "Votre calendrier de réservations fait foi : nous ne déplaçons jamais un ménage, même un lundi ou un week-end." },
         { title: "Passage entre 11h et 14h", text: "Le créneau classique entre le départ d'un voyageur et l'arrivée du suivant." },
@@ -64,7 +64,7 @@ export default function MenageAirbnbPage() {
         }
       ]}
       steps={[
-        { title: "Vous décrivez le logement", text: "Type, surface, couchages, linge et fréquence : deux minutes avec le formulaire." },
+        { title: "Vous décrivez vos logements", text: "Nombre, surface, couchages, linge et fréquence : deux minutes avec le formulaire." },
         { title: "Nous confirmons le prix", text: "Devis clair sous 24 h, avant toute intervention." },
         { title: "Nous intervenons", text: "Aux dates de vos réservations, entre 11h et 14h, et nous contrôlons le résultat." }
       ]}
@@ -73,7 +73,7 @@ export default function MenageAirbnbPage() {
         { question: "Comment se passe la remise des clés ?", answer: "Boîte à clés, digicode ou remise en main propre : nous nous adaptons à votre organisation." },
         { question: "Fournissez-vous les produits et le matériel ?", answer: "Oui, nous venons avec nos produits et notre matériel professionnels." },
         { question: "Où intervenez-vous ?", answer: "À Paris, dans les quartiers les plus recherchés : 16e, 8e, 7e, 6e, le Marais, le centre historique et le 17e. Demandez-nous pour votre adresse exacte." },
-        { question: "Comment est facturé le ménage ?", answer: "Au passage, avec une facture mensuelle pour les conciergeries et propriétaires réguliers." }
+        { question: "Comment est facturé le ménage ?", answer: "Au passage, avec une facture mensuelle pour les conciergeries et bailleurs réguliers." }
       ]}
       aside={
         <section className="border-t border-slate-200 bg-white">

@@ -122,8 +122,8 @@ export const services: Service[] = [
     shortDescription:
       "Une prise en charge organisée de vos véhicules afin de préserver leur valeur et l'image de votre flotte.",
     detailedDescription:
-      "Detailing intérieur et extérieur piloté selon un protocole constant, pour les flottes d'entreprise comme pour les véhicules personnels de dirigeants et particuliers exigeants. Fréquence et périmètre ajustés à votre parc.",
-    sectors: ["Flottes d'entreprise", "Concessions", "Particuliers"],
+      "Detailing intérieur et extérieur piloté selon un protocole constant, pour les flottes d'entreprise comme pour les véhicules de direction. Fréquence et périmètre ajustés à votre parc.",
+    sectors: ["Flottes d'entreprise", "Concessions", "Véhicules de direction"],
     benefits: [
       "Protocole constant sur l'ensemble du parc",
       "Planification adaptée à la disponibilité des véhicules",

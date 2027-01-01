@@ -154,7 +154,7 @@ export const galleryItems: GalleryItem[] = [
     category: "Avant/Après",
     title: "Canapé velours ravivé",
     image: "/media/photos/canape-velours-apres.webp",
-    alt: "Canapé en velours vert restauré en profondeur à domicile"
+    alt: "Canapé en velours vert restauré en profondeur"
   },
   {
     id: "airbnb-table-accueil",
@@ -186,7 +186,7 @@ export const teamPageContent = {
     "Une organisation orientée qualité, avec des équipes formées, des méthodes claires et un pilotage rigoureux.",
   founderBlock: {
     title: "Le fondateur",
-    text: "Derrière PCE Facility Service, il y a une ambition : offrir un service d'entretien professionnel où la qualité, la rigueur et l'exigence de service sont une priorité. Fondée par Kevinh Makaya, PCE Facility Service accompagne les professionnels et les particuliers avec des prestations d'entretien et de detailing automobile haut de gamme, adaptées à chaque besoin.",
+    text: "Derrière PCE Facility Service, il y a une ambition : offrir un service d'entretien professionnel où la qualité, la rigueur et l'exigence de service sont une priorité. Fondée par Kevinh Makaya, PCE Facility Service accompagne les entreprises et les professionnels avec des prestations d'entretien et de detailing automobile haut de gamme, adaptées à chaque besoin.",
     photo: "/media/photos/fondateur-proclean-empire.webp"
   },
   teamsBlock: {

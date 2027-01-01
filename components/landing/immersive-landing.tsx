@@ -15,9 +15,9 @@ const TEXT = "text-lg leading-relaxed text-[#475467]";
 const A = "font-semibold text-[#1559bd] underline decoration-[#1559bd]/30 underline-offset-4 transition-colors hover:decoration-[#1559bd]";
 
 const guarantees = [
-  { title: "Essai gratuit", text: "Montrez-nous votre pire tache. Nous la traitons, vous jugez." },
+  { title: "Essai gratuit", text: "Une zone de vos locaux, traitée sans frais. Vous jugez avant de signer." },
   { title: "Garantie 48 h", text: "Une zone mal faite\u00a0? Nous repassons sans frais." },
-  { title: "Sans engagement", text: "Le premier mois est payé, et vous pouvez arrêter à la fin." }
+  { title: "Sans engagement", text: "Le premier mois est facturé, puis vous restez libre d'arrêter." }
 ];
 
 const E = "/media/photos/equipe";
@@ -25,17 +25,17 @@ const team = [
   { src: `${E}/autolaveuse.webp`, title: "Sols à l'autolaveuse", text: "Couloirs, halls, grandes surfaces.", alt: "Un intervenant en polo ProClean Empire conduit une autolaveuse dans un couloir", staged: true },
   { src: `${E}/avion.webp`, title: "Carrosserie d'avion", text: "Lustrée à la main, en hangar.", alt: "Un intervenant ganté lustre la dérive d'un avion léger" },
   { src: `${E}/miroir.webp`, title: "Miroirs et vitres", text: "Raclette et microfibre, sans trace.", alt: "Un intervenant en polo ProClean Empire nettoie un grand miroir à la raclette", staged: true },
-  { src: `${E}/tapis.webp`, title: "Tapis et coffres", text: "Brossés à la machine, sur place.", alt: "Un intervenant brosse un tapis de coffre à la brosse électrique" }
+  { src: `${E}/tapis.webp`, title: "Véhicules de société", text: "Tapis et coffres brossés sur votre parking.", alt: "Un intervenant brosse un tapis de coffre à la brosse électrique" }
 ];
 
 const faq = [
   {
     q: "Comment se passe l'essai gratuit\u00a0?",
-    a: "Vous nous montrez la tache ou la zone qui vous gêne le plus. Nous la traitons sans frais, et vous jugez avant de décider."
+    a: "Vous nous montrez la zone de vos locaux qui pose le plus de problèmes. Nous la traitons sans frais, et vous jugez avant de décider."
   },
   {
     q: "Intervenez-vous le week-end et les jours fériés\u00a0?",
-    a: "Oui. Pour un logement Airbnb, le ménage suit vos réservations, quel que soit le jour. Pour des locaux, nous calons les passages tôt le matin, en soirée ou le week-end."
+    a: "Oui. Pour vos locaux, nous calons les passages tôt le matin, en soirée ou le week-end, hors de vos heures d'activité. Pour les locations gérées par une conciergerie, le ménage suit les réservations, quel que soit le jour."
   },
   { q: "Fournissez-vous les produits et le matériel\u00a0?", a: "Oui, nous venons avec nos produits et notre matériel professionnels." },
   { q: "Comment se passe la remise des clés\u00a0?", a: "Boîte à clés, digicode ou remise en main propre : nous nous adaptons à votre organisation." },
@@ -43,7 +43,7 @@ const faq = [
 ];
 
 // Trois avis publics qui parlent de l'équipe et du résultat.
-const reviews = premiumReviewsData.textReviews.filter((review) => ["concierg-air", "jordan-germany", "sam-mel"].includes(review.id));
+const reviews = premiumReviewsData.textReviews.filter((review) => ["concierg-air", "jordan-germany", "victor-nicot"].includes(review.id));
 
 function Stars() {
   return (
@@ -64,10 +64,10 @@ export function ImmersiveLanding() {
       {/* OUVERTURE ET VISITE */}
       <Visite>
         <h1 className="lp-serif text-[2.1rem] leading-[1.02] [text-wrap:balance] sm:text-6xl">
-          Des locaux <em>propres</em>, chaque semaine.
+          La propreté de votre <em>entreprise.</em>
         </h1>
         <p className="mt-3 text-[15px] leading-snug text-slate-200 sm:mt-6 sm:leading-relaxed sm:text-xl">
-          PCE Facility Service, entreprise de nettoyage à Pontoise. Dans le Val-d&apos;Oise et à Paris.
+          Bureaux, commerces, copropriétés et conciergeries. À Pontoise, dans le Val-d&apos;Oise et à Paris.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-x-7 gap-y-1 sm:mt-9 sm:gap-y-3">
           <Cta light href="#rappel">Être rappelé</Cta>
@@ -104,7 +104,7 @@ export function ImmersiveLanding() {
           <BeforeAfter />
           <div>
             <h2 id="lp-tache" className={H2}>
-              Montrez-nous votre <em>pire tache.</em>
+              Testez-nous sur <em>votre site.</em>
             </h2>
             <dl className="mt-8">
               {guarantees.map((item) => (
@@ -115,7 +115,7 @@ export function ImmersiveLanding() {
               ))}
             </dl>
             <div className="mt-4 flex">
-              <Cta href="#devis">Demander mon essai gratuit</Cta>
+              <Cta href="#devis">Demander un essai sur site</Cta>
             </div>
           </div>
         </div>
@@ -173,13 +173,13 @@ export function ImmersiveLanding() {
             </h2>
             <div className={`mt-8 space-y-5 ${TEXT}`}>
               <p>
-                Nous sommes installés à Pontoise. Nous entretenons les bureaux, les commerces, les halls d&apos;immeuble et les logements en location courte durée, avec un seul interlocuteur, du devis au suivi des passages.
+                Nous sommes installés à Pontoise. Nous entretenons les bureaux, les commerces, les halls d&apos;immeuble et les parcs de logements en location courte durée, avec un seul interlocuteur, du devis au suivi des passages.
               </p>
               <p>
-                Pour les professionnels, nous assurons le <Link href="/nettoyage-bureaux" className={A}>nettoyage de bureaux et de commerces</Link> à la fréquence de votre choix, l&apos;<Link href="/nettoyage-vitrerie" className={A}>entretien des vitres</Link> et la <Link href="/remise-en-etat" className={A}>remise en état</Link> <Link href="/apres-chantier" className={A}>après travaux</Link>. Nous travaillons aussi pour les <Link href="/nettoyage-restaurants" className={A}>restaurants</Link>, les <Link href="/nettoyage-hotels" className={A}>hôtels</Link> et la <Link href="/conciergerie-entreprise" className={A}>conciergerie d&apos;entreprise</Link>.
+                Pour les entreprises, nous assurons le <Link href="/nettoyage-bureaux" className={A}>nettoyage de bureaux et de commerces</Link> à la fréquence de votre choix, l&apos;<Link href="/nettoyage-vitrerie" className={A}>entretien des vitres</Link> et la <Link href="/remise-en-etat" className={A}>remise en état</Link> <Link href="/apres-chantier" className={A}>après travaux</Link>. Nous travaillons aussi pour les <Link href="/nettoyage-restaurants" className={A}>restaurants</Link>, les <Link href="/nettoyage-hotels" className={A}>hôtels</Link> et la <Link href="/conciergerie-entreprise" className={A}>conciergerie d&apos;entreprise</Link>.
               </p>
               <p>
-                Pour les conciergeries et les propriétaires, notre <Link href="/menage-airbnb" className={A}>ménage Airbnb</Link> prépare le logement entre deux voyageurs : lits, salle de bain, cuisine, sols, linge et contrôle final.
+                Pour les conciergeries et les bailleurs, notre <Link href="/menage-airbnb" className={A}>ménage Airbnb</Link> prépare chaque logement de votre parc entre deux voyageurs : lits, salle de bain, cuisine, sols, linge et contrôle final.
               </p>
               <p>
                 Nous intervenons à <Link href="/nettoyage-pontoise" className={A}>Pontoise</Link>, à <Link href="/entreprise-de-nettoyage-cergy" className={A}>Cergy</Link> et dans toute l&apos;agglomération, à <Link href="/nettoyage-saint-ouen" className={A}>Saint-Ouen</Link>, en <Link href="/entreprise-de-nettoyage-seine-saint-denis" className={A}>Seine-Saint-Denis</Link> et à <Link href="/nettoyage-paris" className={A}>Paris</Link>. <Link href="/zones-intervention" className={A}>Voir toutes les zones</Link>.

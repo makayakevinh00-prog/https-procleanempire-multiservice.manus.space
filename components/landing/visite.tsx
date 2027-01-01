@@ -8,12 +8,12 @@ import { siteConfig } from "@/lib/site";
 
 const V = "/media/photos/visite";
 const stops = [
-  { name: "Une vitrine", text: "À la microfibre, étagère par étagère, sans une trace de doigt.", link: "Nettoyage de commerces", href: "/nettoyage-commerces", src: `${V}/vitrine.webp`, alt: "Un intervenant en tenue ProClean Empire nettoie une vitrine" },
-  { name: "Un bureau", text: "Parquet lavé, canapé aspiré, poussière faite avant votre arrivée.", link: "Nettoyage de bureaux", href: "/nettoyage-bureaux", src: `${V}/bureau-canape.webp`, alt: "Bureau entretenu : parquet propre, canapé gris et armoire" },
-  { name: "Une voiture", text: "Volant, compteurs, aérateurs, console : chaque détail est repris à la main.", link: "Nettoyage automobile", href: "/nettoyage-automobile", src: `${V}/bmw.webp`, alt: "Intérieur de voiture propre : volant en cuir, compteurs et console" },
-  { name: "Un appartement", text: "Sol propre, serviettes pliées, tout est en place pour le prochain voyageur.", link: "Ménage Airbnb", href: "/menage-airbnb", src: `${V}/appartement.webp`, alt: "Appartement prêt à accueillir un voyageur, parquet clair et verrière noire" },
-  { name: "Des sanitaires", text: "La pièce que vos clients jugent en premier. Lavabo, cuvette, robinetterie : tout est net.", link: "Demander un devis", href: "#devis", src: `${V}/sanitaires-blancs.webp`, alt: "Sanitaires blancs et propres, lavabo et sol nets" },
-  { name: "Un cockpit d'avion", text: "À la main, instrument par instrument. Ici, l'à-peu-près n'existe pas. Dans vos locaux non plus.", link: "Toutes nos réalisations", href: "/realisations", src: `${V}/avion.webp`, alt: "Mains gantées nettoyant le tableau de bord d'un avion léger" }
+  { name: "Vos vitrines", text: "Présentoirs, étagères et vitrages nets avant l'ouverture du magasin.", link: "Nettoyage de commerces", href: "/nettoyage-commerces", src: `${V}/vitrine.webp`, alt: "Un intervenant en tenue ProClean Empire nettoie une vitrine" },
+  { name: "Vos bureaux", text: "Des espaces de travail prêts avant l'arrivée de vos équipes, à la fréquence que vous fixez.", link: "Nettoyage de bureaux", href: "/nettoyage-bureaux", src: `${V}/bureau-canape.webp`, alt: "Bureau entretenu : parquet propre, canapé gris et armoire" },
+  { name: "Vos véhicules de société", text: "Votre flotte nettoyée sur votre parking, sans immobiliser vos collaborateurs.", link: "Entretien de flottes", href: "/nettoyage-automobile", src: `${V}/bmw.webp`, alt: "Intérieur d'un véhicule propre : volant en cuir, compteurs et console" },
+  { name: "Votre parc locatif", text: "Conciergeries et gestionnaires : vos logements prêts entre deux séjours, avec un seul planning et une facture mensuelle.", link: "Solution conciergeries", href: "/menage-airbnb", src: `${V}/appartement.webp`, alt: "Logement en location courte durée prêt pour le prochain séjour, parquet clair et verrière noire" },
+  { name: "Vos sanitaires", text: "La pièce que vos clients et vos équipes jugent en premier. Nettoyée et désinfectée à chaque passage.", link: "Demander un devis", href: "#devis", src: `${V}/sanitaires-blancs.webp`, alt: "Sanitaires blancs et propres, lavabo et sol nets" },
+  { name: "Vos avions", text: "Cockpit, sièges et carrosserie, à la main et en hangar. La même rigueur que dans vos locaux.", link: "Toutes nos réalisations", href: "/realisations", src: `${V}/avion.webp`, alt: "Mains gantées nettoyant le tableau de bord d'un avion léger" }
 ];
 
 const fade = (value: number) => Math.min(1, Math.max(0, value));
@@ -78,9 +78,9 @@ export function Visite({ children }: { children: ReactNode }) {
 
   const closing = (
     <>
-      <h2 className={H2}>Le prochain, c&apos;est chez vous.</h2>
+      <h2 className={H2}>Le prochain site, c&apos;est le vôtre.</h2>
       <p className="mt-4 max-w-md text-base sm:text-lg lg:mt-5 leading-relaxed text-slate-200">
-        {siteConfig.googleRating.value}/5 sur {siteConfig.googleRating.count} avis Google. Premier essai gratuit, sur votre pire tache.
+        {siteConfig.googleRating.value}/5 sur {siteConfig.googleRating.count} avis Google. Premier essai gratuit, dans vos locaux.
       </p>
       <div className="mt-5 flex lg:mt-8 flex-wrap items-center gap-x-7 gap-y-4">
         <Cta light href={siteConfig.phoneHref}>Appeler maintenant</Cta>

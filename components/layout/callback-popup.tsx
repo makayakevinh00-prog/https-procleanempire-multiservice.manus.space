@@ -101,7 +101,7 @@ export function CallbackPopup() {
         </button>
         <div className="pl-1 pr-14 md:p-0">
           <h2 id="rappel-fenetre-titre" className="font-display text-[1.7rem] font-extrabold leading-[1.05] tracking-tight md:text-5xl">
-            Pas le temps d&apos;écrire&nbsp;? <span className="text-[#8fbcff]">On vous rappelle.</span>
+            Un site à entretenir&nbsp;? <span className="text-[#8fbcff]">On vous rappelle.</span>
           </h2>
           <p className="mt-2 text-[15px] leading-relaxed text-slate-200 md:mt-5 md:text-lg">
             Laissez votre prénom et votre numéro. Nous vous appelons sous 24&nbsp;h, {siteConfig.hours}.

@@ -83,7 +83,7 @@ const audiences: Audience[] = [
         Vous gardez un œil, <em>sans rien gérer.</em>
       </>
     ),
-    lead: "Votre conciergerie vous invite dans un espace simple, à ses couleurs : vous voyez ce qui se passe dans votre logement, sans avoir à appeler.",
+    lead: "Votre conciergerie vous invite dans un espace simple, à ses couleurs : vous voyez ce qui se passe dans vos logements, sans avoir à appeler.",
     points: [
       {
         title: "Les ménages, jour après jour",
@@ -108,7 +108,7 @@ const audiences: Audience[] = [
     label: "Nettoyeurs",
     title: (
       <>
-        Des missions près de chez vous, <em>vérifiées.</em>
+        Des missions dans votre secteur, <em>vérifiées.</em>
       </>
     ),
     lead: "Indépendants ou entreprises de nettoyage : recevez des ménages de logements en location courte durée et travaillez à votre rythme.",

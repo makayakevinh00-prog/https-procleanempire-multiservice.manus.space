@@ -60,7 +60,7 @@ export default function OfficeCleaningPage() {
       aside={
         <section className="border-t border-slate-200 bg-white">
           <div className="mx-auto max-w-[1680px] px-6 py-16 md:px-12 md:py-20">
-            <h2 className="text-[12px] font-semibold uppercase tracking-[0.24em] text-slate-600">Nettoyage de bureaux près de chez vous</h2>
+            <h2 className="text-[12px] font-semibold uppercase tracking-[0.24em] text-slate-600">Nettoyage de bureaux près de vos locaux</h2>
             <ul className="mt-6 flex flex-wrap gap-x-10 gap-y-3">
               {[
                 { href: "/nettoyage-bureaux-pontoise", label: "Nettoyage de bureaux à Pontoise" },

@@ -25,7 +25,7 @@ const appointmentTypes = [
     title: "Visite d'évaluation sur place",
     duration: "45 min",
     place: "À votre adresse (Île-de-France)",
-    text: "Nous visitons le logement ou les locaux pour chiffrer précisément."
+    text: "Nous visitons vos locaux ou vos logements gérés pour chiffrer précisément."
   },
   {
     title: "Devis nettoyage de bureaux",
@@ -36,7 +36,7 @@ const appointmentTypes = [
   {
     title: "État des lieux – remise en état / fin de chantier",
     duration: "60 min",
-    place: "Sur le chantier ou le logement",
+    place: "Sur le chantier ou dans vos locaux",
     text: "Nous évaluons le travail à prévoir avant une remise en état complète."
   }
 ];

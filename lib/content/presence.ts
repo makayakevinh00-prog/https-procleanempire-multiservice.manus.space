@@ -20,7 +20,7 @@ export type Place = {
 export const places: Place[] = [
   { city: "Pontoise", x: 33.8, y: 24.8, team: true, side: "left", lift: 1.5 },
   { city: "Herblay-sur-Seine", x: 38.4, y: 29.6, site: "Site automobile et recyclage", side: "left" },
-  { city: "Goussainville", x: 60.1, y: 26.8, team: true, site: "Logement de voyageurs", side: "right", lift: 1.75 },
+  { city: "Goussainville", x: 60.1, y: 26.8, team: true, site: "Location courte durée", side: "right", lift: 1.75 },
   { city: "Roissy-en-France", x: 63.6, y: 31, site: "Boutique d'optique", side: "right" },
-  { city: "Paris", x: 51.2, y: 46.4, team: true, site: "Appartement de voyageurs", side: "right" }
+  { city: "Paris", x: 51.2, y: 46.4, team: true, site: "Location courte durée", side: "right" }
 ];

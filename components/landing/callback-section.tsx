@@ -10,7 +10,7 @@ export function CallbackSection() {
       <div className="mx-auto grid max-w-[1400px] items-center gap-10 px-6 py-16 md:px-12 md:py-24 lg:grid-cols-12">
         <Reveal className="lg:col-span-5">
           <h2 id="rappel-titre" className={H2}>
-            Pas le temps d&apos;écrire&nbsp;? <em>On vous rappelle.</em>
+            Un site à entretenir&nbsp;? <em>On vous rappelle.</em>
           </h2>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-slate-200">
             Laissez votre prénom et votre numéro. Nous vous appelons sous 24&nbsp;h, {siteConfig.hours}.

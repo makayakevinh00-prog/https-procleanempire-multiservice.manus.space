@@ -40,7 +40,7 @@ export const localPages: LocalPage[] = [
     props: {
       eyebrow: "Pontoise · Val-d'Oise (95)",
       title: "Votre équipe de nettoyage, à Pontoise.",
-      lead: "PCE Facility Service est installée à Pontoise. Bureaux, cabinets, boutiques du centre-ville ou parties communes : nous sommes à quelques minutes de chez vous.",
+      lead: "PCE Facility Service est installée à Pontoise. Bureaux, cabinets, boutiques du centre-ville ou parties communes : nous sommes à quelques minutes de vos locaux.",
       image: { src: "/media/photos/landing/boutique-accueil.webp", alt: "Accueil d'une boutique entretenue par PCE Facility Service" },
       serviceId: "bureaux",
       ctaLabel: "Demander un devis à Pontoise",
@@ -211,7 +211,7 @@ export const localPages: LocalPage[] = [
         { question: "Pouvez-vous nettoyer nos bureaux en dehors des heures de travail ?", answer: "Oui. Nous intervenons tôt le matin ou en soirée, selon vos horaires d'ouverture et le planning convenu ensemble." },
         { question: "Quelle fréquence de passage choisir pour des bureaux à Paris ?", answer: "Pour une petite équipe, un passage par semaine suffit souvent ; dès que vous recevez du public ou que l'équipe grandit, deux à cinq passages par semaine sont plus adaptés. Nous vous conseillons lors du devis." },
         { question: "Faut-il fournir les produits et le matériel ?", answer: "Non. Nous venons avec nos produits et notre matériel professionnels. Si vous avez des produits imposés, nous les utilisons." },
-        { question: "Proposez-vous aussi le ménage Airbnb à Paris ?", answer: "Oui, pour les conciergeries et les propriétaires : préparation complète du logement entre deux voyageurs, le jour fixé par vos réservations. Tous les détails sont sur notre page ménage de fin de séjour Airbnb à Paris." }
+        { question: "Proposez-vous aussi le ménage Airbnb à Paris ?", answer: "Oui, pour les conciergeries et les bailleurs : préparation complète du logement entre deux voyageurs, le jour fixé par vos réservations. Tous les détails sont sur notre page ménage de fin de séjour Airbnb à Paris." }
       ]
     },
     article: [
@@ -227,7 +227,7 @@ export const localPages: LocalPage[] = [
         heading: "Bureaux, commerces et logements : une seule entreprise de nettoyage",
         paragraphs: [
           "Beaucoup de nos clients parisiens nous confient plusieurs types d'espaces : les bureaux de leur société, une boutique, et parfois des appartements en location courte durée. Regrouper ces prestations chez un même prestataire simplifie le suivi : un seul contact, un planning commun et une facture mensuelle.",
-          "Pour les logements meublés et la location courte durée, nous travaillons pour des conciergeries et des propriétaires qui nous confient leurs logements à Paris et en Seine-Saint-Denis. Le ménage suit vos réservations, quel que soit le jour de la semaine : la méthode complète est décrite sur la page [ménage de fin de séjour Airbnb à Paris](/menage-airbnb-paris).",
+          "Pour les logements meublés et la location courte durée, nous travaillons pour des conciergeries et des bailleurs qui nous confient leurs logements à Paris et en Seine-Saint-Denis. Le ménage suit vos réservations, quel que soit le jour de la semaine : la méthode complète est décrite sur la page [ménage de fin de séjour Airbnb à Paris](/menage-airbnb-paris).",
           "Pour un déménagement, la fin d'un bail ou la livraison de travaux, notre [remise en état](/remise-en-etat) prépare les locaux en une intervention : dépoussiérage complet, traces de chantier, sanitaires, cuisine, sols et [vitres](/nettoyage-vitrerie)."
         ]
       }
@@ -252,13 +252,13 @@ export const localPages: LocalPage[] = [
     props: {
       eyebrow: "Saint-Ouen-sur-Seine · Seine-Saint-Denis (93)",
       title: "Saint-Ouen, logement après logement.",
-      lead: "Nous préparons régulièrement des logements en location courte durée en Seine-Saint-Denis. Propriétaires, conciergeries et entreprises de Saint-Ouen : profitez d'une équipe qui connaît le secteur.",
+      lead: "Nous préparons régulièrement des logements en location courte durée en Seine-Saint-Denis. Conciergeries, bailleurs et entreprises de Saint-Ouen : profitez d'une équipe qui connaît le secteur.",
       image: { src: "/media/photos/airbnb-table-accueil.webp", alt: "Table d'accueil préparée dans un logement de location courte durée à Saint-Ouen" },
       serviceId: "airbnb",
       ctaLabel: "Demander un devis à Saint-Ouen",
       intro: [
         { title: "Secteur connu", text: "Des passages réguliers dans le 93, donc des créneaux faciles à caler." },
-        { title: "Location courte durée", text: "Votre logement prêt pour chaque voyageur, le jour que vous fixez." },
+        { title: "Location courte durée", text: "Vos logements prêts pour chaque voyageur, le jour que vous fixez." },
         { title: "Locaux professionnels", text: "Bureaux et commerces entretenus à la fréquence de votre choix." }
       ],
       blocks: [
@@ -441,12 +441,12 @@ export const localPages: LocalPage[] = [
     props: {
       eyebrow: "Ménage Airbnb · Fin de séjour · Paris",
       title: "Ménage de fin de séjour Airbnb à Paris.",
-      lead: "Le voyageur part à 11h, le suivant arrive à 15h. Entre les deux, nous faisons le check-out complet de votre appartement parisien : ménage, lits, salle de bain, cuisine et contrôle final, le jour exact de vos réservations.",
+      lead: "Le voyageur part à 11h, le suivant arrive à 15h. Entre les deux, nous faisons le check-out complet des logements que vous gérez à Paris : ménage, lits, salle de bain, cuisine et contrôle final, le jour exact de vos réservations.",
       image: { src: "/media/photos/airbnb-salon-table-basse.webp", alt: "Appartement parisien en location courte durée prêt après un ménage de fin de séjour" },
       serviceId: "airbnb",
-      ctaLabel: "Demander un devis pour mon appartement",
+      ctaLabel: "Demander un devis pour mes logements",
       intro: [
-        { title: "Entre 11h et 14h", text: "Le créneau du check-out : votre logement est prêt bien avant l'heure d'arrivée du voyageur suivant." },
+        { title: "Entre 11h et 14h", text: "Le créneau du check-out : chaque logement est prêt bien avant l'heure d'arrivée du voyageur suivant." },
         { title: "Votre calendrier fait foi", text: "Week-end, jour férié, lundi : nous ne déplaçons jamais un ménage de fin de séjour." },
         { title: "Paris Nord et Saint-Ouen", text: "Nous intervenons régulièrement dans les 17e, 18e et 20e arrondissements et à Saint-Ouen-sur-Seine, et dans tout Paris sur demande." }
       ],
@@ -481,7 +481,7 @@ export const localPages: LocalPage[] = [
         }
       ],
       steps: [
-        { title: "Vous décrivez le logement", text: "Arrondissement, surface, couchages, linge et accès : deux minutes avec le formulaire." },
+        { title: "Vous décrivez vos logements", text: "Arrondissement, surface, couchages, linge et accès : deux minutes avec le formulaire." },
         { title: "Devis gratuit sous 24 h", text: "Un prix clair par ménage, avant le premier passage." },
         { title: "Check-out à chaque départ", text: "Nous intervenons aux dates de vos réservations et vous confirmons quand le logement est prêt." }
       ],
@@ -490,7 +490,7 @@ export const localPages: LocalPage[] = [
         { question: "Intervenez-vous le dimanche et les jours fériés ?", answer: "Oui : le ménage suit vos réservations, quel que soit le jour de la semaine." },
         { question: "Quels arrondissements couvrez-vous ?", answer: "Tout Paris, avec des passages très réguliers dans les 17e, 18e et 20e arrondissements, ainsi qu'à Saint-Ouen-sur-Seine et dans les communes voisines." },
         { question: "Pouvez-vous gérer le linge ?", answer: "Oui, en option : changement des draps et des serviettes à chaque départ, avec votre linge ou un linge que nous organisons avec vous." },
-        { question: "Travaillez-vous avec les conciergeries ?", answer: "Oui, nous préparons des logements pour des conciergeries et des propriétaires, avec un planning commun et une facture mensuelle." }
+        { question: "Travaillez-vous avec les conciergeries ?", answer: "Oui, nous préparons des logements pour des conciergeries et des bailleurs, avec un planning commun et une facture mensuelle." }
       ]
     }
   },
@@ -553,7 +553,7 @@ export const localPages: LocalPage[] = [
         paragraphs: [
           "Le 16e arrondissement compte beaucoup de cabinets médicaux et d'avocats, de sièges de sociétés, d'ambassades et de boutiques de quartier. Ce sont des lieux qui reçoivent : un hall terne ou une salle d'attente négligée se remarque tout de suite. Notre travail consiste à rendre ces espaces impeccables sans que personne ne nous voie.",
           "Les immeubles anciens demandent des gestes précis : parquets cirés ou vitrifiés, sols en marbre, boiseries, moulures et grandes fenêtres. Nous choisissons les produits et le matériel en fonction de chaque surface, et nous notons dans la check-list de votre site ce qu'il faut éviter.",
-          "Pour les propriétaires d'appartements meublés du quartier, nous préparons le logement entre deux occupants ou avant une mise en location, et nous pouvons réaliser une [remise en état](/remise-en-etat) complète après travaux. Pour la location courte durée, voir notre page [ménage Airbnb à Paris](/menage-airbnb-paris)."
+          "Pour les bailleurs d'appartements meublés du quartier, nous préparons le logement entre deux occupants ou avant une mise en location, et nous pouvons réaliser une [remise en état](/remise-en-etat) complète après travaux. Pour la location courte durée, voir notre page [ménage Airbnb à Paris](/menage-airbnb-paris)."
         ]
       }
     ],
@@ -589,7 +589,7 @@ export const localPages: LocalPage[] = [
       intro: [
         { title: "Déjà sur place", text: "Des passages réguliers à Saint-Ouen et dans les communes voisines, donc des créneaux disponibles rapidement." },
         { title: "Locaux variés", text: "Bureaux, ateliers, showrooms, entrepôts légers et commerces : chaque site a sa check-list." },
-        { title: "Location courte durée", text: "Ménage entre deux voyageurs pour les conciergeries et propriétaires du département." }
+        { title: "Location courte durée", text: "Ménage entre deux voyageurs pour les conciergeries et bailleurs du département." }
       ],
       blocks: [
         {
@@ -612,7 +612,7 @@ export const localPages: LocalPage[] = [
       faq: [
         { question: "Dans quelles communes du 93 intervenez-vous ?", answer: "Saint-Ouen-sur-Seine, Saint-Denis, Aubervilliers, Pantin, Montreuil, Bagnolet, Les Lilas, Épinay-sur-Seine, L'Île-Saint-Denis et les communes voisines." },
         { question: "Nettoyez-vous des locaux mixtes bureaux et atelier ?", answer: "Oui, nous adaptons la check-list à chaque zone : bureaux, sanitaires, vestiaires, espace de pause et zones d'activité." },
-        { question: "Proposez-vous le ménage Airbnb à Saint-Denis ou Aubervilliers ?", answer: "Oui, pour les conciergeries et les propriétaires, avec un planning commun si vous gérez plusieurs logements." },
+        { question: "Proposez-vous le ménage Airbnb à Saint-Denis ou Aubervilliers ?", answer: "Oui, pour les conciergeries et les bailleurs, avec un planning commun si vous gérez plusieurs logements." },
         { question: "Pouvez-vous intervenir le week-end ?", answer: "Oui selon la prestation : le ménage de location courte durée suit toujours vos réservations, et les locaux professionnels peuvent être entretenus en dehors de vos heures d'ouverture." }
       ]
     },
@@ -637,11 +637,11 @@ export const localPages: LocalPage[] = [
     city: "Cergy-Pontoise",
     postalCode: "95000",
     label: "Lavage auto à Cergy-Pontoise",
-    serviceName: "Lavage auto à domicile à Cergy-Pontoise",
-    serviceType: "Nettoyage automobile à domicile et en entreprise (detailing)",
-    metaTitle: "Lavage auto à domicile à Cergy-Pontoise – intérieur et extérieur",
+    serviceName: "Lavage auto sur site à Cergy-Pontoise",
+    serviceType: "Nettoyage de véhicules de société et de flottes sur site (detailing)",
+    metaTitle: "Lavage auto sur site pour entreprises à Cergy-Pontoise",
     metaDescription:
-      "Lavage et nettoyage de voiture à domicile ou sur le parking de votre entreprise à Cergy, Pontoise, Osny, Éragny, Saint-Ouen-l'Aumône et Herblay : intérieur, extérieur ou complet. Devis gratuit sous 24 h.",
+      "Lavage et nettoyage de véhicules de société et de flottes sur le parking de votre entreprise à Cergy, Pontoise, Osny, Éragny, Saint-Ouen-l'Aumône et Herblay : intérieur, extérieur ou complet. Devis gratuit sous 24 h.",
     related: [
       { href: "/nettoyage-automobile", label: "Nettoyage auto & avion" },
       { href: "/conciergerie-entreprise", label: "Conciergerie d'entreprise" },
@@ -649,16 +649,16 @@ export const localPages: LocalPage[] = [
       { href: "/nettoyage-pontoise", label: "Tous nos services à Pontoise" }
     ],
     props: {
-      eyebrow: "Lavage auto à domicile · Cergy-Pontoise (95)",
-      title: "Votre voiture nettoyée, là où elle est garée.",
-      lead: "Devant chez vous, dans votre résidence ou sur le parking de votre entreprise : nous venons nettoyer votre voiture à Cergy, Pontoise et dans les communes voisines. Vous ne perdez ni votre samedi ni votre pause déjeuner dans une station de lavage.",
-      image: { src: "/media/photos/interieur-auto-apres.webp", alt: "Intérieur de voiture nettoyé à domicile par PCE Facility Service à Cergy-Pontoise" },
+      eyebrow: "Lavage auto en entreprise · Cergy-Pontoise (95)",
+      title: "Vos véhicules de société nettoyés sur votre parking.",
+      lead: "Nous venons nettoyer vos véhicules de service, vos utilitaires et vos voitures de direction à Cergy, Pontoise et dans les communes voisines. Vos collaborateurs ne perdent pas de temps en station de lavage.",
+      image: { src: "/media/photos/interieur-auto-apres.webp", alt: "Intérieur d'un véhicule nettoyé par PCE Facility Service à Cergy-Pontoise" },
       serviceId: "vehicules",
-      ctaLabel: "Demander un devis pour ma voiture",
+      ctaLabel: "Demander un devis pour mes véhicules",
       intro: [
-        { title: "On vient à vous", text: "À votre domicile ou sur votre lieu de travail, dans toute l'agglomération de Cergy-Pontoise : la voiture ne bouge pas." },
-        { title: "Trois formules", text: "Intérieur, extérieur ou complet : vous choisissez selon l'état du véhicule et l'occasion (vente, retour de vacances, entretien régulier)." },
-        { title: "Particuliers et entreprises", text: "Votre voiture personnelle, les véhicules de société ou ceux de vos salariés pendant leur journée de travail." }
+        { title: "On vient à vous", text: "Sur votre parking, dans toute l'agglomération de Cergy-Pontoise : vos véhicules ne bougent pas." },
+        { title: "Trois formules", text: "Intérieur, extérieur ou complet : vous choisissez selon l'état du véhicule et le besoin (entretien régulier, restitution, changement de conducteur)." },
+        { title: "Flottes et salariés", text: "Vos véhicules de société, ou ceux de vos salariés pendant leur journée de travail." }
       ],
       blocks: [
         {
@@ -675,14 +675,14 @@ export const localPages: LocalPage[] = [
         {
           heading: "Où nous intervenons.",
           items: [
-            { title: "Cergy et Pontoise", text: "Cergy-Préfecture, Saint-Christophe, Cergy-le-Haut, Port-Cergy, centre de Pontoise et quartiers résidentiels : notre base est à Pontoise." },
-            { title: "Osny, Éragny et Vauréal", text: "Maisons, résidences et parkings d'entreprises, à quelques minutes de notre base." },
+            { title: "Cergy et Pontoise", text: "Cergy-Préfecture, Saint-Christophe, Cergy-le-Haut, Port-Cergy, centre de Pontoise et zones d'activités : notre base est à Pontoise." },
+            { title: "Osny, Éragny et Vauréal", text: "Parkings d'entreprises et zones d'activités, à quelques minutes de notre base." },
             { title: "Saint-Ouen-l'Aumône et Herblay", text: "Zones d'activités et parkings de bureaux : idéal pour faire nettoyer les véhicules de l'équipe pendant la journée." },
             { title: "Plus loin en Île-de-France", text: "Pour une flotte ou plusieurs véhicules au même endroit, nous nous déplaçons ailleurs en Île-de-France sur devis." }
           ]
         },
         {
-          heading: "Pour les entreprises.",
+          heading: "Ce que votre entreprise y gagne.",
           items: [
             { title: "Véhicules de société", text: "Voitures de service, commerciaux et utilitaires légers nettoyés sur votre parking, sans immobiliser vos équipes." },
             { title: "Un avantage pour vos salariés", text: "Le nettoyage des voitures de vos collaborateurs pendant qu'ils travaillent, en complément de notre conciergerie d'entreprise." },
@@ -691,12 +691,12 @@ export const localPages: LocalPage[] = [
         }
       ],
       steps: [
-        { title: "Votre demande", text: "Modèle du véhicule, formule souhaitée, adresse et disponibilités : deux minutes avec le formulaire." },
+        { title: "Votre demande", text: "Nombre et types de véhicules, formule souhaitée, adresse et disponibilités : deux minutes avec le formulaire." },
         { title: "Votre devis", text: "Gratuit, sous 24 h, avec le créneau proposé." },
         { title: "Le nettoyage", text: "Nous venons à l'adresse convenue avec notre matériel et nos produits professionnels." }
       ],
       faq: [
-        { question: "Faut-il être présent pendant le nettoyage ?", answer: "Pas forcément : il suffit que la voiture soit accessible et que les clés nous soient confiées au début de l'intervention selon ce qui est convenu avec vous." },
+        { question: "Faut-il être présent pendant le nettoyage ?", answer: "Pas forcément : il suffit que les véhicules soient accessibles et que les clés nous soient confiées au début de l'intervention selon ce qui est convenu avec vous." },
         { question: "De quoi avez-vous besoin sur place ?", answer: "Nous venons avec notre matériel et nos produits. Les conditions d'accès (stationnement, point d'eau, prise électrique) sont vérifiées avec vous au moment du devis." },
         { question: "Nettoyez-vous les SUV, monospaces et utilitaires ?", answer: "Oui. Les grands véhicules et les véhicules très sales font l'objet d'un devis adapté." },
         { question: "Pouvez-vous nettoyer plusieurs véhicules d'une entreprise ?", answer: "Oui, sur votre parking, en une ou plusieurs fois, avec une facture unique." },

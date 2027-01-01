@@ -7,7 +7,7 @@ import { CtaBand } from "@/components/sections/cta-band";
 export const metadata = buildMetadata({
   title: "À propos de PCE Facility Service, entreprise de nettoyage à Pontoise",
   description:
-    "PCE Facility Service, entreprise de nettoyage installée à Pontoise : interlocuteur unique, suivi personnalisé et réactivité pour les entreprises et propriétaires du Val-d'Oise et de Paris.",
+    "PCE Facility Service, entreprise de nettoyage installée à Pontoise : interlocuteur unique, suivi personnalisé et réactivité pour les entreprises et bailleurs du Val-d'Oise et de Paris.",
   path: "/a-propos"
 });
 
