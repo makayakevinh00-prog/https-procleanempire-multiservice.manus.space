@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { isToken } from "@/lib/agent";
 import { AboError } from "@/components/partenaire/abo-error";
+import { PlanChoice } from "@/components/partenaire/formule";
 import { partnerBilling } from "@/lib/partner-billing";
 import {
   partnerCheckoutAction,
@@ -41,7 +42,17 @@ export default async function PartnerLayout({
             className="bg-emerald-50 px-4 py-2 text-center text-sm text-emerald-900"
           >
             Essai gratuit en cours jusqu&apos;au {dayFr(b.trial_ends_at)}.
-            Ensuite 99 € TTC par mois, résiliable à tout moment.
+            Ensuite, la formule choisie démarre, sauf si vous résiliez avant.{" "}
+            {b.has_customer && (
+              <form
+                action={partnerPortalAction.bind(null, params.token)}
+                className="inline"
+              >
+                <button className="font-semibold underline underline-offset-2">
+                  Gérer mon abonnement
+                </button>
+              </form>
+            )}
           </div>
         )}
         {children}
@@ -55,12 +66,12 @@ export default async function PartnerLayout({
     ? "Votre dernier paiement a échoué"
     : ended
       ? "Votre abonnement est terminé"
-      : "Démarrez votre essai gratuit de 7 jours";
+      : "Votre premier mois est offert";
   const text = failed
     ? "Mettez à jour votre carte bancaire pour retrouver votre espace. Vos données sont conservées."
     : ended
       ? "Reprenez votre abonnement pour retrouver votre espace. Vos données sont conservées."
-      : "Puis 99 € TTC par mois, résiliable à tout moment. Une carte bancaire est demandée pour démarrer : rien n'est prélevé avant la fin des 7 jours.";
+      : "Gérez vos logements et leurs ménages, avec votre entreprise de ménage ou un indépendant. Une carte bancaire est demandée pour démarrer : rien n'est prélevé pendant le mois d'essai.";
   return (
     <main className="mx-auto flex min-h-[80vh] max-w-md flex-col justify-center gap-5 px-5 py-10">
       <div className="rounded-3xl border bg-white p-7 shadow-sm">
@@ -86,17 +97,18 @@ export default async function PartnerLayout({
         ) : (
           <form
             action={partnerCheckoutAction.bind(null, params.token)}
-            className="mt-5"
+            className="mt-5 space-y-4"
           >
+            <PlanChoice />
             <button className="h-12 w-full rounded-2xl bg-slate-900 text-base font-bold text-white">
               {ended ? "Reprendre mon abonnement" : "Démarrer l'essai gratuit"}
             </button>
           </form>
         )}
         <ul className="mt-5 space-y-1.5 text-sm text-slate-600">
-          <li>✓ 7 jours gratuits, puis 99 € TTC par mois</li>
+          {!ended && !failed && <li>✓ 1 mois gratuit, puis la formule choisie</li>}
           <li>✓ Paiement sécurisé par Stripe</li>
-          <li>✓ Résiliation en un clic</li>
+          <li>✓ Renouvellement automatique, résiliable à tout moment</li>
         </ul>
       </div>
     </main>

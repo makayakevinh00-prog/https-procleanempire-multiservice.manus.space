@@ -1,14 +1,16 @@
 import "server-only";
 import { headers } from "next/headers";
 import { agentClient } from "@/lib/agent";
+import { PLANS, type Plan } from "@/lib/plans";
 import { stripe, StripeError } from "@/lib/stripe";
 
+export { PLANS, planOf, type Plan } from "@/lib/plans";
+
 /**
- * Abonnement des conciergeries et propriétaires : 7 jours d'essai avec carte, puis 99 € TTC par mois.
- * Le tarif vit dans Stripe (prix repéré par sa « clé de recherche ») : on peut le changer sans toucher au code.
+ * Abonnement des conciergeries et propriétaires : 1 mois d'essai avec carte, puis 99 € TTC par mois, ou l'année réglée en une fois.
+ * Le prix est débité par Stripe (repéré par sa « clé de recherche »). Il doit être égal à celui affiché ici : sinon, aucun paiement ne s'ouvre.
  */
-export const PRICE_LOOKUP = "proclean_partner_monthly";
-export const TRIAL_DAYS = 7;
+export const TRIAL_DAYS = 30;
 
 export type Billing = {
   client_id: string;
@@ -96,18 +98,35 @@ export function checkoutBody(o: {
   };
 }
 
-export async function partnerPriceId(): Promise<string> {
-  const r = await stripe<{ data: { id: string }[] }>("GET", "/prices", {
-    lookup_keys: [PRICE_LOOKUP],
+type StripePrice = {
+  id: string;
+  unit_amount?: number | null;
+  currency?: string;
+  recurring?: { interval?: string; interval_count?: number } | null;
+};
+/** Le prix Stripe est-il exactement celui que la page annonce ? */
+export const priceMatches = (p: StripePrice, plan: Plan): boolean =>
+  p.unit_amount === PLANS[plan].euros * 100 &&
+  p.currency === "eur" &&
+  p.recurring?.interval === PLANS[plan].interval &&
+  (p.recurring?.interval_count ?? 1) === 1;
+
+export async function partnerPriceId(plan: Plan): Promise<string> {
+  const r = await stripe<{ data: StripePrice[] }>("GET", "/prices", {
+    lookup_keys: [PLANS[plan].lookup],
     active: true,
     limit: 1,
   });
-  const id = r.data?.[0]?.id;
-  if (!id)
+  const p = r.data?.[0];
+  if (!p)
     throw new StripeError(
       "Le tarif de l'abonnement n'est pas encore créé dans Stripe.",
     );
-  return id;
+  if (!priceMatches(p, plan))
+    throw new StripeError(
+      "Le tarif de l'abonnement dans Stripe ne correspond pas à celui affiché.",
+    );
+  return p.id;
 }
 
 export function siteOrigin(): string {
@@ -124,14 +143,15 @@ export async function partnerBilling(token: string): Promise<Billing | null> {
   return error || !data ? null : (data as Billing);
 }
 
-/** Adresse de la page de paiement (essai de 7 jours puis 99 € TTC/mois). Renvoie null si le compte n'a rien à payer. */
+/** Adresse de la page de paiement (1 mois d'essai, puis la formule choisie). Renvoie null si le compte n'a rien à payer. */
 export async function createPartnerCheckout(
   token: string,
   billing: Billing,
+  plan: Plan,
 ): Promise<string | null> {
   if (billing.can_use && billing.status !== "aucun") return null;
   const origin = siteOrigin();
-  const priceId = await partnerPriceId();
+  const priceId = await partnerPriceId(plan);
   const s = await stripe<{ url?: string }>(
     "POST",
     "/checkout/sessions",

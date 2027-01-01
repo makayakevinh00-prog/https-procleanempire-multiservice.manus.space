@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { partnerSignupAction } from "@/app/actions/nettoyeur";
+import { PlanChoice } from "@/components/partenaire/formule";
 import { FIELD_CSS } from "@/components/agent/theme";
 import { agentPrefs } from "@/lib/agent";
 
@@ -45,6 +46,7 @@ export default function PartnerSignup({ searchParams }: { searchParams: { ok?: s
               <label className="block"><span className="mb-1 block text-[14px] font-bold">Code postal *</span><input name="postal_code" required inputMode="numeric" pattern="\d{5}" maxLength={5} className={input} autoComplete="postal-code" /></label>
               <label className="block"><span className="mb-1 block text-[14px] font-bold">Ville</span><input name="city" className={input} autoComplete="address-level2" /></label>
             </div>
+            <PlanChoice essai />
             <button className="h-14 w-full rounded-2xl bg-[var(--a-pri)] text-lg font-extrabold text-white">Créer mon espace</button>
             <p className="text-center text-xs text-[var(--a-mute)]">En créant votre espace, vous acceptez nos <a href="/cgu" className="underline underline-offset-2">conditions d&apos;utilisation</a> et notre <a href="/confidentialite" className="underline underline-offset-2">politique de confidentialité</a>.</p>
           </form>

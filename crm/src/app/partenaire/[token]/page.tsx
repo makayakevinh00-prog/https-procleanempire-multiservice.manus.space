@@ -94,7 +94,7 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
   const managed = !!profile?.managed;
   const VIEWS: readonly (readonly [string, string])[] = managed ? [["tableau", "Tableau de bord"], ["menages", "Ménages"]] : !profile ? [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["logements", "Logements"], ["linge", "Linge"], ["api", "Connexion"]]
     : kind === "conciergerie" ? [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["nettoyeurs", "Nettoyeurs"], ["equipe", "Mon équipe"], ["proprietaires", "Propriétaires"], ["logements", "Logements"], ["factures", "Factures"], ["calendriers", "Calendriers"], ["linge", "Linge"], ["marque", "Ma marque"], ["api", "Connexion"]]
-    : [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["nettoyeurs", "Nettoyeurs"], ["logements", "Logements"], ["factures", "Factures"], ["calendriers", "Calendriers"], ["linge", "Linge"]];
+    : [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["nettoyeurs", "Nettoyeurs"], ["equipe", "Mon équipe"], ["logements", "Logements"], ["factures", "Factures"], ["calendriers", "Calendriers"], ["linge", "Linge"]];
   const view = VIEWS.some(([k]) => k === searchParams.v) || (profile && searchParams.v === "plus") ? searchParams.v! : "tableau";
   const invoices = view === "factures" ? await partnerInvoicesAction(token) : null;
   const ownerView = managed ? (((await c.rpc("partner_owner_view", { p_secret: token })).data ?? null) as OwnerView | null) : null;
@@ -103,7 +103,7 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
   const cleaners = profile && !managed && (view === "nettoyeurs" || view === "tableau") ? (((await c.rpc("partner_cleaners", { p_secret: token })).data ?? []) as Cleaner[]) : [];
   const conflicts = profile && !managed && (view === "calendriers" || view === "tableau") ? (((await c.rpc("partner_conflicts", { p_secret: token })).data ?? []) as Conflict[]) : [];
   const cals = profile && !managed && view === "calendriers" ? new Map<string, Cal>(await Promise.all(o.listings.map(async (l) => [l.id, (await c.rpc("partner_calendars", { p_secret: token, p_listing: l.id })).data as Cal] as [string, Cal]))) : new Map<string, Cal>();
-  const team = profile && !managed && kind === "conciergerie" && view === "equipe" ? (((await c.rpc("partner_team", { p_secret: token })).data ?? null) as Team | null) : null;
+  const team = profile && !managed && view === "equipe" ? (((await c.rpc("partner_team", { p_secret: token })).data ?? null) as Team | null) : null;
   const laundry = profile && !managed && view === "linge" ? (((await c.rpc("partner_laundry", { p_secret: token })).data ?? null) as Laundry | null) : null;
   const laundryPlan = laundry ? (((await c.rpc("partner_laundry_plan", { p_secret: token, p_days: 21 })).data ?? []) as LaundryStep[]) : [];
   const nearby: Record<string, Laundromat[]> = {};

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { createPartnerCheckout, createPartnerPortal, partnerBilling } from "@/lib/partner-billing";
+import { createPartnerCheckout, createPartnerPortal, partnerBilling, planOf } from "@/lib/partner-billing";
 import { agentClient, agentMessage, isToken } from "@/lib/agent";
 import { ibanValid } from "@/lib/cleaner-ui";
 import { geocode, inFrance } from "@/lib/zone";
@@ -1715,11 +1715,11 @@ export async function partnerSignupAction(fd: FormData) {
     path: P_SIGNUP,
     maxAge: 600,
   });
-  // Essai gratuit de 7 jours : direction la page de paiement Stripe (carte demandée). Si elle n'est pas disponible, l'espace s'ouvre sur sa page d'abonnement.
+  // Essai gratuit d'un mois : direction la page de paiement Stripe (carte demandée). Si elle n'est pas disponible, l'espace s'ouvre sur sa page d'abonnement.
   let checkout: string | null = null;
   try {
     const b = await partnerBilling(token);
-    if (b) checkout = await createPartnerCheckout(token, b);
+    if (b) checkout = await createPartnerCheckout(token, b, planOf(fd.get("formule")));
   } catch (e) {
     console.error(
       "[abonnement] inscription sans page de paiement",
@@ -1965,11 +1965,12 @@ export async function partnerTeamAddAction(token: string, fd: FormData) {
     },
   });
   if (error) pBack(token, "error", agentMessage(error.message), "equipe");
+  const inviter = (await partnerBilling(token).catch(() => null))?.name ?? "Votre client";
   if (mailConfigured())
     await sendMail({
       to: email,
       subject: "Vous rejoignez une équipe de ménage sur ProClean",
-      text: `Bonjour ${name.split(" ")[0]},\n\nUne conciergerie vous a ajouté(e) à son équipe de ménage sur ProClean.\n\nPour recevoir ses ménages : ouvrez ${origin()}/connexion avec cette adresse e-mail, saisissez le code reçu, puis suivez les étapes demandées (vérification d'identité de 2 minutes, et formation si la conciergerie l'exige). Vous verrez ensuite ses ménages dans l'application « PCE ».\n\nVous êtes payé(e) directement par la conciergerie.\n\nProClean Empire`,
+      text: `Bonjour ${name.split(" ")[0]},\n\n${inviter} vous a ajouté(e) à son équipe de ménage sur PCE, l'application de ProClean Empire.\n\nPour recevoir ses ménages : ouvrez ${origin()}/connexion avec cette adresse e-mail, saisissez le code reçu, puis suivez les étapes demandées (vérification d'identité de 2 minutes, et formation si elle est exigée). Vous verrez ensuite ses ménages dans l'application « PCE ».\n\nVous êtes payé(e) directement par ${inviter}.\n\nProClean Empire`,
     }).catch(() => undefined);
   revalidatePath(`/partenaire/${token}`);
   pBack(
@@ -2353,17 +2354,17 @@ export async function partnerLaundrySendAction(token: string, laundry: string) {
   pBack(token, "ok", `Planning envoyé à ${partner!.name}.`, "linge");
 }
 
-// ───────────────────────── Abonnement (migration 0110) : 7 jours d'essai avec carte, puis 99 € TTC par mois ─────────────────────────
+// ───────────────────────── Abonnement (migration 0110) : 1 mois d'essai avec carte, puis 99 € TTC par mois ou l'année en une fois ─────────────────────────
 const aboBack = (token: string, msg: string): never => redirect(`/partenaire/${token}?abo_error=${encodeURIComponent(msg)}`);
 
 /** Démarre l'essai (ou reprend l'abonnement) : envoie vers la page de paiement sécurisée de Stripe. */
-export async function partnerCheckoutAction(token: string) {
+export async function partnerCheckoutAction(token: string, fd?: FormData) {
   pGuard(token);
   let url: string | null = null;
   try {
     const b = await partnerBilling(token);
     if (!b) return aboBack(token, "Compte introuvable.");
-    url = await createPartnerCheckout(token, b);
+    url = await createPartnerCheckout(token, b, planOf(fd?.get("formule")));
   } catch (e) {
     console.error("[abonnement] page de paiement", e instanceof Error ? e.message : e);
     return aboBack(token, "Le paiement n'est pas disponible pour le moment. Réessayez dans quelques minutes ou écrivez-nous.");

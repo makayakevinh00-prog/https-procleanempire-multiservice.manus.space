@@ -6,6 +6,8 @@ vi.mock("@/lib/agent", () => ({ agentClient: () => ({}) }));
 import {
   checkoutBody,
   periodEnd,
+  planOf,
+  priceMatches,
   statusFromStripe,
   trialEnd,
 } from "@/lib/partner-billing";
@@ -20,11 +22,11 @@ const base = {
 };
 
 describe("checkoutBody", () => {
-  it("offre 7 jours d'essai avec carte demandée au départ", () => {
+  it("offre 1 mois d'essai avec carte demandée au départ", () => {
     const b = checkoutBody(base);
     expect(b.mode).toBe("subscription");
     expect(b.payment_method_collection).toBe("always");
-    expect(b.subscription_data.trial_period_days).toBe(7);
+    expect(b.subscription_data.trial_period_days).toBe(30);
     expect(b).toHaveProperty("customer_email", "a@b.fr");
     expect(b.subscription_data.metadata.client_id).toBe("c-1");
   });
@@ -33,6 +35,21 @@ describe("checkoutBody", () => {
     expect(b.subscription_data).not.toHaveProperty("trial_period_days");
     expect(b).toHaveProperty("customer", "cus_1");
     expect(b).not.toHaveProperty("customer_email");
+  });
+});
+
+describe("formules", () => {
+  it("tout ce qui n'est pas « annuel » est mensuel", () => {
+    expect([planOf("annuel"), planOf("mensuel"), planOf(null), planOf("ANNUEL")]).toEqual(["annuel", "mensuel", "mensuel", "mensuel"]);
+  });
+  it("refuse un prix Stripe différent de celui affiché", () => {
+    const an = { id: "p", unit_amount: 118_800, currency: "eur", recurring: { interval: "year", interval_count: 1 } };
+    expect(priceMatches(an, "annuel")).toBe(true);
+    expect(priceMatches(an, "mensuel")).toBe(false);
+    expect(priceMatches({ ...an, unit_amount: 9_900 }, "annuel")).toBe(false);
+    expect(priceMatches({ ...an, currency: "usd" }, "annuel")).toBe(false);
+    expect(priceMatches({ ...an, recurring: null }, "annuel")).toBe(false);
+    expect(priceMatches({ id: "m", unit_amount: 9_900, currency: "eur", recurring: { interval: "month" } }, "mensuel")).toBe(true);
   });
 });
 
