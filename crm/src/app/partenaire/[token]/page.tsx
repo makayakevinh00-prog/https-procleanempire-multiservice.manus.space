@@ -7,6 +7,7 @@ import { JOB_STATUS, dayFr, eur, slot } from "@/lib/cleaner-ui";
 import { PLATFORMS } from "@/lib/concierge/ical";
 import { FIELD_CSS } from "@/components/agent/theme";
 import { Gate } from "@/components/agent/gate";
+import { Activation } from "@/components/partenaire/activation";
 import { RefUpload } from "@/components/crm/ref-upload";
 import { partnerLiveAction } from "@/app/actions/nettoyeur";
 import { LiveTracking } from "@/components/live/live-map";
@@ -84,6 +85,7 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
   if (!isToken(token)) return shell(<Gate text="Ce lien n'est pas valide. Demandez un nouveau lien à ProClean Empire." back={{ href: "/connexion", label: "Me connecter" }} />);
   const c = agentClient();
   const { data, error } = await c.rpc("partner_overview", { p_secret: token });
+  if (error?.message.startsWith("ABONNEMENT")) return shell(<Activation token={token} error={searchParams.error} />);
   if (error) return shell(<Gate text={agentMessage(error.message)} back={{ href: "/connexion", label: "Me connecter" }} />);
   const o = data as { name: string; today: string; has_api_key: boolean; stats: Stats; listings: Listing[]; jobs: Job[] };
   // Profil et marque : tant que la migration 0104 n'est pas appliquée, l'espace reste celui d'avant.

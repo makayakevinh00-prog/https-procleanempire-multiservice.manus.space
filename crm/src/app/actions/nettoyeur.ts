@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { createPartnerCheckout, createPartnerPortal, partnerBilling, planOf } from "@/lib/partner-billing";
+import { createPartnerCheckout, createPartnerPortal, partnerBilling, PLANS, planOf } from "@/lib/partner-billing";
 import { agentClient, agentMessage, isToken } from "@/lib/agent";
 import { ibanValid } from "@/lib/cleaner-ui";
 import { geocode, inFrance } from "@/lib/zone";
@@ -1715,18 +1715,7 @@ export async function partnerSignupAction(fd: FormData) {
     path: P_SIGNUP,
     maxAge: 600,
   });
-  // Essai gratuit d'un mois : direction la page de paiement Stripe (carte demandée). Si elle n'est pas disponible, l'espace s'ouvre sur sa page d'abonnement.
-  let checkout: string | null = null;
-  try {
-    const b = await partnerBilling(token);
-    if (b) checkout = await createPartnerCheckout(token, b, planOf(fd.get("formule")));
-  } catch (e) {
-    console.error(
-      "[abonnement] inscription sans page de paiement",
-      e instanceof Error ? e.message : e,
-    );
-  }
-  if (checkout) redirect(checkout);
+  // Aucun prix ni carte à l'inscription : le mois d'essai s'active une fois dans l'espace.
   redirect(`${P_SIGNUP}?ok=cree`);
 }
 
@@ -2370,6 +2359,26 @@ export async function partnerCheckoutAction(token: string, fd?: FormData) {
     return aboBack(token, "Le paiement n'est pas disponible pour le moment. Réessayez dans quelques minutes ou écrivez-nous.");
   }
   redirect(url ?? `/partenaire/${token}`);
+}
+
+/** Active le mois d'essai sans carte (application iPhone). La base ne l'accorde qu'une fois ; l'e-mail donne la suite, prix compris. */
+export async function partnerTrialAction(token: string) {
+  pGuard(token);
+  const { data, error } = await agentClient().rpc("partner_trial_start", { p_secret: token });
+  if (error) pBack(token, "error", "L'essai n'a pas pu démarrer. Réessayez dans quelques minutes.");
+  const r = data as { started: boolean; trial_ends_at: string | null };
+  if (r.started && mailConfigured()) {
+    const b = await partnerBilling(token).catch(() => null);
+    const fin = new Date(r.trial_ends_at!).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric" });
+    if (b?.email)
+      await sendMail({
+        to: b.email,
+        subject: "Votre mois d'essai a commencé",
+        text: `Bonjour,\n\nVotre mois d'essai est actif jusqu'au ${fin}.\n\nPour continuer ensuite, enregistrez votre carte sur votre espace : ${origin()}/partenaire/${token}\nVous choisissez ${PLANS.mensuel.euros} € TTC par mois ou ${PLANS.annuel.euros.toLocaleString("fr-FR")} € TTC pour l'année. Rien n'est prélevé avant la fin de l'essai. Sans carte, l'espace se met en pause et vos données sont conservées.\n\nProClean Empire`,
+      }).catch(() => undefined);
+  }
+  if (!r.started) pBack(token, "error", "Votre mois d'essai a déjà été utilisé.");
+  pBack(token, "ok", "Votre mois d'essai est activé. Bienvenue !");
 }
 
 /** Ouvre l'espace Stripe pour changer de carte, voir les factures ou résilier. */

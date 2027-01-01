@@ -1,6 +1,9 @@
 # Abonnement des conciergeries et propriétaires
 
-- **1 mois d'essai**, carte demandée au départ, rien de prélevé pendant l'essai. Un compte déjà client n'a pas de second essai.
+- **À l'inscription : aucun prix, aucune carte.** La personne crée son espace et entre dedans.
+- **Dans l'espace, elle active son mois d'essai**, une seule fois par compte :
+  - sur le site, elle choisit sa formule et enregistre sa carte ; rien n'est prélevé pendant l'essai, le premier prélèvement part tout seul à la fin ;
+  - dans l'application iPhone, elle l'active sans carte ni prix affiché (règle d'Apple). Un e-mail lui donne le lien pour enregistrer sa carte sur le site ; la date de fin d'essai ne change pas. Sans carte, rien ne peut être prélevé : l'espace se met en pause à la fin (2 jours de marge), données conservées.
 - Ensuite, au choix : **99 € TTC par mois**, ou **l'année en une fois : 1 188 € TTC** (douze mois).
 - Renouvellement automatique dans les deux cas. Résiliation, carte et factures : « Gérer mon abonnement ».
 - Les comptes déjà ouverts restent « offerts » : rien ne change pour eux.
@@ -25,4 +28,4 @@ Limite connue : une adresse e-mail déjà inscrite dans le réseau ne peut pas e
 
 ## Mise en service
 
-1. Créer le prix annuel dans Stripe. 2. Sauvegarde, puis migration `0123` (retour arrière : `0123_down.sql`). 3. Mettre le site en ligne.
+1. Créer le prix annuel dans Stripe. 2. Sauvegarde, puis migrations `0123` et `0124` (retours arrière : `0124_down.sql`, `0123_down.sql`). 3. Mettre le site en ligne.

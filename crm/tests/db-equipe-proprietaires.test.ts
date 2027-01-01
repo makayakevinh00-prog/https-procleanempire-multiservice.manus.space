@@ -34,6 +34,19 @@ describe("0123 — équipe des propriétaires", () => {
     await expect(q("select partner_team_add($1,$2::jsonb)", [P, membre("tard@x.test")])).rejects.toThrow(/ABONNEMENT/);
     await q("update partner_access set sub_status = 'essai' where token_hash = $1", [hash(P)]);
   });
+  it("0124 : l'essai s'active une seule fois, pour 30 jours, et jamais sur un compte offert ou géré", async () => {
+    const go = async (t: string) => (await q("select partner_trial_start($1) r", [t]))[0].r;
+    await q("update partner_access set sub_status = 'aucun', trial_ends_at = null where token_hash = $1", [hash(P)]);
+    expect((await go(P)).started).toBe(true); expect((await go(P)).started).toBe(false);
+    const [a] = await q("select sub_status, round(extract(epoch from trial_ends_at - now()) / 86400)::int j from partner_access where token_hash = $1", [hash(P)]);
+    expect(a).toEqual({ sub_status: "essai", j: 30 });
+    await q("update partner_access set trial_ends_at = now() - interval '5 days' where token_hash = $1", [hash(P)]);
+    await expect(q("select partner_overview($1)", [P])).rejects.toThrow(/ABONNEMENT/); expect((await go(P)).started).toBe(false);
+    await q("update partner_access set trial_ends_at = now() + interval '5 days' where token_hash = $1", [hash(P)]);
+    expect((await go(C)).started).toBe(false); expect((await go(G)).started).toBe(false);
+    await q("update partner_access set sub_status = 'offert', trial_ends_at = null where token_hash = $1", [hash(C)]); expect((await go(C)).started).toBe(false);
+    await expect(go("f".repeat(64))).rejects.toThrow(/ACCES_REFUSE/);
+  });
   it("le retour arrière rend la règle d'avant et garde les membres", async () => {
     await db.exec(lis("0123_down.sql")); await expect(q("select partner_team_add($1,$2::jsonb)", [P, membre("x@x.test")])).rejects.toThrow(/réservé aux conciergeries/);
     expect((await q("select count(*)::int n from concierge_team"))[0].n).toBe(3);

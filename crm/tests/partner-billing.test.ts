@@ -9,6 +9,7 @@ import {
   planOf,
   priceMatches,
   statusFromStripe,
+  trialDays,
   trialEnd,
 } from "@/lib/partner-billing";
 
@@ -17,6 +18,7 @@ const base = {
   clientId: "c-1",
   email: "a@b.fr",
   customerId: null as string | null,
+  trialDays: 30,
   successUrl: "https://x/ok",
   cancelUrl: "https://x/no",
 };
@@ -31,10 +33,23 @@ describe("checkoutBody", () => {
     expect(b.subscription_data.metadata.client_id).toBe("c-1");
   });
   it("n'offre pas un second essai à un compte déjà client Stripe", () => {
-    const b = checkoutBody({ ...base, customerId: "cus_1" });
+    const b = checkoutBody({ ...base, customerId: "cus_1", trialDays: 0 });
     expect(b.subscription_data).not.toHaveProperty("trial_period_days");
     expect(b).toHaveProperty("customer", "cus_1");
     expect(b).not.toHaveProperty("customer_email");
+  });
+});
+
+describe("trialDays", () => {
+  const now = Date.parse("2027-01-10T12:00:00Z"), j = (d: string) => trialDays({ customer_id: null, trial_ends_at: d }, now);
+  it("30 jours pour un compte neuf, aucun pour un compte déjà client", () => {
+    expect(trialDays({ customer_id: null, trial_ends_at: null }, now)).toBe(30);
+    expect(trialDays({ customer_id: "cus_1", trial_ends_at: null }, now)).toBe(0);
+  });
+  it("carte ajoutée en cours d'essai : on garde le reste, jamais un second mois", () => {
+    expect(j("2027-01-20T12:00:00Z")).toBe(10);
+    expect(j("2027-01-10T13:00:00Z")).toBe(1);
+    expect(j("2027-01-09T12:00:00Z")).toBe(0);
   });
 });
 
