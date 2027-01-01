@@ -18,22 +18,22 @@ export const isAppAction = (a: unknown): a is AppAction => typeof a === "string"
 /** Petites mémoires de l'appareil (cookies sur le site) que l'application garde dans son coffre et renvoie avec la connexion. */
 export const APP_JAR = ["pc_login_email", "pc_spaces", "cleaner_welcome"] as const;
 
-/** Une petite image choisie sur le téléphone (logo) : { __fichier: { type, base64 } }. Tout autre fichier, ou plus de 300 Ko, est ignoré comme un texte vide. */
-function fichier(v: unknown): File | string | null {
-  const f = v && typeof v === "object" ? (v as { __fichier?: { type?: unknown; base64?: unknown } }).__fichier : null;
+/** Une petite image choisie sur le téléphone (logo) : { __fichier: { type, base64 } }. Tout autre fichier, ou plus de 300 Ko, est ignoré comme un texte vide. « gros » (CRM) : aussi un PDF, jusqu'à 3 Mo. */
+function fichier(v: unknown, gros = false): File | string | null {
+  const f = v && typeof v === "object" ? (v as { __fichier?: { type?: unknown; base64?: unknown; name?: unknown } }).__fichier : null;
   if (!f) return null;
-  if (typeof f.base64 !== "string" || f.base64.length > 410_000 || !/^[A-Za-z0-9+/=\s]+$/.test(f.base64) || !["image/png", "image/jpeg", "image/webp"].includes(String(f.type))) return "";
-  return new File([Buffer.from(f.base64, "base64")], "logo", { type: String(f.type) });
+  if (typeof f.base64 !== "string" || f.base64.length > (gros ? 4_200_000 : 410_000) || !/^[A-Za-z0-9+/=\s]+$/.test(f.base64) || ![...(gros ? ["application/pdf"] : []), "image/png", "image/jpeg", "image/webp"].includes(String(f.type))) return "";
+  return new File([Buffer.from(f.base64, "base64")], gros ? String(f.name ?? "fichier").replace(/[^\w. -]/g, "_").slice(0, 120) : "logo", { type: String(f.type) });
 }
 
 /** Un formulaire voyage sous la forme { __fd: [[nom, valeur], …] } ; le reste doit être une valeur simple. */
-export function readArgs(raw: unknown): unknown[] | null {
+export function readArgs(raw: unknown, gros = false): unknown[] | null {
   if (!Array.isArray(raw) || raw.length > 8) return null;
   return raw.map((a) => {
     const list = a && typeof a === "object" ? (a as { __fd?: unknown }).__fd : null;
     if (!Array.isArray(list)) return a;
     const fd = new FormData();
-    for (const e of list) if (Array.isArray(e) && typeof e[0] === "string") fd.append(e[0], fichier(e[1]) ?? String(e[1] ?? ""));
+    for (const e of list) if (Array.isArray(e) && typeof e[0] === "string") fd.append(e[0], fichier(e[1], gros) ?? String(e[1] ?? ""));
     return fd;
   });
 }

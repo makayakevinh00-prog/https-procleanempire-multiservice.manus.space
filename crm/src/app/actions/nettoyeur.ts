@@ -5,6 +5,7 @@ import { createHash, randomBytes, randomInt } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createPartnerCheckout, createPartnerPortal, partnerBilling, PLANS, planOf, prix, REMISE_ANNUELLE } from "@/lib/partner-billing";
+import { requireOwner } from "@/lib/auth";
 import { agentClient, agentMessage, isToken } from "@/lib/agent";
 import { ibanValid } from "@/lib/cleaner-ui";
 import { geocode, inFrance } from "@/lib/zone";
@@ -1549,6 +1550,7 @@ export async function partnerRateAction(
 
 /** Réponse de la direction dans le fil d'un ménage (CRM). */
 export async function adminPostMessageAction(jobId: string, fd: FormData) {
+  await requireOwner();
   const body = String(fd.get("body") ?? "").trim();
   if (!body) return;
   const db = createClient();

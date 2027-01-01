@@ -4,9 +4,11 @@ import { ActivityIndicator, Animated, KeyboardAvoidingView, Platform, View } fro
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HorsLigne } from "../pont/agent";
 import { BarreCtx, composant, DefileCtx, PoseCtx, suite } from "../pont/dom";
-import { EcranCtx, setCourant, va, type Ecran } from "../pont/ecran";
+import { dansApp, EcranCtx, setCourant, va, type Ecran } from "../pont/ecran";
 import { Redirige } from "../pont/next-navigation";
+import { ATTENTE, ouvrePage } from "../pont/ouverture";
 import { GESTION } from "../pont/theme";
+import { visite } from "../pont/visite";
 import cadre from "./cadre";
 import { trouve } from "./routes";
 
@@ -35,19 +37,25 @@ export function Page({ path, query }: { path: string; query: Record<string, stri
         if (n !== rang.current) return;
         if (ailleurs) { va(ailleurs, true); return; }
         let vraiNatif = voulu;
-        const demande = { params: route.params, searchParams: query }, page = Promise.resolve(route.charge().default(demande)).then((x) => { if (x !== null || !secours) return x; vraiNatif = false; return secours().default(demande); });
+        const demande = { params: route.params, searchParams: query }, page = ouvrePage(path, query, (s) => route.charge().default({ ...demande, searchParams: s }), (e) => (e instanceof Redirige ? e.url : null), dansApp).then((x) => { if (x !== null || !secours) return x; vraiNatif = false; return secours().default(demande); });
         // Réseau coupé : le dire vite, au lieu d'attendre toutes les nouvelles tentatives.
         const x = await (crm ? Promise.race([page, coupure(() => cadre.lectures() > avant, () => n !== rang.current, page)]) : page);
         if (n === rang.current && cadre.lectures() > avant) throw new HorsLigne("Pas de connexion internet.");
         if (n === rang.current) { setVueNative(vraiNatif); setVueNue(vraiNatif ? (x as ReactNode) : suite(x)); setPanne(""); }
       } catch (e) {
         if (n !== rang.current) return;
-        if (e instanceof Redirige) { va(e.url, true); return; }
+        if (e instanceof Redirige) { visite.note?.(path, "renvoi", e.url); va(e.url, true); return; }
         if (GESTION && !(e instanceof HorsLigne) && /network|fetch/i.test(String((e as Error)?.message))) e = new HorsLigne("Pas de connexion internet.");
+        visite.note?.(path, "ko", String((e as Error)?.message ?? e));
         setPanne(e instanceof HorsLigne ? e.message : "Cet écran n'a pas pu s'ouvrir.");
       }
     })();
   }, [visible, tour, path, q]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Jamais de rond sans fin : passé ce délai, l'écran le dit. Si la page arrive quand même, elle s'affiche.
+  const attend = !vue && !panne;
+  useEffect(() => { if (!attend) return; const t = setTimeout(() => setPanne("Le chargement prend plus de temps que prévu."), ATTENTE); return () => clearTimeout(t); }, [attend, path, q]);
+  // Dessiné et toujours debout une seconde plus tard.
+  useEffect(() => { if (!vue || !visite.note) return; const t = setTimeout(() => visite.note?.(path, "ok", ""), 1000); return () => clearTimeout(t); }, [vue, path]);
   // Un message « enregistré » ou « erreur » s'affiche en haut : on y remonte, comme le site.
   useEffect(() => { if (query.ok || query.error) defile.current?.scrollTo({ y: 0, animated: true }); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -58,12 +66,12 @@ export function Page({ path, query }: { path: string; query: Record<string, stri
     <EcranCtx.Provider value={ecran}><DefileCtx.Provider value={{ y, vue: defile }}>
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: crm ? "#f2f5fb" : "#ffffff" }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         {crm && <cadre.Haut path={path} natif={natif && !!vue} query={query} />}
-        {natif && vue ? <Filet cle={`${path}#${tour}`} refaire={refresh}>{vue}</Filet> : <Animated.ScrollView ref={defile} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" scrollEventThrottle={16} contentInsetAdjustmentBehavior="never"
+        {natif && vue ? <Filet path={path} cle={`${path}#${tour}`} refaire={refresh}>{vue}</Filet> : <Animated.ScrollView ref={defile} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" scrollEventThrottle={16} contentInsetAdjustmentBehavior="never"
           onScroll={Animated.event([{ nativeEvent: { contentOffset: { y } } }], { useNativeDriver: Platform.OS !== "web" })}
           contentContainerStyle={crm ? { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 110 + safe.bottom, flexGrow: 1 } : compte ? { paddingHorizontal: 16, paddingTop: 20 + safe.top, paddingBottom: 128, flexGrow: 1 } : client ? { flexGrow: 1, paddingTop: safe.top, paddingBottom: safe.bottom } : { flexGrow: 1, paddingBottom: safe.bottom }}>
-          <PoseCtx.Provider value={setBas}><Filet cle={`${path}?${q}#${tour}`} refaire={refresh}>{crm && vue ? <cadre.Entete path={path} /> : null}{crm && vue ? <cadre.Scene>{vue}</cadre.Scene> : vue}</Filet></PoseCtx.Provider>
+          <PoseCtx.Provider value={setBas}><Filet path={path} cle={`${path}?${q}#${tour}`} refaire={refresh}>{crm && vue ? <cadre.Entete path={path} /> : null}{crm && vue ? <cadre.Scene>{vue}</cadre.Scene> : vue}</Filet></PoseCtx.Provider>
           {vue || panne ? null : <View style={{ paddingVertical: 160 }}><ActivityIndicator size="large" color="#004aad" /></View>}
-          {panne && !vue ? <HorsLigneVue texte={panne} refaire={refresh} /> : null}
+          {panne && !vue ? <HorsLigneVue texte={panne} refaire={() => { setPanne(""); refresh(); }} choisir={!GESTION} /> : null}
         </Animated.ScrollView>}
         {crm && <cadre.Bas path={path} />}
         {client && !(natif && vue) && <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: safe.top, backgroundColor: "#ffffff", zIndex: 20 }} />}
@@ -81,19 +89,21 @@ function coupure(perdue: () => boolean, finie: () => boolean, page: Promise<unkn
   });
 }
 /** Un écran qui ne peut pas se dessiner n'éteint jamais l'application : message clair et « Réessayer ». */
-class Filet extends Component<{ cle: string; refaire: () => void; children?: ReactNode }, { panne: boolean }> {
+class Filet extends Component<{ path: string; cle: string; refaire: () => void; children?: ReactNode }, { panne: boolean }> {
   state = { panne: false };
   static getDerivedStateFromError() { return { panne: true }; }
+  componentDidCatch(e: Error) { visite.note?.(this.props.path, "ko", String(e?.message ?? e)); }
   componentDidUpdate(avant: { cle: string }) { if (this.state.panne && avant.cle !== this.props.cle) this.setState({ panne: false }); }
   render() { return this.state.panne ? <HorsLigneVue texte="Cet écran n'a pas pu s'ouvrir. Rien n'est perdu." refaire={this.props.refaire} /> : this.props.children; }
 }
 /** Pas de réseau : même présentation que les messages plein écran du site. */
-function HorsLigneVue({ texte, refaire }: { texte: string; refaire: () => void }) {
+function HorsLigneVue({ texte, refaire, choisir }: { texte: string; refaire: () => void; choisir?: boolean }) {
   return (
     <main className="flex min-h-[70vh] flex-col items-center justify-center gap-3 text-center">
       <h1 className="text-2xl font-extrabold">{/internet|indisponible/.test(texte) ? "Connexion impossible" : "Un instant…"}</h1>
       <p className="max-w-xs text-[var(--a-mute)]">{texte}</p>
       <button type="button" onClick={refaire} className="mt-2 rounded-2xl bg-[var(--a-pri)] px-6 py-3 font-extrabold text-white">Réessayer</button>
+      {choisir && <a href="/connexion?choisir=1" className="px-4 py-3 text-[15px] font-bold text-[var(--a-pri)]">Changer d'espace ou me connecter</a>}
     </main>
   );
 }

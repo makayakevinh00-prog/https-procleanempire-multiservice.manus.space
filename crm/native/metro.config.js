@@ -27,11 +27,13 @@ if (GESTION) {
   delete REMPLACE["@/lib/utils"];
   Object.assign(REMPLACE, {
     "@/lib/supabase/server": pont("gestion/supabase.ts"), "@/lib/supabase/browser": pont("gestion/supabase.ts"), "@/lib/online-payment": pont("gestion/online-payment.ts"),
+    "@/lib/serveur": pont("gestion/serveur.ts"), "@/lib/qonto": pont("gestion/serveur.ts"), "@/lib/veille-api": pont("gestion/serveur.ts"),
+    "leaflet": pont("gestion/leaflet.ts"), "leaflet/dist/leaflet.css": pont("vide.ts"), "next/dynamic": pont("gestion/dynamic.tsx"),
     "server-only": pont("vide.ts"), clsx: pont("gestion/clsx.ts"), "tailwind-merge": pont("gestion/clsx.ts")
   });
 }
 /** Ce qui ne doit jamais entrer dans l'application : code du serveur, clés, base. */
-const INTERDIT = /^@\/(lib\/(automation|supabase|stripe|mail|push|pdf|pay-link|online-payment|partner-billing)|app\/(actions|api))/;
+const INTERDIT = /^@\/(lib\/(automation|supabase|stripe|mail|push|pdf|pay-link|online-payment|partner-billing|serveur|qonto|ai-key|ai-inspect)|app\/(actions|api))/;
 const fichier = (p) => { for (const e of [".tsx", ".ts", "/index.tsx", "/index.ts"]) if (fs.existsSync(p + e)) return p + e; return null; };
 
 config.resolver.resolveRequest = (ctx, name, platform) => {

@@ -5,8 +5,9 @@ import { piece } from "./piece";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
-import { AppState, Platform } from "react-native";
+import { AccessibilityInfo, AppState, Dimensions, PixelRatio, Platform } from "react-native";
 import { coffre, jar } from "./coffre";
+import { Formulaire } from "./formulaire";
 import { ecranCourant, SITE, va } from "./ecran";
 import { GESTION } from "./theme";
 
@@ -86,12 +87,25 @@ export function installe() {
     removeEventListener: (_e: string, f: () => void) => { ecoute.get(f)?.remove(); ecoute.delete(f); },
     getElementById: (id: string) => champs[id] ?? null,
     set cookie(v: string) { const m = /^([^=]+)=([^;]*)/.exec(v); if (m) jar.set(m[1]!, m[2]!); },
-    body: { appendChild() {} },
+    body: { appendChild() {} }, querySelector: () => null, querySelectorAll: () => [],
+    documentElement: { dataset: {}, style: { setProperty() {}, removeProperty() {} }, classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, addEventListener() {}, removeEventListener() {} },
     createElement: (t: string) => (t === "video" ? new Film() : new Canevas())
   });
   ajoute(g, "location", { replace: (u: string) => va(u, true), get href() { return SITE + (ecranCourant()?.path ?? ""); }, set href(u: string) { va(u); } });
   ajoute(g, "scrollTo", (o: { top?: number } | number, y?: number) => ecranCourant()?.scrollTo(typeof o === "number" ? y ?? 0 : o.top ?? 0));
   g.print = imprime;
+  // Réglage « Réduire les animations » de l'iPhone, demandé par les chiffres animés ; toute autre question répond non.
+  let calme = false;
+  void AccessibilityInfo.isReduceMotionEnabled().then((v) => { calme = v; }).catch(() => undefined);
+  AccessibilityInfo.addEventListener("reduceMotionChanged", (v) => { calme = v; });
+  ajoute(g, "matchMedia", (q: string) => ({ media: q, get matches() { return /prefers-reduced-motion/.test(q) && calme; }, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
+  // Messages entre deux morceaux d'une page (window.dispatchEvent) ; le clavier et la souris n'existent pas ici.
+  const avis = new Map<string, Set<(e: any) => void>>();
+  ajoute(g, "addEventListener", (t: string, f: (e: any) => void) => { if (!avis.has(t)) avis.set(t, new Set()); avis.get(t)!.add(f); });
+  ajoute(g, "removeEventListener", (t: string, f: (e: any) => void) => { avis.get(t)?.delete(f); });
+  ajoute(g, "dispatchEvent", (e: { type: string }) => { avis.get(e.type)?.forEach((f) => f(e)); return true; });
+  if (!g.Event) ajoute(g, "Event", class { constructor(public type: string) {} });
+  for (const [k, lit] of [["innerWidth", () => Dimensions.get("window").width], ["innerHeight", () => Dimensions.get("window").height], ["devicePixelRatio", () => PixelRatio.get()]] as const) { try { Object.defineProperty(g, k, { get: lit, configurable: true }); } catch { /* déjà fourni */ } }
   // Images : adresse d'un fichier, lecture, conversion.
   g.URL.createObjectURL = (f: Image1) => { if (f.images) films.set(f.uri, f.images); return f.uri; };
   g.URL.revokeObjectURL = (u: string) => { films.delete(u); };
@@ -106,6 +120,16 @@ export function imprime() { const p = ecranCourant()?.path; if (p) void import("
 /** Délai maximal d'un appel : absent de certains moteurs de téléphone. */
 function delais() { const A = g.AbortSignal; if (A && !A.timeout) A.timeout = (ms: number) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; }; }
 /** Le site appelle « /api/… » : ici, l'adresse complète est ajoutée. */
-function adresses() { const f = g.fetch, libre = "/api/entreprises?q="; g.fetch = (u: any, o?: any) => GESTION && typeof u === "string" && u.startsWith(libre) ? (require("./actions") as { entreprises: (q: string) => Promise<Response> }).entreprises(decodeURIComponent(u.slice(libre.length))) : f(typeof u === "string" && u.startsWith("/") ? SITE + u : u, o); }
+function adresses() {
+  const f = g.fetch, libre = "/api/entreprises?q=", porte = () => require("./actions") as { entreprises: (q: string) => Promise<Response>; envoie: (p: string, fd: Formulaire) => Promise<Response> }; // eslint-disable-line @typescript-eslint/no-require-imports
+  if (GESTION) g.FormData = Formulaire;
+  g.fetch = (u: any, o?: any) => {
+    if (GESTION && typeof u === "string" && u.startsWith("/api/")) {
+      if (u.startsWith(libre)) return porte().entreprises(decodeURIComponent(u.slice(libre.length)));
+      if (o?.body instanceof Formulaire) return porte().envoie(u, o.body);
+    }
+    return f(typeof u === "string" && u.startsWith("/") ? SITE + u : u, o);
+  };
+}
 /** Aperçu dans un navigateur (vérifications) : seules les adresses et les mémoires changent. */
 function installeWeb() { adresses(); }

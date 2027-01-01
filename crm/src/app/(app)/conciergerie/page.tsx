@@ -1,3 +1,4 @@
+import { etatServeur } from "@/lib/serveur";
 import Link from "next/link";
 import { CalendarClock, KeyRound, Plus, RefreshCw } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -84,6 +85,7 @@ export default async function ConciergeriePage({
 }: {
   searchParams: { tab?: string; m?: string };
 }) {
+  const { cleAdmin } = await etatServeur();
   const tab = TABS.some(([k]) => k === searchParams.tab)
     ? searchParams.tab!
     : "apercu";
@@ -784,8 +786,8 @@ export default async function ConciergeriePage({
               attendre 18 h.
             </span>
           </div>
-          <div className={`mt-4 rounded-xl px-4 py-3 text-sm ${process.env.SUPABASE_SERVICE_ROLE_KEY ? "bg-[#e6f1ea] text-[#1f5a3d]" : "bg-[#f7ecdb] text-[#6b4510]"}`}>
-            {process.env.SUPABASE_SERVICE_ROLE_KEY ? (
+          <div className={`mt-4 rounded-xl px-4 py-3 text-sm ${cleAdmin ? "bg-[#e6f1ea] text-[#1f5a3d]" : "bg-[#f7ecdb] text-[#6b4510]"}`}>
+            {cleAdmin ? (
               <><b className="font-medium">Exécution quotidienne automatique : active.</b> Chaque jour à 18 h, le CRM synchronise les calendriers et lance les automatisations activées.</>
             ) : (
               <><b className="font-medium">Exécution quotidienne automatique : pas encore active.</b> Il manque la clé de service Supabase sur Vercel (variable <code>SUPABASE_SERVICE_ROLE_KEY</code>, valeur dans Supabase › Project Settings › API › service_role). En attendant, cliquez sur « Tout exécuter maintenant » : tout fonctionne à la demande.</>

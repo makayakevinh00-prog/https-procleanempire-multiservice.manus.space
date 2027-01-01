@@ -1,3 +1,4 @@
+import { etatServeur } from "@/lib/serveur";
 import { Avatar } from "@/components/ui/avatar";
 import Link from "next/link";
 import { cookies } from "next/headers";
@@ -13,7 +14,6 @@ import { Tabs } from "@/components/ui/tabs";
 import { ConfirmAction } from "@/components/crm/confirm-action";
 import { approveCleanerAction, renewCleanerLinkAction, setCleanerStatusAction, toggleFavoriteAction, publishJobAction, publishAllJobsAction, cancelJobAction, validateJobAction, requestRedoAction, saveMarketplaceSettingsAction, createPayoutsAction, markPayoutPaidAction, setDepartureAction, sendControlAction, setLinenStatusAction, acceptBookingAction, refuseBookingAction, createManualJobAction, createManualPayoutAction, reanalyzeJobAction, createCourierAction, renewCourierLinkAction, setCourierActiveAction, setListingLinenAction, setCleanerLaundryAction } from "@/app/actions/nettoyeurs";
 import { JOB_STATUS, LINEN_STEP, dayFr, eur, slot } from "@/lib/cleaner-ui";
-import { aiConfigured } from "@/lib/ai-inspect";
 import { formatDate } from "@/lib/utils";
 import { LiveMapLazy } from "@/components/crm/live-map-lazy";
 import { LiveRefreshBadge } from "@/components/crm/live-refresh";
@@ -86,7 +86,7 @@ export default async function CleanersPage({ searchParams }: { searchParams: { t
     { href: href("paiements"), label: "Paiements", count: toPay.length || null, active: tab === "paiements" },
     { href: href("reglages"), label: "Réglages", count: null, active: tab === "reglages" }
   ];
-  const origin = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "";
+  const { origine: origin, ia } = await etatServeur();
   const live = (await isOwner()) ? await adminLiveAction() : [];
   return (
     <>
@@ -243,7 +243,7 @@ export default async function CleanersPage({ searchParams }: { searchParams: { t
                     {Array.isArray(rep?.doubts) && rep.doubts.length > 0 && <div className="mt-1 rounded bg-amber-50 p-2 text-amber-900"><b>À regarder par vous, l&apos;IA n&apos;est pas sûre :</b><ul className="list-disc pl-4">{rep.doubts.map((r: any, i: number) => <li key={i}><b>{r.zone}</b> {r.why}</li>)}</ul></div>}
                     {[["Objet non vu à l'arrivée", bef?.absent], ["Objet non retrouvé à la fin", rep?.objects_missing], ["Objet abîmé", rep?.damage]].map(([t, l]: any) => Array.isArray(l) && l.length > 0 ? <div key={t} className="mt-1 rounded bg-red-100 p-2 text-red-900"><b>{t} (d&apos;après les films, à vérifier sur place) :</b><ul className="list-disc pl-4">{l.map((o: any, i: number) => <li key={i}>{o.object}{o.room ? ` (${o.room})` : ""}{o.why ? ` : ${o.why}` : ""}</li>)}</ul></div> : null)}
                     {Array.isArray(bef?.items) && bef.items.length > 0 && <p className="mt-1 text-muted-foreground">Relevé avant : {bef.items.map((x: any) => x.zone).join(", ")}</p>}
-                    {j.ai_status === "indisponible" && !aiConfigured() && <p className="mt-0.5">L&apos;analyse par IA n&apos;est pas activée (clé manquante) : regardez les photos ci-dessous.</p>}
+                    {j.ai_status === "indisponible" && !ia && <p className="mt-0.5">L&apos;analyse par IA n&apos;est pas activée (clé manquante) : regardez les photos ci-dessous.</p>}
                   </div>
                   {ph.length > 0 && <div className="flex flex-wrap gap-2">{ph.map((p) => <a key={p.id} href={`/api/nettoyeurs/photo/${p.id}`} target="_blank" rel="noreferrer" className="block"><img src={`/api/nettoyeurs/photo/${p.id}`} alt={`Photo ${p.kind === "avant" ? "avant" : "après"}`} className="h-20 w-20 rounded-lg border object-cover" /><span className="block max-w-20 truncate text-center text-[10px] text-muted-foreground">{p.room ? `${p.room} · ` : ""}{p.kind === "avant" ? "avant" : "après"}</span></a>)}</div>}
                   <div className="flex flex-wrap items-start gap-3">
@@ -596,7 +596,7 @@ export default async function CleanersPage({ searchParams }: { searchParams: { t
               <label className="flex items-start gap-2 text-sm sm:col-span-3"><input type="checkbox" name="auto_publish" defaultChecked={S.auto_publish} className="mt-1" /><span><b className="font-medium">Publier automatiquement</b> chaque ménage Airbnb / Booking dès la réservation (calendriers lus à l&apos;ouverture de l&apos;application nettoyeur, au plus toutes les 30 min, et chaque jour à 18 h) : il faut un prix et une adresse sur le logement.</span></label>
               <label className="flex items-start gap-2 text-sm sm:col-span-3"><input type="checkbox" name="auto_payout" defaultChecked={S.auto_payout} className="mt-1" /><span><b className="font-medium">Créer automatiquement les paiements</b> chaque lundi pour la semaine passée. Le virement reste à faire (ou à valider) par vous : je ne vire jamais d&apos;argent seul.</span></label>
               <label className="flex items-start gap-2 text-sm sm:col-span-3"><input type="checkbox" name="require_photos" defaultChecked={S.require_photos} className="mt-1" /><span><b className="font-medium">Exiger une photo avant et une photo après</b> pour terminer un ménage.</span></label>
-              <p className="text-xs text-muted-foreground sm:col-span-3">Contrôle des photos par l&apos;IA : {aiConfigured() ? "activé." : "pas encore activé (clé ANTHROPIC_API_KEY manquante dans Vercel). Sans clé, les photos arrivent chez vous sans analyse."}</p>
+              <p className="text-xs text-muted-foreground sm:col-span-3">Contrôle des photos par l&apos;IA : {ia ? "activé." : "pas encore activé (clé ANTHROPIC_API_KEY manquante dans Vercel). Sans clé, les photos arrivent chez vous sans analyse."}</p>
               <div className="sm:col-span-3"><Button>Enregistrer</Button> <span className="ml-2 text-xs text-muted-foreground">S&apos;applique aux prochains ménages publiés ; ceux déjà publiés gardent leurs montants.</span></div>
             </form>
           </CardContent>

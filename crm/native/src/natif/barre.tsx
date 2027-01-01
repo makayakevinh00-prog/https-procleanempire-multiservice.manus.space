@@ -50,7 +50,7 @@ export function Barre({ rubriques, courante, compte, sortir, profil }: { rubriqu
 export function Feuille({ ferme, children }: { ferme: () => void; children: (part: (f: () => void) => void) => React.ReactNode }) {
   const { height } = useWindowDimensions(), h = Math.min(height * 0.86, 760), y = useSharedValue(h), Racine: ComponentType<any> = Platform.OS === "web" ? View : GestureHandlerRootView;
   useEffect(() => { y.value = withSpring(0, { damping: 24, stiffness: 210 }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const part = (f?: () => void) => { y.value = withTiming(h, { duration: 190 }); setTimeout(() => { ferme(); f?.(); }, 180); };
+  const part = (f?: () => void) => { y.value = withTiming(h, { duration: 190 }); setTimeout(() => { ferme(); if (f) setTimeout(f, 60); }, 180); };
   const geste = Gesture.Pan().onUpdate((e) => { y.value = Math.max(-10, e.translationY); }).onEnd((e) => { if (e.translationY > 110 || e.velocityY > 750) runOnJS(part)(); else y.value = withSpring(0, RESSORT); });
   const st = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] })), voile = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [0, h], [1, 0], "clamp") }));
   return (

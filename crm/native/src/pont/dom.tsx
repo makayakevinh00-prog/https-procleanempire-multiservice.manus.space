@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, Polygon, Rect, Stop, Text as SvgText, Line, Polyline } from "react-native-svg";
 import { ICONS } from "../components/icons-data";
 import { confirmation, deconnecte } from "./actions";
+import { CarteVue } from "./carte";
+import { choisirDocument } from "./fichier";
 import { estPhoto, Photo } from "./photo";
 import { ecranCourant, SITE, useEcran, va } from "./ecran";
 import { Redirige } from "./next-navigation";
@@ -46,7 +48,21 @@ function Pose({ p }: { p: any }) {
   return null;
 }
 export const DefileCtx = createContext<{ y: Animated.Value; vue: { current: any } } | null>(null);
-type Form = { champs: Map<string, () => [string, any] | null>; verifie: Map<string, () => string | null>; envoie: () => void; occupe: boolean };
+type Form = { champs: Map<string, () => [string, any] | null>; verifie: Map<string, () => string | null>; envoie: () => void; occupe: boolean; elements: Map<string, Controle> };
+/** Une case du formulaire, telle que le site la manipule : lire, remplir, écouter. */
+type Controle = { value: string; addEventListener: (e: string, f: () => void) => void; removeEventListener: (e: string, f: () => void) => void };
+/** Donne au formulaire la case « name » (avant les effets des composants, qui la cherchent dès l'ouverture). */
+function useControle(form: Form | null, name: string | undefined, lit: () => string, ecrit: (v: string) => void) {
+  const m = useRef({ lit, ecrit, oreilles: new Set<() => void>() }).current; m.lit = lit; m.ecrit = ecrit;
+  useLayoutEffect(() => {
+    if (!GESTION || !form || !name) return;
+    const c: Controle = { get value() { return m.lit(); }, set value(v) { m.ecrit(String(v)); }, addEventListener: (_e, f) => void m.oreilles.add(f), removeEventListener: (_e, f) => void m.oreilles.delete(f) };
+    form.elements.set(name, c); return () => { if (form.elements.get(name) === c) form.elements.delete(name); };
+  }, [form?.elements, name, m]);
+  const v = lit(), avant = useRef(v); useEffect(() => { if (avant.current !== v) { avant.current = v; m.oreilles.forEach((f) => f()); } }, [v, m]);
+}
+/** Ce que le site demande à un formulaire ou à un bloc (« ref ») : le retrouver, l'envoyer, l'amener à l'écran. */
+const poigneeForm = (f: Form) => ({ elements: { namedItem: (n: string) => f.elements.get(n) ?? null }, requestSubmit: () => void setTimeout(f.envoie, 0), reset() {}, addEventListener() {}, removeEventListener() {} });
 const FormCtx = createContext<Form | null>(null);
 const LabelCtx = createContext<{ cible: { current: (() => void) | null } } | null>(null);
 let numero = 0;
@@ -112,7 +128,7 @@ function genre(e: any): Genre {
   if (t === "dialog" || t === "datalist") return "bloc";
   if (k.pos === "absolute" || k.pos === "fixed") return "bloc";
   if (t.startsWith("icon:")) return k.disp === "inline" ? "texte" : "bloc";
-  if (t === "input" && (p.type === "hidden" || p.type === "file" || k.disp === "hidden")) return "bloc";
+  if (t === "input" && (p.type === "hidden" || (p.type === "file" && !(GESTION && p.name)) || k.disp === "hidden")) return "bloc";
   if (k.disp === "inline-flex" || k.disp === "inline-block") return "ligne";
   if (k.disp && k.disp !== "inline") return "bloc";
   if (t === "button" || t === "input" || t === "select" || t === "textarea") return "ligne";
@@ -286,6 +302,12 @@ export function El({ tag: t, p, r }: { tag: string; p: any; r?: any }): any {
   const cible = useRef<(() => void) | null>(null), pos = useRef<any>(null), [haut, setHaut] = useState<number | null>(null);
   const cls = `${GRAS[t] ?? ""} ${p.className ?? ""}`, k = lis(cls, safe);
   const cols = useContext(ColonnesCtx);
+  const taille = useRef({ x: 0, y: 0, width: 0, height: 0 }), bloc = GESTION && r && !["dialog", "input", "textarea", "form"].includes(t) && !/^Carte/.test(String(p["aria-label"] ?? ""));
+  useImperativeHandle(bloc ? r : undefined, () => ({
+    closest: (x: string) => (x === "form" && form ? poigneeForm(form) : null), contains: () => true, scrollTop: 0, addEventListener() {}, removeEventListener() {}, focus() {},
+    getBoundingClientRect: () => ({ ...taille.current, left: 0, top: 0, right: taille.current.width, bottom: taille.current.height }),
+    scrollIntoView: () => { const v = defile?.vue.current; if (v && pos.current?.measureLayout) pos.current.measureLayout(v.getInnerViewRef?.() ?? v, (_x: number, y: number) => v.scrollTo({ y: Math.max(0, y - win.height * 0.55), animated: true }), () => undefined); }
+  }), [form, defile]); // eslint-disable-line react-hooks/exhaustive-deps
   const move = useMouvement(k.fx, p.style, presse, k.press);
   const T = useMemo<Texte>(() => {
     const { _lh, ...own } = k.t as any, x: Texte = { ...parent, ...own };
@@ -321,7 +343,7 @@ export function El({ tag: t, p, r }: { tag: string; p: any; r?: any }): any {
   if (t === "input") return <Champ p={p} k={k} T={T} r={r} inj={inj} />;
   if (t === "select") return <Choix p={p} k={k} T={T} list={list} />;
   if (t === "textarea") return <Champ p={{ ...p, multiline: true }} k={k} T={T} r={r} inj={inj} />;
-  if (t === "form") return <Formu p={p} k={k} T={T} inj={inj} />;
+  if (t === "form") return <Formu p={p} k={k} T={T} inj={inj} r={r} />;
   if (t === "details") return <Details p={p} k={k} T={T} list={list} inj={inj} />;
   if (k.disp === "hidden" && t !== "img" && !(k.openShow && ouvert)) return null;
 
@@ -341,6 +363,7 @@ export function El({ tag: t, p, r }: { tag: string; p: any; r?: any }): any {
   }
   // « inline-flex » hors d'une rangée : la largeur de son contenu, pas celle de la page.
   if (GESTION && !item && (k.disp === "inline-flex" || k.disp === "inline-block") && s.width == null) s.alignSelf ??= parent.align === "center" ? "center" : parent.align === "right" ? "flex-end" : "flex-start";
+  if (GESTION && s.height === "100%" && /\bpce-card\b/.test(cls)) delete s.height; // une carte de chiffre prend la hauteur de son texte
   if (GESTION && k.pos === "absolute" && k.fx.includes("pce-hero")) s.zIndex = 0; // fond d'une carte : sous son contenu
   // Dans une case de grille, « self-center » veut dire centré en hauteur.
   if (GESTION && inj?.grow && s.alignSelf) { if (s.alignSelf === "center") { s.marginTop = "auto"; s.marginBottom = "auto"; } if (k.disp !== "inline-flex") delete s.alignSelf; }
@@ -407,6 +430,7 @@ export function El({ tag: t, p, r }: { tag: string; p: any; r?: any }): any {
       {k.apres ? <View pointerEvents="none" style={{ position: "absolute", ...(lis(k.apres).s as any) }} /> : null}
     </InjCtx.Provider></DansTexte.Provider></TexteCtx.Provider>
   );
+  if (GESTION && t === "div" && /^Carte/.test(String(p["aria-label"] ?? ""))) return <CarteVue r={r} nom={p["aria-label"]} style={s} />;
   // Tableau ou barre d'onglets plus large que l'écran : on fait défiler du doigt, comme sur le site.
   if (GESTION && k.large) return <Large s={s} table={list.some((e) => tag(e) === "table")} flex={flex}><TexteCtx.Provider value={T}><DansTexte.Provider value={false}><InjCtx.Provider value={null}><Enfants list={list} k={k} t={T} /></InjCtx.Provider></DansTexte.Provider></TexteCtx.Provider></Large>;
   if (GESTION && t === "table") return <Tableau list={list} t={T} s={s} />;
@@ -429,7 +453,7 @@ export function El({ tag: t, p, r }: { tag: string; p: any; r?: any }): any {
     return t === "label" ? <LabelCtx.Provider value={{ cible }}>{c}</LabelCtx.Provider> : c;
   }
   if (mesure && (t === "td" || t === "th") && !mesure.pret) return <View style={[s, { maxWidth: 260, flexShrink: 0 }]} onLayout={(e) => { if (Number(p.colSpan ?? 1) === 1) mesure.note(inj?.col ?? 0, e.nativeEvent.layout.width); }}>{corps}</View>;
-  return <Animated.View ref={r} {...access(p, t)} style={style}>{corps}</Animated.View>;
+  return <Animated.View ref={bloc ? pos : r} onLayout={bloc ? (e) => { taille.current = e.nativeEvent.layout; } : undefined} {...access(p, t)} style={style}>{corps}</Animated.View>;
 }
 const flexible = (k: Tw) => k.disp === "flex" || k.disp === "inline-flex" || k.disp === "grid" || k.disp === "inline-block";
 const APress = Animated.createAnimatedComponent(Pressable);
@@ -452,16 +476,16 @@ function Details({ p, k, T, list, inj }: { p: any; k: Tw; T: Texte; list: any[];
 }
 
 // ───────── Formulaires ─────────
-function Formu({ p, inj }: { p: any; k: Tw; T: Texte; inj: Inj | null }) {
+function Formu({ p, inj, r }: { p: any; k: Tw; T: Texte; inj: Inj | null; r?: any }) {
   const ecran = useEcran(), dialogue = useContext(DialogueCtx), [occupe, setOccupe] = useState(false), encours = useRef(false);
-  const m = useRef({ champs: new Map(), verifie: new Map() }).current;
+  const m = useRef({ champs: new Map(), verifie: new Map(), elements: new Map<string, Controle>() }).current;
   const envoie = async () => {
     if (encours.current) return;
     for (const v of m.verifie.values()) { const e = v(); if (e) { Alert.alert("À compléter", e); if (Platform.OS === "web") (globalThis as any).__alerte = e; return; } }
     const fd = new Formulaire(); for (const c of m.champs.values()) { const x = c(); if (x) fd.append(x[0], x[1]); }
     encours.current = true; setOccupe(true);
     try {
-      if (p.onSubmit) { await p.onSubmit({ preventDefault() {}, currentTarget: {}, target: {} }); if (!p.action) return; }
+      if (p.onSubmit) { await p.onSubmit({ preventDefault() {}, currentTarget: GESTION ? fd : {}, target: GESTION ? fd : {} }); if (!p.action) return; }
       // Recherche ou filtre : le formulaire change simplement d'adresse.
       if (GESTION && typeof p.action !== "function") { va(`${p.action || ecran?.path || "/"}?${[...fd.entries()].filter(([, v]) => v !== "").map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join("&")}`); return; }
       if (typeof p.action === "string") { if (/^\/connexion\/sortir/.test(p.action)) await deconnecte(String(fd.get("t") ?? "")); }
@@ -477,6 +501,8 @@ function Formu({ p, inj }: { p: any; k: Tw; T: Texte; inj: Inj | null }) {
     } finally { encours.current = false; setOccupe(false); }
   };
   const ctx = useMemo<Form>(() => ({ ...m, envoie: () => void envoie(), occupe }), [occupe, p.action]); // eslint-disable-line react-hooks/exhaustive-deps
+  const suit = useRef(envoie); suit.current = envoie;
+  useImperativeHandle(GESTION ? r : undefined, () => poigneeForm({ ...ctx, envoie: () => void suit.current() }), []); // eslint-disable-line react-hooks/exhaustive-deps
   const { action, method: _m, onSubmit: _o, ...reste } = p;
   return <InjCtx.Provider value={inj}><FormCtx.Provider value={ctx}><El tag="div" p={{ ...reste, __rang: typeof action === "function" ? 1 : 0 }} /></FormCtx.Provider></InjCtx.Provider>;
 }
@@ -507,6 +533,7 @@ function Champ({ p, k, T, r, inj }: { p: any; k: Tw; T: Texte; r?: any; inj: Inj
     });
     return () => { form.champs.delete(id); form.verifie.delete(id); };
   });
+  useControle(type === "file" || coche ? null : form, p.name, () => (type === "hidden" ? caché.value : v.current.val), (x) => { if (type === "hidden") caché.value = x; else setVal(x); });
   const bascule = () => { if (p.disabled) return; const n = type === "radio" ? true : !v.current.on; if (p.checked == null) setOn(n); p.onChange?.({ target: { checked: n, value: p.value } }); };
   if (label) label.cible.current = coche ? bascule : () => ref.current?.focus();
 
@@ -520,6 +547,7 @@ function Champ({ p, k, T, r, inj }: { p: any; k: Tw; T: Texte; r?: any; inj: Inj
     if (l.length) donne(...l.map((a) => ({ uri: a.uri, width: a.width, height: a.height, type: "image/jpeg", name: "photo.jpg" })));
   };
   useImperativeHandle(type === "file" ? r : undefined, () => ({ click: () => void choisir(), value: "", files: null }), [p.onChange, p.accept]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (GESTION && type === "file" && p.name && k.disp !== "hidden") return <Fichiers p={p} T={T} />;
   if (type === "file") { const Film = film ? require("../ecrans/video-capture").FilmSimple : null; return Film ? <Film onFerme={() => setFilm(false)} onFilm={(images: Image1[]) => { setFilm(false); donne({ uri: images[0]!.uri, images }); }} /> : null; } // eslint-disable-line @typescript-eslint/no-require-imports
   if (type === "hidden" || k.disp === "hidden") return null;
 
@@ -537,6 +565,17 @@ function Champ({ p, k, T, r, inj }: { p: any; k: Tw; T: Texte; r?: any; inj: Inj
     style={[ts, { minWidth: 0 }, p.multiline ? { minHeight: (p.rows ?? 3) * 24.8 + 22, lineHeight: 24.8, marginBottom: /\bblock\b/.test(String(p.className)) || inj?.item ? 0 : 7, textAlignVertical: "top", paddingTop: 10 } : null, s, focus ? { borderColor: VARS["--a-pri"], ...(halo ? { boxShadow: "0 0 0 4px rgba(0,74,173,0.22)" } : {}) } : null, Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : null] as any} />;
 }
 
+/** Choisir un fichier (PDF, photo) dans un formulaire : le nom choisi s'affiche, et le fichier part avec le formulaire. */
+function Fichiers({ p, T }: { p: any; T: Texte }) {
+  const form = useContext(FormCtx), id = useId1(), [f, setF] = useState<{ uri: string; type: string; name: string } | null>(null), garde = useRef(f); garde.current = f;
+  useEffect(() => {
+    if (!form) return;
+    form.champs.set(id, () => (garde.current ? [p.name, garde.current] : null)); form.verifie.set(id, () => (p.required && !garde.current ? "Choisissez un fichier." : null));
+    return () => { form.champs.delete(id); form.verifie.delete(id); };
+  });
+  const types = String(p.accept ?? "").split(",").filter((x) => x.includes("/"));
+  return <Pressable accessibilityRole="button" accessibilityLabel={p["aria-label"] ?? "Choisir un fichier"} onPress={() => void choisirDocument(types).then((x) => x && setF(x)).catch(() => Alert.alert("PCE Gestion", "Ce fichier n'a pas pu être ouvert."))} style={{ minHeight: 44, borderRadius: 12, borderWidth: 1, borderStyle: "dashed", borderColor: "#98a2b3", paddingHorizontal: 14, justifyContent: "center", marginTop: 4 }}><Text numberOfLines={1} style={styleTexte({ ...T, size: 15, weight: 600, color: "#1d4ed8" })}>{f ? f.name : "Choisir un fichier"}</Text></Pressable>;
+}
 const HEURES = Array.from({ length: 96 }, (_, i) => { const v = `${String(Math.floor(i / 4)).padStart(2, "0")}:${String((i % 4) * 15).padStart(2, "0")}`; return <El key={v} tag="option" p={{ value: v, children: v.replace(":", " h ") }} />; });
 const MOIS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
 const jourIso = (a: number, m: number, j: number) => `${a}-${String(m + 1).padStart(2, "0")}-${String(j).padStart(2, "0")}`;
@@ -575,6 +614,7 @@ function Choix({ p, k, T, list }: { p: any; k: Tw; T: Texte; list: any[] }) {
   const invite = list.find((e) => tag(e) === "option" && (e as any).props.p.disabled) as any;
   const [val, setVal] = useState(String(p.defaultValue ?? p.value ?? (invite ? "" : opts[0]?.v) ?? "")), [o, setO] = useState(false), cur = p.value != null ? String(p.value) : val;
   useEffect(() => { if (!form || !p.name) return; form.champs.set(id, () => [p.name, cur]); form.verifie.set(id, () => (p.required && !cur ? "Faites un choix dans la liste." : null)); return () => { form.champs.delete(id); form.verifie.delete(id); }; });
+  useControle(form, p.name, () => cur, setVal);
   if (label) label.cible.current = () => setO(true);
   const { lineHeight: _l, ...ts } = styleTexte(T);
   return (
@@ -639,7 +679,7 @@ function Dialogue({ p, r }: { p: any; r?: any }) {
 }
 /** Une date et une heure : deux cases côte à côte, envoyées ensemble comme le fait le site (2027-01-15T09:30). */
 function DateHeure({ p, k, T, inj }: { p: any; k: Tw; T: Texte; inj: Inj | null }) {
-  const form = useContext(FormCtx), id = useId1(), [d0, h0] = String(p.defaultValue ?? "").split("T"), part = useRef({ champs: new Map(), verifie: new Map() } as any).current;
+  const form = useContext(FormCtx), id = useId1(), [d0, h0] = String(p.defaultValue ?? "").split("T"), part = useRef({ champs: new Map(), verifie: new Map(), elements: new Map() } as any).current;
   useEffect(() => {
     if (!form || !p.name) return;
     const lit = () => { const o = Object.fromEntries([...part.champs.values()].map((f: any) => f())); return o.d ? `${o.d}T${o.h}` : ""; };

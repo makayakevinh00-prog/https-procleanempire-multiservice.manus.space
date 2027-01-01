@@ -37,6 +37,11 @@ export default function Racine() {
     const l = ["tableau", "menages", "logements", "equipe"].map((v, i) => setTimeout(() => va(`/partenaire/${"e".repeat(64)}?v=${v}`), 75_000 + i * 20_000));
     return () => l.forEach(clearTimeout);
   }, [ok]);
+  // Visite complète du CRM avec le compte fictif de la base d'essai : demandée par un essai, jamais par une vraie fabrication.
+  useEffect(() => {
+    if (!ok || !GESTION || process.env.EXPO_PUBLIC_ESSAI !== "visite") return;
+    void import("../pont/visiteur").then((v) => v.visiteTout(process.env.EXPO_PUBLIC_ESSAI_COMPTE ?? "", process.env.EXPO_PUBLIC_ESSAI_MOT ?? ""));
+  }, [ok]);
   if (!ok) return null;
   return (
     <SafeAreaProvider>

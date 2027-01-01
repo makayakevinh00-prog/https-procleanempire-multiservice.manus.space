@@ -1,3 +1,4 @@
+import { etatServeur } from "@/lib/serveur";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -7,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmAction } from "@/components/crm/confirm-action";
 import { RefUpload } from "@/components/crm/ref-upload";
 import { analyzeListingAction, clearListingReferenceAction, saveListingGuideAction, setListingAttentionAction, setListingRoomsAction } from "@/app/actions/nettoyeurs";
-import { aiConfigured, type Guide } from "@/lib/ai-inspect";
+import type { Guide } from "@/lib/ai-inspect";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +16,7 @@ export const metadata = { title: "Référence du logement" };
 
 /** Référence d'un logement : on filme ou photographie le logement propre une fois ; l'IA rédige le guide de ménage et s'en sert pour contrôler chaque ménage. */
 export default async function ListingReference({ params, searchParams }: { params: { id: string }; searchParams: { ok?: string; error?: string } }) {
+  const { ia } = await etatServeur();
   const sb = createClient();
   const [l, ph] = await Promise.all([
     sb.from("concierge_listings").select("id, name, ref_guide, ref_at, rooms, clients!concierge_listings_client_id_fkey(name)").eq("id", params.id).maybeSingle(),
@@ -38,7 +40,7 @@ export default async function ListingReference({ params, searchParams }: { param
           <div className="flex flex-wrap items-center gap-3">
             <form action={analyzeListingAction.bind(null, k.id)}><Button disabled={!photos.length}>{g ? "Refaire le guide avec l'IA" : "2. Faire rédiger le guide par l'IA"}</Button></form>
             {(photos.length > 0 || g) && <ConfirmAction action={clearListingReferenceAction.bind(null, k.id)} label="Tout effacer" size="sm" variant="ghost" title="Effacer la référence ?" description="Les photos de référence et le guide de ce logement sont supprimés." confirmLabel="Effacer" />}
-            {!aiConfigured() && <span className="text-xs font-medium text-amber-700">Clé de l&apos;IA absente du serveur : l&apos;analyse ne peut pas tourner.</span>}
+            {!ia && <span className="text-xs font-medium text-amber-700">Clé de l&apos;IA absente du serveur : l&apos;analyse ne peut pas tourner.</span>}
           </div>
         </div>
       </Card>
