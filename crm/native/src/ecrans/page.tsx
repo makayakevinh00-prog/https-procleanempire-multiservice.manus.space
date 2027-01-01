@@ -6,6 +6,8 @@ import { HorsLigne } from "../pont/agent";
 import { BarreCtx, composant, DefileCtx, PoseCtx, suite } from "../pont/dom";
 import { EcranCtx, setCourant, va, type Ecran } from "../pont/ecran";
 import { Redirige } from "../pont/next-navigation";
+import { GESTION } from "../pont/theme";
+import cadre from "./cadre";
 import { trouve } from "./routes";
 
 /**
@@ -15,6 +17,7 @@ import { trouve } from "./routes";
 export function Page({ path, query }: { path: string; query: Record<string, string> }) {
   const safe = useSafeAreaInsets(), visible = useIsFocused(), route = useMemo(() => trouve(path), [path]);
   const [vue, setVue] = useState<ReactNode>(null), [panne, setPanne] = useState(""), [tour, setTour] = useState(0), [mission, setMission] = useState(false);
+  const crm = (route?.genre as string) === "crm";
   const [bas, setBas] = useState<ReactNode>(null);
   const defile = useRef<any>(null), y = useRef(new Animated.Value(0)).current, q = JSON.stringify(query), rang = useRef(0);
   const refresh = useCallback(() => setTour((n) => n + 1), []);
@@ -25,14 +28,19 @@ export function Page({ path, query }: { path: string; query: Record<string, stri
     if (!visible) return;
     setCourant(ecran);
     const n = ++rang.current;
-    if (!route) { va("/connexion", true); return; }
+    if (!route) { va(GESTION ? "/" : "/connexion", true); return; }
     void (async () => {
       try {
+        const ailleurs = crm ? await cadre.garde(path) : null, avant = cadre.lectures();
+        if (n !== rang.current) return;
+        if (ailleurs) { va(ailleurs, true); return; }
         const x = await route.charge().default({ params: route.params, searchParams: query });
+        if (n === rang.current && cadre.lectures() > avant) throw new HorsLigne("Pas de connexion internet.");
         if (n === rang.current) { setVue(suite(x)); setPanne(""); }
       } catch (e) {
         if (n !== rang.current) return;
         if (e instanceof Redirige) { va(e.url, true); return; }
+        if (GESTION && !(e instanceof HorsLigne) && /network|fetch/i.test(String((e as Error)?.message))) e = new HorsLigne("Pas de connexion internet.");
         setPanne(e instanceof HorsLigne ? e.message : "Cet écran n'a pas pu s'ouvrir.");
       }
     })();
@@ -45,11 +53,12 @@ export function Page({ path, query }: { path: string; query: Record<string, stri
   const Barre = compte ? composant(require("site/components/agent/cleaner-dock").CleanerDock) : null;
   return (
     <EcranCtx.Provider value={ecran}><DefileCtx.Provider value={{ y, vue: defile }}>
-      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: "#ffffff" }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: crm ? "#f5f8fc" : "#ffffff" }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        {crm && <cadre.Haut path={path} />}
         <Animated.ScrollView ref={defile} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" scrollEventThrottle={16} contentInsetAdjustmentBehavior="never"
           onScroll={Animated.event([{ nativeEvent: { contentOffset: { y } } }], { useNativeDriver: Platform.OS !== "web" })}
-          contentContainerStyle={compte ? { paddingHorizontal: 16, paddingTop: 20 + safe.top, paddingBottom: 128, flexGrow: 1 } : client ? { flexGrow: 1, paddingTop: safe.top, paddingBottom: safe.bottom } : { flexGrow: 1, paddingBottom: safe.bottom }}>
-          <PoseCtx.Provider value={setBas}><Filet cle={`${path}?${q}#${tour}`} refaire={refresh}>{vue}</Filet></PoseCtx.Provider>
+          contentContainerStyle={crm ? { paddingHorizontal: 16, paddingTop: 24, paddingBottom: 96 + safe.bottom, flexGrow: 1 } : compte ? { paddingHorizontal: 16, paddingTop: 20 + safe.top, paddingBottom: 128, flexGrow: 1 } : client ? { flexGrow: 1, paddingTop: safe.top, paddingBottom: safe.bottom } : { flexGrow: 1, paddingBottom: safe.bottom }}>
+          <PoseCtx.Provider value={setBas}><Filet cle={`${path}?${q}#${tour}`} refaire={refresh}>{crm && vue ? <cadre.Entete path={path} /> : null}{vue}</Filet></PoseCtx.Provider>
           {vue || panne ? null : <View style={{ paddingVertical: 160 }}><ActivityIndicator size="large" color="#004aad" /></View>}
           {panne && !vue ? <HorsLigneVue texte={panne} refaire={refresh} /> : null}
         </Animated.ScrollView>

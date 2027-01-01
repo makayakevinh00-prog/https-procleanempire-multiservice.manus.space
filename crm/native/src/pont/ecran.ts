@@ -2,6 +2,8 @@ import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { createContext, useContext } from "react";
 import { Linking } from "react-native";
+import { trouve } from "../ecrans/routes";
+import { GESTION } from "./theme";
 
 export const SITE = (process.env.EXPO_PUBLIC_SITE_URL ?? "https://proclean-crm.vercel.app").replace(/\/$/, "");
 
@@ -14,7 +16,9 @@ export const ecranCourant = () => courant;
 export const setCourant = (e: Ecran | null) => { courant = e; };
 
 const ONGLETS = /^\/(nettoyeur\/[0-9a-f]{64}(\/(demandes|missions|gains|profil))?|partenaire\/[0-9a-f]{64})$/;
-export const estOnglet = (path: string) => ONGLETS.test(path);
+/** PCE Gestion : les premières pages de chaque rubrique se remplacent, comme des onglets. */
+const ONGLETS_CRM = /^\/(actions|clients|planning|missions|factures|messages|bienvenue)?$/;
+export const estOnglet = (path: string) => (GESTION ? ONGLETS_CRM : ONGLETS).test(path);
 /** Les écrans qui existent dans l'application ; le reste (mentions légales, autres espaces) s'ouvre dans le navigateur intégré. */
 const DANS_APP = /^\/(nettoyeur|connexion)(\/|$)|^\/partenaire\/[0-9a-f]{64}(\/|$)/;
 /** Réglages faits une fois, sur un grand écran (logo et couleurs, clé pour un logiciel) : ils s'ouvrent dans le navigateur intégré. */
@@ -34,7 +38,10 @@ export function va(url: string, remplace = false) {
   if (/^(mailto|tel|sms):/.test(url) || /^https:\/\/(waze\.com|maps\.apple\.com|maps\.google\.com|www\.google\.com\/maps)/.test(url)) { void Linking.openURL(url).catch(() => undefined); return; }
   if (/^https?:/.test(url)) { void WebBrowser.openBrowserAsync(url).then(() => courant?.refresh()).catch(() => undefined); return; }
   const { path } = decoupe(url);
-  if (!DANS_APP.test(path) || SUR_LE_SITE.test(url)) { void WebBrowser.openBrowserAsync(SITE + url).then(() => courant?.refresh()).catch(() => undefined); return; }
+  if (GESTION && /^\/api\/missions\/photo\//.test(path)) return; // la photo s'agrandit sur place (photo.gestion.tsx)
+  // Un PDF du CRM demande la connexion : l'application le reçoit elle-même (actions.gestion.ts).
+  if (GESTION && /^\/api\/factures\/[0-9a-f-]{36}\/pdf$/.test(path)) { void (require("./actions") as { ouvreDocument: (p: string) => Promise<void> }).ouvreDocument(path); return; } // eslint-disable-line @typescript-eslint/no-require-imports
+  if (!(GESTION ? trouve(path) : DANS_APP.test(path)) || SUR_LE_SITE.test(url)) { void WebBrowser.openBrowserAsync(SITE + url).then(() => courant?.refresh()).catch(() => undefined); return; }
   if (remplace || courant?.path === path || (estOnglet(path) && estOnglet(courant?.path ?? ""))) router.replace(url as any);
   else router.push(url as any);
 }

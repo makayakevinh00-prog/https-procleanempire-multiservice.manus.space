@@ -5,6 +5,9 @@ const SRC = new URL("../../src/", import.meta.url), fichiers = [];
 const parcourt = (d) => { for (const f of readdirSync(new URL(d, SRC), { withFileTypes: true })) f.isDirectory() ? parcourt(`${d}${f.name}/`) : /\.tsx?$/.test(f.name) && fichiers.push(d + f.name); };
 ["app/nettoyeur/", "components/nettoyeur/", "components/partenaire/"].forEach(parcourt);
 fichiers.push("app/connexion/page.tsx", "components/crm/page-header.tsx", ...["cleaner-tabs", "cleaner-photo", "depart", "permissions", "header", "gate", "route-choice"].map((f) => `components/agent/${f}.tsx`));
+// PCE Gestion : les écrans du CRM.
+const CRM = ["", "bienvenue/", "actions/", "recherche/", "clients/", "clients/new/", "clients/[id]/", "clients/[id]/edit/", "planning/", "missions/", "missions/a-verifier/", "missions/problemes/", "missions/[id]/", "factures/", "factures/new/", "factures/[id]/", "factures/[id]/edit/", "messages/"];
+fichiers.push("lib/nav-sections.ts", ...CRM.map((d) => `app/(app)/${d}page.tsx`), ...readdirSync(new URL("components/crm/", SRC)).filter((f) => f.endsWith(".tsx")).map((f) => `components/crm/${f}`));
 const NAMES = [...new Set(fichiers.flatMap((f) => (/import\s*\{([^}]*)\}\s*from "lucide-react"/.exec(readFileSync(new URL(f, SRC), "utf8"))?.[1] ?? "").split(",").map((x) => x.trim()).filter((x) => x && !x.startsWith("type "))))].sort();
 const dir = new URL("../../node_modules/lucide-react/", import.meta.url);
 const index = readFileSync(new URL("dist/esm/lucide-react.js", dir), "utf8");

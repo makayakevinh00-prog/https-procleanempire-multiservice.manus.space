@@ -1,25 +1,28 @@
 import { BlurView } from "expo-blur";
 import * as ImagePicker from "expo-image-picker";
 import { Children, createContext, createElement, Fragment, isValidElement, useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { AccessibilityInfo, Alert, Animated, Easing, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
+import { AccessibilityInfo, Alert, Animated, Easing, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Circle, G, Path, Polygon, Rect, Text as SvgText, Line, Polyline } from "react-native-svg";
+import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, Polygon, Rect, Stop, Text as SvgText, Line, Polyline } from "react-native-svg";
 import { ICONS } from "../components/icons-data";
-import { deconnecte } from "./actions";
-import { SITE, useEcran, va } from "./ecran";
+import { confirmation, deconnecte } from "./actions";
+import { estPhoto, Photo } from "./photo";
+import { ecranCourant, SITE, useEcran, va } from "./ecran";
+import { Redirige } from "./next-navigation";
 import { Formulaire } from "./formulaire";
 import { champs, type Image1 } from "./navigateur";
-import { couleur, styleTexte, tw, vars, VARS, type Texte, type Tw } from "./tw";
+import { GESTION } from "./theme";
+import { couleur, ENCRE, styleTexte, tw, vars, VARS, type Texte, type Tw } from "./tw";
 
 /**
  * Affiche les balises des écrans du site avec de vrais composants natifs, en suivant les règles d'un navigateur :
  * texte hérité, blocs empilés, marges fusionnées, rangées et grilles.
  */
 /** Réglages de base du site (globals.css, « body ») : 15 px, interligne 1,55, lettres resserrées de 0,045 px. */
-const BASE: Texte = { size: 15, weight: 400, lh: 1.55, ls: 0, lsPx: -0.045, color: VARS["--a-ink"]! };
+const BASE: Texte = { size: 15, weight: 400, lh: 1.55, ls: 0, lsPx: -0.045, color: ENCRE };
 const TexteCtx = createContext<Texte>(BASE);
 const DansTexte = createContext(false);
-type Inj = { row?: boolean; item?: boolean; mt?: number; prev?: number; line?: string; grow?: boolean; marker?: string; col?: number; dit?: (bas: number) => void };
+type Inj = { row?: boolean; plie?: boolean; item?: boolean; mt?: number; prev?: number; line?: string; grow?: boolean; marker?: string; col?: number; dit?: (bas: number) => void };
 const InjCtx = createContext<Inj | null>(null);
 /** Largeur des colonnes d'un tableau : place minimale (plus long mot) et place idéale (texte entier), comme un navigateur. */
 const ColonnesCtx = createContext<[number, number][]>([]);
@@ -53,6 +56,7 @@ const useId1 = () => useRef(`c${++numero}`).current;
 const TEXTES: [RegExp, string][] = [
   [/menu de votre navigateur › Imprimer › Enregistrer en PDF/, "touchez ici, puis Partager › Imprimer"],
   [/réglages du téléphone, puis le navigateur \(Safari ou Chrome\)/, "Réglages de l'iPhone, puis PCE"],
+  [/Nettoyeur, agent, livreur ou conciergerie \?/, "Nettoyeur ou client ? Utilisez l'application PCE."],
   [/votre abonnement n'est pas actif : démarrez ou reprenez votre abonnement pour retrouver votre espace/, "Votre espace n'est pas actif pour le moment. Écrivez-nous à contact@procleanempire.com"],
   [/Autorisez la localisation dans votre navigateur/, "Autorisez la localisation dans les Réglages de l'iPhone"]
 ];
@@ -81,8 +85,8 @@ function Attend({ p }: { p: Promise<ReactNode> }) {
 }
 
 // ───────── Analyse des enfants ─────────
-const BLOCS = new Set(["div", "p", "section", "article", "header", "main", "nav", "ul", "ol", "li", "h1", "h2", "h3", "form", "fieldset", "legend", "details", "summary", "table", "thead", "tbody", "tr", "td", "th", "figure", "figcaption", "aside", "footer"]);
-const GRAS: Record<string, string> = { b: "font-bold", th: "font-bold", strong: "font-bold", button: "text-center", h1: "", figcaption: "" };
+const BLOCS = new Set(["div", "p", "section", "article", "header", "main", "nav", "ul", "ol", "li", "h1", "h2", "h3", "form", "fieldset", "legend", "details", "summary", "table", "thead", "tbody", "tr", "td", "th", "figure", "figcaption", "aside", "footer", "dl", "dt", "dd", "pre"]);
+const GRAS: Record<string, string> = { b: "font-bold", th: "font-bold", strong: "font-bold", button: "text-center", h1: "", figcaption: "", ...(GESTION ? { em: "text-primary", pre: "whitespace-pre-wrap" } : {}) };
 const tag = (e: any): string | null => (isValidElement(e) && (e as any).type === El ? (e as any).props.tag : null);
 const classe = (e: any): string => String((e as any).props.p?.className ?? "");
 const memo = new Map<string, Tw>();
@@ -100,11 +104,12 @@ type Genre = "texte" | "ligne" | "bloc" | "rien";
 /** « texte » : coule dans la phrase ; « ligne » : pastille ou bouton posé sur la ligne ; « bloc » : prend sa propre ligne. */
 function genre(e: any): Genre {
   if (typeof e === "string") return e.trim() ? "texte" : "rien";
-  const t = tag(e); if (!t) return "bloc";
+  const t = tag(e); if (!t) return (e as any)?.type?.__genre ?? "bloc";
   if (t === "style" || t === "script") return "bloc";
   if (t === "br") return "texte";
   const k = lis(classe(e)), p = (e as any).props.p ?? {};
-  if (k.disp === "hidden" && t !== "img" && t !== "input") return "rien";
+  if (k.disp === "hidden" && t !== "img" && t !== "input") return k.openShow ? "ligne" : "rien";
+  if (t === "dialog" || t === "datalist") return "bloc";
   if (k.pos === "absolute" || k.pos === "fixed") return "bloc";
   if (t.startsWith("icon:")) return k.disp === "inline" ? "texte" : "bloc";
   if (t === "input" && (p.type === "hidden" || p.type === "file" || k.disp === "hidden")) return "bloc";
@@ -118,10 +123,14 @@ function genre(e: any): Genre {
 }
 const propre = (s: string, pre?: boolean) => adapte(pre ? s : s.replace(/[ \t\r\n]+/g, " "));
 
+/** Un seul mot : un navigateur ne le coupe jamais. */
+const insecable = (x: string) => !!x.trim() && !/[ \n\t]/.test(x.trim());
+/** Composants du CRM qui se posent dans la phrase (chiffre, pastille) au lieu de prendre leur propre ligne. */
+export function surLaLigne(types: any[], g: "texte" | "ligne") { for (const t of types) if (t) composant(t).__genre = g; }
 function Phrase({ parts, t, seul, style }: { parts: any[]; t: Texte; seul?: number; style?: any }) {
   const l = parts.map((x, i) => (typeof x === "string" ? propre(i === 0 ? x.replace(/^\s+/, "") : i === parts.length - 1 ? x.replace(/\s+$/, "") : x, t.pre) : x));
   const ecran = useEcran(), lien = parts.some((x) => typeof x === "string" && TEXTES[0]![0].test(x));
-  return <Text style={[styleTexte(t), style]} numberOfLines={seul} onPress={lien && ecran ? () => (globalThis as any).print?.() : undefined} allowFontScaling={false}><DansTexte.Provider value={true}>{l.map((x, i) => (typeof x === "string" ? x : <Fragment key={x.key ?? i}>{x}</Fragment>))}</DansTexte.Provider></Text>;
+  return <Text style={[styleTexte(t), style, GESTION && !natif && !seul && parts.length === 1 && typeof parts[0] === "string" && insecable(parts[0]) ? ({ whiteSpace: "nowrap" } as any) : null]} numberOfLines={seul ?? (GESTION && natif && parts.length === 1 && typeof parts[0] === "string" && insecable(parts[0]) ? 1 : undefined)} adjustsFontSizeToFit={GESTION && natif && !seul && parts.length === 1 && typeof parts[0] === "string" && insecable(parts[0])} minimumFontScale={0.6} onPress={lien && ecran ? () => (globalThis as any).print?.() : undefined} allowFontScaling={false}><DansTexte.Provider value={true}>{l.map((x, i) => (typeof x === "string" ? x : <Fragment key={x.key ?? i}>{x}</Fragment>))}</DansTexte.Provider></Text>;
 }
 
 /** Range les enfants d'une balise selon sa mise en page. */
@@ -140,13 +149,13 @@ function Contenu({ list, k, t, estBouton, haut = 0 }: { list: any[]; k: Tw; t: T
     });
     return <>{rows.map((r, y) => (
       <View key={y} style={{ flexDirection: "row", columnGap: k.s.columnGap as number, alignItems: (k.s.alignItems as any) ?? "stretch" }}>
-        {(large.has(r) ? [1] : k.cols!).map((c, x) => <View key={r[x]?.key ?? x} style={typeof c === "string" ? { width: Number(c) } : { flex: c, minWidth: 0 }}>{r[x] == null ? null : typeof r[x] === "string" ? <Phrase parts={[r[x]]} t={t} /> : inj(r[x], x, { grow: true })}</View>)}
+        {(large.has(r) ? [1] : k.cols!).map((c, x) => <View key={r[x]?.key ?? x} style={c === "auto" ? { flexShrink: 0 } : typeof c === "string" ? { width: Number(c) } : { flex: c, minWidth: 0 }}>{r[x] == null ? null : typeof r[x] === "string" ? <Phrase parts={[r[x]]} t={t} /> : inj(r[x], x, { grow: true })}</View>)}
       </View>
     ))}</>;
   }
   if (k.disp === "flex" || k.disp === "inline-flex" || k.disp === "grid") {
-    const row = k.disp !== "grid" && k.s.flexDirection !== "column";
-    return <>{items.map((e, i) => (typeof e === "string" ? <Phrase key={i} parts={[e]} t={t} style={row ? { flexShrink: 1 } : undefined} seul={t.nowrap ? 1 : undefined} /> : inj(e, i, { item: true, row, col: i })))}</>;
+    const row = k.disp !== "grid" && k.s.flexDirection !== "column", plie = k.s.flexWrap === "wrap";
+    return <>{items.map((e, i) => (typeof e === "string" ? <Phrase key={i} parts={[e]} t={t} style={row ? { flexShrink: GESTION && insecable(e) ? 0 : 1 } : undefined} seul={t.nowrap ? 1 : undefined} /> : inj(e, i, { item: true, row, plie, col: i })))}</>;
   }
   // Blocs empilés : les morceaux de phrase qui se suivent forment une ligne de texte.
   const out: any[] = []; let groupe: any[] = [], prev = haut, rang = k.rang ?? 0;
@@ -165,7 +174,7 @@ function Contenu({ list, k, t, estBouton, haut = 0 }: { list: any[]; k: Tw; t: T
     if (g === "texte") { groupe.push(e); return; }
     if (g === "ligne") { const seul = lis(classe(e)).s.width === "100%"; if (seul) vide(`a${i}`); groupe.push(e); if (seul) vide(`l${i}`); return; }
     vide(`t${i}`);
-    const z = tag(e) ? lis(classe(e)) : null, hors = z?.pos === "absolute" || z?.pos === "fixed" || tag(e) === "style" || (tag(e) === "input" && z?.disp === "hidden");
+    const z = tag(e) ? lis(classe(e)) : null, hors = z?.pos === "absolute" || z?.pos === "fixed" || tag(e) === "style" || (tag(e) === "input" && (z?.disp === "hidden" || (GESTION && (e as any).props.p?.type === "hidden")));
     out.push(inj(e, i, hors ? {} : { mt: rang > 0 ? k.space : undefined, prev, line: rang > 0 ? k.divide : undefined, marker: k.marker ? (k.marker === "disc" ? "•" : `${rang + 1}.`) : undefined, dit: z ? undefined : (b) => setBas((o) => ((o[i] ?? 0) === b ? o : { ...o, [i]: b })) }));
     rang++; if (!hors) { prev = z ? (typeof z.s.marginBottom === "number" ? z.s.marginBottom : 0) : bas[i] ?? 0; }
   });
@@ -230,14 +239,23 @@ function Lueur({ r }: { r: number }) {
 }
 
 // ───────── Dessins ─────────
-const SVG: Record<string, any> = { g: G, path: Path, circle: Circle, text: SvgText, rect: Rect, line: Line, polyline: Polyline, polygon: Polygon };
+const SVG: Record<string, any> = { defs: Defs, linearGradient: LinearGradient, stop: Stop, clipPath: ClipPath, a: G, g: G, path: Path, circle: Circle, text: SvgText, rect: Rect, line: Line, polyline: Polyline, polygon: Polygon };
 const peint = (c: any, col: string) => (typeof c === "string" ? (c === "currentColor" ? col : vars(c)) : c);
 function dessin(e: any, i: number, col: string): any {
   if (typeof e === "string") return e;
   const t = tag(e); if (!t) return isValidElement(e) && e.type === Fragment ? plat((e.props as any).children).map((x, j) => dessin(x, j, col)) : null;
-  const { className: _c, style: _s, children, ...p } = (e as any).props.p, C = SVG[t]; if (!C) return null;
+  const { className: cl, style: _s, children, ...p } = (e as any).props.p, C = SVG[t]; if (!C) return null;
+  if (GESTION) {
+    const c = String(cl ?? "");
+    if (/(^| )opacity-0( |$)/.test(c)) return null; // bulle affichée seulement au passage de la souris
+    const k = lis(c), plein = /(?:^| )fill-(\S+)/.exec(c)?.[1];
+    if (plein) p.fill = couleur(plein) ?? p.fill; if (k.t.color && (p.stroke === "currentColor" || p.fill === "currentColor")) col = k.t.color;
+    if (k.t.size) p.fontSize = k.t.size; if (k.t.weight) p.fontWeight = k.t.weight;
+    if (p.stopColor) p.stopColor = vars(p.stopColor);
+    if (t === "a") { const { href } = p; delete p.href; delete p.scroll; delete p.onFocus; delete p.onBlur; return <C key={e.key ?? i} onPress={() => { p.onClick?.(); va(href); }}>{plat(children).map((x, j) => dessin(x, j, col))}</C>; }
+  }
   if (p.fill) p.fill = peint(p.fill, col); if (p.stroke) p.stroke = peint(p.stroke, col);
-  if (t === "text") { p.fontFamily = Number(p.fontWeight) >= 800 ? "Inter_800ExtraBold" : "Inter_700Bold"; delete p.fontWeight; }
+  if (t === "text") { p.fontFamily = Number(p.fontWeight) >= 800 ? "Inter_800ExtraBold" : GESTION && !(Number(p.fontWeight) >= 600) ? "Inter_500Medium" : "Inter_700Bold"; delete p.fontWeight; }
   return <C key={e.key ?? i} {...p}>{t === "text" ? plat(children).join("") : plat(children).map((x, j) => dessin(x, j, col))}</C>;
 }
 
@@ -263,7 +281,7 @@ function Enfants({ table, ...c }: { table?: boolean } & Parameters<typeof Conten
 // ───────── La balise ─────────
 export function El({ tag: t, p, r }: { tag: string; p: any; r?: any }): any {
   const parent = useContext(TexteCtx), dansTexte = useContext(DansTexte), inj = useContext(InjCtx), safe = useSafeAreaInsets(), win = useWindowDimensions();
-  const barre = useContext(BarreCtx), ouvert = useContext(OuvertCtx), form = useContext(FormCtx), defile = useContext(DefileCtx);
+  const mesure = useContext(MesureCtx), barre = useContext(BarreCtx), ouvert = useContext(OuvertCtx), form = useContext(FormCtx), defile = useContext(DefileCtx);
   const [presse, setPresse] = useState(false);
   const cible = useRef<(() => void) | null>(null), pos = useRef<any>(null), [haut, setHaut] = useState<number | null>(null);
   const cls = `${GRAS[t] ?? ""} ${p.className ?? ""}`, k = lis(cls, safe);
@@ -271,10 +289,11 @@ export function El({ tag: t, p, r }: { tag: string; p: any; r?: any }): any {
   const move = useMouvement(k.fx, p.style, presse, k.press);
   const T = useMemo<Texte>(() => {
     const { _lh, ...own } = k.t as any, x: Texte = { ...parent, ...own };
+    if (k.em) { x.size = Math.round(parent.size * k.em); x.lhPx = undefined; }
     if (own.size && own.lhPx == null) { x.lhPx = own.lh ? undefined : x.lhPx && parent.lhPx === x.lhPx ? undefined : x.lhPx; }
     if (own.lh) x.lhPx = undefined;
     if (own.ls != null) x.lsPx = undefined;
-    if (t === "h1" && !/\ba-simple\b/.test(cls)) { x.brand = true; x.weight = 700; x.ls = -0.005; x.lsPx = undefined; }
+    if (t === "h1" && !/\ba-simple\b/.test(cls) && (!GESTION || ecranCourant()?.path === "/login")) { x.brand = true; x.weight = 700; x.ls = -0.005; x.lsPx = undefined; }
     if (p.style?.color) x.color = couleur(p.style.color) ?? vars(p.style.color);
     if (k.disp === "inline-flex" || k.disp === "flex") x.nowrap = own.nowrap ?? false;
     return x;
@@ -290,20 +309,24 @@ export function El({ tag: t, p, r }: { tag: string; p: any; r?: any }): any {
 
   // Créer un espace client (abonnement) se fait sur le site : aucun lien vers cet achat dans l'application.
   if (t === "a" && /^\/partenaire\/inscription/.test(p.href ?? "")) return null;
+  if (t === "dialog") return <Dialogue p={p} r={r} />;
+  if (t === "datalist" || (GESTION && t === "a" && HORS_GESTION.test(p.href ?? ""))) return null;
+  if (k.openHidden && ouvert) return null;
   if (t === "style") return <CacheBarre css={String(p.dangerouslySetInnerHTML?.__html ?? "")} />;
   if (t === "script" || t === "video") return null;
   if (t === "br") return "\n";
   if (t === "input" && p.type === "date") return <ChampDate p={p} k={k} T={T} inj={inj} />;
+  if (t === "input" && p.type === "datetime-local") return <DateHeure p={p} k={k} T={T} inj={inj} />;
   if (t === "input" && p.type === "time") return <Choix p={{ ...p, defaultValue: String(p.defaultValue ?? "11:00").slice(0, 5) }} k={k} T={T} list={HEURES} />;
   if (t === "input") return <Champ p={p} k={k} T={T} r={r} inj={inj} />;
   if (t === "select") return <Choix p={p} k={k} T={T} list={list} />;
   if (t === "textarea") return <Champ p={{ ...p, multiline: true }} k={k} T={T} r={r} inj={inj} />;
   if (t === "form") return <Formu p={p} k={k} T={T} inj={inj} />;
   if (t === "details") return <Details p={p} k={k} T={T} list={list} inj={inj} />;
-  if (k.disp === "hidden" && t !== "img") return null;
+  if (k.disp === "hidden" && t !== "img" && !(k.openShow && ouvert)) return null;
 
   if (dansTexte && !t.startsWith("icon:") && t !== "img" && t !== "svg" && genreDe(t, p) === "texte")
-    return <Text style={{ ...styleTexte(T), textAlign: undefined }} onPress={t === "a" ? () => { p.onClick?.({ preventDefault() {}, stopPropagation() {} }); va(p.href); } : undefined} allowFontScaling={false}><TexteCtx.Provider value={T}>{list.map((x, i) => (typeof x === "string" ? propre(x, T.pre) : <Fragment key={x.key ?? i}>{x}</Fragment>))}</TexteCtx.Provider></Text>;
+    return <Text style={{ ...styleTexte(T), textAlign: undefined }} onPress={t === "a" ? () => { p.onClick?.({ preventDefault() {}, stopPropagation() {} }); va(p.href); } : undefined} allowFontScaling={false}><TexteCtx.Provider value={T}>{GESTION && Number(k.s.marginLeft) > 0 ? "\u00a0" : null}{list.map((x, i) => (typeof x === "string" ? propre(x, T.pre) : <Fragment key={x.key ?? i}>{x}</Fragment>))}</TexteCtx.Provider></Text>;
 
   // Boîte : tailles, marges, place dans la rangée ou la pile.
   const s: any = { ...k.s, ...fond(p.style) };
@@ -311,8 +334,18 @@ export function El({ tag: t, p, r }: { tag: string; p: any; r?: any }): any {
   if (k.minScreen) s.minHeight = /vh\]/.test(cls) ? win.height * 0.7 : win.height; if (k.screen) s.height = win.height;
   if (k.ring) s.boxShadow = `0 0 0 ${k.ring.w}px ${k.ring.c}`;
   const row = !!inj?.row, item = !!inj?.item;
-  if (item) { if (s.flexShrink == null) s.flexShrink = row && s.width == null && !T.nowrap ? 1 : 0; if (!row && s.flexBasis === 0 && !k.minZero) { delete s.flexBasis; } }
-  if (inj?.grow) s.flexGrow = 1;
+  if (item) { if (s.flexShrink == null) s.flexShrink = row && s.width == null && !T.nowrap ? 1 : 0; if (!row && s.flexBasis === 0 && (GESTION ? s.minHeight !== 0 : !k.minZero)) { delete s.flexBasis; } }
+  if (GESTION && item && row) {
+    if (s.flexBasis === 0 && inj?.plie && s.minWidth === 0) s.minWidth = 140; // rangée qui se plie : le texte garde une largeur lisible
+    else if (s.flexBasis !== 0 && !k.minZero && s.width == null && insecable(ecrit(list)) && list.every((x) => typeof x === "string")) s.flexShrink = 0;
+  }
+  // « inline-flex » hors d'une rangée : la largeur de son contenu, pas celle de la page.
+  if (GESTION && !item && (k.disp === "inline-flex" || k.disp === "inline-block") && s.width == null) s.alignSelf ??= parent.align === "center" ? "center" : parent.align === "right" ? "flex-end" : "flex-start";
+  if (GESTION && k.pos === "absolute" && k.fx.includes("pce-hero")) s.zIndex = 0; // fond d'une carte : sous son contenu
+  // Dans une case de grille, « self-center » veut dire centré en hauteur.
+  if (GESTION && inj?.grow && s.alignSelf) { if (s.alignSelf === "center") { s.marginTop = "auto"; s.marginBottom = "auto"; } if (k.disp !== "inline-flex") delete s.alignSelf; }
+  else if (GESTION && inj?.grow && typeof s.height === "number") s.flexGrow = 0;
+  else if (inj?.grow) s.flexGrow = 1;
   // La légende d'un groupe de champs est à cheval sur le bord du cadre.
   if (t === "legend") { const h = Math.round((T.lhPx ?? T.size * T.lh) / 2); s.marginTop = -16 - h; s.marginBottom = (Number(s.marginBottom) || 0) + 16; }
   if (inj && !item) { const m = s.marginTop ?? inj.mt; if (typeof m === "number") s.marginTop = (m < 0 ? m : Math.max(m, inj.prev ?? 0) - (inj.prev ?? 0)); }
@@ -340,9 +373,11 @@ export function El({ tag: t, p, r }: { tag: string; p: any; r?: any }): any {
   if (t === "img") {
     const cache = k.disp === "hidden", src = String(p.src ?? "");
     if (s.height != null && s.width == null && p.width) s.aspectRatio = p.width / p.height;
+    if (GESTION && estPhoto(src)) return <Photo src={src} alt={p.alt} style={s} fit={k.fit} />;
     return <Image accessibilityLabel={p.alt || undefined} source={{ uri: src.startsWith("/") ? SITE + src : src }} onLoad={() => p.onLoad?.({})} onError={() => p.onError?.({})} resizeMode={k.fit ?? "contain"} style={[s, cache ? { position: "absolute", width: 1, height: 1, opacity: 0 } : null]} />;
   }
 
+  // Une cellule se mesure une première fois, puis toute sa colonne prend la plus grande largeur.
   const action = t === "a" || t === "button" || t === "summary" || !!p.onClick || (t === "label" && !p.htmlFor);
   const presser = () => {
     if (p.disabled) return;
@@ -362,15 +397,20 @@ export function El({ tag: t, p, r }: { tag: string; p: any; r?: any }): any {
     {k.fx.includes("pce-hero") && <FondBleu connexion />}
     {k.fx.includes("fx-glow") && !calme && <Lueur r={Number(s.width) || 144} />}
   </>;
-  const col = cols[inj?.col ?? -1], td = t === "td" || t === "th" ? { flexGrow: col ? Math.max(0.5, col[1] - col[0]) : 1, flexShrink: 1, flexBasis: col ? col[0] * T.size * 0.66 + 2 : 0, minWidth: 0, paddingHorizontal: 1, justifyContent: "center" as const } : null;
+  const col = cols[inj?.col ?? -1], td = mesure && (t === "td" || t === "th") ? { width: mesure.largeur(inj?.col ?? 0, Number(p.colSpan ?? 1)), flexShrink: 0, justifyContent: "center" as const } : t === "td" || t === "th" ? { flexGrow: col ? Math.max(0.5, col[1] - col[0]) : 1, flexShrink: 1, flexBasis: col ? col[0] * T.size * 0.66 + 2 : 0, minWidth: 0, paddingHorizontal: 1, justifyContent: "center" as const } : null;
   const corps = (
     <TexteCtx.Provider value={T}><DansTexte.Provider value={false}><InjCtx.Provider value={null}>
       {decor}
       {inj?.marker && <Text style={[styleTexte(T), { position: "absolute", left: -20, width: 16, textAlign: "right" }]} allowFontScaling={false}>{inj.marker}</Text>}
       <Enfants table={t === "table"} list={list} k={t === "tr" ? { ...k, disp: "flex" } : p.__rang ? { ...k, rang: 1 } : k} t={T} estBouton={t === "button"} haut={fusion} />
       {k.fx.includes("fx-shine") && <Reflet />}
+      {k.apres ? <View pointerEvents="none" style={{ position: "absolute", ...(lis(k.apres).s as any) }} /> : null}
     </InjCtx.Provider></DansTexte.Provider></TexteCtx.Provider>
   );
+  // Tableau ou barre d'onglets plus large que l'écran : on fait défiler du doigt, comme sur le site.
+  if (GESTION && k.large) return <Large s={s} table={list.some((e) => tag(e) === "table")} flex={flex}><TexteCtx.Provider value={T}><DansTexte.Provider value={false}><InjCtx.Provider value={null}><Enfants list={list} k={k} t={T} /></InjCtx.Provider></DansTexte.Provider></TexteCtx.Provider></Large>;
+  if (GESTION && t === "table") return <Tableau list={list} t={T} s={s} />;
+  if (GESTION && k.touche && k.maxVh) return <ScrollView style={[s, { flexGrow: 0, maxHeight: win.height * k.maxVh }]}>{corps}</ScrollView>;
   const style = [t === "tr" ? { flexDirection: "row" as const } : null, td, s, move];
 
   if (k.pos === "fixed" && !barre && !/\binset-0\b/.test(cls)) return <Pose p={p} />;
@@ -388,6 +428,7 @@ export function El({ tag: t, p, r }: { tag: string; p: any; r?: any }): any {
     const c = <APress {...access(p, t)} disabled={p.disabled} onPress={presser} onPressIn={() => setPresse(true)} onPressOut={() => setPresse(false)} style={style}>{corps}</APress>;
     return t === "label" ? <LabelCtx.Provider value={{ cible }}>{c}</LabelCtx.Provider> : c;
   }
+  if (mesure && (t === "td" || t === "th") && !mesure.pret) return <View style={[s, { maxWidth: 260, flexShrink: 0 }]} onLayout={(e) => { if (Number(p.colSpan ?? 1) === 1) mesure.note(inj?.col ?? 0, e.nativeEvent.layout.width); }}>{corps}</View>;
   return <Animated.View ref={r} {...access(p, t)} style={style}>{corps}</Animated.View>;
 }
 const flexible = (k: Tw) => k.disp === "flex" || k.disp === "inline-flex" || k.disp === "grid" || k.disp === "inline-block";
@@ -412,7 +453,7 @@ function Details({ p, k, T, list, inj }: { p: any; k: Tw; T: Texte; list: any[];
 
 // ───────── Formulaires ─────────
 function Formu({ p, inj }: { p: any; k: Tw; T: Texte; inj: Inj | null }) {
-  const ecran = useEcran(), [occupe, setOccupe] = useState(false), encours = useRef(false);
+  const ecran = useEcran(), dialogue = useContext(DialogueCtx), [occupe, setOccupe] = useState(false), encours = useRef(false);
   const m = useRef({ champs: new Map(), verifie: new Map() }).current;
   const envoie = async () => {
     if (encours.current) return;
@@ -420,12 +461,23 @@ function Formu({ p, inj }: { p: any; k: Tw; T: Texte; inj: Inj | null }) {
     const fd = new Formulaire(); for (const c of m.champs.values()) { const x = c(); if (x) fd.append(x[0], x[1]); }
     encours.current = true; setOccupe(true);
     try {
+      if (p.onSubmit) { await p.onSubmit({ preventDefault() {}, currentTarget: {}, target: {} }); if (!p.action) return; }
+      // Recherche ou filtre : le formulaire change simplement d'adresse.
+      if (GESTION && typeof p.action !== "function") { va(`${p.action || ecran?.path || "/"}?${[...fd.entries()].filter(([, v]) => v !== "").map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join("&")}`); return; }
       if (typeof p.action === "string") { if (/^\/connexion\/sortir/.test(p.action)) await deconnecte(String(fd.get("t") ?? "")); }
-      else { const x = await p.action(fd); if (x?.__panne) Alert.alert("ProClean", x.error); else if (!x?.__redirige) ecran?.refresh(); }
+      else {
+        if (GESTION) confirmation.faite = !!dialogue;
+        const x = await p.action(fd); if (x?.__annule) return;
+        dialogue?.ferme();
+        if (x?.__panne) Alert.alert("ProClean", x.error); else if (!x?.__redirige) ecran?.refresh();
+      }
+    } catch (e) {
+      if (!(e instanceof Redirige)) throw e;
+      dialogue?.ferme(); va(e.url, true);
     } finally { encours.current = false; setOccupe(false); }
   };
   const ctx = useMemo<Form>(() => ({ ...m, envoie: () => void envoie(), occupe }), [occupe, p.action]); // eslint-disable-line react-hooks/exhaustive-deps
-  const { action, method: _m, ...reste } = p;
+  const { action, method: _m, onSubmit: _o, ...reste } = p;
   return <InjCtx.Provider value={inj}><FormCtx.Provider value={ctx}><El tag="div" p={{ ...reste, __rang: typeof action === "function" ? 1 : 0 }} /></FormCtx.Provider></InjCtx.Provider>;
 }
 const CLAVIER: Record<string, any> = { numeric: "number-pad", tel: "phone-pad", email: "email-address", decimal: "decimal-pad" };
@@ -474,14 +526,14 @@ function Champ({ p, k, T, r, inj }: { p: any; k: Tw; T: Texte; r?: any; inj: Inj
   const s: any = { ...k.s }; if (inj?.item && s.width == null) s.flexShrink = 0;
   if (inj && !inj.item) { const m = s.marginTop ?? inj.mt; if (typeof m === "number") s.marginTop = Math.max(0, m - (inj.prev ?? 0)); }
   if (coche) {
-    const x = v.current.on, c = k.accent ?? "#0075ff", w = Number(s.width ?? 13); delete s.width; delete s.height;
+    const x = v.current.on, c = k.accent ?? "#0075ff", w = Number(s.width ?? (GESTION ? 18 : 13)); delete s.width; delete s.height; if (GESTION) { delete s.borderColor; delete s.borderWidth; delete s.borderRadius; }
     return <Pressable accessibilityRole={type} accessibilityState={{ checked: x, disabled: !!p.disabled }} onPress={bascule} hitSlop={10} style={[{ width: w, height: w, flexShrink: 0, borderRadius: type === "radio" ? w : 4, borderWidth: x && type === "checkbox" ? 0 : 1.5, borderColor: x ? c : "#767676", backgroundColor: x && type === "checkbox" ? c : "#ffffff", alignItems: "center", justifyContent: "center" }, s]}>{x && (type === "radio" ? <View style={{ width: w * 0.6, height: w * 0.6, borderRadius: w, backgroundColor: c }} /> : <Svg width={w * 0.8} height={w * 0.8} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={4}><Path d="M20 6 9 17l-5-5" /></Svg>)}</Pressable>;
   }
   const { lineHeight: _l, ...ts } = styleTexte({ ...T, size: 16, lhPx: undefined, align: k.t.align ?? "left", nowrap: false }); // 16 px partout sur téléphone, comme le site
   const halo = /pce-champ/.test(p.className ?? "");
-  return <TextInput ref={ref} value={v.current.val} editable={!p.disabled} onChangeText={(x) => { setVal(x); p.onChange?.({ target: { value: x } }); }} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} onSubmitEditing={p.multiline ? undefined : () => form?.envoie()}
+  return <TextInput ref={ref} value={v.current.val} editable={!p.disabled && !p.readOnly} onChangeText={(x) => { setVal(x); p.onChange?.({ target: { value: x } }); }} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} onSubmitEditing={p.multiline ? undefined : () => form?.envoie()}
     accessibilityLabel={p["aria-label"] ?? p.placeholder} placeholder={p.placeholder} placeholderTextColor="#9ca3af" multiline={p.multiline} maxLength={p.maxLength} secureTextEntry={type === "password"} autoFocus={p.autoFocus} autoCorrect={false} allowFontScaling={false}
-    keyboardType={CLAVIER[p.inputMode ?? (type === "number" ? "numeric" : type)] ?? "default"} textContentType={SAISIE[p.autoComplete ?? (type === "email" ? "email" : "")] ?? "none"} autoCapitalize={type === "email" || type === "password" || p.name === "iban" ? "none" : "sentences"}
+    keyboardType={CLAVIER[p.inputMode ?? (type === "number" ? (GESTION ? "decimal" : "numeric") : type)] ?? "default"} textContentType={SAISIE[p.autoComplete ?? (type === "email" ? "email" : "")] ?? "none"} autoCapitalize={type === "email" || type === "password" || p.name === "iban" ? "none" : "sentences"}
     style={[ts, { minWidth: 0 }, p.multiline ? { minHeight: (p.rows ?? 3) * 24.8 + 22, lineHeight: 24.8, marginBottom: /\bblock\b/.test(String(p.className)) || inj?.item ? 0 : 7, textAlignVertical: "top", paddingTop: 10 } : null, s, focus ? { borderColor: VARS["--a-pri"], ...(halo ? { boxShadow: "0 0 0 4px rgba(0,74,173,0.22)" } : {}) } : null, Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : null] as any} />;
 }
 
@@ -519,14 +571,15 @@ function ChampDate({ p, k, T, inj }: { p: any; k: Tw; T: Texte; inj: Inj | null 
 
 function Choix({ p, k, T, list }: { p: any; k: Tw; T: Texte; list: any[] }) {
   const form = useContext(FormCtx), label = useContext(LabelCtx), id = useId1(), safe = useSafeAreaInsets();
-  const opts = list.filter((e) => tag(e) === "option").map((e: any) => { const o = e.props.p, l = plat(o.children).join(""); return { v: String(o.value ?? l), l }; });
-  const [val, setVal] = useState(String(p.defaultValue ?? p.value ?? opts[0]?.v ?? "")), [o, setO] = useState(false), cur = p.value != null ? String(p.value) : val;
-  useEffect(() => { if (!form || !p.name) return; form.champs.set(id, () => [p.name, cur]); return () => { form.champs.delete(id); }; });
+  const opts = list.flatMap((e) => (tag(e) === "optgroup" ? plat((e as any).props.p.children) : [e])).filter((e) => tag(e) === "option" && !(e as any).props.p.disabled).map((e: any) => { const o = e.props.p, l = plat(o.children).join(""); return { v: String(o.value ?? l), l }; });
+  const invite = list.find((e) => tag(e) === "option" && (e as any).props.p.disabled) as any;
+  const [val, setVal] = useState(String(p.defaultValue ?? p.value ?? (invite ? "" : opts[0]?.v) ?? "")), [o, setO] = useState(false), cur = p.value != null ? String(p.value) : val;
+  useEffect(() => { if (!form || !p.name) return; form.champs.set(id, () => [p.name, cur]); form.verifie.set(id, () => (p.required && !cur ? "Faites un choix dans la liste." : null)); return () => { form.champs.delete(id); form.verifie.delete(id); }; });
   if (label) label.cible.current = () => setO(true);
   const { lineHeight: _l, ...ts } = styleTexte(T);
   return (
     <>
-      <Pressable accessibilityRole="combobox" onPress={() => setO(true)} style={[k.s as any, { flexDirection: "row", alignItems: "center" }, typeof k.s.paddingLeft === "number" ? { paddingLeft: k.s.paddingLeft + 4 } : null]}><Text allowFontScaling={false} numberOfLines={1} style={[ts, { fontSize: 16 }, { flex: 1, textAlign: "left" }]}>{opts.find((x) => x.v === cur)?.l ?? cur}</Text><Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={T.color} strokeWidth={2}><Path d="m6 9 6 6 6-6" /></Svg></Pressable>
+      <Pressable accessibilityRole="combobox" onPress={() => setO(true)} style={[k.s as any, { flexDirection: "row", alignItems: "center" }, typeof k.s.paddingLeft === "number" ? { paddingLeft: k.s.paddingLeft + 4 } : null]}><Text allowFontScaling={false} numberOfLines={1} style={[ts, { fontSize: 16 }, { flex: 1, textAlign: "left" }]}>{opts.find((x) => x.v === cur)?.l ?? (cur || (invite ? plat(invite.props.p.children).join("") : ""))}</Text><Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={T.color} strokeWidth={2}><Path d="m6 9 6 6 6-6" /></Svg></Pressable>
       <Modal transparent visible={o} animationType="slide" onRequestClose={() => setO(false)}>
         <Pressable accessible={false} style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(20,33,61,0.35)" }} onPress={() => setO(false)}>
           <ScrollView style={{ flexGrow: 0, maxHeight: "70%", backgroundColor: "#fff", borderTopLeftRadius: 24, borderTopRightRadius: 24 }} contentContainerStyle={{ padding: 16, paddingBottom: 16 + safe.bottom }}>
@@ -535,5 +588,71 @@ function Choix({ p, k, T, list }: { p: any; k: Tw; T: Texte; list: any[] }) {
         </Pressable>
       </Modal>
     </>
+  );
+}
+
+// ───────── PCE Gestion ─────────
+/** Liens vers les autres espaces (nettoyeur, client) : ils vivent dans l'application PCE. */
+const HORS_GESTION = /^\/connexion/;
+
+type Mesure = { pret: boolean; largeur: (i: number, n: number) => number | undefined; note: (i: number, w: number) => void };
+const MesureCtx = createContext<Mesure | null>(null);
+const PlaceCtx = createContext(0);
+/** Zone qui défile de gauche à droite. */
+function Large({ s, table, flex, children }: { s: any; table: boolean; flex: boolean; children: ReactNode }) {
+  const [w, setW] = useState(0), dehors: any = {}, dedans: any = { minWidth: "100%" };
+  for (const [k, v] of Object.entries(s)) (/^(padding|columnGap|rowGap|flexDirection|alignItems|justifyContent)/.test(k) ? dedans : dehors)[k] = v;
+  if (!flex && !table) dedans.flexDirection = "column";
+  return <View style={dehors} onLayout={(e) => setW(e.nativeEvent.layout.width)}><ScrollView horizontal showsHorizontalScrollIndicator={table} contentContainerStyle={dedans} keyboardShouldPersistTaps="handled"><PlaceCtx.Provider value={w}>{table ? <View style={{ minWidth: w || undefined }}>{children}</View> : children}</PlaceCtx.Provider></ScrollView></View>;
+}
+/** Tableau : chaque cellule se mesure, chaque colonne prend sa plus grande cellule, le reste de la place est partagé. */
+function Tableau({ list, t, s }: { list: any[]; t: Texte; s: any }) {
+  const place = useContext(PlaceCtx), vu = useRef<number[]>([]), [cols, setCols] = useState<number[] | null>(null), attente = useRef<any>(null);
+  const { width: _w, minWidth, ...reste } = s;
+  const note = (i: number, w: number) => {
+    vu.current[i] = Math.max(vu.current[i] ?? 0, Math.ceil(w) + 1);
+    clearTimeout(attente.current); attente.current = setTimeout(() => setCols(Array.from(vu.current, (x) => x ?? 0)), 40);
+  };
+  useEffect(() => () => clearTimeout(attente.current), []);
+  // Nouvelles données : on mesure de nouveau.
+  const avant = useRef(list), [tour, setTour] = useState(0);
+  useEffect(() => { if (avant.current === list) return; avant.current = list; vu.current = []; setCols(null); setTour((n) => n + 1); }, [list]);
+  const total = cols?.reduce((a, x) => a + x, 0) ?? 0, cible = Math.max(place, Number(minWidth) || 0), plus = cols && total < cible ? (cible - total) / cols.length : 0;
+  const m: Mesure = { pret: !!cols, note, largeur: (i, n) => (cols ? cols.slice(i, i + n).reduce((a, x) => a + x + plus, 0) : undefined) };
+  return <View style={[reste, { opacity: cols ? 1 : 0 }]}><MesureCtx.Provider value={m}><TexteCtx.Provider value={t}><InjCtx.Provider value={null}><Fragment key={tour}><Contenu list={list} k={lis("")} t={t} /></Fragment></InjCtx.Provider></TexteCtx.Provider></MesureCtx.Provider></View>;
+}
+
+/** Fenêtre de confirmation du site (<dialog>). */
+const DialogueCtx = createContext<{ ferme: () => void } | null>(null);
+function Dialogue({ p, r }: { p: any; r?: any }) {
+  const [o, setO] = useState(false), safe = useSafeAreaInsets(), win = useWindowDimensions(), v = useMemo(() => ({ ferme: () => setO(false) }), []);
+  useImperativeHandle(r, () => ({ showModal: () => setO(true), close: () => setO(false) }), []);
+  return (
+    <Modal transparent visible={o} animationType="fade" statusBarTranslucent onRequestClose={() => setO(false)}>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "rgba(0,0,0,0.5)", paddingTop: safe.top, paddingBottom: safe.bottom }}>
+        <ScrollView style={{ flexGrow: 0, width: Math.min(win.width * 0.92, 480), maxHeight: "92%", borderRadius: 16, backgroundColor: "#ffffff" }} keyboardShouldPersistTaps="handled">
+          <DialogueCtx.Provider value={v}><InjCtx.Provider value={null}><DansTexte.Provider value={false}><TexteCtx.Provider value={BASE}><El tag="div" p={{ children: p.children }} /></TexteCtx.Provider></DansTexte.Provider></InjCtx.Provider></DialogueCtx.Provider>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+/** Une date et une heure : deux cases côte à côte, envoyées ensemble comme le fait le site (2027-01-15T09:30). */
+function DateHeure({ p, k, T, inj }: { p: any; k: Tw; T: Texte; inj: Inj | null }) {
+  const form = useContext(FormCtx), id = useId1(), [d0, h0] = String(p.defaultValue ?? "").split("T"), part = useRef({ champs: new Map(), verifie: new Map() } as any).current;
+  useEffect(() => {
+    if (!form || !p.name) return;
+    const lit = () => { const o = Object.fromEntries([...part.champs.values()].map((f: any) => f())); return o.d ? `${o.d}T${o.h}` : ""; };
+    form.champs.set(id, () => [p.name, lit()]); form.verifie.set(id, () => (p.required && !lit() ? "Choisissez une date et une heure." : null));
+    return () => { form.champs.delete(id); form.verifie.delete(id); };
+  });
+  const sous = useMemo<Form>(() => ({ ...part, envoie: () => undefined, occupe: false }), [part]);
+  return (
+    <View style={{ flexDirection: "row", columnGap: 8, ...(inj && !inj.item && inj.mt ? { marginTop: inj.mt } : {}) }}>
+      <LabelCtx.Provider value={null}><FormCtx.Provider value={sous}>
+        <View style={{ flex: 1.3 }}><ChampDate p={{ name: "d", defaultValue: d0 }} k={k} T={T} inj={null} /></View>
+        <View style={{ flex: 1 }}><Choix p={{ name: "h", defaultValue: (h0 ?? "09:00").slice(0, 5) }} k={k} T={T} list={HEURES} /></View>
+      </FormCtx.Provider></LabelCtx.Provider>
+    </View>
   );
 }
