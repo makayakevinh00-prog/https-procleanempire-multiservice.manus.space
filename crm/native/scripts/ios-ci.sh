@@ -54,13 +54,13 @@ case "${1:-}" in
     echo "::notice title=Ouverture lue sur l'iPhone simulé::${TEXTE:0:900}"
     # Sans compte connecté, l'application s'ouvre sur la connexion, commune à tous.
     # PCE Gestion (essai) : l'accueil en 3D, avec des chiffres inventés.
-    if [ "${EXPO_PUBLIC_APP:-}" = gestion ]; then ATTENDUS=("Bonjour" "Décembre 2026" "Objectif du mois" "Menu"); else ATTENDUS=("Recevoir mon code" "Créer mon compte"); fi
+    if [ "${EXPO_PUBLIC_APP:-}" = gestion ]; then ATTENDUS=("Bonjour" "Décembre 2026" "Menu"); else ATTENDUS=("Recevoir mon code" "Créer mon compte"); fi
     for attendu in "${ATTENDUS[@]}"; do
       grep -qi "$attendu" <<< "$TEXTE" || { echo "::error title=ouverture::« $attendu » ne s'affiche pas à l'ouverture"; exit 1; }
     done
     if [ "${EXPO_PUBLIC_APP:-}" = gestion ]; then
-      # La visite d'essai ouvre ensuite clients, planning et factures : chaque écran doit être vu.
-      visite "Atelier Bleu|cette semaine|encaisser" "Clients, planning et factures s'ouvrent."
+      # La visite d'essai fait défiler l'accueil, puis ouvre clients, planning et factures : chaque écran doit être vu.
+      visite "Objectif du mois|Atelier Bleu|cette semaine|encaisser" "Clients, planning et factures s'ouvrent."
       exit 0
     fi
     # Pour information seulement : l'iPhone peut demander une confirmation avant d'ouvrir un lien.

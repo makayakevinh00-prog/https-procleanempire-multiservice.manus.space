@@ -21,7 +21,7 @@ const { palierState } = require("site/lib/domain/palier") as { palierState: (n: 
 /** Chiffres inventés, pour voir cet écran sur l'iPhone simulé sans compte. Jamais dans une version envoyée (voir eas.json et le test). */
 const ESSAI = process.env.EXPO_PUBLIC_ESSAI === "1";
 // Sur l'iPhone simulé, l'application passe seule d'un écran à l'autre, pour que chacun soit photographié et lu.
-if (ESSAI) ["/clients", "/planning", "/factures"].forEach((u, k) => setTimeout(() => va(u), 50_000 + k * 20_000));
+if (ESSAI) ["/clients", "/planning", "/factures"].forEach((u, k) => setTimeout(() => va(u), 65_000 + k * 20_000));
 export default async function Accueil() { if (ESSAI) return <Vue d={demo()} />; const d = await loadAccueil(createClient()); return <Vue d={d} />; }
 
 function demo(): Donnees {
@@ -33,6 +33,9 @@ function demo(): Donnees {
 const maj = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
 function Vue({ d }: { d: Donnees }) {
+  // Essai : l'accueil descend tout seul, pour photographier aussi ce qui commence sous la barre du bas.
+  const vue = useRef<Animated.ScrollView>(null);
+  useEffect(() => { if (!ESSAI) return; const t = setTimeout(() => vue.current?.scrollTo({ y: 320, animated: true }), 36_000); return () => clearTimeout(t); }, []);
   const safe = useSafeAreaInsets(), { width } = useWindowDimensions(), ecran = useEcran(), y = useSharedValue(0);
   const dernier = d.series.length - 1, [i, setI] = useState(d.series[dernier]!.value > 0 || d.series[dernier - 1]!.value === 0 ? dernier : dernier - 1), [tire, setTire] = useState(false);
   useEffect(() => setTire(false), [d]);
@@ -44,7 +47,7 @@ function Vue({ d }: { d: Donnees }) {
   const plein = but > 0 && d.billedMonth >= but;
   useEffect(() => { if (plein) vibre.bravo(); }, [plein]);
   return (
-    <Animated.ScrollView onScroll={defile} scrollEventThrottle={16} style={{ flex: 1, backgroundColor: C.fond }} contentContainerStyle={{ paddingBottom: 130 + safe.bottom }} showsVerticalScrollIndicator={false}
+    <Animated.ScrollView ref={vue} onScroll={defile} scrollEventThrottle={16} style={{ flex: 1, backgroundColor: C.fond }} contentContainerStyle={{ paddingBottom: 130 + safe.bottom }} showsVerticalScrollIndicator={false}
       refreshControl={<RefreshControl tintColor="#fff" refreshing={tire} progressViewOffset={safe.top} onRefresh={() => { setTire(true); vibre.leger(); ecran?.refresh(); setTimeout(() => setTire(false), 6000); }} />}>
       <View style={{ overflow: "hidden", borderBottomLeftRadius: 38, borderBottomRightRadius: 38, paddingTop: safe.top + 66, paddingBottom: 22 }}>
         <Nuit id="haut" />
