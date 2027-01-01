@@ -21,7 +21,7 @@ const PRIO = { haute: "red", normale: "orange", basse: "gray" } as const;
 /** Veille d'un logement : à combien il est aujourd'hui, les prix par période, le marché, l'occupation, les avis et ce qu'il faut améliorer. */
 export default async function ListingWatchPage({ params, searchParams }: { params: { id: string }; searchParams: { ok?: string; error?: string } }) {
   const sb = createClient(), id = params.id;
-  const { data: l } = await sb.from("concierge_listings").select("*, clients(name)").eq("id", id).maybeSingle();
+  const { data: l } = await sb.from("concierge_listings").select("*, clients!concierge_listings_client_id_fkey(name)").eq("id", id).maybeSingle();
   if (!l) notFound();
   const [prices, market, reviews, improvements, stays] = await Promise.all([
     sb.from("listing_prices").select("*").eq("listing_id", id).order("start_date"),

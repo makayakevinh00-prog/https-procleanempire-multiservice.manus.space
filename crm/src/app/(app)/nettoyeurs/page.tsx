@@ -46,7 +46,7 @@ export default async function CleanersPage({ searchParams }: { searchParams: { t
     sb.from("cleaning_bookings").select("*").order("created_at", { ascending: false }).limit(60),
     sb.from("linen_couriers").select("*").order("created_at"),
     sb.from("linen_runs").select("*, linen_couriers(full_name), cleaning_jobs(title, city, job_date, status)").gte("due_date", addDays(today, -2)).order("due_date").limit(120),
-    sb.from("concierge_listings").select("id, name, linen_clean, linen_dirty, linen_per_stay, clients(name)").order("name"),
+    sb.from("concierge_listings").select("id, name, linen_clean, linen_dirty, linen_per_stay, clients!concierge_listings_client_id_fkey(name)").order("name"),
     sb.from("training_attempts").select("cleaner_id, module, score, passed, created_at").order("created_at", { ascending: false }).limit(500)
   ]);
   const attempts = (attRes.error ? [] : (attRes.data ?? [])) as any[];

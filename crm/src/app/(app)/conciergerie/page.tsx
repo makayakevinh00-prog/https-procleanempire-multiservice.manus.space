@@ -96,7 +96,7 @@ export default async function ConciergeriePage({
     await Promise.all([
       sb
         .from("concierge_listings")
-        .select("*, clients(name), contracts(label)")
+        .select("*, clients!concierge_listings_client_id_fkey(name), contracts(label)")
         .order("name"),
       sb
         .from("concierge_stays")
