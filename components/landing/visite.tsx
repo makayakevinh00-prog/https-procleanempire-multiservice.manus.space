@@ -9,9 +9,9 @@ import { siteConfig } from "@/lib/site";
 const V = "/media/photos/visite";
 const stops = [
   { name: "Une vitrine", text: "À la microfibre, étagère par étagère, sans une trace de doigt.", link: "Nettoyage de commerces", href: "/nettoyage-commerces", src: `${V}/vitrine.webp`, alt: "Un intervenant en tenue ProClean Empire nettoie une vitrine" },
-  { name: "Une salle de réunion", text: "Sol lavé, tableau essuyé, chaises en place avant le premier rendez-vous.", link: "Nettoyage de bureaux", href: "/nettoyage-bureaux", src: `${V}/salle-reunion.webp`, alt: "Salle de réunion lumineuse, sol lavé et chaises en place" },
-  { name: "Une voiture", text: "Injecteur-extracteur, siège par siège, pour les flottes et les particuliers.", link: "Nettoyage automobile", href: "/nettoyage-automobile", src: `${V}/voiture.webp`, alt: "Un intervenant nettoie une banquette de voiture à l'injecteur-extracteur" },
-  { name: "Un bureau", text: "Le sol reflète la fenêtre. C'est à ça qu'on reconnaît un bureau bien entretenu.", link: "Tous nos services", href: "/services", src: `${V}/bureau-sol-brillant.webp`, alt: "Sol de bureau foncé qui brille à la lumière de la fenêtre" },
+  { name: "Un bureau", text: "Parquet lavé, canapé aspiré, poussière faite avant votre arrivée.", link: "Nettoyage de bureaux", href: "/nettoyage-bureaux", src: `${V}/bureau-canape.webp`, alt: "Bureau entretenu : parquet propre, canapé gris et armoire" },
+  { name: "Une voiture", text: "Volant, compteurs, aérateurs, console : chaque détail est repris à la main.", link: "Nettoyage automobile", href: "/nettoyage-automobile", src: `${V}/bmw.webp`, alt: "Intérieur de voiture propre : volant en cuir, compteurs et console" },
+  { name: "Un appartement", text: "Sol propre, serviettes pliées, tout est en place pour le prochain voyageur.", link: "Ménage Airbnb", href: "/menage-airbnb", src: `${V}/appartement.webp`, alt: "Appartement prêt à accueillir un voyageur, parquet clair et verrière noire" },
   { name: "Des sanitaires", text: "La pièce que vos clients jugent en premier. Lavabo, cuvette, robinetterie : tout est net.", link: "Demander un devis", href: "#devis", src: `${V}/sanitaires-blancs.webp`, alt: "Sanitaires blancs et propres, lavabo et sol nets" },
   { name: "Un cockpit d'avion", text: "À la main, instrument par instrument. Ici, l'à-peu-près n'existe pas. Dans vos locaux non plus.", link: "Toutes nos réalisations", href: "/realisations", src: `${V}/avion.webp`, alt: "Mains gantées nettoyant le tableau de bord d'un avion léger" }
 ];

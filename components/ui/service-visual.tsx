@@ -8,9 +8,9 @@ import { useState } from "react";
  * En cas d'échec de chargement, bascule sur l'image de secours.
  */
 const FALLBACK = {
-  src: "/media/photos/landing/salle-reunion.webp",
-  alt: "Salle de réunion, sol lavé et chaises en place",
-  caption: "Intervention réelle : salle de réunion"
+  src: "/media/photos/visite/bureau-canape.webp",
+  alt: "Bureau entretenu : parquet propre, canapé gris et armoire",
+  caption: "Intervention réelle : bureau"
 };
 
 const visuals: Record<string, { src: string; alt: string; caption: string }> = {
@@ -40,9 +40,9 @@ const visuals: Record<string, { src: string; alt: string; caption: string }> = {
     caption: "Intervention réelle : traitement d'un revêtement textile"
   },
   "nettoyage-bureaux": {
-    src: "/media/photos/landing/salle-reunion.webp",
-    alt: "Salle de réunion, sol lavé et chaises en place",
-    caption: "Intervention réelle : salle de réunion"
+    src: "/media/photos/visite/bureau-canape.webp",
+    alt: "Bureau entretenu : parquet propre, canapé gris et armoire",
+    caption: "Intervention réelle : bureau"
   }
 };
 
