@@ -31,7 +31,11 @@ case "${1:-}" in
     TEL="$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")).devices;const t=Object.entries(d).filter(([k])=>/iOS/.test(k)).sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true})).flatMap(([,v])=>v).filter(x=>/^iPhone/.test(x.name));console.log(t.at(-1).udid)')"
     xcrun simctl bootstatus "$TEL" -b > /dev/null
     xcrun simctl install "$TEL" "$APP"
+    # Le lecteur de texte est fabriqué avant l'ouverture : la visite se photographie ensuite sans attendre, puis se lit.
+    swiftc -O scripts/lire-ecran.swift -o "$SORTIE/lire-ecran"
     PID="$(xcrun simctl launch "$TEL" "$ID" | awk '{print $NF}')"
+    ( for k in $(seq 1 36); do sleep 4; xcrun simctl io "$TEL" screenshot "$SORTIE/visite-$k.png" > /dev/null 2>&1 || true; done ) &
+    PHOTOS=$!
     sleep 30
     xcrun simctl io "$TEL" screenshot "$SORTIE/ouverture.png"
     if ! kill -0 "$PID" 2>/dev/null; then
@@ -39,13 +43,12 @@ case "${1:-}" in
       find ~/Library/Logs/DiagnosticReports -name '*.ips' -newer "$APP/Info.plist" -exec head -c 6000 {} \; || true
       exit 1
     fi
-    lire() { swift scripts/lire-ecran.swift "$SORTIE/$1.png" | tr '\n' '|'; }
+    lire() { "$SORTIE/lire-ecran" "$SORTIE/$1.png" | tr '\n' '|'; }
     visite() { # photographie pendant la visite d'essai : chaque mot attendu doit être vu au moins une fois
       local VUS="" m k
-      for k in $(seq 1 18); do
-        sleep 6; xcrun simctl io "$TEL" screenshot "$SORTIE/visite-$k.png" > /dev/null 2>&1; VUS="$VUS|$(lire "visite-$k")"
-      done
+      wait "$PHOTOS"
       kill -0 "$PID" 2>/dev/null || { echo "::error title=visite::L'application s'est fermée pendant la visite"; exit 1; }
+      for k in $(seq 1 36); do [ -f "$SORTIE/visite-$k.png" ] && VUS="$VUS|$(lire "visite-$k" || true)"; done
       IFS='|' read -ra MOTS <<< "$1"
       for m in "${MOTS[@]}"; do grep -qi "$m" <<< "$VUS" || { echo "::error title=visite::« $m » n'a jamais été vu. Lu : ${VUS: -900}"; exit 1; }; done
       echo "::notice title=Visite des écrans::$2 ${VUS: -700}"
@@ -63,13 +66,13 @@ case "${1:-}" in
       visite "Objectif du mois|Atelier Bleu|cette semaine|encaisser" "Clients, planning et factures s'ouvrent."
       exit 0
     fi
+    visite "En direct|Terminés|Ajouter un logement|Qui fait le ménage" "L'espace client s'ouvre : accueil, ménages, logements, équipe."
     # Pour information seulement : l'iPhone peut demander une confirmation avant d'ouvrir un lien.
     xcrun simctl openurl "$TEL" "proclean://connexion" || true
     sleep 8
     xcrun simctl io "$TEL" screenshot "$SORTIE/connexion.png"
     TEXTE="$(lire connexion)"
-    echo "::notice title=Connexion lue sur l'iPhone simulé::${TEXTE:0:900}"
-    visite "En direct|Terminés|Ajouter un logement|Qui fait le ménage" "L'espace client s'ouvre : accueil, ménages, logements, équipe." ;;
+    echo "::notice title=Connexion lue sur l'iPhone simulé::${TEXTE:0:900}" ;;
   archive)
     projet
     # Signature provisoire : elle garde les droits de l'application (notifications), qu'Apple reprend à l'export.
