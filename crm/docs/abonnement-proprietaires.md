@@ -28,4 +28,8 @@ Limite connue : une adresse e-mail déjà inscrite dans le réseau ne peut pas e
 
 ## Mise en service
 
-1. Créer le prix annuel dans Stripe. 2. Sauvegarde, puis migrations `0123` et `0124` (retours arrière : `0124_down.sql`, `0123_down.sql`). 3. Mettre le site en ligne.
+1. Créer le prix annuel dans Stripe.
+2. Sauvegarde, puis migrations dans l'ordre : `0106` (l'équipe propre, gardée de côté jusqu'ici et jamais appliquée), `0123`, `0124`, `0125`. Retours arrière dans l'ordre inverse. Attention : `0106_down.sql` supprime les équipes saisies ; après les premières invitations, revenir seulement jusqu'à `0123`.
+3. Mettre le site en ligne.
+
+`0125` corrige `0106` : changer l'équipe d'un logement ne touche plus à la paie ni à la facture d'un ménage déjà pris par le réseau. Ne jamais appliquer `0106` sans elle.
