@@ -54,6 +54,12 @@ describe("application PCE Gestion", () => {
     for (const a of ["approveAndSendEmailAction", "rejectPreparedEmailAction"]) { expect(crmModuleOf(a)).toBeNull(); utiles.delete(a); } // validés sur le site seulement
     expect(utiles.size).toBeGreaterThan(30); expect([...utiles].filter((a) => !crmModuleOf(a))).toEqual([]);
   });
+  it("fournit à l'iPhone tout ce que ces pages demandent au navigateur", () => {
+    const pont = lis("native/src/pont/navigateur.ts"), a = (k: string) => new RegExp(`ajoute\\((g|nav), "${k}"|g\\.${k} = |"${k}"|\\b${k}:|get ${k}\\(|(?:body|cookie)\\b.*${k}`).test(pont);
+    const moteur = ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "requestAnimationFrame", "cancelAnimationFrame"];
+    const demandes = new Set([...vus].flatMap((f) => [...lis(f).matchAll(/\b(?:window|document|navigator)\??\.(\w+)|\b(matchMedia|IntersectionObserver|ResizeObserver|MutationObserver|structuredClone)\b/g)].map((m) => m[1] ?? m[2]!)));
+    expect([...demandes].filter((k) => !moteur.includes(k) && !a(k))).toEqual([]);
+  });
   it("n'embarque aucune clé ni service du serveur", () => {
     expect([...vus].filter((f) => /^src\/lib\/(pdf|stripe|pay-link|email|qonto)/.test(f))).toEqual([]);
     for (const f of readdirSync(path.join(CRM, "native/src"), { recursive: true }) as string[]) if (/\.tsx?$/.test(f)) expect(lis(`native/src/${f}`)).not.toMatch(/SERVICE_ROLE|STRIPE_SECRET/);

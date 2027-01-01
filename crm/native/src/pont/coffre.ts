@@ -5,7 +5,7 @@ import { Platform } from "react-native";
  * Mémoire de l'appareil. Les clés d'accès (lien personnel, espaces) vont dans le trousseau de l'iPhone, chiffré ;
  * les petites préférences vont dans le stockage simple de l'application.
  */
-const SECRET = new Set(["pc_cleaner_link", "pc_spaces", "pc_login_email", "cleaner_welcome"]), secret = (k: string) => SECRET.has(k) || k.startsWith("pce_gestion");
+const SECRET = new Set(["pc_cleaner_link", "pc_spaces", "pc_login_email", "cleaner_welcome"]), secret = (k: string) => process.env.EXPO_PUBLIC_ESSAI !== "visite" && (SECRET.has(k) || k.startsWith("pce_gestion")); // visite d'essai : un iPhone simulé n'a pas toujours de trousseau
 const web = Platform.OS === "web";
 const nom = (k: string) => k.replace(/[^\w.-]/g, "_");
 const simple = (): Storage | null => (web ? (globalThis as any).__ls ?? null : (globalThis as any).__simple ?? null);

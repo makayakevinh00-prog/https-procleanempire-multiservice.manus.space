@@ -2,6 +2,7 @@
 # Fabrication iPhone sur un Mac prêté par GitHub (voir .github/workflows/ios-*.yml). À lancer depuis crm/native.
 #   preparer   projet Xcode créé depuis app.json
 #   simulateur construit, ouvre l'application dans un iPhone simulé, photographie et lit l'écran
+#   visite     pareil, avec le compte fictif de la base d'essai : ouvre toutes les pages de PCE Gestion et refuse la moindre panne
 #   archive    construit pour un vrai iPhone, sans certificat (la signature Apple se fait à l'export)
 set -euo pipefail
 SORTIE="${RUNNER_TEMP:-/tmp}/ios"; mkdir -p "$SORTIE"
@@ -22,7 +23,7 @@ case "${1:-}" in
     npx expo prebuild --platform ios --no-install --clean
     if [ -n "${NUMERO:-}" ]; then /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NUMERO" ios/*/Info.plist; fi
     (cd ios && pod install) > "$SORTIE/pods.log" 2>&1 || { tail -5 "$SORTIE/pods.log" | while IFS= read -r l; do echo "::error title=pods::$l"; done; tail -60 "$SORTIE/pods.log"; exit 1; } ;;
-  simulateur)
+  simulateur|visite)
     projet
     xcode simulateur -workspace "$ESPACE" -scheme "$SCHEMA" -configuration Release -sdk iphonesimulator \
       -destination 'generic/platform=iOS Simulator' -derivedDataPath "$SORTIE/dd" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO build
@@ -31,12 +32,23 @@ case "${1:-}" in
     TEL="$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")).devices;const t=Object.entries(d).filter(([k])=>/iOS/.test(k)).sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true})).flatMap(([,v])=>v).filter(x=>/^iPhone/.test(x.name));console.log(t.at(-1).udid)')"
     xcrun simctl bootstatus "$TEL" -b > /dev/null
     xcrun simctl install "$TEL" "$APP"
-    # Le lecteur de texte est fabriqué avant l'ouverture. La visite se photographie en continu pendant 200 s, puis se lit :
+    if [ "$1" = visite ]; then
+      xcrun simctl launch "$TEL" "$ID"; DOC="$(xcrun simctl get_app_container "$TEL" "$ID" data)/Documents/visite.json"
+      for i in $(seq 1 ${TOURS:-90}); do sleep 10; grep -q '"fini":true' "$DOC" 2>/dev/null && break; done
+      node -e '
+        let d = { bilan: [] }; try { d = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); } catch {}
+        const l = d.bilan, ko = l.filter((x) => x.etat === "ko"), nom = (p) => p.replace(/[0-9a-f-]{36}/g, "ID");
+        for (const x of ko.slice(0, 9)) console.log(`::error title=Page en panne::${nom(x.path)} : ${x.detail.slice(0, 300)}`);
+        console.log(`::notice title=Visite des pages::${l.filter((x) => x.etat === "ok").length} affichées, ${ko.length} en panne, sur ${l.length}${d.fini ? "" : " (visite interrompue)"}. Renvois et fiches absentes : ${l.filter((x) => !["ok", "ko"].includes(x.etat)).map((x) => `${nom(x.path)} (${x.etat})`).join(", ") || "aucun"}`);
+        process.exit(d.fini && !ko.length && l.length > 10 ? 0 : 1);' "$DOC"
+      exit 0
+    fi
+    # Le lecteur de texte est fabriqué avant l'ouverture. La visite se photographie en continu pendant 8 min, puis se lit :
     # aucun écran n'est attendu à une seconde précise, car un Mac chargé prend les photos en retard.
     swiftc -O scripts/lire-ecran.swift -o "$SORTIE/lire-ecran"
     lire() { "$SORTIE/lire-ecran" "$SORTIE/$1.png" | tr '\n' '|'; }
     PID="$(xcrun simctl launch "$TEL" "$ID" | awk '{print $NF}')"
-    FIN=$((SECONDS + ${DUREE:-200})); N=0
+    FIN=$((SECONDS + ${DUREE:-480})); N=0
     while [ $SECONDS -lt $FIN ]; do
       N=$((N + 1)); xcrun simctl io "$TEL" screenshot "$SORTIE/visite-$N.png" > /dev/null 2>&1 || true
       if ! kill -0 "$PID" 2>/dev/null; then
@@ -44,7 +56,7 @@ case "${1:-}" in
         find ~/Library/Logs/DiagnosticReports -name '*.ips' -newer "$APP/Info.plist" -exec head -c 6000 {} \; || true
         exit 1
       fi
-      sleep 3
+      sleep 8
     done
     VUS=""
     for k in $(seq 1 $N); do T="$(lire "visite-$k" 2>/dev/null || true)"; echo "photo $k : $T"; VUS="$VUS|$T"; done
