@@ -7,6 +7,7 @@ import { JOB_STATUS, dayFr, eur, slot } from "@/lib/cleaner-ui";
 import { PLATFORMS } from "@/lib/concierge/ical";
 import { FIELD_CSS } from "@/components/agent/theme";
 import { Gate } from "@/components/agent/gate";
+import { Activation } from "@/components/partenaire/activation";
 import { RefUpload } from "@/components/crm/ref-upload";
 import { partnerLiveAction } from "@/app/actions/nettoyeur";
 import { LiveTracking } from "@/components/live/live-map";
@@ -84,6 +85,7 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
   if (!isToken(token)) return shell(<Gate text="Ce lien n'est pas valide. Demandez un nouveau lien à ProClean Empire." back={{ href: "/connexion", label: "Me connecter" }} />);
   const c = agentClient();
   const { data, error } = await c.rpc("partner_overview", { p_secret: token });
+  if (error?.message.startsWith("ABONNEMENT")) return shell(<Activation token={token} error={searchParams.error} />);
   if (error) return shell(<Gate text={agentMessage(error.message)} back={{ href: "/connexion", label: "Me connecter" }} />);
   const o = data as { name: string; today: string; has_api_key: boolean; stats: Stats; listings: Listing[]; jobs: Job[] };
   // Profil et marque : tant que la migration 0104 n'est pas appliquée, l'espace reste celui d'avant.
@@ -94,7 +96,7 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
   const managed = !!profile?.managed;
   const VIEWS: readonly (readonly [string, string])[] = managed ? [["tableau", "Tableau de bord"], ["menages", "Ménages"]] : !profile ? [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["logements", "Logements"], ["linge", "Linge"], ["api", "Connexion"]]
     : kind === "conciergerie" ? [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["nettoyeurs", "Nettoyeurs"], ["equipe", "Mon équipe"], ["proprietaires", "Propriétaires"], ["logements", "Logements"], ["factures", "Factures"], ["calendriers", "Calendriers"], ["linge", "Linge"], ["marque", "Ma marque"], ["api", "Connexion"]]
-    : [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["nettoyeurs", "Nettoyeurs"], ["logements", "Logements"], ["factures", "Factures"], ["calendriers", "Calendriers"], ["linge", "Linge"]];
+    : [["tableau", "Tableau de bord"], ["menages", "Ménages"], ["nettoyeurs", "Nettoyeurs"], ["equipe", "Mon équipe"], ["logements", "Logements"], ["factures", "Factures"], ["calendriers", "Calendriers"], ["linge", "Linge"]];
   const view = VIEWS.some(([k]) => k === searchParams.v) || (profile && searchParams.v === "plus") ? searchParams.v! : "tableau";
   const invoices = view === "factures" ? await partnerInvoicesAction(token) : null;
   const ownerView = managed ? (((await c.rpc("partner_owner_view", { p_secret: token })).data ?? null) as OwnerView | null) : null;
@@ -103,7 +105,7 @@ export default async function PartnerPage({ params, searchParams }: { params: { 
   const cleaners = profile && !managed && (view === "nettoyeurs" || view === "tableau") ? (((await c.rpc("partner_cleaners", { p_secret: token })).data ?? []) as Cleaner[]) : [];
   const conflicts = profile && !managed && (view === "calendriers" || view === "tableau") ? (((await c.rpc("partner_conflicts", { p_secret: token })).data ?? []) as Conflict[]) : [];
   const cals = profile && !managed && view === "calendriers" ? new Map<string, Cal>(await Promise.all(o.listings.map(async (l) => [l.id, (await c.rpc("partner_calendars", { p_secret: token, p_listing: l.id })).data as Cal] as [string, Cal]))) : new Map<string, Cal>();
-  const team = profile && !managed && kind === "conciergerie" && view === "equipe" ? (((await c.rpc("partner_team", { p_secret: token })).data ?? null) as Team | null) : null;
+  const team = profile && !managed && view === "equipe" ? (((await c.rpc("partner_team", { p_secret: token })).data ?? null) as Team | null) : null;
   const laundry = profile && !managed && view === "linge" ? (((await c.rpc("partner_laundry", { p_secret: token })).data ?? null) as Laundry | null) : null;
   const laundryPlan = laundry ? (((await c.rpc("partner_laundry_plan", { p_secret: token, p_days: 21 })).data ?? []) as LaundryStep[]) : [];
   const nearby: Record<string, Laundromat[]> = {};

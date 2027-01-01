@@ -1,14 +1,16 @@
 import "server-only";
 import { headers } from "next/headers";
 import { agentClient } from "@/lib/agent";
+import { PLANS, type Plan } from "@/lib/plans";
 import { stripe, StripeError } from "@/lib/stripe";
 
+export { PLANS, planOf, type Plan } from "@/lib/plans";
+
 /**
- * Abonnement des conciergeries et propriétaires : 7 jours d'essai avec carte, puis 99 € TTC par mois.
- * Le tarif vit dans Stripe (prix repéré par sa « clé de recherche ») : on peut le changer sans toucher au code.
+ * Abonnement des conciergeries et propriétaires : 1 mois d'essai activé depuis l'espace, puis 99 € TTC par mois, ou l'année réglée en une fois.
+ * Le prix est débité par Stripe (repéré par sa « clé de recherche »). Il doit être égal à celui affiché ici : sinon, aucun paiement ne s'ouvre.
  */
-export const PRICE_LOOKUP = "proclean_partner_monthly";
-export const TRIAL_DAYS = 7;
+export const TRIAL_DAYS = 30;
 
 export type Billing = {
   client_id: string;
@@ -64,12 +66,21 @@ export const trialEnd = (sub: any): string | null =>
     ? new Date(Number(sub.trial_end) * 1000).toISOString()
     : null;
 
-/** Paramètres de la page de paiement Stripe. L'essai n'est offert qu'une fois : un compte qui a déjà été client Stripe repart sans essai. */
+/** Jours d'essai accordés avec la carte : 30 pour un compte neuf, le reste d'un essai déjà commencé (1 au minimum), 0 si l'essai a déjà servi. */
+export function trialDays(b: Pick<Billing, "customer_id" | "trial_ends_at">, now = Date.now()): number {
+  if (b.customer_id) return 0;
+  if (!b.trial_ends_at) return TRIAL_DAYS;
+  const reste = new Date(b.trial_ends_at).getTime() - now;
+  return reste > 0 ? Math.min(TRIAL_DAYS, Math.ceil(reste / 86_400_000)) : 0;
+}
+
+/** Paramètres de la page de paiement Stripe. La carte est demandée tout de suite, le premier prélèvement part à la fin de l'essai. */
 export function checkoutBody(o: {
   priceId: string;
   clientId: string;
   email: string | null;
   customerId: string | null;
+  trialDays: number;
   successUrl: string;
   cancelUrl: string;
 }) {
@@ -90,24 +101,41 @@ export function checkoutBody(o: {
     cancel_url: o.cancelUrl,
     metadata: meta,
     subscription_data: {
-      ...(o.customerId ? {} : { trial_period_days: TRIAL_DAYS }),
+      ...(o.trialDays > 0 ? { trial_period_days: o.trialDays } : {}),
       metadata: meta,
     },
   };
 }
 
-export async function partnerPriceId(): Promise<string> {
-  const r = await stripe<{ data: { id: string }[] }>("GET", "/prices", {
-    lookup_keys: [PRICE_LOOKUP],
+type StripePrice = {
+  id: string;
+  unit_amount?: number | null;
+  currency?: string;
+  recurring?: { interval?: string; interval_count?: number } | null;
+};
+/** Le prix Stripe est-il exactement celui que la page annonce ? */
+export const priceMatches = (p: StripePrice, plan: Plan): boolean =>
+  p.unit_amount === PLANS[plan].euros * 100 &&
+  p.currency === "eur" &&
+  p.recurring?.interval === PLANS[plan].interval &&
+  (p.recurring?.interval_count ?? 1) === 1;
+
+export async function partnerPriceId(plan: Plan): Promise<string> {
+  const r = await stripe<{ data: StripePrice[] }>("GET", "/prices", {
+    lookup_keys: [PLANS[plan].lookup],
     active: true,
     limit: 1,
   });
-  const id = r.data?.[0]?.id;
-  if (!id)
+  const p = r.data?.[0];
+  if (!p)
     throw new StripeError(
       "Le tarif de l'abonnement n'est pas encore créé dans Stripe.",
     );
-  return id;
+  if (!priceMatches(p, plan))
+    throw new StripeError(
+      "Le tarif de l'abonnement dans Stripe ne correspond pas à celui affiché.",
+    );
+  return p.id;
 }
 
 export function siteOrigin(): string {
@@ -124,14 +152,16 @@ export async function partnerBilling(token: string): Promise<Billing | null> {
   return error || !data ? null : (data as Billing);
 }
 
-/** Adresse de la page de paiement (essai de 7 jours puis 99 € TTC/mois). Renvoie null si le compte n'a rien à payer. */
+/** Adresse de la page de paiement (1 mois d'essai, puis la formule choisie). Renvoie null si le compte n'a rien à payer. */
 export async function createPartnerCheckout(
   token: string,
   billing: Billing,
+  plan: Plan,
 ): Promise<string | null> {
-  if (billing.can_use && billing.status !== "aucun") return null;
+  const essaiSansCarte = billing.status === "essai" && !billing.has_customer;
+  if (billing.can_use && !essaiSansCarte) return null;
   const origin = siteOrigin();
-  const priceId = await partnerPriceId();
+  const priceId = await partnerPriceId(plan);
   const s = await stripe<{ url?: string }>(
     "POST",
     "/checkout/sessions",
@@ -140,6 +170,7 @@ export async function createPartnerCheckout(
       clientId: billing.client_id,
       email: billing.email,
       customerId: billing.customer_id,
+      trialDays: trialDays(billing),
       successUrl: `${origin}/partenaire/${token}?abo=ok`,
       cancelUrl: `${origin}/partenaire/${token}`,
     }),
