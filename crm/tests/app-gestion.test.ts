@@ -72,6 +72,7 @@ describe("application PCE Gestion", () => {
     for (const f of ["natif/barre.tsx", "ecrans/accueil.gestion.tsx"]) for (const [, n] of lis(`native/src/${f}`).matchAll(/(?:<Icone nom|icone)="([A-Z]\w+)"/g)) noms.add(n!);
     expect([...noms].filter((n) => !(n in ICONS))).toEqual([]);
   });
+  it("ne sort jamais en mode essai", () => { expect(lis("native/eas.json")).not.toContain("EXPO_PUBLIC_ESSAI"); expect(readFileSync(path.join(CRM, "../.github/workflows/ios-testflight.yml"), "utf8")).not.toContain("EXPO_PUBLIC_ESSAI"); });
   it("a son nom, son identifiant et son icône, sans toucher à PCE", () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const f = require("../native/app.config.js"), config = JSON.parse(lis("native/app.json")).expo, avant = process.env.EXPO_PUBLIC_APP;

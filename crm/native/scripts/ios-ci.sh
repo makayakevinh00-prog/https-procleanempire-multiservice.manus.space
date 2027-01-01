@@ -43,9 +43,12 @@ case "${1:-}" in
     TEXTE="$(lire ouverture)"
     echo "::notice title=Ouverture lue sur l'iPhone simulé::${TEXTE:0:900}"
     # Sans compte connecté, l'application s'ouvre sur la connexion, commune à tous.
-    for attendu in "Recevoir mon code" "Créer mon compte"; do
+    # PCE Gestion (essai) : l'accueil en 3D, avec des chiffres inventés.
+    if [ "${EXPO_PUBLIC_APP:-}" = gestion ]; then ATTENDUS=("Bonjour" "Décembre 2026" "Objectif du mois" "Menu"); else ATTENDUS=("Recevoir mon code" "Créer mon compte"); fi
+    for attendu in "${ATTENDUS[@]}"; do
       grep -qi "$attendu" <<< "$TEXTE" || { echo "::error title=ouverture::« $attendu » ne s'affiche pas à l'ouverture"; exit 1; }
     done
+    [ "${EXPO_PUBLIC_APP:-}" = gestion ] && exit 0
     # Pour information seulement : l'iPhone peut demander une confirmation avant d'ouvrir un lien.
     xcrun simctl openurl "$TEL" "proclean://connexion" || true
     sleep 8

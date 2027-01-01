@@ -18,7 +18,15 @@ const { loadAccueil } = require("site/lib/accueil") as { loadAccueil: (sb: unkno
 const { palierState } = require("site/lib/domain/palier") as { palierState: (n: number) => { cible: { seuil: number; action: string }; rang: number; pct: number; reste: number; termine: boolean } };
 
 /** L'accueil de PCE Gestion : les mêmes chiffres que le site (lib/accueil), présentés comme une application iPhone. */
-export default async function Accueil() { const d = await loadAccueil(createClient()); return <Vue d={d} />; }
+/** Chiffres inventés, pour voir cet écran sur l'iPhone simulé sans compte. Jamais dans une version envoyée (voir eas.json et le test). */
+const ESSAI = process.env.EXPO_PUBLIC_ESSAI === "1";
+export default async function Accueil() { if (ESSAI) return <Vue d={demo()} />; const d = await loadAccueil(createClient()); return <Vue d={d} />; }
+
+function demo(): Donnees {
+  const M = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"], v = [1200, 1650, 1500, 2100, 2600, 2400, 3100, 3600, 3300, 4200, 4700, 5200], series = v.map((value, i) => ({ key: `2026-${String(i + 1).padStart(2, "0")}`, value }));
+  return { greeting: "Bonjour", prenom: "Essai", dateLabel: "jeudi 31 décembre 2026", monthName: (k) => M[Number(k.slice(5)) - 1]!, series, parMois: Object.fromEntries(series.map((s) => [s.key, [{ id: "a", label: "Client A", value: s.value * 0.6 }, { id: "b", label: "Client B", value: s.value * 0.4 }]])), ttc12: 40000, outstanding: 6000, billedMonth: 5200, mrr: 4300, late: [], activeClients: Array(12), cl: [], hourly: { rate: 31 },
+    cockpit: { goal: { target: 6000 }, week: ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"].map((weekday, i) => ({ date: `j${i}`, weekday, day: String(28 + i), today: i === 3, items: i < 5 ? [{ id: `m${i}`, time: "09h00", title: "Ménage", client: "Client A", done: i < 3 }] : [] })) } };
+}
 
 const maj = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 

@@ -4,7 +4,7 @@ name: iPhone — vérification
 # Aucun secret, aucun envoi à Apple.
 on:
   pull_request:
-    paths: ["crm/native/**", "crm/src/app/nettoyeur/**", "crm/src/app/connexion/**", "crm/src/components/nettoyeur/**", "crm/src/app/partenaire/**", "crm/src/components/partenaire/**", ".github/workflows/ios-*.yml"]
+    paths: ["crm/native/**", "crm/src/app/nettoyeur/**", "crm/src/app/connexion/**", "crm/src/components/nettoyeur/**", "crm/src/app/partenaire/**", "crm/src/components/partenaire/**", "crm/src/lib/accueil.ts", ".github/workflows/ios-*.yml"]
   workflow_dispatch:
 
 permissions:
@@ -15,13 +15,19 @@ concurrency:
 
 jobs:
   iphone:
-    name: ${{ matrix.etape }}
+    name: ${{ matrix.etape }}${{ matrix.app && format(' {0}', matrix.app) }}
     strategy:
       fail-fast: false
       matrix:
         etape: [simulateur, archive]
+        include:
+          # PCE Gestion, avec des chiffres inventés (aucun compte, aucune donnée lue).
+          - { etape: simulateur, app: gestion }
     runs-on: macos-26
     timeout-minutes: 60
+    env:
+      EXPO_PUBLIC_APP: ${{ matrix.app }}
+      EXPO_PUBLIC_ESSAI: ${{ matrix.app == 'gestion' && '1' || '' }}
     defaults:
       run:
         working-directory: crm/native
@@ -40,7 +46,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: iphone-${{ matrix.etape }}
+          name: iphone-${{ matrix.etape }}${{ matrix.app && format('-{0}', matrix.app) }}
           path: |
             ${{ runner.temp }}/ios/*.png
             ${{ runner.temp }}/ios/*.log

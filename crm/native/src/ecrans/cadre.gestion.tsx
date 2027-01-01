@@ -29,6 +29,7 @@ const oublie = () => { oubliePhotos(); qui = null; compte = { n: {}, le: 0 }; };
 
 /** Même contrôle que le site à l'entrée de chaque page (src/middleware.ts). Rend l'adresse où aller, ou rien si la page est permise. */
 async function garde(path: string): Promise<string | null> {
+  if (process.env.EXPO_PUBLIC_ESSAI === "1") return null; // iPhone simulé : aucun compte, chiffres inventés, aucune donnée lue
   const { data } = await createClient().auth.getSession();
   if (!data.session) { oublie(); return path === "/" ? "/login" : `/login?next=${encodeURIComponent(path)}`; }
   if (!qui || Date.now() - qui.le > 60_000) {
