@@ -83,7 +83,7 @@ const audiences: Audience[] = [
         Vous gardez un œil, <em>sans rien gérer.</em>
       </>
     ),
-    lead: "Votre conciergerie vous invite dans un espace simple, à ses couleurs : vous voyez ce qui se passe dans votre logement, sans avoir à appeler.",
+    lead: "Votre conciergerie vous invite dans un espace simple, à ses couleurs : vous voyez ce qui se passe dans vos logements, sans avoir à appeler.",
     points: [
       {
         title: "Les ménages, jour après jour",
@@ -108,7 +108,7 @@ const audiences: Audience[] = [
     label: "Nettoyeurs",
     title: (
       <>
-        Des missions près de chez vous, <em>vérifiées.</em>
+        Des missions dans votre secteur, <em>vérifiées.</em>
       </>
     ),
     lead: "Indépendants ou entreprises de nettoyage : recevez des ménages de logements en location courte durée et travaillez à votre rythme.",
@@ -155,14 +155,11 @@ export default function EspacePartenairesPage() {
   return (
     <>
       {/* HÉRO */}
-      <SceneHero tall label="Espace partenaires PCE">
+      <SceneHero label="Espace partenaires PCE">
           <p className={`${LABEL} text-[#8fbcff]`}>Espace partenaires</p>
           <h1 className="lp-serif mt-6 max-w-5xl text-[2.4rem] leading-[1.02] sm:text-6xl xl:text-[4.5rem]">
             <LineRise delay={0.1}>
               Conciergeries, propriétaires, nettoyeurs.
-            </LineRise>
-            <LineRise delay={0.24} className="text-[#8fbcff]">
-              <em>Conciergeries, propriétaires, nettoyage.</em>
             </LineRise>
           </h1>
           <FadeIn delay={0.5} className="mt-10 grid max-w-2xl gap-8">
@@ -193,10 +190,6 @@ export default function EspacePartenairesPage() {
           <div className="mx-auto grid max-w-[1680px] gap-12 px-6 py-20 md:px-12 md:py-32 lg:grid-cols-12 lg:gap-16">
             <Reveal className="lg:col-span-5">
               <p className={`${LABEL} flex items-center gap-4 text-[#667085]`}>
-                <span className="lp-serif whitespace-nowrap text-2xl normal-case tracking-normal">
-                  <em>N° {a.index}</em>
-                </span>
-                <span aria-hidden className="h-px w-10 bg-slate-400" />
                 {a.label}
               </p>
               <h2

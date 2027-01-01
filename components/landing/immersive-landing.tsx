@@ -1,466 +1,217 @@
 import "./landing.css";
 import Link from "next/link";
-import { ReactNode } from "react";
-import { Reveal } from "@/components/home/reveal";
 import { QuoteForm } from "@/components/forms/quote-form";
+import { BeforeAfter } from "@/components/landing/before-after";
 import { CallbackSection } from "@/components/landing/callback-section";
-import {
-  CountUp,
-  FadeIn,
-  HorizontalGallery,
-  LineRise,
-  ParallaxPhoto,
-  ScrollBand,
-  ScrollProgress,
-  Statement,
-  TimelineRail,
-  type GalleryPhoto
-} from "@/components/landing/motion";
-import { PartnersMarquee } from "@/components/phase1/partners-marquee";
-import { commitments } from "@/lib/content/phase1";
-import { siteConfig } from "@/lib/site";
-import { Cta, FOCUS, H2, LABEL, LINK, NAVY, PAPER, SOFT } from "@/components/landing/ui";
-import { PceContrast, PceGuarantees } from "@/components/landing/pce-promises";
 import { PresenceMap } from "@/components/landing/presence-map";
-import { RoomTour } from "@/components/landing/room-tour";
-import { HomeHero } from "@/components/landing/home-hero";
-import { SeoText } from "@/components/landing/seo-text";
-import { ReviewsPremiumSection } from "@/components/phase1/reviews-premium-section";
+import Image from "next/image";
+import { Visite } from "@/components/landing/visite";
+import { Cta, FOCUS, H2, LINK } from "@/components/landing/ui";
+import { partners, premiumReviewsData } from "@/lib/content/phase1";
+import { siteConfig } from "@/lib/site";
 
-const P = "/media/photos/landing";
-/** En-tête de chapitre : numéro, rubrique, grand titre serif, chapeau. */
-function ChapterHead({ index, label, title, lead, dark }: { index: string; label: string; title: ReactNode; lead: string; dark?: boolean }) {
-  return (
-    <Reveal>
-      <p className={`${LABEL} flex items-center gap-4 ${dark ? "text-[#667085]" : "text-[#667085]"}`}>
-        <span className="lp-serif whitespace-nowrap text-2xl normal-case tracking-normal">
-          <em>N° {index}</em>
-        </span>
-        <span aria-hidden className={`h-px w-10 ${dark ? "bg-[#101828]/30" : "bg-slate-400"}`} />
-        {label}
-      </p>
-      <h2 className={`${H2} mt-8`}>{title}</h2>
-      <p className={`mt-8 max-w-xl text-lg leading-relaxed sm:text-xl ${dark ? "text-[#475467]" : "text-[#475467]"}`}>{lead}</p>
-    </Reveal>
-  );
-}
+const WRAP = "mx-auto max-w-[1400px] px-6 py-16 md:px-12 md:py-24";
+const TEXT = "text-lg leading-relaxed text-[#475467]";
+const A = "font-semibold text-[#1559bd] underline decoration-[#1559bd]/30 underline-offset-4 transition-colors hover:decoration-[#1559bd]";
 
-/** Étape de frise : l'heure en serif, puis ce qui se passe. */
-function Moment({ mark, title, text }: { mark: string; title: string; text: string }) {
-  return (
-    <Reveal as="li" y={20} className="relative grid grid-cols-[5.5rem_minmax(0,1fr)] gap-4 py-7 pl-8 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:pl-10">
-      <span aria-hidden className="absolute left-[-4px] top-[2.6rem] h-[9px] w-[9px] rounded-full bg-[#1e3a6e]" />
-      <span className="lp-serif text-3xl sm:text-4xl">
-        <em>{mark}</em>
-      </span>
-      <span>
-        <span className="block text-xl font-semibold tracking-tight text-ink">{title}</span>
-        <span className="mt-1.5 block text-base leading-relaxed text-[#475467]">{text}</span>
-      </span>
-    </Reveal>
-  );
-}
-
-/** Fait posé sur fond sombre : un mot-repère en serif, puis l'explication. */
-function Fact({ mark, title, text, delay = 0 }: { mark: string; title: string; text: string; delay?: number }) {
-  return (
-    <Reveal as="li" y={20} delay={delay} className="border-t border-[#101828]/15 py-7">
-      <span className="lp-serif block text-3xl text-[#1d6fe0]">
-        <em>{mark}</em>
-      </span>
-      <span className="mt-3 block text-xl font-semibold tracking-tight text-[#101828]">{title}</span>
-      <span className="mt-1.5 block text-base leading-relaxed text-[#475467]">{text}</span>
-    </Reveal>
-  );
-}
-
-const gallery: GalleryPhoto[] = [
-  { src: "/media/photos/terrain/avion-polissage.webp", alt: "Polissage du fuselage d'un avion léger dans un hangar", label: "Aviation · carrosserie", position: "object-[50%_40%]" },
-  { src: "/media/photos/terrain/siege-auto-aspiration.webp", alt: "Nettoyage de la banquette arrière d'un véhicule à l'injecteur-extracteur", label: "Véhicules · sièges" },
-  { src: "/media/photos/terrain/tapis-coffre-brossage.webp", alt: "Brossage d'un tapis de coffre à la brosse électrique", label: "Véhicules · tapis" },
-  { src: "/media/photos/terrain/entretien-jardin.webp", alt: "Entretien d'un jardin au souffleur et à la débroussailleuse", label: "Espaces extérieurs" }
+const guarantees = [
+  { title: "Essai gratuit", text: "Une zone de vos locaux, traitée sans frais. Vous jugez avant de signer." },
+  { title: "Garantie 48 h", text: "Une zone mal faite\u00a0? Nous repassons sans frais." },
+  { title: "Sans engagement", text: "Le premier mois est facturé, puis vous restez libre d'arrêter." }
 ];
 
-const steps = [
-  {
-    title: "Vous nous montrez la zone",
-    text: "Décrivez vos locaux en deux minutes. Nous venons les voir, gratuitement.",
-  },
-  {
-    title: "Essai sur votre pire tache",
-    text: "Vous voyez le résultat avant de décider.",
-  },
-  {
-    title: "Un prix fixe par mois",
-    text: "Puis des passages aux horaires convenus, suivis zone par zone.",
-  },
-];
-
-const zones = [
-  { label: "Pontoise", href: "/nettoyage-pontoise" },
-  { label: "Cergy", href: "/nettoyage-cergy" },
-  { label: "Paris", href: "/nettoyage-paris" },
-  { label: "Saint-Ouen", href: "/nettoyage-saint-ouen" },
-  {
-    label: "Seine-Saint-Denis",
-    href: "/entreprise-de-nettoyage-seine-saint-denis",
-  },
-];
-
-const others = [
-  { label: "Remise en état", href: "/remise-en-etat" },
-  { label: "Après chantier", href: "/apres-chantier" },
-  { label: "Vitrerie", href: "/nettoyage-vitrerie" },
-  { label: "Restaurants", href: "/nettoyage-restaurants" },
-  { label: "Hôtels", href: "/nettoyage-hotels" },
-  { label: "Conciergerie d'entreprise", href: "/conciergerie-entreprise" },
-  { label: "Nettoyage automobile", href: "/nettoyage-automobile" },
+const E = "/media/photos/equipe";
+const team = [
+  { src: `${E}/autolaveuse.webp`, title: "Sols à l'autolaveuse", text: "Couloirs, halls, grandes surfaces.", alt: "Un intervenant en polo ProClean Empire conduit une autolaveuse dans un couloir", staged: true },
+  { src: `${E}/avion.webp`, title: "Carrosserie d'avion", text: "Lustrée à la main, en hangar.", alt: "Un intervenant ganté lustre la dérive d'un avion léger" },
+  { src: `${E}/miroir.webp`, title: "Miroirs et vitres", text: "Raclette et microfibre, sans trace.", alt: "Un intervenant en polo ProClean Empire nettoie un grand miroir à la raclette", staged: true },
+  { src: `${E}/tapis.webp`, title: "Tapis et coffres", text: "Brossés à la machine, sur votre parking.", alt: "Un intervenant brosse un tapis de coffre à la brosse électrique" }
 ];
 
 const faq = [
   {
-    q: "Comment se passe l'essai gratuit ?",
-    a: "Vous nous montrez la tache ou la zone qui vous gêne le plus. Nous la traitons sans frais, et vous jugez avant de décider.",
+    q: "Comment se passe l'essai gratuit\u00a0?",
+    a: "Vous nous montrez la zone de vos locaux qui pose le plus de problèmes. Nous la traitons sans frais, et vous jugez avant de décider."
   },
   {
-    q: "Puis-je arrêter ?",
-    a: "Oui. Le premier mois est sans engagement : il est payé, et vous pouvez arrêter à la fin.",
+    q: "Intervenez-vous le week-end et les jours fériés\u00a0?",
+    a: "Oui. Pour vos locaux, nous calons les passages tôt le matin, en soirée ou le week-end, hors de vos heures d'activité. Pour les locations gérées par une conciergerie, le ménage suit les réservations, quel que soit le jour."
   },
-  {
-    q: "Intervenez-vous le week-end et les jours fériés ?",
-    a: "Oui. Pour un logement Airbnb, le ménage suit vos réservations, quel que soit le jour. Pour des locaux, nous calons les passages tôt le matin, en soirée ou le week-end.",
-  },
-  {
-    q: "Fournissez-vous les produits et le matériel ?",
-    a: "Oui, nous venons avec nos produits et notre matériel professionnels.",
-  },
-  {
-    q: "Comment se passe la remise des clés ?",
-    a: "Boîte à clés, digicode ou remise en main propre : nous nous adaptons à votre organisation.",
-  },
-  { q: "Sous quel délai répondez-vous ?", a: siteConfig.promise },
+  { q: "Fournissez-vous les produits et le matériel\u00a0?", a: "Oui, nous venons avec nos produits et notre matériel professionnels." },
+  { q: "Comment se passe la remise des clés\u00a0?", a: "Boîte à clés, digicode ou remise en main propre : nous nous adaptons à votre organisation." },
+  { q: "Sous quel délai répondez-vous\u00a0?", a: siteConfig.promise }
 ];
 
-const rating = Number(siteConfig.googleRating.value.replace(",", "."));
+// Trois avis publics qui parlent de l'équipe et du résultat.
+const reviews = premiumReviewsData.textReviews.filter((review) => ["concierg-air", "jordan-germany", "victor-nicot"].includes(review.id));
 
-/** Page d'atterrissage clients : une ouverture, trois chapitres, une galerie, un devis. */
+function Stars() {
+  return (
+    <span className="flex gap-0.5 text-[#f59e0b]" aria-hidden>
+      {[0, 1, 2, 3, 4].map((star) => (
+        <svg key={star} viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
+          <path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.1 1.2-6.6L2.5 9.5l6.6-.9L12 2.5z" />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
+/** Accueil : fond clair, vraies photos d'intervention, phrases courtes (charte PCE). */
 export function ImmersiveLanding() {
   return (
     <div className="bg-white text-ink">
-      <ScrollProgress />
-
-      {/* OUVERTURE */}
-      <HomeHero>
-        <h1 className="lp-serif text-[2.6rem] leading-[1.04] [text-wrap:balance] sm:text-6xl lg:text-[2.9rem] xl:text-[3.4rem] 2xl:text-[4.25rem]">
-          <LineRise delay={0.05}>Le ménage est fait.</LineRise>
-          <LineRise delay={0.16} className="text-[#8fbcff]">
-            Alors pourquoi ça a toujours l&apos;air sale&nbsp;?
-          </LineRise>
+      {/* OUVERTURE ET VISITE */}
+      <Visite>
+        <h1 className="lp-serif text-[2.1rem] leading-[1.02] [text-wrap:balance] sm:text-6xl">
+          La propreté de votre <em>entreprise.</em>
         </h1>
-        <FadeIn delay={0.3} className="mt-7 grid gap-8">
+        <p className="mt-3 text-[15px] leading-snug text-slate-200 sm:mt-6 sm:leading-relaxed sm:text-xl">
+          Bureaux, commerces, copropriétés et conciergeries. À Pontoise, dans le Val-d&apos;Oise et à Paris.
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-x-7 gap-y-1 sm:mt-9 sm:gap-y-3">
+          <Cta light href="#rappel">Être rappelé</Cta>
+          <a href="#devis" className={`${LINK} text-white focus-visible:outline-white`}>
+            Demander un devis
+          </a>
+        </div>
+      </Visite>
+
+      {/* L'ÉQUIPE AU TRAVAIL */}
+      <section className={WRAP} aria-labelledby="lp-equipe">
+        <h2 id="lp-equipe" className={H2}>
+          En tenue, et <em>au travail.</em>
+        </h2>
+        <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:mt-14 lg:grid-cols-4">
+          {team.map((photo) => (
+            <li key={photo.src}>
+              <div className="relative aspect-[3/4] overflow-hidden rounded-[20px] bg-[#dbe6fc] sm:rounded-[28px]">
+                <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 320px, 50vw" className="object-cover" />
+                {photo.staged ? (
+                  <span className="absolute bottom-3 left-3 rounded-full bg-[#0b1730]/80 px-3 py-1 text-xs text-white">Image d&apos;illustration</span>
+                ) : null}
+              </div>
+              <h3 className="mt-4 text-lg font-bold leading-snug tracking-tight sm:text-2xl">{photo.title}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-[#475467] sm:text-lg">{photo.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* AVANT / APRÈS ET GARANTIES */}
+      <section id="garanties" className="scroll-mt-16 bg-[#f7f9fd]" aria-labelledby="lp-tache">
+        <div className={`${WRAP} grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-16`}>
+          <BeforeAfter />
           <div>
-            <p className="max-w-[42rem] text-lg leading-relaxed text-slate-200 sm:text-xl">
-              PCE Facility Service entretient vos bureaux, commerces et ateliers, et prépare vos logements Airbnb, à Paris et dans le Val-d&apos;Oise.
-            </p>
-            <div className="mt-2">
-              <a
-                href={siteConfig.googleReviewsUrl}
-                target="_blank"
-                rel="noreferrer"
-                className={`inline-flex min-h-11 items-center gap-3 text-sm text-slate-200 transition-colors duration-200 hover:text-white ${FOCUS} focus-visible:outline-white`}
-              >
-                <span className="flex gap-0.5 text-amber-300" aria-hidden>
-                  {[0, 1, 2, 3, 4].map((star) => (
-                    <svg key={star} viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
-                      <path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.1 1.2-6.6L2.5 9.5l6.6-.9L12 2.5z" />
-                    </svg>
-                  ))}
-                </span>
-                {siteConfig.googleRating.value}/5 sur {siteConfig.googleRating.count} avis Google
-              </a>
+            <h2 id="lp-tache" className={H2}>
+              Testez-nous sur <em>votre site.</em>
+            </h2>
+            <dl className="mt-8">
+              {guarantees.map((item) => (
+                <div key={item.title} className="border-t border-[#1e3a6e]/15 py-5">
+                  <dt className="text-xl font-bold tracking-tight text-[#1e3a6e]">{item.title}</dt>
+                  <dd className={`mt-1 ${TEXT}`}>{item.text}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-4 flex">
+              <Cta href="#devis">Demander un essai sur site</Cta>
             </div>
           </div>
-          <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-8">
-            <Cta light href="#devis">Essai gratuit sur votre pire tache</Cta>
-            <Link href="#garanties" className={`${LINK} self-start text-white focus-visible:outline-white sm:self-auto`}>
-              Voir nos garanties
-            </Link>
-          </div>
-        </FadeIn>
-      </HomeHero>
-
-      <RoomTour />
-
-      <PartnersMarquee />
-
-      {/* MANIFESTE ET REPÈRES */}
-      <section className={`${PAPER} overflow-x-clip`} aria-label="Notre manière de travailler">
-        <div className="mx-auto max-w-[1680px] px-6 py-24 md:px-12 md:py-40">
-          <div className="grid gap-10 lg:grid-cols-12">
-            <p className={`${LABEL} text-[#667085] lg:col-span-3 lg:pt-5`}>Notre manière de travailler</p>
-            <Statement
-              text="Des locaux dont vous êtes fier quand quelqu'un entre."
-              className="lp-serif text-[2.5rem] leading-[1.06] text-ink sm:text-6xl lg:col-span-9 xl:text-[5.25rem]"
-            />
-          </div>
-          <PceContrast />
-          <dl className="mt-20 grid grid-cols-2 gap-x-6 gap-y-12 md:mt-32 lg:grid-cols-4">
-            {[
-              { value: <><CountUp to={24} /> h</>, label: "pour recevoir votre devis" },
-              { value: <><CountUp to={7} />j/7</>, label: "pour nous écrire" },
-              { value: <>11h–14h</>, label: "le créneau entre deux voyageurs" },
-              { value: <><CountUp to={rating} decimals={1} />/5</>, label: `sur ${siteConfig.googleRating.count} avis Google` }
-            ].map((item) => (
-              <div key={item.label} className="border-t border-ink/80 pt-5">
-                <dd className="lp-serif text-5xl text-ink sm:text-6xl xl:text-7xl">{item.value}</dd>
-                <dt className="mt-3 text-base text-[#475467]">{item.label}</dt>
-              </div>
-            ))}
-          </dl>
         </div>
       </section>
-      <PceGuarantees />
+
+      {/* AVIS */}
+      <section className={WRAP} aria-labelledby="lp-avis">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <h2 id="lp-avis" className={H2}>
+            {siteConfig.googleRating.value}/5 sur <em>Google.</em>
+          </h2>
+          <a href={siteConfig.googleReviewsUrl} target="_blank" rel="noreferrer" className={`${LINK} text-[#1e3a6e] focus-visible:outline-[#1d6fe0]`}>
+            Laisser un avis
+          </a>
+        </div>
+        <ul className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
+          {reviews.map((review) => (
+            <li key={review.id}>
+              <Stars />
+              <blockquote className="mt-4 text-lg leading-relaxed text-ink">« {review.text} »</blockquote>
+              <p className="mt-3 text-base font-semibold text-[#667085]">{review.name}</p>
+            </li>
+          ))}
+        </ul>
+        {partners.length ? (
+          <p className={`mt-14 border-t border-[#dbe6fc] pt-8 ${TEXT}`}>
+            Ils nous font confiance : <strong className="font-semibold text-ink">{partners.map((partner) => partner.name).join(", ")}</strong>.
+          </p>
+        ) : null}
+      </section>
 
       <PresenceMap />
 
-      {/* CHAPITRE 1 : AIRBNB */}
-      <section className="bg-white">
-        <div className="grid lg:grid-cols-2">
-          <div className="flex items-center px-6 pt-16 md:px-12 lg:sticky lg:top-16 lg:h-[calc(100svh-4rem)] lg:py-12 lg:pr-4">
-            <ParallaxPhoto
-              curtain
-              src="/media/photos/landing/salon-haussmannien.webp"
-              alt="Salon d'un appartement parisien prêt pour les voyageurs après le ménage Airbnb"
-              sizes="(min-width: 1024px) 46vw, 100vw"
-              className="aspect-[4/5] w-full rounded-[2rem] shadow-[0_40px_70px_-30px_rgba(16,24,40,0.45)]"
-            />
-          </div>
-          <div className="px-6 py-16 md:px-12 md:py-24 lg:px-16 lg:py-36 xl:px-24">
-            <ChapterHead
-              index="01"
-              label="Ménage Airbnb"
-              title={<>11h, vos voyageurs partent. <em>14h, le logement est prêt.</em></>}
-              lead="Pour les propriétaires et les conciergeries : nous préparons le logement entre un départ et une arrivée, avec la même exigence à chaque passage."
-            />
-            <TimelineRail className="mt-14">
-              <Moment mark="Le jour" title="C'est vous qui le fixez" text="Votre calendrier de réservations fait foi : nous ne déplaçons jamais un ménage, même un lundi ou un week-end." />
-              <Moment mark="11h" title="Nous entrons dans le logement" text="Lits refaits, draps changés, salle de bain désinfectée, cuisine et vaisselle vérifiées." />
-              <Moment mark="Puis" title="Le détail qui se voit" text="Sols aspirés et lavés, consommables contrôlés, coussins et décoration remis en place." />
-              <Moment mark="14h" title="Tour complet avant de partir" text="Vous êtes prévenu au moindre imprévu. Linge de lit et serviettes en option." />
-            </TimelineRail>
-            <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">
-              <Cta href="#devis">Demander un devis</Cta>
-              <Link href="/menage-airbnb" className={`${LINK} text-ink focus-visible:outline-ink`}>
-                Tout sur le ménage Airbnb
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* BANDE DE MOTS */}
-      <section className={`lp-grain ${SOFT} overflow-hidden py-10 text-[#1e3a6e] md:py-16`} aria-hidden>
-        <ScrollBand>
-          {[0, 1].map((copy) => (
-            <span key={copy} className="lp-serif flex items-center text-[18vw] leading-none lg:text-[11vw]">
-              <span className="px-[3vw]">Logements</span>
-              <em className="lp-outline px-[3vw]">Bureaux</em>
-              <span className="px-[3vw]">Commerces</span>
-              <em className="lp-outline px-[3vw]">Vitrines</em>
-            </span>
-          ))}
-        </ScrollBand>
-      </section>
-
-      {/* CHAPITRE 2 : BUREAUX ET COMMERCES */}
-      <section className={`lp-grain ${NAVY} text-[#101828]`}>
-        <div className="mx-auto grid max-w-[1680px] gap-14 px-6 pb-20 pt-10 md:px-12 md:pb-32 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-7">
-            <ChapterHead
-              dark
-              index="02"
-              label="Bureaux et commerces"
-              title={<>Vos équipes arrivent. <em>Nous sommes déjà passés.</em></>}
-              lead="Entretien régulier ou passage ponctuel : nous intervenons en dehors de vos heures d'ouverture pour ne déranger ni vos équipes ni vos clients."
-            />
-            <ul className="mt-14 grid sm:grid-cols-2 sm:gap-x-10">
-              <Fact mark="Quand" title="En dehors de vos horaires" text="Tôt le matin, en soirée ou le week-end, selon votre activité." />
-              <Fact delay={0.08} mark="Rythme" title="La fréquence qui vous convient" text="Quotidien, plusieurs fois par semaine, hebdomadaire ou ponctuel." />
-              <Fact mark="Quoi" title="Tout ce que vos clients voient" text="Sols, surfaces, sanitaires, présentoirs, et la vitrerie si vous le souhaitez." />
-              <Fact delay={0.08} mark="Qui" title="Un seul interlocuteur" text="Pour tous vos sites, de la première visite au suivi des passages." />
-            </ul>
-            <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-              <Cta href="#devis">Demander un devis</Cta>
-              <Link href="/nettoyage-bureaux" className={`${LINK} text-[#101828] focus-visible:outline-[#1e3a6e]`}>
-                Tout sur le nettoyage de bureaux
-              </Link>
-            </div>
-          </div>
-          <div className="lg:col-span-4 lg:col-start-9">
-            <div className="lg:sticky lg:top-28">
-              <ParallaxPhoto
-                curtain
-                src={`${P}/menage-machine-portrait.webp`}
-                alt="Un agent lave le sol d'un couloir de bureaux à l'autolaveuse"
-                sizes="(min-width: 1024px) 32vw, 100vw"
-                className="aspect-[3/4] w-full"
-              />
-              <p className={`${LABEL} mt-4 text-[#667085]`}>Lavage des sols à la machine · image d&apos;illustration</p>
-            </div>
-          </div>
-        </div>
-
-        {/* GALERIE */}
-        <div className="border-t border-[#101828]/15">
-          <HorizontalGallery
-            photos={gallery}
-            intro={
-              <div>
-                <p className={`${LABEL} text-[#667085]`}>Sur le terrain</p>
-                <h2 className={`${H2} mt-6`}>
-                  Ce que nous laissons <em>derrière nous.</em>
-                </h2>
-                <Link href="/realisations" className={`${LINK} mt-8 text-[#101828] focus-visible:outline-[#1e3a6e]`}>
-                  Toutes nos réalisations
-                </Link>
-              </div>
-            }
-          />
-        </div>
-      </section>
-
-      {/* ENGAGEMENTS */}
-      <section className={PAPER} aria-labelledby="lp-engagements">
-        <div className="mx-auto grid max-w-[1680px] gap-14 px-6 py-24 md:px-12 md:py-36 lg:grid-cols-12 lg:gap-10">
-          <Reveal className="lg:col-span-5">
-            <div className="lg:sticky lg:top-32">
-              <p className={`${LABEL} text-[#667085]`}>Nos engagements</p>
-              <h2 id="lp-engagements" className={`${H2} mt-6`}>
-                Une organisation, <em>pas une promesse.</em>
-              </h2>
-              <p className="mt-8 max-w-md text-lg leading-relaxed text-[#475467]">
-                Derrière chaque passage, il y a une méthode : des protocoles, des horaires tenus et un contrôle du résultat.
-              </p>
-            </div>
-          </Reveal>
-          <ol className="lg:col-span-6 lg:col-start-7">
-            {commitments.map((item, index) => (
-              <Reveal as="li" key={item.title} y={20} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-4 border-t border-ink/25 py-8 sm:grid-cols-[5rem_minmax(0,1fr)]">
-                <span className="lp-serif text-3xl text-slate-500">
-                  <em>{String(index + 1).padStart(2, "0")}</em>
-                </span>
-                <div>
-                  <h3 className="text-2xl font-semibold tracking-tight text-ink">{item.title}</h3>
-                  <p className="mt-2 text-lg leading-relaxed text-[#475467]">{item.description}</p>
-                </div>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* MÉTHODE */}
-      <section className="border-t border-slate-200" aria-labelledby="lp-methode">
-        <div className="mx-auto max-w-[1680px] px-6 py-24 md:px-12 md:py-36">
-          <Reveal className="grid gap-8 lg:grid-cols-12">
-            <p className={`${LABEL} text-[#667085] lg:col-span-3 lg:pt-5`}>Comment ça marche</p>
-            <h2 id="lp-methode" className={`${H2} lg:col-span-9`}>
-              Trois étapes, <em>et vous n&apos;y pensez plus.</em>
-            </h2>
-          </Reveal>
-          <ol className="mt-16 grid gap-12 lg:mt-24 lg:grid-cols-3 lg:gap-0">
-            {steps.map((step, index) => (
-              <Reveal as="li" key={step.title} delay={index * 0.1} y={24} className="border-t border-ink pt-6 lg:border-l lg:border-t-0 lg:border-slate-300 lg:px-10 lg:pt-0 lg:first:border-l-0 lg:first:pl-0">
-                <span className="lp-serif block text-8xl text-ink xl:text-9xl" aria-hidden>
-                  <em>{index + 1}</em>
-                </span>
-                <h3 className="mt-8 text-2xl font-semibold tracking-tight text-ink">{step.title}</h3>
-                <p className="mt-3 text-lg leading-relaxed text-[#475467]">{step.text}</p>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* ZONES ET AUTRES PRESTATIONS */}
-      <section className={PAPER} aria-labelledby="lp-zones">
-        <div className="mx-auto grid max-w-[1680px] gap-16 px-6 py-24 md:px-12 md:py-36 lg:grid-cols-2 lg:gap-24">
-          {[
-            { id: "lp-zones", label: "Où nous intervenons", items: zones, more: { href: "/zones-intervention", label: "Toutes les zones" } },
-            { id: "lp-autres", label: "Et aussi", items: others, more: null }
-          ].map((group, groupIndex) => (
-            <Reveal key={group.id} delay={groupIndex * 0.1}>
-              <h2 id={group.id} className={`${LABEL} text-[#667085]`}>
-                {group.label}
-              </h2>
-              <ul className="lp-serif mt-8 text-4xl leading-tight text-ink sm:text-5xl">
-                {group.items.map((item) => (
-                  <li key={item.href} className="border-b border-ink/20">
-                    <Link
-                      href={item.href}
-                      className={`group flex min-h-16 items-center justify-between gap-4 py-4 transition-[padding,color] duration-300 hover:pl-3 hover:text-[#1559bd] motion-reduce:transition-none ${FOCUS} focus-visible:outline-[#1d6fe0]`}
-                    >
-                      {item.label}
-                      <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6 shrink-0 text-slate-400 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-[#1559bd] motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M5 12h14M13 6l6 6-6 6" />
-                      </svg>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              {group.more ? (
-                <Link href={group.more.href} className={`${LINK} mt-10 text-ink focus-visible:outline-ink`}>
-                  {group.more.label}
-                </Link>
-              ) : null}
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
       <CallbackSection />
-
-      <ReviewsPremiumSection />
-
-      <SeoText />
-
-      {/* QUESTIONS */}
-      <section aria-labelledby="lp-faq">
-        <div className="mx-auto grid max-w-[1680px] gap-12 px-6 py-24 md:px-12 md:py-36 lg:grid-cols-12 lg:gap-10">
-          <h2 id="lp-faq" className={`${H2} lg:col-span-5`}>
-            Questions <em>fréquentes</em>
-          </h2>
-          <div className="border-b border-ink/25 lg:col-span-6 lg:col-start-7">
-            {faq.map((item) => (
-              <details key={item.q} className="group border-t border-ink/25">
-                <summary className={`flex min-h-20 cursor-pointer list-none items-center justify-between gap-6 py-6 text-xl font-semibold tracking-tight text-ink sm:text-2xl [&::-webkit-details-marker]:hidden ${FOCUS} focus-visible:outline-[#1d6fe0]`}>
-                  {item.q}
-                  <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 text-ink transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                </summary>
-                <p className="max-w-2xl pb-8 text-lg leading-relaxed text-[#475467]">{item.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* DEVIS */}
       <section id="devis" className="scroll-mt-16" aria-labelledby="lp-devis">
-        <div className={`lp-grain ${SOFT} text-[#101828]`}>
-          <div className="mx-auto max-w-[1680px] px-6 py-24 md:px-12 md:py-40">
-            <Reveal>
-              <p className={`${LABEL} text-[#667085]`}>Essai gratuit · Devis gratuit</p>
-              <h2 id="lp-devis" className="lp-serif mt-8 text-[2.9rem] leading-[1] [text-wrap:balance] sm:text-7xl xl:text-[7rem]">
-                Montrez‑nous <em className="text-[#1d6fe0]">votre pire tache.</em>
-              </h2>
-              <p className="mt-10 max-w-2xl text-lg leading-relaxed text-[#475467] sm:text-xl">Quelques informations suffisent. {siteConfig.promise}</p>
-            </Reveal>
+        <div className={`${WRAP} grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-16`}>
+          <div>
+            <h2 id="lp-devis" className={H2}>
+              Votre devis <em>sous 24 h.</em>
+            </h2>
+            <p className={`mt-6 ${TEXT}`}>Décrivez vos locaux en deux minutes. Nous venons les voir gratuitement, puis vous recevez un prix fixe.</p>
+            <ol className="mt-8 hidden border-b border-[#1e3a6e]/15 lg:block">
+              {["Vous décrivez vos locaux.", "Nous venons les voir, gratuitement.", "Vous recevez un prix fixe."].map((step, index) => (
+                <li key={step} className="flex items-baseline gap-5 border-t border-[#1e3a6e]/15 py-4 text-lg">
+                  <span aria-hidden className="text-2xl font-extrabold text-[#1d6fe0]">{index + 1}</span>
+                  {step}
+                </li>
+              ))}
+            </ol>
           </div>
-        </div>
-        <div className="mx-auto max-w-[1000px] px-5 py-16 md:px-8 md:py-24">
           <QuoteForm />
+        </div>
+      </section>
+
+      {/* PRÉSENTATION ET QUESTIONS */}
+      <section aria-labelledby="entreprise-nettoyage">
+        <div className={`${WRAP} grid gap-14 lg:grid-cols-2 lg:gap-16`}>
+          <div>
+            <h2 id="entreprise-nettoyage" className={H2}>
+              Votre entreprise de nettoyage dans le Val-d&apos;Oise et à Paris
+            </h2>
+            <div className={`mt-8 space-y-5 ${TEXT}`}>
+              <p>
+                Nous sommes installés à Pontoise. Nous entretenons les bureaux, les commerces, les halls d&apos;immeuble et les parcs de logements en location courte durée, avec un seul interlocuteur, du devis au suivi des passages.
+              </p>
+              <p>
+                Pour les entreprises, nous assurons le <Link href="/nettoyage-bureaux" className={A}>nettoyage de bureaux et de commerces</Link> à la fréquence de votre choix, l&apos;<Link href="/nettoyage-vitrerie" className={A}>entretien des vitres</Link> et la <Link href="/remise-en-etat" className={A}>remise en état</Link> <Link href="/apres-chantier" className={A}>après travaux</Link>. Nous travaillons aussi pour les <Link href="/nettoyage-restaurants" className={A}>restaurants</Link>, les <Link href="/nettoyage-hotels" className={A}>hôtels</Link> et la <Link href="/conciergerie-entreprise" className={A}>conciergerie d&apos;entreprise</Link>.
+              </p>
+              <p>
+                Pour les conciergeries et les bailleurs, notre <Link href="/menage-airbnb" className={A}>ménage Airbnb</Link> prépare chaque logement de votre parc entre deux voyageurs : lits, salle de bain, cuisine, sols, linge et contrôle final.
+              </p>
+              <p>
+                Nous intervenons à <Link href="/nettoyage-pontoise" className={A}>Pontoise</Link>, à <Link href="/entreprise-de-nettoyage-cergy" className={A}>Cergy</Link> et dans toute l&apos;agglomération, à <Link href="/nettoyage-saint-ouen" className={A}>Saint-Ouen</Link>, en <Link href="/entreprise-de-nettoyage-seine-saint-denis" className={A}>Seine-Saint-Denis</Link> et à <Link href="/nettoyage-paris" className={A}>Paris</Link>. <Link href="/zones-intervention" className={A}>Voir toutes les zones</Link>.
+              </p>
+            </div>
+          </div>
+          <div>
+            <h2 id="lp-faq" className={H2}>
+              Vos <em>questions.</em>
+            </h2>
+            <div className="mt-8 border-b border-[#1e3a6e]/15">
+              {faq.map((item) => (
+                <details key={item.q} className="group border-t border-[#1e3a6e]/15">
+                  <summary className={`flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-lg font-semibold text-ink [&::-webkit-details-marker]:hidden ${FOCUS} focus-visible:outline-[#1d6fe0]`}>
+                    {item.q}
+                    <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 text-[#1d6fe0] transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                  </summary>
+                  <p className={`pb-6 ${TEXT}`}>{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
     </div>

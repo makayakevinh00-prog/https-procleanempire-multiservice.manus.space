@@ -35,19 +35,14 @@ export function YoutubeVideoCard({
     <button
       type="button"
       onClick={() => setPlaying(true)}
-      className={`group relative block ${aspect} w-full`}
+      className={`group relative block ${aspect} w-full bg-[#1e3a6e] bg-cover bg-center`}
+      style={{ backgroundImage: `url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)` }}
       aria-label={`Lire ${title}`}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
-        alt={`Miniature vidéo ${title}`}
-        loading="lazy"
-        className="h-full w-full object-cover"
-      />
       <span className="absolute inset-0 flex items-center justify-center bg-black/20 transition group-hover:bg-black/30">
         <span className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-[#101828] transition group-hover:bg-white">
-          ▶ Lire
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden><path d="M7 4.5v15l12-7.5z" /></svg>
+          Lire
         </span>
       </span>
     </button>

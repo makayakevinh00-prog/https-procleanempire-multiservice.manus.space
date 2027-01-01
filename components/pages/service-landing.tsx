@@ -1,69 +1,64 @@
+import "@/components/landing/landing.css";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { services } from "@/lib/data";
 import { siteConfig } from "@/lib/site";
 import { PageHero } from "@/components/sections/page-hero";
-import { ServiceVisual } from "@/components/ui/service-visual";
+import { ProcessSteps } from "@/components/sections/process-steps";
+import { CtaBand } from "@/components/sections/cta-band";
+import { H2 } from "@/components/landing/ui";
+import { photoFor, photoSetFor } from "@/components/landing/photos";
 
-export function ServiceLanding({
-  slug,
-  path
-}: {
-  slug: string;
-  path: string;
-}) {
+/** Page d'une prestation : ce que nous faisons, pour qui, et comment démarrer. */
+export function ServiceLanding({ slug, path }: { slug: string; path: string }) {
   const service = services.find((item) => item.slug === slug);
 
   if (!service) {
     notFound();
   }
 
+  const photos = photoSetFor(slug, photoFor(path).src);
+
   return (
-    <>
+    <div className="bg-white text-ink">
       <PageHero
+        flush
         title={service.title}
-        description={service.detailedDescription}
-        breadcrumbs={[
-          { label: "Accueil", href: "/" },
-          { label: service.title }
-        ]}
+        description={service.shortDescription}
+        breadcrumbs={[{ label: "Accueil", href: "/" }, { label: "Nos services", href: "/services" }, { label: service.title }]}
         actions={
           <>
-            <Link href="/contact#devis" className="btn-primary">
-                Demander un devis
-              </Link>
-            <a href={siteConfig.bookingUrl} className="btn-secondary">
-                Être rappelé
-              </a>
+            <Link href="/contact#devis" className="btn-primary">Demander un devis</Link>
+            <a href={siteConfig.bookingUrl} className="btn-secondary">Prendre rendez-vous</a>
           </>
         }
       />
-      <section className="section pt-0">
-        <div className="grid gap-8 lg:grid-cols-[1fr,0.9fr]">
-          <article className="card p-6 md:p-8">
-            <p className="text-sm leading-relaxed text-[#475467]">{service.shortDescription}</p>
-            <ul className="mt-5 space-y-3 text-sm leading-relaxed text-[#475467]">
-              {service.benefits.map((benefit) => (
-                <li key={benefit} className="flex gap-2">
-                  <span aria-hidden className="text-[#1e3a6e]">
-                    ✓
-                  </span>
-                  <span>{benefit}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/contact#devis" className="btn-primary">
-                Demander un devis
-              </Link>
-              <a href={siteConfig.bookingUrl} className="btn-secondary">
-                Être rappelé
-              </a>
-            </div>
-          </article>
-          <ServiceVisual slug={service.slug} />
+      <section className="mx-auto grid max-w-[1400px] gap-10 px-6 py-16 md:px-12 md:py-24 lg:grid-cols-2 lg:gap-16" aria-labelledby="prestation">
+        <div>
+          <h2 id="prestation" className={H2}>
+            Ce que nous <em>faisons.</em>
+          </h2>
+          <p className="mt-6 max-w-lg text-lg leading-relaxed text-[#475467]">{service.detailedDescription}</p>
+          <p className="mt-6 max-w-lg text-lg leading-relaxed text-[#475467]">
+            <strong className="font-semibold text-ink">Pour :</strong> {service.sectors.join(", ").toLowerCase()}.
+          </p>
         </div>
+        <ul className="border-b border-[#1e3a6e]/15">
+          {service.benefits.map((benefit) => (
+            <li key={benefit} className="border-t border-[#1e3a6e]/15 py-6 text-xl font-semibold tracking-tight">{benefit}</li>
+          ))}
+        </ul>
+        <ul className="grid grid-cols-3 gap-3 sm:gap-6 lg:col-span-2">
+          {photos.map((photo) => (
+            <li key={photo.src} className="relative aspect-[3/4] overflow-hidden rounded-[20px] bg-[#dbe6fc] sm:aspect-[4/3] sm:rounded-[28px]">
+              <Image src={photo.src} alt={photo.alt} fill sizes="33vw" className="object-cover" style={{ objectPosition: photo.position }} />
+            </li>
+          ))}
+        </ul>
       </section>
+      <ProcessSteps />
+      <CtaBand />
       <script
         type="application/ld+json"
         // eslint-disable-next-line react/no-danger
@@ -78,6 +73,6 @@ export function ServiceLanding({
           })
         }}
       />
-    </>
+    </div>
   );
 }

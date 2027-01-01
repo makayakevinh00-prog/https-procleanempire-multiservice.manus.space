@@ -86,7 +86,7 @@ export const faqs = [
   {
     question: "Comment assurez-vous le suivi qualité ?",
     answer:
-      "Chaque prestation fait l'objet d'un contrôle qualité régulier, avec points critiques et actions correctives, afin de garantir un niveau de service constant."
+      "Nous contrôlons régulièrement les passages à partir de la liste de tâches fixée avec vous. Si une zone est mal faite, nous repassons sans frais."
   },
   {
     question: "Utilisez-vous des produits et protocoles professionnels ?",
@@ -96,12 +96,12 @@ export const faqs = [
   {
     question: "Travaillez-vous avec de la sous-traitance ?",
     answer:
-      "Nous privilégions des équipes pilotées directement pour garder un niveau de qualité stable et un suivi transparent."
+      "Nous préférons travailler avec nos propres équipes, pour garder la même qualité d'un passage à l'autre."
   },
   {
     question: "Pouvez-vous prendre en charge plusieurs sites ?",
     answer:
-      "Oui, notre organisation permet un pilotage multi-sites avec un reporting centralisé."
+      "Oui. Vous gardez un seul interlocuteur et une seule facture pour l'ensemble de vos sites."
   },
   {
     question: "Proposez-vous des interventions ponctuelles ?",
@@ -111,164 +111,98 @@ export const faqs = [
   {
     question: "Comment obtenir un devis ?",
     answer:
-      "Décrivez votre besoin via le formulaire de devis ou échangez directement avec un conseiller. Nous revenons vers vous avec une estimation claire et adaptée à votre activité."
+      "Décrivez votre besoin via le formulaire de devis ou échangez directement avec un conseiller. Nous venons voir vos locaux gratuitement, puis vous recevez un prix fixe."
   }
 ];
 
 export const services: Service[] = [
   {
     slug: "nettoyage-automobile",
-    title: "Gestion des flottes automobiles",
-    shortDescription:
-      "Une prise en charge organisée de vos véhicules afin de préserver leur valeur et l'image de votre flotte.",
-    detailedDescription:
-      "Detailing intérieur et extérieur piloté selon un protocole constant, pour les flottes d'entreprise comme pour les véhicules personnels de dirigeants et particuliers exigeants. Fréquence et périmètre ajustés à votre parc.",
-    sectors: ["Flottes d'entreprise", "Concessions", "Particuliers"],
-    benefits: [
-      "Protocole constant sur l'ensemble du parc",
-      "Planification adaptée à la disponibilité des véhicules",
-      "Interlocuteur dédié pour le suivi de flotte"
-    ]
+    title: "Nettoyage de véhicules de société",
+    shortDescription: "Voitures, utilitaires et véhicules de direction nettoyés sur votre parking, sans immobiliser vos collaborateurs.",
+    detailedDescription: "Nous venons avec le matériel, sur votre site. Vous nous donnez le planning de disponibilité des véhicules, nous les traitons les uns après les autres.",
+    sectors: ["Flottes d'entreprise", "Concessions", "Véhicules de direction"],
+    benefits: ["Aspiration, tapis et coffre", "Sièges en tissu lavés à l'injecteur-extracteur", "Cuirs nettoyés et nourris", "Tableau de bord, vitres et carrosserie"]
   },
   {
     slug: "nettoyage-bureaux",
-    title: "Entretien des espaces de travail",
-    shortDescription:
-      "Des prestations planifiées permettant de garantir un environnement de travail conforme aux standards de votre entreprise.",
-    detailedDescription:
-      "Nous assurons l'entretien de vos bureaux avec des protocoles adaptés à la fréquentation, afin de limiter les perturbations et maintenir des espaces conformes au quotidien.",
-    sectors: ["PME", "Startups", "Cabinets", "Coworking"],
-    benefits: [
-      "Planification selon vos contraintes d'exploitation",
-      "Contrôle qualité des prestations",
-      "Interlocuteur dédié"
-    ]
+    title: "Nettoyage de bureaux",
+    shortDescription: "Des bureaux prêts avant l'arrivée de vos équipes, à la fréquence que vous fixez.",
+    detailedDescription: "Nous passons tôt le matin, en soirée ou le week-end, hors de vos heures de travail. La liste des tâches est fixée avec vous, et suivie à chaque passage.",
+    sectors: ["PME", "Cabinets", "Agences", "Espaces de coworking"],
+    benefits: ["Postes de travail et points de contact", "Sols aspirés et lavés", "Sanitaires et espace cuisine", "Poubelles et consommables"]
   },
   {
     slug: "nettoyage-commerces",
-    title: "Entretien des espaces commerciaux",
-    shortDescription:
-      "Des interventions adaptées à votre activité afin de préserver l'image de votre enseigne et l'expérience de vos clients.",
-    detailedDescription:
-      "Nous assurons l'entretien régulier de vos zones de vente, vitrines et espaces d'accueil afin de soutenir votre image commerciale.",
+    title: "Nettoyage de commerces",
+    shortDescription: "Une surface de vente nette avant chaque ouverture, pour que vos clients ne voient que vos produits.",
+    detailedDescription: "Nous intervenons avant l'ouverture ou après la fermeture. Vitrine, présentoirs, cabines et réserve : vous choisissez ce qui est fait chaque jour et ce qui l'est chaque semaine.",
     sectors: ["Boutiques", "Agences", "Showrooms"],
-    benefits: [
-      "Planification selon vos contraintes d'exploitation",
-      "Contrôle qualité des prestations",
-      "Interlocuteur dédié"
-    ]
+    benefits: ["Vitrine et portes vitrées", "Présentoirs, étagères et comptoir", "Sols de la surface de vente", "Cabines, réserve et sanitaires"]
   },
   {
     slug: "nettoyage-restaurants",
-    title: "Propreté des établissements de restauration",
-    shortDescription:
-      "Un environnement conforme aux standards d'hygiène pour protéger votre réputation et votre conformité réglementaire.",
-    detailedDescription:
-      "Nous intervenons sur les salles, sanitaires et zones techniques selon vos contraintes de service et vos obligations d'hygiène.",
+    title: "Nettoyage de restaurants",
+    shortDescription: "Une salle, des sanitaires et des sols propres avant chaque service.",
+    detailedDescription: "Nous calons nos passages entre vos services ou après la fermeture. Votre équipe se concentre sur la cuisine et la salle, nous nous occupons du reste.",
     sectors: ["Restaurants", "Brasseries", "Traiteurs"],
-    benefits: [
-      "Conformité facilitée",
-      "Interventions planifiées autour du service",
-      "Réduction des risques de non-conformité"
-    ]
+    benefits: ["Salle, tables et assises", "Sols dégraissés", "Sanitaires désinfectés", "Vitrine et entrée"]
   },
   {
     slug: "nettoyage-hotels",
-    title: "Entretien hôtelier",
-    shortDescription:
-      "Des espaces communs pilotés avec exigence pour une expérience client conforme à votre standing.",
-    detailedDescription:
-      "Nous prenons en charge halls, circulations, zones de détente et espaces techniques avec un contrôle qualité renforcé.",
-    sectors: ["Hôtels", "Résidences", "Apparthôtels"],
-    benefits: [
-      "Image constante",
-      "Réactivité opérationnelle",
-      "Suivi qualité structuré"
-    ]
+    title: "Nettoyage d'hôtels",
+    shortDescription: "Des chambres et des espaces communs prêts pour l'arrivée de vos clients.",
+    detailedDescription: "Nous suivons votre planning de départs et d'arrivées. Chaque chambre est contrôlée avant d'être rendue, et vous êtes prévenu si quelque chose manque ou est abîmé.",
+    sectors: ["Hôtels", "Résidences", "Appart'hôtels"],
+    benefits: ["Chambres et salles de bain", "Réception et salons", "Couloirs, escaliers et ascenseurs", "Sanitaires communs"]
   },
   {
     slug: "nettoyage-vitrerie",
-    title: "Entretien des surfaces vitrées",
-    shortDescription:
-      "Des vitrages entretenus pour valoriser votre façade et la luminosité intérieure.",
-    detailedDescription:
-      "Entretien de vitres intérieures et extérieures avec méthodes sécurisées et fréquence ajustée selon l'exposition.",
-    sectors: ["Bureaux", "Commerces", "Hôtels"],
-    benefits: [
-      "Valorisation durable de votre patrimoine immobilier",
-      "Planification sans interruption d'activité",
-      "Méthodes adaptées aux hauteurs et accès"
-    ]
+    title: "Nettoyage de vitres et vitrines",
+    shortDescription: "Des vitres sans trace, à l'intérieur comme à l'extérieur.",
+    detailedDescription: "Nous lavons à la raclette et essuyons à la microfibre. La fréquence dépend de l'exposition : une vitrine sur rue demande plus de passages qu'une fenêtre sur cour.",
+    sectors: ["Commerces", "Bureaux", "Hôtels"],
+    benefits: ["Vitrines et portes d'entrée", "Fenêtres, cadres et rebords", "Cloisons vitrées de bureaux", "Miroirs"]
   },
   {
     slug: "desinfection",
-    title: "Désinfection et traitement sanitaire",
-    shortDescription:
-      "Des protocoles ciblés pour limiter les risques sanitaires sur les points de contact et sécuriser votre conformité.",
-    detailedDescription:
-      "Nous déployons des protocoles de désinfection adaptés aux environnements professionnels sensibles et aux zones de forte fréquentation.",
-    sectors: ["Cabinets médicaux", "Bureaux", "Commerces", "Espaces publics"],
-    benefits: [
-      "Réduction du risque de contamination",
-      "Protocoles adaptés à chaque environnement",
-      "Interventions planifiées sans gêner l'activité"
-    ]
+    title: "Désinfection de locaux professionnels",
+    shortDescription: "Les surfaces que tout le monde touche, désinfectées avec les bons produits et le bon temps de pose.",
+    detailedDescription: "Poignées, interrupteurs, sanitaires, comptoirs : nous traitons d'abord les points de contact. L'intervention peut être ponctuelle ou ajoutée à votre entretien régulier.",
+    sectors: ["Cabinets médicaux", "Bureaux", "Commerces", "Accueil du public"],
+    benefits: ["Sanitaires complets", "Poignées, rampes et interrupteurs", "Comptoirs, tables et postes partagés", "Produits adaptés à chaque surface"]
   },
   {
     slug: "parties-communes",
-    title: "Entretien des parties communes",
-    shortDescription:
-      "Une gestion des prestations régulière des halls, escaliers et zones de passage pour une image soignée.",
-    detailedDescription:
-      "Nous prenons en charge les parties communes des immeubles et ensembles tertiaires avec une fréquence ajustée à l'usage réel.",
+    title: "Nettoyage des parties communes",
+    shortDescription: "Des halls et des escaliers propres, que vos résidents et visiteurs remarquent dès l'entrée.",
+    detailedDescription: "Syndic, gestionnaire ou propriétaire d'immeuble : nous fixons avec vous les jours de passage et les tâches, puis vous gardez le même interlocuteur.",
     sectors: ["Copropriétés", "Immeubles de bureaux", "Résidences gérées"],
-    benefits: [
-      "Première impression maîtrisée pour vos visiteurs",
-      "Planification claire des fréquences de passage",
-      "Suivi qualité pour un niveau constant"
-    ]
+    benefits: ["Hall, portes vitrées et boîtes aux lettres", "Escaliers, paliers et rampes", "Ascenseurs et miroirs", "Local poubelles"]
   },
   {
     slug: "entretien-regulier",
-    title: "Contrats d'entretien récurrents",
-    shortDescription:
-      "Un cahier des charges clair et une fréquence d'intervention stable, sans surcharge de pilotage interne.",
-    detailedDescription:
-      "Nous structurons vos interventions selon un cahier des charges précis et une fréquence d'intervention ajustée, avec reporting régulier et flexibilité en cas d'évolution de vos besoins.",
-    sectors: ["PME", "Coworking", "Réseaux de commerces", "Cabinets"],
-    benefits: [
-      "Prévisibilité budgétaire et opérationnelle",
-      "Qualité de service homogène dans la durée",
-      "Organisation optimisée des interventions"
-    ]
+    title: "Contrat d'entretien régulier",
+    shortDescription: "Des passages fixes, une liste de tâches claire et une seule facture par mois.",
+    detailedDescription: "Nous visitons vos locaux, puis nous écrivons ensemble ce qui est fait à chaque passage. Si votre activité change, le contrat s'ajuste.",
+    sectors: ["PME", "Espaces de coworking", "Réseaux de commerces", "Cabinets"],
+    benefits: ["Jours et horaires fixés avec vous", "Liste de tâches par pièce", "Un seul interlocuteur", "Une facture mensuelle"]
   },
   {
     slug: "apres-chantier",
-    title: "Remise en propreté après travaux",
-    shortDescription:
-      "Une organisation cadrée après travaux pour une reprise d'activité sans délai.",
-    detailedDescription:
-      "Évacuation des résidus, dépoussiérage technique et finition des surfaces avant ouverture ou livraison.",
-    sectors: ["Bureaux", "Commerces", "Résidentiel collectif"],
-    benefits: [
-      "Mise en service accélérée",
-      "Site conforme avant réception",
-      "Coordination simple avec vos équipes"
-    ]
+    title: "Nettoyage après travaux",
+    shortDescription: "Un local débarrassé de la poussière et des traces de chantier, prêt à être livré ou ouvert.",
+    detailedDescription: "Nous passons après le départ des artisans. La poussière fine se dépose plusieurs fois : nous traitons du haut vers le bas, et nous finissons par les sols.",
+    sectors: ["Bureaux", "Commerces", "Promoteurs et artisans"],
+    benefits: ["Dépoussiérage des murs, plinthes et luminaires", "Traces de colle, peinture et enduit", "Vitres et cadres", "Lavage final des sols"]
   },
   {
     slug: "remise-en-etat",
-    title: "Remise en état",
-    shortDescription:
-      "Intervention approfondie pour reprendre un site et repartir sur des standards conformes.",
-    detailedDescription:
-      "Nous traitons les zones dégradées ou insuffisamment entretenues pour retrouver un niveau conforme à vos standards.",
-    sectors: ["Multi-secteurs"],
-    benefits: [
-      "Rattrapage accéléré de la qualité de service",
-      "Plan d'action clair par zone",
-      "Organisation optimisée avant entretien régulier"
-    ]
+    title: "Remise en état de locaux",
+    shortDescription: "Un grand nettoyage pour repartir sur de bonnes bases, avant une remise des clés ou une reprise de local.",
+    detailedDescription: "Départ de locataire, local fermé depuis longtemps, entretien laissé de côté : nous venons voir l'état réel avant de vous donner un prix fixe.",
+    sectors: ["Bailleurs", "Agences immobilières", "Entreprises", "Commerces"],
+    benefits: ["Sols décapés ou lavés en profondeur", "Cuisine et sanitaires détartrés", "Textiles et moquettes", "Vitres, placards et recoins"]
   }
 ];
 

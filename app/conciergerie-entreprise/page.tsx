@@ -11,10 +11,9 @@ export const metadata = buildMetadata({
 export default function ConciergerieEntreprisePage() {
   return (
     <PremiumService
-      eyebrow="Conciergerie d'entreprise · Bureaux & commerces"
+      eyebrow="Conciergerie d'entreprise"
       title="Vos espaces de travail, entièrement pris en charge."
       lead="Un seul prestataire pour la propreté, l'entretien et la vie quotidienne de vos locaux. Vos équipes et vos clients trouvent un lieu impeccable chaque matin, vous n'y pensez plus."
-      image={{ src: "/media/photos/landing/salon-haussmannien.webp", alt: "Salon élégant entretenu et mis en valeur par la conciergerie PCE Facility Service" }}
       serviceId="conciergerie"
       ctaLabel="Demander un devis conciergerie"
       intro={[
@@ -26,14 +25,14 @@ export default function ConciergerieEntreprisePage() {
         {
           heading: "Ce que nous prenons en charge.",
           items: [
-            { title: "Entretien · Nettoyage quotidien", text: "Bureaux, sanitaires, cuisines et espaces d'accueil, avant l'arrivée de vos équipes." },
-            { title: "Entretien · Équipements", text: "Postes de travail, électroménager, vitrines, sols et mobilier." },
-            { title: "Entretien · Véhicules de société", text: "Voitures, utilitaires et même avions : nettoyage intérieur et extérieur sur site." },
-            { title: "Accueil · Petits services", text: "Réception des livraisons, préparation des salles de réunion, petites interventions." },
-            { title: "Logistique · Consommables & réassort", text: "Papier, savon, café, produits d'entretien : jamais en rupture." },
-            { title: "Logistique · Plantes", text: "Arrosage, entretien et remplacement des plantes de vos locaux." },
-            { title: "Services ponctuels · Décoration des fêtes", text: "Halloween, Noël, Saint-Valentin, Pâques : installée puis retirée par nos soins." },
-            { title: "Services ponctuels · Remise en état", text: "Après travaux, déménagement ou événement, vos locaux retrouvent leur état d'origine." }
+            { title: "Nettoyage quotidien", text: "Bureaux, sanitaires, cuisines et espaces d'accueil, avant l'arrivée de vos équipes." },
+            { title: "Équipements", text: "Postes de travail, électroménager, vitrines, sols et mobilier." },
+            { title: "Véhicules de société", text: "Voitures, utilitaires et même avions : nettoyage intérieur et extérieur sur site." },
+            { title: "Petits services", text: "Réception des livraisons, préparation des salles de réunion, petites interventions." },
+            { title: "Consommables & réassort", text: "Papier, savon, café, produits d'entretien : jamais en rupture." },
+            { title: "Plantes", text: "Arrosage, entretien et remplacement des plantes de vos locaux." },
+            { title: "Décoration des fêtes", text: "Halloween, Noël, Saint-Valentin, Pâques : installée puis retirée par nos soins." },
+            { title: "Remise en état", text: "Après travaux, déménagement ou événement, vos locaux retrouvent leur état d'origine." }
           ]
         },
         {

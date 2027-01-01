@@ -100,7 +100,7 @@ export function FaqAdvanced() {
                     aria-expanded={isOpen}
                   >
                     <span>
-                      <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[#1d6fe0]">
+                      <span className="mb-1 block text-sm font-semibold text-[#1d6fe0]">
                         {item.theme}
                       </span>
                       <span className="font-semibold text-[#101828]">{item.question}</span>

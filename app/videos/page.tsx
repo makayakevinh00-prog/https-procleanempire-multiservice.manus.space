@@ -15,11 +15,12 @@ export default function VideosPage() {
   return (
     <>
       <PageHero
-        title="Vidéos"
-        description="Un espace dédié pour visionner nos contenus réels: présentation, démonstrations, études de cas et coulisses."
+        flush
+        title="Nos vidéos"
+        description="Nos équipes au travail, filmées sur place."
         breadcrumbs={[
           { label: "Accueil", href: "/" },
-          { label: "Videos" }
+          { label: "Vidéos" }
         ]}
         actions={
           <>

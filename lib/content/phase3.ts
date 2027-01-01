@@ -7,7 +7,7 @@ export type VideoEntry = {
   description: string;
   category:
     | "Présentation"
-    | "Demonstrations"
+    | "Démonstrations"
     | "Conseils"
     | "Études de cas"
     | "Coulisses"
@@ -27,48 +27,43 @@ export type BlogCategory =
   | "Conciergerie d'entreprise";
 
 export const videosPageContent = {
-  title: "Vidéos PCE Facility Service",
-  description:
-    "Une bibliothèque vidéo structurée pour montrer nos méthodes, nos standards et nos interventions terrain.",
-  youtubeChannelUrl: "https://www.youtube.com/@ProCleanEmpire",
-  placeholder:
-    "[A REMPLIR PAR VOUS] Ajoutez la liste des vidéos réelles (titre, lien YouTube, description, catégorie)."
+  youtubeChannelUrl: "https://www.youtube.com/@ProCleanEmpire"
 };
 
 export const videosList: VideoEntry[] = [
   {
     id: "intervention-terrain-5",
-    title: "Intervention terrain - Extrait 5",
+    title: "En intervention, vidéo 1",
     youtubeUrl: "https://youtube.com/shorts/KBKYsuuAkxo",
-    description: "Extrait d'une intervention PCE Facility Service, filmée sur site.",
+    description: "Filmée sur place, pendant le travail.",
     category: "Interventions"
   },
   {
     id: "intervention-terrain-1",
-    title: "Intervention terrain - Extrait 1",
+    title: "En intervention, vidéo 2",
     youtubeUrl: "https://www.youtube.com/shorts/ek2_qMkBMYA",
-    description: "Extrait d'une intervention PCE Facility Service, filmée sur site.",
+    description: "Filmée sur place, pendant le travail.",
     category: "Interventions"
   },
   {
     id: "intervention-terrain-2",
-    title: "Intervention terrain - Extrait 2",
+    title: "En intervention, vidéo 3",
     youtubeUrl: "https://www.youtube.com/shorts/UlTWulbv2Hs",
-    description: "Extrait d'une intervention PCE Facility Service, filmée sur site.",
+    description: "Filmée sur place, pendant le travail.",
     category: "Interventions"
   },
   {
     id: "intervention-terrain-3",
-    title: "Intervention terrain - Extrait 3",
+    title: "En intervention, vidéo 4",
     youtubeUrl: "https://www.youtube.com/shorts/RvO-vX_zr3k",
-    description: "Extrait d'une intervention PCE Facility Service, filmée sur site.",
+    description: "Filmée sur place, pendant le travail.",
     category: "Interventions"
   },
   {
     id: "intervention-terrain-4",
-    title: "Intervention terrain - Extrait 4",
+    title: "En intervention, vidéo 5",
     youtubeUrl: "https://youtube.com/shorts/zB8DzPshsR0",
-    description: "Extrait d'une intervention PCE Facility Service, filmée sur site.",
+    description: "Filmée sur place, pendant le travail.",
     category: "Interventions"
   },
   {
@@ -77,59 +72,50 @@ export const videosList: VideoEntry[] = [
     videoSrc: "/media/videos/proclean-presentation.mp4",
     poster: "/media/photos/nettoyage-avion-cessna.webp",
     description:
-      "Présentation de notre approche, de nos standards qualité et de nos interventions sur le terrain.",
+      "Qui nous sommes et comment nous travaillons.",
     category: "Présentation"
   },
   {
     id: "demonstration-nettoyage-1",
-    title: "Démonstration d'entretien - Intérieur automobile",
+    title: "Intérieur d'un véhicule",
     videoSrc: "/media/videos/proclean-demonstration-1.mp4",
     poster: "/media/photos/interieur-auto-apres.webp",
-    description: "Intervention détaillage et remise en état d'un intérieur automobile.",
-    category: "Demonstrations"
+    description: "Nettoyage complet de l'habitacle.",
+    category: "Démonstrations"
   },
   {
     id: "demonstration-nettoyage-2",
-    title: "Démonstration d'entretien - Sièges et garnitures",
+    title: "Sièges et garnitures",
     videoSrc: "/media/videos/proclean-demonstration-2.mp4",
     poster: "/media/photos/banquette-arriere-apres.webp",
-    description: "Traitement et remise en état des sièges et garnitures textiles/cuir.",
-    category: "Demonstrations"
+    description: "Nettoyage des tissus et des cuirs.",
+    category: "Démonstrations"
   }
 ];
 
 export const realisationsVideos: VideoEntry[] = [
   {
     id: "realisation-extrait-video-1",
-    title: "Entretien d'un logement Airbnb",
+    title: "Location courte durée",
     youtubeUrl: "https://www.youtube.com/shorts/pNpWpXeaPZo",
     description: "Extrait vidéo d'une intervention PCE Facility Service, en complément des études de cas.",
     category: "Interventions"
   },
   {
     id: "realisation-extrait-video-2",
-    title: "Extrait d'intervention filmée sur site",
+    title: "Une intervention en cours",
     youtubeUrl: "https://youtube.com/shorts/EK7Mhawwy_0",
     description: "Extrait vidéo d'une intervention PCE Facility Service, en complément des études de cas.",
     category: "Interventions"
   },
   {
     id: "realisation-extrait-video-3",
-    title: "Entretien de locaux professionnels",
+    title: "Locaux professionnels",
     youtubeUrl: "https://youtube.com/shorts/B5YLOZT_glU",
     description:
       "Découvrez comment PCE Facility Service accompagne les entreprises dans l'entretien de leurs locaux professionnels grâce à des prestations organisées, des méthodes éprouvées et un contrôle qualité permanent.",
     category: "Interventions"
   }
-];
-
-export const realisationsSectors = [
-  { emoji: "🏢", label: "Entreprises & bureaux" },
-  { emoji: "🛍️", label: "Commerces" },
-  { emoji: "🏨", label: "Hôtels" },
-  { emoji: "🍽️", label: "Restaurants" },
-  { emoji: "🏢", label: "Copropriétés" },
-  { emoji: "🪟", label: "Vitrerie professionnelle" }
 ];
 
 export const blogPageContent = {
@@ -154,8 +140,7 @@ export type BlogPost = {
   excerpt: string;
   category: BlogCategory;
   date: string;
-  /** Lien vers l'article complet, s'il existe. */
-  href?: string;
+  href: string;
 };
 
 export const blogPosts: BlogPost[] = [
@@ -185,30 +170,6 @@ export const blogPosts: BlogPost[] = [
       "Vitrine, accueil, open space : comment préparer une décoration de Noël réussie pour vos locaux à Cergy, Pontoise ou Roissy, quand la commander et comment la faire installer sans perturber votre activité.",
     date: "19 octobre 2026",
     href: "/blog/decoration-noel-bureaux-commerces-val-doise"
-  },
-  {
-    id: "offre-nouvelle-annee-2026",
-    title: "Offre exclusive 2026 : bien démarrer l'année avec des espaces conformes à vos standards",
-    category: "Entreprise",
-    excerpt:
-      "L'année 2026 pointe le bout de son nez et avec elle, l'envie de renouveau. Pour bien démarrer, PCE Facility Service a préparé une offre exclusive dédiée aussi bien aux entreprises qu'aux particuliers.",
-    date: "28 décembre 2025"
-  },
-  {
-    id: "un-seul-prestataire-plusieurs-expertises",
-    title: "Un interlocuteur unique pour l'ensemble de vos prestations",
-    category: "Conseils",
-    excerpt:
-      "Bureaux, flottes automobiles, aéronefs, locations Airbnb : PCE Facility Service réunit plusieurs expertises au sein d'une seule organisation. Pour nos clients, cela signifie un interlocuteur unique, un même niveau d'exigence et un pilotage simplifié de l'ensemble de leurs prestations.",
-    date: "15 décembre 2025"
-  },
-  {
-    id: "qui-est-proclean-empire",
-    title: "PCE Facility Service : une organisation pensée pour les entreprises exigeantes",
-    category: "Entreprise",
-    excerpt:
-      "Fondée par Kevinh Makaya, PCE Facility Service accompagne les entreprises avec des prestations d'entretien et de detailing automobile haut de gamme. Notre organisation repose sur des protocoles clairs, des équipes formées et un contrôle qualité systématique à chaque intervention.",
-    date: "2 décembre 2025"
   }
 ];
 
@@ -216,27 +177,27 @@ export const socialLinks = [
   {
     label: "YouTube",
     href: "https://www.youtube.com/@ProCleanEmpire",
-    description: "Présentation, démonstrations et interventions en conditions réelles."
+    description: "Nos interventions en vidéo."
   },
   {
     label: "LinkedIn",
     href: "https://www.linkedin.com/company/proclean-empire",
-    description: "Actualités entreprise, coulisses et preuve de sérieux B2B."
+    description: "L'actualité de l'entreprise."
   },
   {
     label: "Instagram",
     href: "https://www.instagram.com/proclean_empire/",
-    description: "Avant/Après, quotidien des équipes et standards qualité."
+    description: "Avant, après, et le quotidien des équipes."
   },
   {
     label: "Facebook",
     href: "https://www.facebook.com/people/Proclean-Empire/61575993812750/",
-    description: "Vie de l'entreprise, avis clients et mises à jour locales."
+    description: "La vie de l'entreprise dans le Val-d'Oise."
   },
   {
     label: "TikTok",
     href: "https://www.tiktok.com/@procleanempire",
-    description: "Vidéos courtes d'interventions et coulisses des équipes terrain."
+    description: "Des interventions en vidéos courtes."
   }
 ];
 

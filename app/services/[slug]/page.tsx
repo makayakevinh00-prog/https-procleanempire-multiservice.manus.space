@@ -1,10 +1,6 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { buildMetadata, siteConfig } from "@/lib/site";
+import { buildMetadata } from "@/lib/site";
 import { services, STANDALONE_PAGES } from "@/lib/data";
-import { PageHero } from "@/components/sections/page-hero";
-import { CtaBand } from "@/components/sections/cta-band";
-import { ServiceVisual } from "@/components/ui/service-visual";
+import { ServiceLanding } from "@/components/pages/service-landing";
 
 type Params = {
   params: Promise<{ slug: string }>;
@@ -37,65 +33,5 @@ export async function generateMetadata({ params }: Params) {
 
 export default async function ServiceDetailPage({ params }: Params) {
   const { slug } = await params;
-  const service = services.find((item) => item.slug === slug);
-
-  if (!service) {
-    notFound();
-  }
-
-  return (
-    <>
-      <PageHero
-        title={service.title}
-        description={service.detailedDescription}
-        breadcrumbs={[
-          { label: "Accueil", href: "/" },
-          { label: "Nos services", href: "/services" },
-          { label: service.title }
-        ]}
-        actions={
-          <>
-            <Link href="/contact#devis" className="btn-primary">
-                Demander un devis
-              </Link>
-            <a href={siteConfig.bookingUrl} className="btn-secondary">
-                Être rappelé
-              </a>
-          </>
-        }
-      />
-
-      <section className="section pt-0">
-        <div className="grid gap-8 lg:grid-cols-[1fr,0.9fr]">
-          <article className="card p-6 md:p-8">
-            <h2 className="text-2xl lp-serif text-[#101828]">
-              Ce que vous gagnez concrètement
-            </h2>
-            <ul className="mt-5 space-y-3 text-sm leading-relaxed text-[#475467]">
-              {service.benefits.map((benefit) => (
-                <li key={benefit} className="flex gap-2">
-                  <span aria-hidden className="text-[#1e3a6e]">
-                    ✓
-                  </span>
-                  <span>{benefit}</span>
-                </li>
-              ))}
-            </ul>
-            <h3 className="mt-8 text-lg font-semibold text-[#101828]">Secteurs concernés</h3>
-            <p className="mt-2 text-sm text-[#475467]">{service.sectors.join(" · ")}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/contact#devis" className="btn-primary">
-                Demander un devis
-              </Link>
-              <a href={siteConfig.bookingUrl} className="btn-secondary">
-                Être rappelé
-              </a>
-            </div>
-          </article>
-          <ServiceVisual slug={service.slug} />
-        </div>
-      </section>
-      <CtaBand />
-    </>
-  );
+  return <ServiceLanding slug={slug} path={`/services/${slug}`} />;
 }

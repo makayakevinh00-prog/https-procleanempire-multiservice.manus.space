@@ -224,7 +224,7 @@ export function QuoteForm({ defaultService }: { defaultService?: string }) {
         </label>
       </div>
       {/* Progression */}
-      <ol className="mb-8 flex gap-2 text-xs font-semibold uppercase tracking-wide" aria-label="Étapes">
+      <ol className="mb-8 flex gap-2 text-sm font-semibold" aria-label="Étapes">
         {["Prestation", "Détails", "Vos coordonnées"].map((label, index) => (
           <li key={label} className="flex-1">
             <span
@@ -253,7 +253,7 @@ export function QuoteForm({ defaultService }: { defaultService?: string }) {
                   setError(null);
                   setStep(2);
                 }}
-                className={`rounded-2xl border p-5 text-left transition hover:border-[#1d6fe0] hover:bg-[#f5f9ff] ${
+                className={`rounded-2xl border p-5 text-left transition sm:last:odd:col-span-2 hover:border-[#1d6fe0] hover:bg-[#f5f9ff] ${
                   item.id === serviceId ? "border-[#1d6fe0] bg-[#f5f9ff]" : "border-slate-200"
                 }`}
               >

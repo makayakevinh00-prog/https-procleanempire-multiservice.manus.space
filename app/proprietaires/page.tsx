@@ -5,9 +5,9 @@ import { buildMetadata } from "@/lib/site";
 // Page volontairement discrète (règle §7.4) : hors menu, hors plan du site, non indexée.
 export const metadata = {
   ...buildMetadata({
-    title: "Propriétaires : nous pouvons aussi gérer votre bien",
+    title: "Bailleurs et investisseurs : nous gérons vos locations",
     description:
-      "Propriétaire d'un logement en location courte durée à Pontoise, Cergy ou en Île-de-France ? PCE Facility Service peut aussi s'occuper de la gestion de votre bien.",
+      "Bailleur ou investisseur en location courte durée à Pontoise, Cergy ou en Île-de-France ? PCE Facility Service peut aussi gérer l'exploitation de vos logements.",
     path: "/proprietaires"
   }),
   robots: { index: false, follow: true }
@@ -16,7 +16,7 @@ export const metadata = {
 const points = [
   {
     title: "Ménage et linge",
-    text: "Le logement est préparé entre chaque voyageur par notre propre équipe, avec la même checklist à chaque passage."
+    text: "Chaque logement est préparé entre deux voyageurs par notre propre équipe, avec la même checklist à chaque passage."
   },
   {
     title: "Accueil des voyageurs",
@@ -28,7 +28,7 @@ const points = [
   },
   {
     title: "Un seul interlocuteur",
-    text: "Vous gardez la main sur votre bien et vos décisions ; nous nous occupons du quotidien."
+    text: "Vous gardez la main sur votre parc et vos décisions ; nous assurons l'exploitation au quotidien."
   }
 ];
 
@@ -36,9 +36,9 @@ export default function ProprietairesPage() {
   return (
     <>
       <PageHero
-        title="Propriétaire ? Nous pouvons aussi gérer votre bien."
-        description="Pour les propriétaires qui louent leur logement en courte durée à Pontoise, Cergy, Paris et en Île-de-France et qui veulent déléguer le quotidien."
-        breadcrumbs={[{ label: "Accueil", href: "/" }, { label: "Propriétaires" }]}
+        title="Bailleur ou investisseur ? Nous gérons aussi vos locations."
+        description="Pour les bailleurs et les sociétés qui exploitent des logements en courte durée à Pontoise, Cergy, Paris et en Île-de-France et qui veulent déléguer le quotidien."
+        breadcrumbs={[{ label: "Accueil", href: "/" }, { label: "Bailleurs et investisseurs" }]}
         actions={
           <>
             <Link href="/contact#devis" className="btn-pill">
@@ -57,7 +57,7 @@ export default function ProprietairesPage() {
           ))}
         </ul>
         <p className="mt-10 max-w-3xl text-[#475467]">
-          Chaque bien est différent : nous commençons par un échange pour comprendre votre logement et vos
+          Chaque parc est différent : nous commençons par un échange pour comprendre vos logements et vos
           attentes, puis nous vous proposons une formule sur mesure.
         </p>
       </section>

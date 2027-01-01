@@ -14,8 +14,9 @@ export default function GaleriePage() {
   return (
     <>
       <PageHero
-        title="Galerie"
-        description="Parcourez nos photos par type d&apos;intervention pour évaluer notre niveau de finition."
+        flush
+        title="Nos photos"
+        description="Nos interventions, par type de lieu. Jugez par vous-même."
         breadcrumbs={[
           { label: "Accueil", href: "/" },
           { label: "Galerie" }
@@ -23,10 +24,10 @@ export default function GaleriePage() {
         actions={
           <>
             <Link href="/realisations" className="btn-secondary">
-              Voir les études de cas
+              Voir les réalisations
             </Link>
             <Link href="/devis" className="btn-primary">
-              Recevoir une estimation
+              Demander un devis
             </Link>
           </>
         }
