@@ -17,7 +17,7 @@ export const metadata = { title: "Référence du logement" };
 export default async function ListingReference({ params, searchParams }: { params: { id: string }; searchParams: { ok?: string; error?: string } }) {
   const sb = createClient();
   const [l, ph] = await Promise.all([
-    sb.from("concierge_listings").select("id, name, ref_guide, ref_at, rooms, clients(name)").eq("id", params.id).maybeSingle(),
+    sb.from("concierge_listings").select("id, name, ref_guide, ref_at, rooms, clients!concierge_listings_client_id_fkey(name)").eq("id", params.id).maybeSingle(),
     sb.from("listing_ref_photos").select("id, created_at").eq("listing_id", params.id).order("created_at")
   ]);
   if (!l.data) notFound();

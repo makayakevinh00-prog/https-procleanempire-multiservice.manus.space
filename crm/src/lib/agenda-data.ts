@@ -31,7 +31,7 @@ export async function loadAgenda(sb: SupabaseClient, from: string, to: string, r
   const [missions, calendars, stays] = await Promise.all([
     sb.from("interventions").select("id, title, scheduled_date, start_time, duration_hours, status, site_address, clients(name, is_reserved)").gte("scheduled_date", from).lt("scheduled_date", to).neq("status", "annule"),
     readExternal ? sb.from("external_calendars").select("id, label, kind, url").order("created_at") : Promise.resolve({ data: [], error: null } as any),
-    sb.from("concierge_stays").select("id, check_in, check_out, concierge_listings(name, clients(name, is_reserved))").eq("cancelled", false).lt("check_in", to).gte("check_out", from)
+    sb.from("concierge_stays").select("id, check_in, check_out, concierge_listings(name, clients!concierge_listings_client_id_fkey(name, is_reserved))").eq("cancelled", false).lt("check_in", to).gte("check_out", from)
   ]);
   const events: AgendaEvent[] = [];
   for (const m of (missions.error ? [] : missions.data ?? []) as any[]) {
