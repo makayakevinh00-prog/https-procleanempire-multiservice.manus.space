@@ -41,9 +41,9 @@ case "${1:-}" in
     fi
     lire() { swift scripts/lire-ecran.swift "$SORTIE/$1.png" | tr '\n' '|'; }
     TEXTE="$(lire ouverture)"
-    echo "::notice title=Accueil lu sur l'iPhone simulé::${TEXTE:0:900}"
-    # Sans compte connecté, l'application s'ouvre sur l'accueil du site.
-    for attendu in "Me connecter" "Créer mon compte"; do
+    echo "::notice title=Ouverture lue sur l'iPhone simulé::${TEXTE:0:900}"
+    # Sans compte connecté, l'application s'ouvre sur la connexion, commune à tous.
+    for attendu in "Recevoir mon code" "Créer mon compte"; do
       grep -qi "$attendu" <<< "$TEXTE" || { echo "::error title=ouverture::« $attendu » ne s'affiche pas à l'ouverture"; exit 1; }
     done
     # Pour information seulement : l'iPhone peut demander une confirmation avant d'ouvrir un lien.

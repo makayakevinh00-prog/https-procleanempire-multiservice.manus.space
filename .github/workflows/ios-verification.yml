@@ -4,7 +4,7 @@ name: iPhone — vérification
 # Aucun secret, aucun envoi à Apple.
 on:
   pull_request:
-    paths: ["crm/native/**", "crm/src/app/nettoyeur/**", "crm/src/app/connexion/**", "crm/src/components/nettoyeur/**", ".github/workflows/ios-*.yml"]
+    paths: ["crm/native/**", "crm/src/app/nettoyeur/**", "crm/src/app/connexion/**", "crm/src/components/nettoyeur/**", "crm/src/app/partenaire/**", "crm/src/components/partenaire/**", ".github/workflows/ios-*.yml"]
   workflow_dispatch:
 
 permissions:
