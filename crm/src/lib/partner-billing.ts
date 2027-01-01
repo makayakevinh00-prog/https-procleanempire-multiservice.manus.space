@@ -4,7 +4,7 @@ import { agentClient } from "@/lib/agent";
 import { PLANS, type Plan } from "@/lib/plans";
 import { stripe, StripeError } from "@/lib/stripe";
 
-export { PLANS, planOf, type Plan } from "@/lib/plans";
+export { PLANS, planOf, prix, REMISE_ANNUELLE, type Plan } from "@/lib/plans";
 
 /**
  * Abonnement des conciergeries et propriétaires : 1 mois d'essai activé depuis l'espace, puis 99 € TTC par mois, ou l'année réglée en une fois.
@@ -115,7 +115,7 @@ type StripePrice = {
 };
 /** Le prix Stripe est-il exactement celui que la page annonce ? */
 export const priceMatches = (p: StripePrice, plan: Plan): boolean =>
-  p.unit_amount === PLANS[plan].euros * 100 &&
+  p.unit_amount === Math.round(PLANS[plan].euros * 100) &&
   p.currency === "eur" &&
   p.recurring?.interval === PLANS[plan].interval &&
   (p.recurring?.interval_count ?? 1) === 1;

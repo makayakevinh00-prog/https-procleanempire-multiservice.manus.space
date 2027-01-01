@@ -4,7 +4,7 @@
 - **Dans l'espace, elle active son mois d'essai**, une seule fois par compte :
   - sur le site, elle choisit sa formule et enregistre sa carte ; rien n'est prélevé pendant l'essai, le premier prélèvement part tout seul à la fin ;
   - dans l'application iPhone, elle l'active sans carte ni prix affiché (règle d'Apple). Un e-mail lui donne le lien pour enregistrer sa carte sur le site ; la date de fin d'essai ne change pas. Sans carte, rien ne peut être prélevé : l'espace se met en pause à la fin (2 jours de marge), données conservées.
-- Ensuite, au choix : **99 € TTC par mois**, ou **l'année en une fois : 1 188 € TTC** (douze mois).
+- Ensuite, au choix : **99 € TTC par mois**, ou **l'année en une fois : 1 009,80 € TTC** (douze mois moins 15 %, au lieu de 1 188 €). La remise est réglée à un seul endroit, `REMISE_ANNUELLE`.
 - Renouvellement automatique dans les deux cas. Résiliation, carte et factures : « Gérer mon abonnement ».
 - Les comptes déjà ouverts restent « offerts » : rien ne change pour eux.
 - Le paiement se fait sur le site, jamais dans l'application iPhone.
@@ -16,7 +16,7 @@ Affichés depuis `src/lib/plans.ts`, débités par Stripe. Deux prix récurrents
 | Formule | Clé de recherche | Montant | Période |
 |---|---|---|---|
 | Mensuelle | `proclean_partner_monthly` | 99,00 € | mois |
-| Annuelle | `proclean_partner_yearly` | 1 188,00 € | an |
+| Annuelle | `proclean_partner_yearly` | 1 009,80 € | an |
 
 Si le prix Stripe manque ou diffère de celui affiché, la page de paiement ne s'ouvre pas et un message le dit : personne n'est débité d'un autre montant.
 
