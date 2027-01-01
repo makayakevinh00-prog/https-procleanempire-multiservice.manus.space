@@ -31,6 +31,9 @@ export function decoupe(url: string): { path: string; query: Record<string, stri
   return { path: p.replace(/\/$/, "") || "/", query };
 }
 
+/** Cette adresse du site existe-t-elle comme écran de l'application ? */
+export const dansApp = (url: string) => { const { path } = decoupe(url); return !!(GESTION ? trouve(path) : DANS_APP.test(path)) && !SUR_LE_SITE.test(url); };
+
 /** Suit un lien du site : écran natif, page dans le navigateur intégré, ou application du téléphone (Plans, Waze, Mail, Téléphone). */
 export function va(url: string, remplace = false) {
   if (url.startsWith("#")) return;
@@ -41,7 +44,7 @@ export function va(url: string, remplace = false) {
   if (GESTION && /^\/api\/missions\/photo\//.test(path)) return; // la photo s'agrandit sur place (photo.gestion.tsx)
   // Un PDF du CRM demande la connexion : l'application le reçoit elle-même (actions.gestion.ts).
   if (GESTION && /^\/api\/factures\/[0-9a-f-]{36}\/pdf$/.test(path)) { void (require("./actions") as { ouvreDocument: (p: string) => Promise<void> }).ouvreDocument(path); return; } // eslint-disable-line @typescript-eslint/no-require-imports
-  if (!(GESTION ? trouve(path) : DANS_APP.test(path)) || SUR_LE_SITE.test(url)) { void WebBrowser.openBrowserAsync(SITE + url).then(() => courant?.refresh()).catch(() => undefined); return; }
+  if (!dansApp(url)) { void WebBrowser.openBrowserAsync(SITE + url).then(() => courant?.refresh()).catch(() => undefined); return; }
   if (remplace || courant?.path === path || (estOnglet(path) && estOnglet(courant?.path ?? ""))) router.replace(url as any);
   else router.push(url as any);
 }
