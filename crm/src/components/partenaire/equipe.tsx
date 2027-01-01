@@ -13,14 +13,14 @@ const ID_LABEL: Record<string, [string, "green" | "orange" | "red" | "gray"]> = 
 const inp = "h-10 w-full rounded-lg border border-border bg-white px-3 text-[14px]";
 const frDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
-/** Équipe propre de la conciergerie : membres, état de vérification, pièces, logements en équipe propre. */
+/** Équipe propre de la conciergerie ou du propriétaire : membres, état de vérification, pièces, logements en équipe propre. */
 export function TeamView({ token, team }: { token: string; team: Team }) {
   const hasActive = team.members.some((m) => m.status === "actif");
   return (
     <div className="space-y-6">
       <div className="grid gap-4 xl:grid-cols-2">
         <Card>
-          <CardHeader><CardTitle className="flex items-center gap-2"><UserPlus className="h-4 w-4 text-primary" />Ajouter un nettoyeur</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="flex items-center gap-2"><UserPlus className="h-4 w-4 text-primary" />Inviter une entreprise de ménage ou un indépendant</CardTitle></CardHeader>
           <form action={partnerTeamAddAction.bind(null, token)} className="grid gap-3 p-5 sm:grid-cols-2">
             <label className="block sm:col-span-2"><span className="mb-1 block text-[13px] font-medium">Type</span>
               <select name="kind" defaultValue="independant" className={inp}><option value="independant">Indépendant (auto-entrepreneur)</option><option value="entreprise">Entreprise de nettoyage</option></select></label>
@@ -28,7 +28,7 @@ export function TeamView({ token, team }: { token: string; team: Team }) {
             <label className="block"><span className="mb-1 block text-[13px] font-medium">SIRET * (contrôlé automatiquement)</span><input name="siret" required inputMode="numeric" className={inp} placeholder="14 chiffres" /></label>
             <label className="block"><span className="mb-1 block text-[13px] font-medium">E-mail *</span><input name="email" type="email" required className={inp} /></label>
             <label className="block"><span className="mb-1 block text-[13px] font-medium">Téléphone</span><input name="phone" inputMode="tel" className={inp} /></label>
-            <button className="h-11 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground sm:col-span-2">Ajouter et inviter par e-mail</button>
+            <button className="h-11 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground sm:col-span-2">Inviter par e-mail</button>
             <p className="text-xs text-muted-foreground sm:col-span-2">Il reçoit un lien, se connecte par code e-mail et utilise l&apos;application PCE. Il ne voit que VOS ménages. Vous le payez vous-même.</p>
           </form>
         </Card>
