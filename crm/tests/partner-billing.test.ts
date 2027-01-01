@@ -6,7 +6,9 @@ vi.mock("@/lib/agent", () => ({ agentClient: () => ({}) }));
 import {
   checkoutBody,
   periodEnd,
+  PLANS,
   planOf,
+  prix,
   priceMatches,
   statusFromStripe,
   trialDays,
@@ -57,11 +59,15 @@ describe("formules", () => {
   it("tout ce qui n'est pas « annuel » est mensuel", () => {
     expect([planOf("annuel"), planOf("mensuel"), planOf(null), planOf("ANNUEL")]).toEqual(["annuel", "mensuel", "mensuel", "mensuel"]);
   });
+  it("l'année coûte douze mois moins 15 %", () => {
+    expect(PLANS.annuel.euros).toBe(1009.8);
+    expect([prix(PLANS.mensuel.euros), prix(PLANS.annuel.euros)].map((x) => x.replace(/\s/g, " "))).toEqual(["99 €", "1 009,80 €"]);
+  });
   it("refuse un prix Stripe différent de celui affiché", () => {
-    const an = { id: "p", unit_amount: 118_800, currency: "eur", recurring: { interval: "year", interval_count: 1 } };
+    const an = { id: "p", unit_amount: 100_980, currency: "eur", recurring: { interval: "year", interval_count: 1 } };
     expect(priceMatches(an, "annuel")).toBe(true);
     expect(priceMatches(an, "mensuel")).toBe(false);
-    expect(priceMatches({ ...an, unit_amount: 9_900 }, "annuel")).toBe(false);
+    expect(priceMatches({ ...an, unit_amount: 118_800 }, "annuel")).toBe(false); // prix sans la remise : refusé
     expect(priceMatches({ ...an, currency: "usd" }, "annuel")).toBe(false);
     expect(priceMatches({ ...an, recurring: null }, "annuel")).toBe(false);
     expect(priceMatches({ id: "m", unit_amount: 9_900, currency: "eur", recurring: { interval: "month" } }, "mensuel")).toBe(true);

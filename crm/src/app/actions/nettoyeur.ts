@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { createPartnerCheckout, createPartnerPortal, partnerBilling, PLANS, planOf } from "@/lib/partner-billing";
+import { createPartnerCheckout, createPartnerPortal, partnerBilling, PLANS, planOf, prix, REMISE_ANNUELLE } from "@/lib/partner-billing";
 import { agentClient, agentMessage, isToken } from "@/lib/agent";
 import { ibanValid } from "@/lib/cleaner-ui";
 import { geocode, inFrance } from "@/lib/zone";
@@ -2374,7 +2374,7 @@ export async function partnerTrialAction(token: string) {
       await sendMail({
         to: b.email,
         subject: "Votre mois d'essai a commencé",
-        text: `Bonjour,\n\nVotre mois d'essai est actif jusqu'au ${fin}.\n\nPour continuer ensuite, enregistrez votre carte sur votre espace : ${origin()}/partenaire/${token}\nVous choisissez ${PLANS.mensuel.euros} € TTC par mois ou ${PLANS.annuel.euros.toLocaleString("fr-FR")} € TTC pour l'année. Rien n'est prélevé avant la fin de l'essai. Sans carte, l'espace se met en pause et vos données sont conservées.\n\nProClean Empire`,
+        text: `Bonjour,\n\nVotre mois d'essai est actif jusqu'au ${fin}.\n\nPour continuer ensuite, enregistrez votre carte sur votre espace : ${origin()}/partenaire/${token}\nVous choisissez ${prix(PLANS.mensuel.euros)} TTC par mois, ou ${prix(PLANS.annuel.euros)} TTC pour l'année (${REMISE_ANNUELLE} % de remise). Rien n'est prélevé avant la fin de l'essai. Sans carte, l'espace se met en pause et vos données sont conservées.\n\nProClean Empire`,
       }).catch(() => undefined);
   }
   if (!r.started) pBack(token, "error", "Votre mois d'essai a déjà été utilisé.");
