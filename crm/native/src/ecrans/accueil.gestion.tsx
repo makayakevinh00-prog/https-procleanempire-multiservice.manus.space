@@ -21,7 +21,7 @@ const { palierState } = require("site/lib/domain/palier") as { palierState: (n: 
 /** Chiffres inventés, pour voir cet écran sur l'iPhone simulé sans compte. Jamais dans une version envoyée (voir eas.json et le test). */
 const ESSAI = process.env.EXPO_PUBLIC_ESSAI === "1";
 // Sur l'iPhone simulé, l'application passe seule d'un écran à l'autre, pour que chacun soit photographié et lu.
-if (ESSAI) ["/clients", "/planning", "/factures"].forEach((u, k) => setTimeout(() => va(u), 65_000 + k * 20_000));
+if (ESSAI) { let i = 0; const ECRANS = ["/clients", "/planning", "/factures", "/"], suivant = () => { va(ECRANS[i++ % ECRANS.length]!); setTimeout(suivant, 20_000); }; setTimeout(suivant, 65_000); } // en boucle : une photo lente peut manquer un passage
 export default async function Accueil() { if (ESSAI) return <Vue d={demo()} />; const d = await loadAccueil(createClient()); return <Vue d={d} />; }
 
 function demo(): Donnees {
