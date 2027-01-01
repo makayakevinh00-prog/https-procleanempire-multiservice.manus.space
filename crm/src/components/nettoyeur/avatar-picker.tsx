@@ -50,7 +50,7 @@ export function AvatarPicker({ token, initials, current, base = "nettoyeur" }: {
       </button>
       <input ref={input} type="file" accept="image/*" hidden onChange={(e) => void onFile(e.target.files?.[0])} />
       <div className="mt-2 flex justify-center gap-4 text-[13px] font-extrabold">
-        <button type="button" disabled={busy} onClick={() => input.current?.click()} className="text-[var(--a-pri)]">{src ? "Changer la photo" : "Ajouter ma photo"}</button>
+        <button type="button" disabled={busy} onClick={() => input.current?.click()} className="min-h-11 px-3 text-[var(--a-pri)]">{src ? "Changer la photo" : "Ajouter ma photo"}</button>
         {src && <button type="button" disabled={busy} onClick={async () => { if (await save("")) setSrc(""); }} className="text-[var(--a-mute)]">Retirer</button>}
       </div>
       {msg && <p role="alert" className="mt-1 text-[13px] font-semibold text-[var(--a-bad)]">{msg}</p>}

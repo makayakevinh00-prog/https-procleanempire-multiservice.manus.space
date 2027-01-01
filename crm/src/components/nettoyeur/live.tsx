@@ -8,7 +8,7 @@ import { isNativeApp, nativePushEndpoint, requestNativeLocation } from "@/lib/na
 const KEY = "pc_cleaner_link", SKIP = "pc_cleaner_skip";
 
 /** Mémorise le lien personnel sur ce téléphone (nettoyeur indépendant ou agent salarié) : en rouvrant l'application, on retrouve directement sa journée. */
-export function Remember({ token, base = "nettoyeur" }: { token: string; base?: "nettoyeur" | "agent" | "linge" }) {
+export function Remember({ token, base = "nettoyeur" }: { token: string; base?: "nettoyeur" | "agent" | "linge" | "partenaire" }) {
   useEffect(() => { try { localStorage.setItem(KEY, `/${base}/${token}`); } catch { /* navigation privée */ } }, [token, base]);
   return null;
 }

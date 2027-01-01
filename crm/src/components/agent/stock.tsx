@@ -37,7 +37,7 @@ export function StockCard({ space, token, refId, status }: { space: "agent" | "n
           <b className="block text-[17px]">Avant de partir : le stock de produits</b>
           <p className="mb-3 mt-1 text-[14px] text-[var(--a-mute)]">Filmez les produits {where}. L&apos;IA compte ce qui reste, dit quoi racheter et dans combien de temps.</p>
           <button type="button" onClick={() => setCam(true)} className="h-12 w-full rounded-full bg-[var(--a-pri)] text-[16px] font-extrabold text-white">● Filmer le stock</button>
-          <button type="button" onClick={() => setLater(true)} className="mx-auto mt-2 block text-[13px] font-bold text-[var(--a-mute)] underline">Plus tard</button>
+          <button type="button" onClick={() => setLater(true)} className="mx-auto mt-1 flex h-11 items-center px-5 text-[14px] font-bold text-[var(--a-mute)] underline">Plus tard</button>
         </section>
       )}
       {last && (

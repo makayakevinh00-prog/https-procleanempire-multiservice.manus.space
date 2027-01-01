@@ -1,6 +1,6 @@
 import { formatDate, formatEUR } from "@/lib/utils";
 
-export interface BatchInvoice { id: string; number: string; total_ttc: number | string; paid_amount: number | string | null; due_date: string | null; status: string }
+export interface BatchInvoice { id: string; number: string; total_ttc: number | string; paid_amount: number | string | null; due_date: string | null; status: string; pay_url?: string | null }
 
 /** Reste à payer d'une facture (0 si acquittée). */
 export const remainingOf = (i: BatchInvoice) => (i.status === "paye" ? 0 : Math.max(0, Math.round((Number(i.total_ttc) - Number(i.paid_amount ?? 0)) * 100) / 100));
@@ -12,7 +12,7 @@ export const sendable = (i: { number: string | null; status: string }) => !!i.nu
 export function batchEmail(invoices: BatchInvoice[], sign: string): { subject: string; text: string } {
   const lines = invoices.map((i) => {
     const rest = remainingOf(i);
-    return `- Facture ${i.number} : ${formatEUR(i.total_ttc)} TTC — ${rest === 0 ? "acquittée" : `${rest < Number(i.total_ttc) ? `reste ${formatEUR(rest)}, ` : ""}à régler avant le ${formatDate(i.due_date)}`}`;
+    return `- Facture ${i.number} : ${formatEUR(i.total_ttc)} TTC — ${rest === 0 ? "acquittée" : `${rest < Number(i.total_ttc) ? `reste ${formatEUR(rest)}, ` : ""}à régler avant le ${formatDate(i.due_date)}`}${rest > 0 && i.pay_url ? `\n  Régler en ligne : ${i.pay_url}` : ""}`;
   });
   const total = Math.round(invoices.reduce((s, i) => s + remainingOf(i), 0) * 100) / 100;
   const one = invoices.length === 1;

@@ -177,17 +177,10 @@ export async function createPayoutsAction(fd: FormData) {
   const start = str(fd, "start"), end = str(fd, "end");
   if (!start || !end || !/^\d{4}-\d{2}-\d{2}$/.test(start) || !/^\d{4}-\d{2}-\d{2}$/.test(end) || end < start) flash(to("paiements"), "error", "Choisissez une période valide.");
   const sb = createClient();
-  const { data } = await sb.from("cleaning_jobs").select("id, cleaner_id, cleaner_amount").eq("status", "validee").is("payout_id", null).not("cleaner_id", "is", null).lte("validated_at", `${end}T23:59:59+02:00`);
-  const by = new Map<string, { ids: string[]; total: number }>();
-  for (const j of (data ?? []) as any[]) { const e = by.get(j.cleaner_id) ?? { ids: [], total: 0 }; e.ids.push(j.id); e.total += Number(j.cleaner_amount ?? 0); by.set(j.cleaner_id, e); }
-  let n = 0;
-  for (const [cleaner, e] of by) {
-    if (!(e.total > 0)) continue;
-    const { data: p, error } = await sb.from("cleaning_payouts").insert({ cleaner_id: cleaner, period_start: start!, period_end: end!, amount: Math.round(e.total * 100) / 100, jobs: e.ids.length }).select("id").single();
-    if (error) flash(to("paiements"), "error", dbMessage(error));
-    await sb.from("cleaning_jobs").update({ payout_id: (p as any).id }).in("id", e.ids);
-    n++;
-  }
+  // Calcul et rattachement des ménages en une seule opération dans la base : deux clics ne paient jamais deux fois.
+  const { data, error } = await sb.rpc("owner_create_payouts", { p_start: start, p_end: end });
+  if (error) flash(to("paiements"), "error", dbMessage(error));
+  const n = Number((data as { payouts?: number } | null)?.payouts ?? 0);
   done("paiements", n ? `${n} paiement${n > 1 ? "s" : ""} créé${n > 1 ? "s" : ""} : téléchargez le fichier de virement, virez depuis Qonto, puis marquez-les payés.` : "Rien à payer : aucun ménage validé en attente.");
 }
 

@@ -15,11 +15,12 @@ const REMPLACE = {
   "next/link": pont("next-link.tsx"), "next/image": pont("next-image.tsx"), "next/navigation": pont("next-navigation.ts"), "next/headers": pont("next-headers.ts"), "next": pont("vide.ts"),
   "lucide-react": pont("lucide.tsx"),
   "@/lib/agent": pont("agent.ts"), "@/lib/identity": pont("identity.ts"), "@/lib/native": pont("native.ts"), "@/lib/utils": pont("utils.ts"),
-  "@/app/actions/nettoyeur": pont("actions.ts"), "@/app/actions/agent": pont("actions.ts"),
+  "@/app/actions/nettoyeur": pont("actions.ts"), "@/app/actions/agent": pont("actions.ts"), "@/app/actions/live": pont("actions.ts"), "class-variance-authority": pont("cva.ts"),
+  "@/components/live/job-map": pont("job-map.tsx"), "@/components/partenaire/planning-grid": pont("planning-grid.tsx"),
   "@/components/crm/logo-3d": pont("logo-3d.tsx"), "@/components/nettoyeur/video-capture": path.join(ECRANS, "video-capture.tsx")
 };
 /** Ce qui ne doit jamais entrer dans l'application : code du serveur, clés, base. */
-const INTERDIT = /^@\/(lib\/(automation|supabase|stripe|mail|push)|app\/(actions|api))/;
+const INTERDIT = /^@\/(lib\/(automation|supabase|stripe|mail|push|pdf|pay-link|online-payment|partner-billing)|app\/(actions|api))/;
 const fichier = (p) => { for (const e of [".tsx", ".ts", "/index.tsx", "/index.ts"]) if (fs.existsSync(p + e)) return p + e; return null; };
 
 config.resolver.resolveRequest = (ctx, name, platform) => {

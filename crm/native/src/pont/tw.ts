@@ -9,7 +9,7 @@ export type Tw = {
   s: Record<string, any>; t: Partial<Texte>; press: Record<string, any>;
   disp?: "block" | "flex" | "grid" | "inline" | "inline-flex" | "inline-block" | "hidden";
   cols?: (number | string)[]; space?: number; divide?: string; truncate?: boolean; minScreen?: boolean; screen?: boolean; center?: boolean; pos?: "absolute" | "fixed" | "sticky" | "relative";
-  fx: string[]; fit?: "cover" | "contain"; marker?: "disc" | "decimal"; offOpacity?: number; openRotate?: boolean; blur?: boolean; accent?: string; minZero?: boolean; wAuto?: boolean; fitW?: boolean; rang?: number; ring?: { w: number; c: string }; placeholder?: string;
+  fx: string[]; fit?: "cover" | "contain"; marker?: "disc" | "decimal"; offOpacity?: number; openRotate?: boolean; blur?: boolean; accent?: string; minZero?: boolean; wAuto?: boolean; fitW?: boolean; rang?: number; span?: number; ring?: { w: number; c: string }; placeholder?: string;
 };
 const SIZES: Record<string, [number, number]> = { xs: [12, 16], sm: [14, 20], base: [16, 24], lg: [18, 28], xl: [20, 28], "2xl": [24, 32], "3xl": [30, 36] };
 const WEIGHTS: Record<string, number> = { normal: 400, medium: 500, semibold: 600, bold: 700, extrabold: 800 };
@@ -17,7 +17,13 @@ const LEAD: Record<string, number> = { none: 1, tight: 1.25, snug: 1.375, normal
 const TRACK: Record<string, number> = { tight: -0.025, tighter: -0.05, normal: 0, wide: 0.025, wider: 0.05, widest: 0.1 };
 const RADIUS: Record<string, number> = { "": 4, sm: 2, md: 6, lg: 8, xl: 12, "2xl": 16, "3xl": 24, full: 9999, none: 0 };
 const MAXW: Record<string, number> = { xs: 320, sm: 384, md: 448, lg: 512, xl: 576, "2xl": 672, "3xl": 768, "5xl": 1024 };
-const NAMED: Record<string, string> = { white: "#ffffff", black: "#000000", transparent: "transparent" };
+const NAMED: Record<string, string> = {
+  white: "#ffffff", black: "#000000", transparent: "transparent",
+  // Espace client : les noms de couleurs du CRM prennent ici les couleurs de l'application, pour que tous les espaces se ressemblent.
+  background: "#ffffff", foreground: "#14213d", card: "#f0f4fc", "card-foreground": "#14213d", "muted-foreground": "#667085", muted: "#e3edfb", primary: "#004aad", "primary-foreground": "#ffffff", secondary: "#e3edfb", "secondary-foreground": "#14213d", border: "#e3e8f2",
+  "orange-50": "#fff7ed", "orange-500": "#f97316", "orange-600": "#ea580c", "orange-700": "#c2410c", "emerald-50": "#ecfdf5", "emerald-500": "#10b981", "emerald-600": "#059669", "emerald-700": "#047857",
+  "red-50": "#fef2f2", "red-600": "#dc2626", "red-700": "#b91c1c", "violet-500": "#8b5cf6", "slate-100": "#f1f5f9", "slate-400": "#94a3b8", "slate-700": "#334155"
+};
 
 const rgba = (hex: string, a: number) => { const h = hex.replace("#", ""), f = h.length === 3 ? [...h].map((c) => c + c).join("") : h; return `rgba(${parseInt(f.slice(0, 2), 16)},${parseInt(f.slice(2, 4), 16)},${parseInt(f.slice(4, 6), 16)},${a})`; };
 /** « var(--a-pri) », « #abc », « white/20 », « [var(--a-bg)]/90 »… */
@@ -26,7 +32,7 @@ export function couleur(v: string, cur = VARS["--a-ink"]!): string | null {
   if (m) { v = m[1]!; a = Number(m[2]) / 100; }
   v = v.replace(/^\[|\]$/g, "");
   if (v === "current" || v === "currentColor") return cur;
-  m = /^var\((--[a-z-]+)\)$/.exec(v);
+  m = /^var\((--[a-z-]+)(?:,[^)]*)?\)$/.exec(v);
   const c = m ? VARS[m[1]!] : NAMED[v] ?? (/^#|^rgba?\(/.test(v) ? v : undefined);
   if (!c) return null;
   return a < 1 && c.startsWith("#") ? rgba(c, a) : c;
@@ -53,7 +59,7 @@ export function tw(cls: string, safe = { top: 0, bottom: 0 }): Tw {
   for (const raw of cls.split(/\s+/)) {
     if (!raw) continue;
     if (/^(sm|md|lg|xl|print|hover|focus-visible|focus|motion-reduce|dark):/.test(raw)) continue;
-    let c = raw;
+    let c = raw.startsWith("!") ? raw.slice(1) : raw;
     if (c.startsWith("placeholder:text-")) { k.placeholder = couleur(c.slice(17)) ?? undefined; continue; }
     if (c.startsWith("disabled:")) { const m = /opacity-(\d+)/.exec(c); if (m) k.offOpacity = Number(m[1]) / 100; continue; }
     if (c.startsWith("active:")) { c = c.slice(7); let m = /^opacity-(\d+)$/.exec(c); if (m) k.press.opacity = Number(m[1]) / 100; m = /^scale-\[?([\d.]+)\]?$/.exec(c); if (m) k.press.scale = Number(m[1]) > 2 ? Number(m[1]) / 100 : Number(m[1]); if (c.startsWith("bg-")) k.press.bg = couleur(c.slice(3)); continue; }
@@ -72,7 +78,7 @@ export function tw(cls: string, safe = { top: 0, bottom: 0 }): Tw {
       case "uppercase": t.upper = true; continue; case "underline": t.deco = "underline"; continue; case "line-through": t.deco = "line-through"; continue;
       case "text-left": t.align = "left"; continue; case "text-center": t.align = "center"; continue; case "text-right": t.align = "right"; continue;
       case "whitespace-nowrap": t.nowrap = true; continue; case "whitespace-pre-wrap": t.pre = true; continue;
-      case "num": t.num = true; continue; case "a-brand": case "pce-brand": t.brand = true; t.weight = 700; t.ls = c === "a-brand" ? -0.005 : 0.02; if (c === "pce-brand") { t.lh = 1.15; (t as any)._lh = 1; } continue; case "a-brand-sub": case "pce-brand-sub": t.ls = 0.42; continue;
+      case "num": t.num = true; continue; case "pce-title": t.brand = true; t.weight = 700; t.ls = -0.005; continue; case "a-brand": case "pce-brand": t.brand = true; t.weight = 700; t.ls = c === "a-brand" ? -0.005 : 0.02; if (c === "pce-brand") { t.lh = 1.15; (t as any)._lh = 1; } continue; case "a-brand-sub": case "pce-brand-sub": t.ls = 0.42; continue;
       case "border": s.borderWidth = 1; s.borderColor ??= VARS["--a-line"]; continue; case "divide-y": k.divide ??= VARS["--a-line"]; continue;
       case "object-cover": k.fit = "cover"; continue; case "object-contain": k.fit = "contain"; continue;
       case "list-disc": k.marker = "disc"; continue; case "list-decimal": k.marker = "decimal"; continue;
@@ -110,9 +116,10 @@ export function tw(cls: string, safe = { top: 0, bottom: 0 }): Tw {
     if ((m = /^tracking-(?:\[([\d.]+)em\]|(.+))$/.exec(c))) { t.ls = m[1] ? Number(m[1]) : TRACK[m[2]!] ?? 0; continue; }
     if ((m = /^text-(.+)$/.exec(c))) {
       const z = SIZES[m[1]!]; if (z) { t.size = z[0]; if (!(t as any)._lh) t.lhPx = z[1]; continue; }
-      const px = /^\[([\d.]+)px\]$/.exec(m[1]!); if (px) { t.size = Number(px[1]); continue; }
+      const px = /^\[(?:clamp\()?([\d.]+)px(?:,.*\))?\]$/.exec(m[1]!); if (px) { t.size = Number(px[1]); continue; }
       const v = couleur(m[1]!); if (v) t.color = v; continue;
     }
+    if ((m = /^col-span-(\d+)$/.exec(c))) { k.span = Number(m[1]); continue; }
     if ((m = /^grid-cols-(?:(\d+)|\[(.+)\])$/.exec(c))) { k.cols = m[1] ? Array(Number(m[1])).fill(1) : m[2]!.split("_").map((x) => (/^(\d+)px$/.test(x) ? `${parseInt(x)}` : Number(/([\d.]+)fr/.exec(x)?.[1] ?? 1))); continue; }
   }
   return k;

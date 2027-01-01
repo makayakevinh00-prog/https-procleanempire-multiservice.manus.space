@@ -1,5 +1,3 @@
-import "server-only";
-
 export type Laundromat = { name: string; address: string | null; hours: string | null; km: number; kind: string };
 
 const km = (a: [number, number], b: [number, number]) => {

@@ -29,7 +29,7 @@ export function TeamView({ token, team }: { token: string; team: Team }) {
             <label className="block"><span className="mb-1 block text-[13px] font-medium">E-mail *</span><input name="email" type="email" required className={inp} /></label>
             <label className="block"><span className="mb-1 block text-[13px] font-medium">Téléphone</span><input name="phone" inputMode="tel" className={inp} /></label>
             <button className="h-11 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground sm:col-span-2">Ajouter et inviter par e-mail</button>
-            <p className="text-xs text-muted-foreground sm:col-span-2">Il reçoit un lien, se connecte par code e-mail et utilise l&apos;application ProClean Nettoyeur. Il ne voit que VOS ménages. Vous le payez vous-même.</p>
+            <p className="text-xs text-muted-foreground sm:col-span-2">Il reçoit un lien, se connecte par code e-mail et utilise l&apos;application PCE. Il ne voit que VOS ménages. Vous le payez vous-même.</p>
           </form>
         </Card>
         <Card>
@@ -87,9 +87,9 @@ export function TeamView({ token, team }: { token: string; team: Team }) {
           <p className="mb-3 text-sm text-muted-foreground">Un logement en équipe propre : ses ménages ne sont proposés qu&apos;à votre équipe. ProClean ne les facture pas et ne paie pas les nettoyeurs : vous les payez directement. Les autres logements restent servis par le réseau ProClean au tarif habituel.</p>
           {!team.listings.length ? <p className="text-sm text-muted-foreground">Aucun logement.</p> : (
             <ul className="divide-y divide-border/60">{team.listings.map((l) => (
-              <li key={l.id} className="flex items-center justify-between gap-3 py-2.5 text-sm"><span className="min-w-0 truncate font-medium">{l.name}</span>
-                <span className="flex items-center gap-2"><Badge tone={l.own_team ? "blue" : "gray"}>{l.own_team ? "Équipe propre" : "Réseau ProClean"}</Badge>
-                  <form action={partnerTeamListingAction.bind(null, token, l.id, !l.own_team)}><button disabled={!l.own_team && !hasActive} title={!l.own_team && !hasActive ? "Ajoutez d'abord un membre actif" : undefined} className="h-9 rounded-lg border border-border px-3 text-[13px] font-medium disabled:opacity-50">{l.own_team ? "Remettre sur le réseau" : "Passer en équipe propre"}</button></form></span></li>))}</ul>
+              <li key={l.id} className="flex flex-col gap-2 py-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3"><span className="min-w-0 truncate font-medium">{l.name}</span>
+                <span className="flex items-center justify-between gap-2"><Badge tone={l.own_team ? "blue" : "gray"}>{l.own_team ? "Équipe propre" : "Réseau ProClean"}</Badge>
+                  <form action={partnerTeamListingAction.bind(null, token, l.id, !l.own_team)}><button disabled={!l.own_team && !hasActive} title={!l.own_team && !hasActive ? "Ajoutez d'abord un membre actif" : undefined} className="h-11 rounded-lg border border-border px-3 text-[13px] font-medium disabled:opacity-50">{l.own_team ? "Remettre sur le réseau" : "Passer en équipe propre"}</button></form></span></li>))}</ul>
           )}
         </div>
       </Card>

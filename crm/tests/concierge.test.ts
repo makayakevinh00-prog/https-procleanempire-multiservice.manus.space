@@ -31,7 +31,7 @@ const L: Listing = { id: "L1", name: "Studio République", client_id: "C1", cont
 const S = (id: string, a: string, b: string, o: Partial<Stay> = {}): Stay => ({ id, listing_id: "L1", check_in: a, check_out: b, cancelled: false, intervention_id: null, ...o });
 
 describe("ménages à chaque départ", () => {
-  const stays = [S("s1", "2026-11-05", "2026-11-08"), S("s2", "2026-11-08", "2026-11-12"), S("s3", "2026-11-20", "2026-11-23"), S("old", "2026-10-01", "2026-10-03"), S("gone", "2026-11-15", "2026-11-16", { cancelled: true }), S("far", "2027-03-01", "2027-03-05")];
+  const stays = [S("s1", "2026-11-05", "2026-11-08"), S("s2", "2026-11-08", "2026-11-12"), S("s3", "2026-11-20", "2026-11-23"), S("old", "2026-10-01", "2026-10-03"), S("gone", "2026-11-15", "2026-11-16", { cancelled: true }), S("far", "2027-07-01", "2027-07-05")];
   it("un ménage par départ à venir, signalé urgent si une arrivée a lieu le jour même ; ni passé, ni annulé, ni trop lointain", () => {
     const d = desiredCleanings(L, stays, "2026-11-10");
     expect(d.map((x) => [x.date, x.time, x.urgent])).toEqual([["2026-11-12", "11:00", false], ["2026-11-23", "11:00", false]]);
@@ -79,6 +79,8 @@ describe("commission, messages et alertes", () => {
     expect(a.map((x) => x.key)).toEqual(["sans-agent", "err-B", "demain", "prix-B", "lien-C", "linge", "idle-Propriétaire X"]);
     expect(a[0].text).toBe("1 ménage des 7 prochains jours sans agent");
     expect(buildAlerts({ today: "2026-11-10", cleanings: [], departuresTomorrow: 0, listings: [], idleOwners: [] })).toEqual([]);
+    const sansPrix = buildAlerts({ today: "2026-11-10", cleanings: [], departuresTomorrow: 0, idleOwners: [], listings: [{ name: "D", hasUrl: true, lastSyncAt: "2026-11-10T08:00:00Z", lastSyncError: null, price: null, departures: 3 }] });
+    expect(sansPrix).toMatchObject([{ key: "prix-D", tone: "err", text: expect.stringContaining("ses 3 prochains départs ne sont proposés à aucun nettoyeur") }]);
   });
   it("addDays traverse les fins de mois et d'année", () => { expect(addDays("2026-12-30", 3)).toBe("2027-01-02"); expect(addDays("2026-03-01", -1)).toBe("2026-02-28"); });
 });

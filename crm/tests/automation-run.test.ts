@@ -215,6 +215,13 @@ describe("automatisation quotidienne", () => {
       await runDaily(f.deps);
       expect(clientMail(f).text).toMatch(/dont il reste 70,00 € TTC à régler/);
     });
+    it("prélèvement ou paiement en ligne en cours : pas de relance, sauf sans nouvelle depuis 15 jours", async () => {
+      for (const [since, n] of [["2026-11-12T10:00:00Z", 0], ["2026-10-20T10:00:00Z", 1]] as const) {
+        const f = fake({ settings: on, due: [due({ sepa_status: "en_cours", sepa_requested_at: since })] });
+        f.deps.now = monday;
+        expect((await runDaily(f.deps)).reminders).toHaveLength(n);
+      }
+    });
     it("un virement reçu cite la facture : la relance est retenue et le patron prévenu", async () => {
       const f = fake({ settings: on, due: [due({ issue_date: "2026-09-01" })] });
       f.deps.now = monday;

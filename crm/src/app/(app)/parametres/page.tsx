@@ -6,7 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/form";
 import { cookies } from "next/headers";
-import { saveSettingsAction, generateCalendarLinkAction, revokeCalendarLinkAction, createAgentConnectorAction, revokeAgentConnectorAction, inviteAccountantAction, revokeAccountantAction } from "@/app/actions/settings";
+import { onlinePaymentEnabled } from "@/lib/online-payment";
+import { setOnlinePaymentAction, saveSettingsAction, generateCalendarLinkAction, revokeCalendarLinkAction, createAgentConnectorAction, revokeAgentConnectorAction, inviteAccountantAction, revokeAccountantAction } from "@/app/actions/settings";
 import { AGENTS } from "@/lib/jarvis/registry";
 import { Select } from "@/components/ui/form";
 import { ConfirmAction } from "@/components/crm/confirm-action";
@@ -15,6 +16,7 @@ import { TeamCard } from "@/components/crm/team-card";
 export default async function SettingsPage() {
   const supabase = createClient();
   const s = await getSettings(supabase);
+  const online = await onlinePaymentEnabled(supabase);
   const feed = await supabase.from("calendar_feed").select("set_at").eq("id", 1).maybeSingle();
   const conns = await supabase.from("agent_connectors").select("id, agent_key, label, created_at, last_used_at, revoked_at").order("created_at", { ascending: false });
   const accs = await supabase.from("accountants").select("id, email, label, created_at, claimed_at, revoked_at, code_expires_at").order("created_at", { ascending: false });
@@ -121,6 +123,15 @@ export default async function SettingsPage() {
               title="Créer le lien d'abonnement calendrier ?" description={feed.data ? "L'ancien lien cessera immédiatement de fonctionner." : "Le lien est secret : il montre vos missions (clients, adresses, horaires), jamais de montant ni de facture."} confirmLabel="Générer le lien" />
             {feed.data && <ConfirmAction action={revokeCalendarLinkAction} label="Révoquer" variant="outline" size="sm" title="Révoquer le lien calendrier ?" description="Outlook ne recevra plus les missions tant que vous n'aurez pas créé un nouveau lien." confirmLabel="Révoquer" />}
           </div>
+        </CardContent>
+      </Card>
+      <Card className="mb-4">
+        <CardHeader><CardTitle>Paiement en ligne des factures</CardTitle></CardHeader>
+        <CardContent className="space-y-3 text-sm text-secondary-foreground">
+          <p>{online ? <><b className="font-medium text-foreground">Activé.</b> Vos clients trouvent un lien de paiement dans les e-mails de facture et de relance.</> : <><b className="font-medium text-foreground">Désactivé.</b> Vos clients paient par virement.</>} La facture passe « payée » toute seule quand l&apos;argent est confirmé. Les contacts réservés ne reçoivent jamais de lien.</p>
+          <ConfirmAction action={setOnlinePaymentAction.bind(null, !online)} label={online ? "Désactiver" : "Activer"} variant="outline" size="sm"
+            title={online ? "Désactiver le paiement en ligne ?" : "Activer le paiement en ligne ?"} confirmLabel={online ? "Désactiver" : "Activer"}
+            description={online ? "Les liens déjà envoyés n'accepteront plus de paiement et inviteront à payer par virement." : "Un lien sera ajouté aux prochains e-mails de facture et de relance. Stripe prend une commission sur chaque paiement."} />
         </CardContent>
       </Card>
       <form action={saveSettingsAction} className="space-y-4">

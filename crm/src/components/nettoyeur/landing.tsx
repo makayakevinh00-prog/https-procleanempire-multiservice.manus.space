@@ -402,7 +402,7 @@ export function CleanerLanding() {
               />
             </span>
             <span className="a-brand text-[17px]">
-              ProClean Nettoyeur
+              PCE
             </span>
           </a>
           <span className="flex items-center gap-1">

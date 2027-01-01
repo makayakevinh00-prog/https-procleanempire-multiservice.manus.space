@@ -5,7 +5,7 @@ import { Resume } from "@/components/nettoyeur/live";
 import { agentPrefs } from "@/lib/agent";
 
 export const metadata: Metadata = {
-  title: "ProClean Nettoyeur — Des ménages Airbnb près de chez vous",
+  title: "PCE, l'application de ProClean Empire — Des ménages Airbnb près de chez vous",
   description:
     "Application pour nettoyeurs indépendants : recevez en direct les ménages Airbnb autour de vous, acceptez ceux qui vous conviennent, soyez payé par virement.",
   // Page de présentation publique : c'est elle qui doit apparaître dans Google (les espaces personnels restent exclus par la mise en page).
