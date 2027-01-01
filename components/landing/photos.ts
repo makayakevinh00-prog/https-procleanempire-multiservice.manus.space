@@ -8,7 +8,7 @@ const L = "/media/photos/landing";
 const T = "/media/photos/terrain";
 
 export const PHOTOS = {
-  equipe: { src: `${L}/equipe-vitrine.webp`, alt: "Un intervenant en tenue ProClean Empire nettoie une vitrine à la microfibre" },
+  equipe: { src: `${L}/equipe-vitrine.webp`, alt: "Un intervenant en tenue ProClean Empire nettoie une vitrine à la microfibre", position: "22% 50%" },
   bureau: { src: `${L}/salle-reunion.webp`, alt: "Salle de réunion lumineuse, sol lavé et chaises en place" },
   sanitaires: { src: `${L}/sanitaires-blancs.webp`, alt: "Sanitaires blancs et propres, lavabo et sol nets" },
   boutique: { src: `${L}/boutique-accueil.webp`, alt: "Espace d'accueil d'une boutique d'optique après l'entretien" },

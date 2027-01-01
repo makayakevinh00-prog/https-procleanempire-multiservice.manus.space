@@ -4,6 +4,7 @@ import { QuoteForm } from "@/components/forms/quote-form";
 import { BeforeAfter } from "@/components/landing/before-after";
 import { CallbackSection } from "@/components/landing/callback-section";
 import { PresenceMap } from "@/components/landing/presence-map";
+import Image from "next/image";
 import { Visite } from "@/components/landing/visite";
 import { Cta, FOCUS, H2, LINK } from "@/components/landing/ui";
 import { partners, premiumReviewsData } from "@/lib/content/phase1";
@@ -17,6 +18,14 @@ const guarantees = [
   { title: "Essai gratuit", text: "Montrez-nous votre pire tache. Nous la traitons, vous jugez." },
   { title: "Garantie 48 h", text: "Une zone mal faite\u00a0? Nous repassons sans frais." },
   { title: "Sans engagement", text: "Le premier mois est payé, et vous pouvez arrêter à la fin." }
+];
+
+const E = "/media/photos/equipe";
+const team = [
+  { src: `${E}/autolaveuse.webp`, title: "Sols à l'autolaveuse", text: "Couloirs, halls, grandes surfaces.", alt: "Un intervenant en polo ProClean Empire conduit une autolaveuse dans un couloir", staged: true },
+  { src: `${E}/avion.webp`, title: "Carrosserie d'avion", text: "Lustrée à la main, en hangar.", alt: "Un intervenant ganté lustre la dérive d'un avion léger" },
+  { src: `${E}/miroir.webp`, title: "Miroirs et vitres", text: "Raclette et microfibre, sans trace.", alt: "Un intervenant en polo ProClean Empire nettoie un grand miroir à la raclette", staged: true },
+  { src: `${E}/tapis.webp`, title: "Tapis et coffres", text: "Brossés à la machine, sur place.", alt: "Un intervenant brosse un tapis de coffre à la brosse électrique" }
 ];
 
 const faq = [
@@ -54,19 +63,40 @@ export function ImmersiveLanding() {
     <div className="bg-white text-ink">
       {/* OUVERTURE ET VISITE */}
       <Visite>
-        <h1 className="lp-serif text-[2.7rem] leading-[1.02] [text-wrap:balance] sm:text-6xl xl:text-7xl">
+        <h1 className="lp-serif text-[2.1rem] leading-[1.02] [text-wrap:balance] sm:text-6xl">
           Des locaux <em>propres</em>, chaque semaine.
         </h1>
-        <p className="mt-4 text-base leading-relaxed text-[#475467] sm:mt-6 sm:text-xl">
+        <p className="mt-3 text-[15px] leading-snug text-slate-200 sm:mt-6 sm:leading-relaxed sm:text-xl">
           PCE Facility Service, entreprise de nettoyage à Pontoise. Dans le Val-d&apos;Oise et à Paris.
         </p>
-        <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3 sm:mt-9">
-          <Cta href="#rappel">Être rappelé</Cta>
-          <a href="#devis" className={`${LINK} text-[#1e3a6e] focus-visible:outline-[#1d6fe0]`}>
+        <div className="mt-4 flex flex-wrap items-center gap-x-7 gap-y-1 sm:mt-9 sm:gap-y-3">
+          <Cta light href="#rappel">Être rappelé</Cta>
+          <a href="#devis" className={`${LINK} text-white focus-visible:outline-white`}>
             Demander un devis
           </a>
         </div>
       </Visite>
+
+      {/* L'ÉQUIPE AU TRAVAIL */}
+      <section className={WRAP} aria-labelledby="lp-equipe">
+        <h2 id="lp-equipe" className={H2}>
+          En tenue, et <em>au travail.</em>
+        </h2>
+        <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:mt-14 lg:grid-cols-4">
+          {team.map((photo) => (
+            <li key={photo.src}>
+              <div className="relative aspect-[3/4] overflow-hidden rounded-[20px] bg-[#dbe6fc] sm:rounded-[28px]">
+                <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 320px, 50vw" className="object-cover" />
+                {photo.staged ? (
+                  <span className="absolute bottom-3 left-3 rounded-full bg-[#0b1730]/80 px-3 py-1 text-xs text-white">Image d&apos;illustration</span>
+                ) : null}
+              </div>
+              <h3 className="mt-4 text-lg font-bold leading-snug tracking-tight sm:text-2xl">{photo.title}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-[#475467] sm:text-lg">{photo.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {/* AVANT / APRÈS ET GARANTIES */}
       <section id="garanties" className="scroll-mt-16 bg-[#f7f9fd]" aria-labelledby="lp-tache">

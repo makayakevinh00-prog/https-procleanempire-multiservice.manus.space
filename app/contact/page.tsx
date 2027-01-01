@@ -71,13 +71,13 @@ export default function ContactPage() {
       {/* 1. Choix immédiat */}
       <SceneHero>
           <Reveal>
-            <p className={`${LABEL} mb-6 text-[#1d6fe0]`}>
+            <p className={`${LABEL} mb-6 text-[#8fbcff]`}>
               Contact
             </p>
             <h1 className="lp-serif text-[2.6rem] leading-[1] sm:text-7xl xl:text-[6rem]">
               Parlons de <em>votre projet.</em>
             </h1>
-            <p className="mt-7 max-w-xl text-lg leading-relaxed text-[#475467] sm:text-xl">
+            <p className="mt-7 max-w-xl text-lg leading-relaxed text-slate-200 sm:text-xl">
               Choisissez ce qui vous convient. Nous intervenons à Pontoise, dans le
               Val-d&apos;Oise et partout en Île-de-France.
             </p>
