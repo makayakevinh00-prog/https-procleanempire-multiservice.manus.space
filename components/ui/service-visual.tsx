@@ -8,9 +8,9 @@ import { useState } from "react";
  * En cas d'échec de chargement, bascule sur l'image de secours.
  */
 const FALLBACK = {
-  src: "/media/photos/proclean-hangar.jpg",
-  alt: "Illustration PCE Facility Service : espace professionnel entretenu",
-  caption: "Illustration"
+  src: "/media/photos/landing/bureau-salle-pause.webp",
+  alt: "Salle de pause d'une entreprise après notre passage",
+  caption: "Intervention réelle : salle de pause d'une entreprise"
 };
 
 const visuals: Record<string, { src: string; alt: string; caption: string }> = {
@@ -40,9 +40,9 @@ const visuals: Record<string, { src: string; alt: string; caption: string }> = {
     caption: "Intervention réelle : traitement d'un revêtement textile"
   },
   "nettoyage-bureaux": {
-    src: "/media/photos/proclean-hangar.jpg",
-    alt: "Illustration : bureaux professionnels entretenus par PCE Facility Service",
-    caption: "Illustration — photos de missions en bureaux à venir"
+    src: "/media/photos/landing/bureau-salle-pause.webp",
+    alt: "Salle de pause d'une entreprise après notre passage",
+    caption: "Intervention réelle : salle de pause d'une entreprise"
   }
 };
 

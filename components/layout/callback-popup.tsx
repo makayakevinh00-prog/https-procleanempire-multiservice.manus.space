@@ -83,24 +83,24 @@ export function CallbackPopup() {
       onClick={(event) => {
         if (event.target === event.currentTarget) dialog.current?.close();
       }}
-      className="callback-popup m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[28px] bg-[#0b1730] p-0 text-white md:m-auto md:max-w-[1040px] md:rounded-[28px]"
+      className="callback-popup m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[28px] bg-[#dbe6fc] p-0 text-[#101828] md:m-auto md:max-w-[1040px] md:rounded-[28px]"
     >
       <div className="relative grid gap-4 p-4 pt-6 md:grid-cols-[5fr,7fr] md:items-center md:gap-10 md:p-10">
         <button
           type="button"
           onClick={() => dialog.current?.close()}
           aria-label="Fermer"
-          className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-[#1e3a6e] text-white transition-colors hover:bg-[#2a4d8f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-[#1e3a6e] text-white transition-colors hover:bg-[#2a4d8f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d6fe0]"
         >
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
         <div className="pl-1 pr-14 md:p-0">
-          <h2 id="rappel-fenetre-titre" className="font-display text-[1.7rem] font-semibold leading-[1.05] tracking-tight md:text-5xl">
-            Pas le temps d&apos;écrire ? <span className="text-[#8fbcff]">On vous rappelle.</span>
+          <h2 id="rappel-fenetre-titre" className="font-display text-[1.7rem] font-extrabold leading-[1.05] tracking-tight md:text-5xl">
+            Pas le temps d&apos;écrire&nbsp;? <span className="text-[#1d6fe0]">On vous rappelle.</span>
           </h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-slate-200 md:mt-5 md:text-lg">
+          <p className="mt-2 text-[15px] leading-relaxed text-[#344054] md:mt-5 md:text-lg">
             Laissez votre prénom et votre numéro. Nous vous appelons sous 24&nbsp;h, {siteConfig.hours}.
           </p>
         </div>

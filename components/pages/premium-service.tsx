@@ -44,19 +44,19 @@ export function PremiumService(props: PremiumServiceProps) {
       <ScrollProgress />
 
       {/* Ouverture */}
-      <SceneHero tall>
-        <FadeIn className={`${LABEL} text-[#8fbcff]`}>{props.eyebrow}</FadeIn>
+      <SceneHero>
+        <FadeIn className={`${LABEL} text-[#1d6fe0]`}>{props.eyebrow}</FadeIn>
         <FadeIn delay={0.15} className="mt-8 lg:mb-auto">
           <h1 className="lp-serif text-[2.6rem] leading-[1.02] [text-wrap:balance] sm:text-6xl xl:text-[4.75rem]">{props.title}</h1>
-          <p className="mt-7 max-w-xl text-lg leading-relaxed text-slate-200 sm:text-xl">{props.lead}</p>
-          <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
-            <Cta light href="#devis">{props.ctaLabel}</Cta>
-            <Link href={siteConfig.bookingUrl} className={`${LINK} self-start text-white focus-visible:outline-white sm:self-auto`}>
+          <p className="mt-7 max-w-xl text-lg leading-relaxed text-[#475467] sm:text-xl">{props.lead}</p>
+          <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-8">
+            <Cta href="#devis">{props.ctaLabel}</Cta>
+            <Link href={siteConfig.bookingUrl} className={`${LINK} self-start text-ink focus-visible:outline-ink sm:self-auto`}>
               Prendre rendez-vous
             </Link>
           </div>
         </FadeIn>
-        <FadeIn delay={0.5} className="mt-8 text-sm text-slate-300">
+        <FadeIn delay={0.5} className="mt-8 text-sm text-[#667085]">
           Sans engagement · Pontoise, Val-d&apos;Oise et Île-de-France
         </FadeIn>
       </SceneHero>

@@ -26,10 +26,10 @@ export function PageHero({ title, description, breadcrumbs, actions }: PageHeroP
   return (
     <>
       <SceneHero>
-          <Breadcrumbs items={breadcrumbs} dark />
+          <Breadcrumbs items={breadcrumbs} />
           <h1 className="lp-serif max-w-4xl text-[2.5rem] leading-[1.03] [text-wrap:balance] sm:text-6xl">{title}</h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-200">{description}</p>
-          {actions ? <div className="mt-9 flex flex-wrap gap-3 [&_.btn-primary]:bg-[#1d6fe0] [&_.btn-primary]:shadow-none [&_.btn-primary:hover]:bg-[#1559bd]">{actions}</div> : null}
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[#475467]">{description}</p>
+          {actions ? <div className="mt-9 flex flex-wrap gap-3">{actions}</div> : null}
       </SceneHero>
       <div aria-hidden className="h-12 md:h-16" />
       <script

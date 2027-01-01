@@ -47,8 +47,8 @@ export function Footer() {
 
   return (
     <footer className="bg-[#1e3a6e] text-slate-200">
-      <div className="section grid gap-10 md:grid-cols-2 lg:grid-cols-6">
-        <div className="space-y-4">
+      <div className="mx-auto grid max-w-[1400px] grid-cols-2 gap-x-6 gap-y-10 px-6 py-16 md:px-12 lg:grid-cols-[1.5fr_repeat(5,minmax(0,1fr))]">
+        <div className="col-span-2 space-y-4 lg:col-span-1">
           <BrandLockup inverted size="lg" />
           <p className="text-sm leading-relaxed text-slate-300">
             Ménage Airbnb, nettoyage des bureaux et commerces, conciergerie
