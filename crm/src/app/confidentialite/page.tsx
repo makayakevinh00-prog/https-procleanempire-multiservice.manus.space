@@ -45,6 +45,7 @@ export default function Privacy() {
             "PCE Gestion est réservée à la direction et à l'équipe de ProClean Empire. Les comptes sont créés par la direction : on ne peut pas s'y inscrire soi-même.",
             "Elle affiche et enregistre ce qui sert à gérer l'activité : coordonnées des clients et des intervenants, adresses, missions, photos jointes, messages, devis, contrats, factures et paiements.",
             "L'appareil photo, les photos et la position ne sont utilisés que si vous l'autorisez, au moment où vous joignez une image ou situez une mission. La position n'est jamais suivie en arrière-plan.",
+            "Quand vous demandez un devis avec l'IA, les photos et les précisions que vous ajoutez sont envoyées à un service d'intelligence artificielle (Anthropic) pour préparer l'estimation. Rien n'est envoyé sans cette demande.",
             "Une personne de l'équipe peut demander la fermeture de son compte et l'effacement de ses données à l'adresse indiquée ci-dessous.",
           ],
         },
