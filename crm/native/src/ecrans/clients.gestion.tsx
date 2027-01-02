@@ -30,7 +30,7 @@ export default async function Clients({ searchParams: q }: { searchParams: Recor
   return <Vue d={{ l: (c.data ?? []) as Client[], an, mails, filtre }} />;
 }
 function demo(): Donnees {
-  const l = ["Atelier Bleu", "Boulangerie Essai", "Cabinet Exemple", "Hôtel Modèle", "Résidence Test"].map((name, i): Client => ({ id: `c${i}`, name, kind: "entreprise", city: "Paris", email: "essai@example.invalid", phone: "0100000000", status: "actif", pipeline: null, is_reserved: false }));
+  const l = ["Atelier Bleu", "Boutique Olivier", "Cabinet Horizon", "Conciergerie Lumière", "Résidence des Tilleuls"].map((name, i): Client => ({ id: `c${i}`, name, kind: "entreprise", city: "Paris", email: "essai@example.invalid", phone: "0100000000", status: "actif", pipeline: null, is_reserved: false }));
   return { l, an: new Map(l.map((c, i) => [c.id, 9000 - i * 1500])), mails: new Map(), filtre: "actifs" };
 }
 

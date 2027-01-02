@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ICONS } from "../native/src/components/icons-data";
 import { CRM as COULEURS } from "../native/src/pont/theme";
 import { PROFILE_LINKS, SECTIONS_NAV } from "@/lib/nav-sections";
@@ -115,6 +115,20 @@ describe("application PCE Gestion", () => {
     expect([...actions].sort()).toEqual(["deleteInterventionAction", "markInvoicePaidAction", "markPastDoneAction", "setInterventionStatusAction"]);
     for (const a of actions) { expect(crmModuleOf(a)).not.toBeNull(); if (a !== "setInterventionStatusAction") expect(question).toContain(`${a}: "`); }
   });
+  it("n'ouvre la base de démonstration qu'à une adresse qui ne peut appartenir à personne, sans mélanger les connexions", async () => {
+    const memoire = new Map<string, string>();
+    vi.doMock("../native/src/pont/coffre", () => ({ coffre: { getItem: (k: string) => memoire.get(k) ?? null, setItem: (k: string, v: string) => void memoire.set(k, v), removeItem: (k: string) => void memoire.delete(k) } }));
+    vi.stubEnv("EXPO_PUBLIC_SUPABASE_URL", "https://vraie.example"); vi.stubEnv("EXPO_PUBLIC_SUPABASE_ANON_KEY", "k"); vi.stubEnv("EXPO_PUBLIC_SITE_URL", "https://site.example/");
+    const ou = "../native/src/pont/gestion/base"; // en variable : les types de l'iPhone n'entrent pas dans ceux du site
+    const m = await import(ou);
+    for (const x of ["patron@procleanempire.com", "a@invalid.com", "a@example.invalid.fr", "invalid", "", "a@b.invalide"]) expect(m.estAdresseDemo(x), x).toBe(false);
+    expect(m.base()).toMatchObject({ url: "https://vraie.example", site: "https://site.example" });
+    const vraie = m.base(); m.choisitBase(" Test-Owner@example.INVALID "); const demo = m.base();
+    expect(m.enDemo()).toBe(true); expect(demo.url).not.toBe(vraie.url); expect(demo.site).not.toBe(vraie.site); expect(demo.trousseau).not.toBe(vraie.trousseau);
+    const prod = JSON.parse(lis("native/eas.json")).build.production.env; expect(demo.url).not.toBe(prod.EXPO_PUBLIC_SUPABASE_URL); expect(demo.site).not.toBe(prod.EXPO_PUBLIC_SITE_URL);
+    m.choisitBase("patron@procleanempire.com"); expect(m.base()).toEqual(vraie); expect(memoire.size).toBe(0);
+    vi.doUnmock("../native/src/pont/coffre"); vi.unstubAllEnvs();
+  });
   it("ne sort jamais en mode essai", () => { expect(lis("native/eas.json")).not.toContain("EXPO_PUBLIC_ESSAI"); expect(readFileSync(path.join(CRM, "../.github/workflows/ios-testflight.yml"), "utf8")).not.toContain("EXPO_PUBLIC_ESSAI"); });
   it("a son nom, son identifiant et son icône, sans toucher à PCE", () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -125,5 +139,15 @@ describe("application PCE Gestion", () => {
       expect([g.name, g.ios.bundleIdentifier, g.icon]).toEqual(["PCE Gestion", "com.procleanempire.gestion", "./assets/images/icon-gestion.png"]); expect(g.ios.bundleIdentifier).not.toBe(config.ios.bundleIdentifier);
     } finally { if (avant == null) delete process.env.EXPO_PUBLIC_APP; else process.env.EXPO_PUBLIC_APP = avant; }
     const i = ["public/icons/icon-512.png", "native/assets/images/icon.png", "native/assets/images/icon-gestion.png"].map((x) => readFileSync(path.join(CRM, x)).toString("base64")); expect(new Set(i).size).toBe(3);
+  });
+});
+
+describe("heure et batterie en haut de l'écran", () => {
+  // Sans ce réglage, iOS 27 ignore la couleur demandée : l'heure reste noire sur le fond bleu nuit, illisible.
+  it("la couleur demandée par chaque écran est appliquée, dans les deux applications", async () => {
+    const { readFileSync } = await import("node:fs");
+    const config = JSON.parse(readFileSync("native/app.json", "utf8")).expo;
+    expect(config.ios.infoPlist.UIViewControllerBasedStatusBarAppearance).toBe(true);
+    expect(readFileSync("native/app.config.js", "utf8")).toContain("...config.ios.infoPlist");
   });
 });

@@ -34,8 +34,11 @@ export default function Racine() {
   // iPhone simulé (jamais dans une vraie fabrication) : après la connexion, visite de l'espace client avec des données inventées.
   useEffect(() => {
     if (!ok || GESTION || process.env.EXPO_PUBLIC_ESSAI !== "1") return;
-    const l = ["tableau", "menages", "logements", "equipe"].map((v, i) => setTimeout(() => va(`/partenaire/${"e".repeat(64)}?v=${v}`), 75_000 + i * 20_000));
-    return () => l.forEach(clearTimeout);
+    // En boucle : sur un Mac chargé, une photo peut prendre une minute et manquer tout un écran. Chacun revient donc plusieurs fois.
+    const ECRANS = ["tableau", "menages", "logements", "equipe"]; let i = 0, t: ReturnType<typeof setTimeout>;
+    const suivant = () => { va(`/partenaire/${"e".repeat(64)}?v=${ECRANS[i++ % ECRANS.length]}`); t = setTimeout(suivant, 20_000); };
+    t = setTimeout(suivant, 75_000);
+    return () => clearTimeout(t);
   }, [ok]);
   // Visite complète du CRM avec le compte fictif de la base d'essai : demandée par un essai, jamais par une vraie fabrication.
   useEffect(() => {

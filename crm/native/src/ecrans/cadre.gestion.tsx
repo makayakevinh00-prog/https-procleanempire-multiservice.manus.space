@@ -3,6 +3,7 @@ import { StatusBar } from "expo-status-bar";
 import { createElement, useEffect, useState } from "react";
 import { composant, surLaLigne } from "../pont/dom";
 import { va } from "../pont/ecran";
+import { enDemo } from "../pont/gestion/base";
 import { createClient, pannes } from "../pont/gestion/supabase";
 import { oubliePhotos } from "../pont/photo.gestion";
 import { Avis, Barre, Dessus, type Rubrique } from "../natif/barre";
@@ -70,7 +71,7 @@ function rubriques(): Rubrique[] {
 const courante = (path: string) => sectionOfPath(path)?.key ?? (path.startsWith("/bienvenue") ? "espace" : null);
 function Haut({ path, natif: nuit = false, query }: { path: string; natif?: boolean; query?: Record<string, string> }) {
   const n = usePastilles(path), visible = useIsFocused();
-  return <>{visible && <StatusBar style={nuit ? "light" : "dark"} />}<Dessus sombre={nuit} titre={nuit ? "" : rubriques().find((r) => r.key === courante(path))?.label} aFaire={n["/actions"] ?? 0} />{nuit && visible && <Avis query={query} />}</>;
+  return <>{visible && <StatusBar style={nuit ? "light" : "dark"} />}<Dessus sombre={nuit} titre={nuit ? "" : rubriques().find((r) => r.key === courante(path))?.label} aFaire={n["/actions"] ?? 0} demo={enDemo()} />{nuit && visible && <Avis query={query} />}</>;
 }
 function Bas({ path }: { path: string }) { const n = usePastilles(path); return <Barre rubriques={rubriques()} courante={courante(path)} compte={n} sortir={() => void sortir()} profil={droits() ? [] : PROFILE_LINKS} />; }
 function Entete({ path }: { path: string }) { const n = usePastilles(path); return <>{createElement(Message)}{createElement(Onglets, { counts: n, perms: droits() })}</>; }

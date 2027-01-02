@@ -5,7 +5,9 @@ import { Linking } from "react-native";
 import { trouve } from "../ecrans/routes";
 import { GESTION } from "./theme";
 
-export const SITE = (process.env.EXPO_PUBLIC_SITE_URL ?? "https://proclean-crm.vercel.app").replace(/\/$/, "");
+export let SITE = (process.env.EXPO_PUBLIC_SITE_URL ?? "https://proclean-crm.vercel.app").replace(/\/$/, "");
+/** PCE Gestion : le site suit la base du compte connecté (gestion/base.ts). */
+export const suitLaBase = (site: string) => { SITE = site; };
 
 /** L'écran affiché : son adresse (la même que sur le site) et ce qu'on peut lui demander. */
 export type Ecran = { path: string; query: Record<string, string>; refresh: () => void; scrollTo: (y: number) => void; focus: (on: boolean) => void; router: { refresh: () => void; push: (u: string) => void; replace: (u: string) => void; back: () => void } };

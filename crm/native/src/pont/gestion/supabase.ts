@@ -1,6 +1,8 @@
 import { createClient as cree, type SupabaseClient } from "@supabase/supabase-js";
 import { AppState, Platform } from "react-native";
 import { coffre } from "../coffre";
+import { suitLaBase } from "../ecran";
+import { base, choisitBase } from "./base";
 
 /**
  * Le CRM lit la base avec le compte de la personne connectée : la base applique les mêmes droits que sur le site, ligne par ligne.
@@ -28,14 +30,21 @@ const appel: typeof fetch = async (u, o) => {
   try { const r = await fetch(u, o); if (r.status >= 500) pannes.n++; return r; } catch (e) { pannes.n++; throw e; }
 };
 
-let client: SupabaseClient | null = null;
+const clients = new Map<string, SupabaseClient>();
+/** Le compte de la base choisie (voir base.ts). Chaque base a son propre trousseau : aucune connexion ne passe de l'une à l'autre. */
 export function createClient(): SupabaseClient {
-  if (client) return client;
-  client = cree(process.env.EXPO_PUBLIC_SUPABASE_URL!, process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!, {
-    auth: { storage: memoire, storageKey: "pce_gestion", persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }, global: { fetch: appel }
+  const b = base(), deja = clients.get(b.trousseau);
+  suitLaBase(b.site);
+  if (deja) return deja;
+  const client = cree(b.url, b.cle, {
+    auth: { storage: memoire, storageKey: b.trousseau, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }, global: { fetch: appel }
   });
-  // La connexion ne se renouvelle que lorsque l'application est à l'écran.
-  if (Platform.OS !== "web") AppState.addEventListener("change", (e) => { if (e === "active") void client!.auth.startAutoRefresh(); else void client!.auth.stopAutoRefresh(); });
+  const connecte = client.auth.signInWithPassword.bind(client.auth);
+  (client as any).__connecte = connecte;
+  client.auth.signInWithPassword = (c) => { choisitBase("email" in c && c.email ? c.email : ""); return (createClient() as any).__connecte(c); };
+  clients.set(b.trousseau, client);
+  // La connexion ne se renouvelle que lorsque l'application est à l'écran, et seulement pour la base en cours.
+  if (Platform.OS !== "web") AppState.addEventListener("change", (e) => { if (e === "active" && base().trousseau === b.trousseau) void client.auth.startAutoRefresh(); else void client.auth.stopAutoRefresh(); });
   return client;
 }
 /** La clé du serveur n'existe pas dans l'application. */

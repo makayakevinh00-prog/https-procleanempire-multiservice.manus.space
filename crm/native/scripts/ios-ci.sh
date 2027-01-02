@@ -3,6 +3,7 @@
 #   preparer   projet Xcode créé depuis app.json
 #   simulateur construit, ouvre l'application dans un iPhone simulé, photographie et lit l'écran
 #   visite     pareil, avec le compte fictif de la base d'essai : ouvre toutes les pages de PCE Gestion et refuse la moindre panne
+#   captures   images de la fiche App Store de PCE Gestion (iPhone 6,9 pouces, chiffres inventés)
 #   archive    construit pour un vrai iPhone, sans certificat (la signature Apple se fait à l'export)
 set -euo pipefail
 SORTIE="${RUNNER_TEMP:-/tmp}/ios"; mkdir -p "$SORTIE"
@@ -23,13 +24,13 @@ case "${1:-}" in
     npx expo prebuild --platform ios --no-install --clean
     if [ -n "${NUMERO:-}" ]; then /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NUMERO" ios/*/Info.plist; fi
     (cd ios && pod install) > "$SORTIE/pods.log" 2>&1 || { tail -5 "$SORTIE/pods.log" | while IFS= read -r l; do echo "::error title=pods::$l"; done; tail -60 "$SORTIE/pods.log"; exit 1; } ;;
-  simulateur|visite)
+  simulateur|visite|captures)
     projet
     xcode simulateur -workspace "$ESPACE" -scheme "$SCHEMA" -configuration Release -sdk iphonesimulator \
       -destination 'generic/platform=iOS Simulator' -derivedDataPath "$SORTIE/dd" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO build
     APP="$(ls -d "$SORTIE"/dd/Build/Products/Release-iphonesimulator/*.app | head -1)"
     ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")"
-    TEL="$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")).devices;const t=Object.entries(d).filter(([k])=>/iOS/.test(k)).sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true})).flatMap(([,v])=>v).filter(x=>/^iPhone/.test(x.name));console.log(t.at(-1).udid)')"
+    TEL="$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")).devices;const t=Object.entries(d).filter(([k])=>/iOS/.test(k)).sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true})).flatMap(([,v])=>v).filter(x=>/^iPhone/.test(x.name));const m=process.argv[1]==="captures"?t.filter(x=>/Pro Max$/.test(x.name)):t;console.log(m.at(-1).udid)' "$1")"
     xcrun simctl bootstatus "$TEL" -b > /dev/null
     xcrun simctl install "$TEL" "$APP"
     if [ "$1" = visite ]; then
@@ -41,6 +42,21 @@ case "${1:-}" in
         for (const x of ko.slice(0, 9)) console.log(`::error title=Page en panne::${nom(x.path)} : ${x.detail.slice(0, 300)}`);
         console.log(`::notice title=Visite des pages::${l.filter((x) => x.etat === "ok").length} affichées, ${ko.length} en panne, sur ${l.length}${d.fini ? "" : " (visite interrompue)"}. Renvois et fiches absentes : ${l.filter((x) => !["ok", "ko"].includes(x.etat)).map((x) => `${nom(x.path)} (${x.etat})`).join(", ") || "aucun"}`);
         process.exit(d.fini && !ko.length && l.length > 10 ? 0 : 1);' "$DOC"
+      exit 0
+    fi
+    if [ "$1" = captures ]; then
+      swiftc -O scripts/lire-ecran.swift -o "$SORTIE/lire-ecran"
+      xcrun simctl status_bar "$TEL" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+      xcrun simctl launch "$TEL" "$ID"; FIN=$((SECONDS + ${DUREE:-420})); N=100; mkdir -p "$SORTIE/captures"
+      while [ $SECONDS -lt $FIN ]; do N=$((N + 1)); xcrun simctl io "$TEL" screenshot "$SORTIE/prise-$N.png" > /dev/null 2>&1 || true; sleep 4; done
+      for p in "$SORTIE"/prise-*.png; do
+        T="$("$SORTIE/lire-ecran" "$p" | tr '\n' '|')"; E=""
+        case "$T" in *PLANNING*) E=planning ;; *FACTURES*) E=factures ;; *CLIENTS*) E=clients ;; *BONJOUR*|*Bonjour*) E=accueil ;; *Objectif*) E=accueil-suite ;; esac
+        [ -n "$E" ] || continue; K=$(ls "$SORTIE/captures" | grep -c "^$E-[0-9]" || true)
+        if [ "$K" -lt 4 ]; then cp "$p" "$SORTIE/captures/$E-$((K + 1)).png"; fi
+      done
+      sips -g pixelWidth -g pixelHeight "$SORTIE"/captures/*.png | tail -2; ls "$SORTIE/captures"
+      for e in accueil clients planning factures; do ls "$SORTIE/captures/$e-1.png" > /dev/null || { echo "::error title=captures::Écran jamais vu : $e"; exit 1; }; done
       exit 0
     fi
     # Le lecteur de texte est fabriqué avant l'ouverture. La visite se photographie en continu pendant 8 min, puis se lit :
@@ -84,5 +100,5 @@ case "${1:-}" in
     codesign -d --entitlements - --xml "$APP" 2>/dev/null | plutil -convert xml1 -o - - | tee "$SORTIE/droits.plist"
     grep -A1 "aps-environment" "$SORTIE/droits.plist" | grep -q "production" || { echo "::error title=archive::Le droit aux notifications manque"; exit 1; }
     echo "::notice title=Archive iPhone::$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist") $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist") ($(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")), $(du -sh "$APP" | cut -f1)" ;;
-  *) echo "Usage : $0 variables|preparer|simulateur|archive"; exit 2 ;;
+  *) echo "Usage : $0 variables|preparer|simulateur|visite|captures|archive"; exit 2 ;;
 esac

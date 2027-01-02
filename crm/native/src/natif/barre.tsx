@@ -12,10 +12,10 @@ const ICONE: Record<string, string> = { accueil: "Home", espace: "Home", clients
 const COURT: Record<string, string> = { accueil: "Accueil", espace: "Accueil", clients: "Clients", terrain: "Terrain", argent: "Argent" };
 
 /** Haut de l'écran : deux pastilles de verre (chercher, à faire), posées sur la page. */
-export function Dessus({ sombre, titre, aFaire }: { sombre: boolean; titre?: string; aFaire: number }) {
+export function Dessus({ sombre, titre, aFaire, demo }: { sombre: boolean; titre?: string; aFaire: number; demo?: boolean }) {
   const safe = useSafeAreaInsets(), c = sombre ? "#fff" : C.encre;
   const rond = (nom: string, icone: string, href: string, n = 0) => <Appui nom={n ? `${nom}, ${n}` : nom} onPress={() => va(href)} force={0.9}><Verre sombre={sombre} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: sombre ? "rgba(13,32,74,0.62)" : "rgba(255,255,255,0.8)", alignItems: "center", justifyContent: "center" }}><Icone nom={icone} c={c} t={20} /></Verre>{n > 0 && <View style={{ position: "absolute", top: -3, right: -5, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: "#ef4444", alignItems: "center", justifyContent: "center" }}><T s={11} w={700} c="#fff">{n > 99 ? "99+" : n}</T></View>}</Appui>;
-  return <View style={[{ paddingTop: safe.top + 8, paddingHorizontal: 18, paddingBottom: 8, flexDirection: "row", alignItems: "center", gap: 10, zIndex: 20 }, sombre ? { position: "absolute", top: 0, left: 0, right: 0 } : null]}><T s={17} w={700} c={c} style={{ flex: 1 }} numberOfLines={1}>{titre ?? ""}</T>{rond("Rechercher", "Search", "/recherche")}{rond("Actions à faire", "Bell", "/actions", aFaire)}</View>;
+  return <View style={[{ paddingTop: safe.top + 8, paddingHorizontal: 18, paddingBottom: 8, flexDirection: "row", alignItems: "center", gap: 10, zIndex: 20 }, sombre ? { position: "absolute", top: 0, left: 0, right: 0 } : null]}><View style={{ flex: 1 }}>{(titre || !demo) && <T s={17} w={700} c={c} numberOfLines={1}>{titre ?? ""}</T>}{demo && <T s={12} w={600} c={c} numberOfLines={1}>Démonstration, données inventées</T>}</View>{rond("Rechercher", "Search", "/recherche")}{rond("Actions à faire", "Bell", "/actions", aFaire)}</View>;
 }
 
 /** Résultat d'une action : une bulle qui descend, se lit, puis s'en va. Une erreur reste plus longtemps. */

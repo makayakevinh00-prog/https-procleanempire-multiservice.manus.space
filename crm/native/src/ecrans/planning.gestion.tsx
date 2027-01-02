@@ -31,7 +31,7 @@ export default async function Planning({ searchParams: q }: { searchParams: Reco
   return <Vue d={{ l: (data ?? []) as unknown as Passage[], equipe: equipe ?? [], de, a, jour, auj }} />;
 }
 function demo(auj: string, de: string, a: string): Donnees {
-  const l = [0, 0, 1, 1, 1, 2, 4, 5].map((n, i): Passage => ({ id: `p${i}`, title: "Ménage", scheduled_date: addDays(auj, n), start_time: `${String(9 + (i % 3) * 3).padStart(2, "0")}:00`, duration_hours: 2, site_address: "1 rue de l'Essai, Paris", assignee: i % 2 ? "Agent Essai" : null, staff_id: null, status: i === 0 ? "realise" : "planifie", invoice_id: null, clients: { id: "c", name: ["Atelier Bleu", "Cabinet Exemple", "Hôtel Modèle"][i % 3]!, phone: null, is_reserved: false } }));
+  const l = [0, 0, 1, 1, 1, 2, 4, 5].map((n, i): Passage => ({ id: `p${i}`, title: "Ménage", scheduled_date: addDays(auj, n), start_time: `${String(9 + (i % 3) * 3).padStart(2, "0")}:00`, duration_hours: 2, site_address: "1 rue de l'Essai, Paris", assignee: i < 2 || i % 2 ? "Sacha" : null, staff_id: null, status: i === 0 ? "realise" : "planifie", invoice_id: null, clients: { id: "c", name: ["Atelier Bleu", "Cabinet Horizon", "Conciergerie Lumière"][i % 3]!, phone: null, is_reserved: false } }));
   return { l, equipe: [], de, a, jour: auj, auj };
 }
 

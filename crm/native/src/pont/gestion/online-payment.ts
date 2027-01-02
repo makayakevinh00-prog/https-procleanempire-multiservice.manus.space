@@ -1,12 +1,13 @@
 import { appelle } from "../actions";
+import { base } from "./base";
 import { createClient } from "./supabase";
 
 /** Paiement en ligne éteint dans les réglages : inutile de faire attendre la page pour un lien qui n'existera pas. */
-let etat: { eteint: boolean; le: number } | null = null;
+let etat: { eteint: boolean; le: number; site: string } | null = null;
 async function eteint() {
-  if (etat && Date.now() - etat.le < 60_000) return etat.eteint;
+  if (etat && etat.site === base().site && Date.now() - etat.le < 60_000) return etat.eteint;
   const { data } = await createClient().from("app_settings").select("online_payment_enabled").limit(1).maybeSingle();
-  etat = { eteint: data?.online_payment_enabled === false, le: Date.now() };
+  etat = { eteint: data?.online_payment_enabled === false, le: Date.now(), site: base().site };
   return etat.eteint;
 }
 /** Le lien de paiement est signé par le site : l'application le lui demande. */

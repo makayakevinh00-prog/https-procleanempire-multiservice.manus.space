@@ -21,21 +21,21 @@ const { palierState } = require("site/lib/domain/palier") as { palierState: (n: 
 /** Chiffres inventés, pour voir cet écran sur l'iPhone simulé sans compte. Jamais dans une version envoyée (voir eas.json et le test). */
 const ESSAI = process.env.EXPO_PUBLIC_ESSAI === "1";
 // Sur l'iPhone simulé, l'application passe seule d'un écran à l'autre, pour que chacun soit photographié et lu.
-if (ESSAI) ["/clients", "/planning", "/factures"].forEach((u, k) => setTimeout(() => va(u), 65_000 + k * 20_000));
+if (ESSAI) { let i = 0; const ECRANS = ["/clients", "/planning", "/factures", "/", "/"], suivant = () => { va(ECRANS[i++ % ECRANS.length]!); setTimeout(suivant, 20_000); }; setTimeout(suivant, 65_000); } // en boucle : une photo lente peut manquer un passage
 export default async function Accueil() { if (ESSAI) return <Vue d={demo()} />; const d = await loadAccueil(createClient()); return <Vue d={d} />; }
 
 function demo(): Donnees {
   const M = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"], v = [1200, 1650, 1500, 2100, 2600, 2400, 3100, 3600, 3300, 4200, 4700, 5200], series = v.map((value, i) => ({ key: `2026-${String(i + 1).padStart(2, "0")}`, value }));
-  return { greeting: "Bonjour", prenom: "Essai", dateLabel: "jeudi 31 décembre 2026", monthName: (k) => M[Number(k.slice(5)) - 1]!, series, parMois: Object.fromEntries(series.map((s) => [s.key, [{ id: "a", label: "Client A", value: s.value * 0.6 }, { id: "b", label: "Client B", value: s.value * 0.4 }]])), ttc12: 40000, outstanding: 6000, billedMonth: 5200, mrr: 4300, late: [], activeClients: Array(12), cl: [], hourly: { rate: 31 },
-    cockpit: { goal: { target: 6000 }, week: ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"].map((weekday, i) => ({ date: `j${i}`, weekday, day: String(28 + i), today: i === 3, items: i < 5 ? [{ id: `m${i}`, time: "09h00", title: "Ménage", client: "Client A", done: i < 3 }] : [] })) } };
+  return { greeting: "Bonjour", prenom: "Camille", dateLabel: "jeudi 31 décembre 2026", monthName: (k) => M[Number(k.slice(5)) - 1]!, series, parMois: Object.fromEntries(series.map((s) => [s.key, [{ id: "a", label: "Atelier Bleu", value: s.value * 0.6 }, { id: "b", label: "Cabinet Horizon", value: s.value * 0.4 }]])), ttc12: 40000, outstanding: 6000, billedMonth: 5200, mrr: 4300, late: [], activeClients: Array(12), cl: [], hourly: { rate: 31 },
+    cockpit: { goal: { target: 6000 }, week: ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"].map((weekday, i) => ({ date: `j${i}`, weekday, day: String(i < 4 ? 28 + i : i - 3), today: i === 3, items: i < 5 ? [{ id: `m${i}`, time: "09h00", title: "Ménage", client: "Atelier Bleu", done: i < 3 }] : [] })) } };
 }
 
 const maj = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
 function Vue({ d }: { d: Donnees }) {
-  // Essai : l'accueil descend tout seul, pour photographier aussi ce qui commence sous la barre du bas.
+  // Essai : l'accueil descend et remonte tout seul, sans arrêt, pour photographier aussi ce qui commence sous la barre du bas.
   const vue = useRef<Animated.ScrollView>(null);
-  useEffect(() => { if (!ESSAI) return; const t = setTimeout(() => vue.current?.scrollTo({ y: 320, animated: true }), 36_000); return () => clearTimeout(t); }, []);
+  useEffect(() => { if (!ESSAI) return; let bas = false; const t = setInterval(() => { bas = !bas; vue.current?.scrollTo({ y: bas ? 320 : 0, animated: true }); }, 10_000); return () => clearInterval(t); }, []);
   const safe = useSafeAreaInsets(), { width } = useWindowDimensions(), ecran = useEcran(), y = useSharedValue(0);
   const dernier = d.series.length - 1, [i, setI] = useState(d.series[dernier]!.value > 0 || d.series[dernier - 1]!.value === 0 ? dernier : dernier - 1), [tire, setTire] = useState(false);
   useEffect(() => setTire(false), [d]);
