@@ -21,7 +21,7 @@ const { palierState } = require("site/lib/domain/palier") as { palierState: (n: 
 /** Chiffres inventés, pour voir cet écran sur l'iPhone simulé sans compte. Jamais dans une version envoyée (voir eas.json et le test). */
 const ESSAI = process.env.EXPO_PUBLIC_ESSAI === "1";
 // Sur l'iPhone simulé, l'application passe seule d'un écran à l'autre, pour que chacun soit photographié et lu.
-if (ESSAI) { let i = 0; const ECRANS = ["/clients", "/planning", "/factures", "/"], suivant = () => { va(ECRANS[i++ % ECRANS.length]!); setTimeout(suivant, 20_000); }; setTimeout(suivant, 65_000); } // en boucle : une photo lente peut manquer un passage
+if (ESSAI) { let i = 0; const ECRANS = ["/clients", "/planning", "/factures", "/", "/"], suivant = () => { va(ECRANS[i++ % ECRANS.length]!); setTimeout(suivant, 20_000); }; setTimeout(suivant, 65_000); } // en boucle : une photo lente peut manquer un passage
 export default async function Accueil() { if (ESSAI) return <Vue d={demo()} />; const d = await loadAccueil(createClient()); return <Vue d={d} />; }
 
 function demo(): Donnees {
@@ -33,9 +33,9 @@ function demo(): Donnees {
 const maj = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
 function Vue({ d }: { d: Donnees }) {
-  // Essai : l'accueil descend tout seul, pour photographier aussi ce qui commence sous la barre du bas.
+  // Essai : l'accueil descend et remonte tout seul, sans arrêt, pour photographier aussi ce qui commence sous la barre du bas.
   const vue = useRef<Animated.ScrollView>(null);
-  useEffect(() => { if (!ESSAI) return; const t = setTimeout(() => vue.current?.scrollTo({ y: 320, animated: true }), 36_000); return () => clearTimeout(t); }, []);
+  useEffect(() => { if (!ESSAI) return; let bas = false; const t = setInterval(() => { bas = !bas; vue.current?.scrollTo({ y: bas ? 320 : 0, animated: true }); }, 10_000); return () => clearInterval(t); }, []);
   const safe = useSafeAreaInsets(), { width } = useWindowDimensions(), ecran = useEcran(), y = useSharedValue(0);
   const dernier = d.series.length - 1, [i, setI] = useState(d.series[dernier]!.value > 0 || d.series[dernier - 1]!.value === 0 ? dernier : dernier - 1), [tire, setTire] = useState(false);
   useEffect(() => setTire(false), [d]);

@@ -51,7 +51,7 @@ case "${1:-}" in
       while [ $SECONDS -lt $FIN ]; do N=$((N + 1)); xcrun simctl io "$TEL" screenshot "$SORTIE/prise-$N.png" > /dev/null 2>&1 || true; sleep 4; done
       for p in "$SORTIE"/prise-*.png; do
         T="$("$SORTIE/lire-ecran" "$p" | tr '\n' '|')"; E=""
-        case "$T" in *PLANNING*) E=planning ;; *FACTURES*) E=factures ;; *CLIENTS*) E=clients ;; *Bonjour*) E=accueil ;; *Objectif*) E=accueil-suite ;; esac
+        case "$T" in *PLANNING*) E=planning ;; *FACTURES*) E=factures ;; *CLIENTS*) E=clients ;; *BONJOUR*|*Bonjour*) E=accueil ;; *Objectif*) E=accueil-suite ;; esac
         [ -n "$E" ] || continue; K=$(ls "$SORTIE/captures" | grep -c "^$E-[0-9]" || true)
         if [ "$K" -lt 4 ]; then cp "$p" "$SORTIE/captures/$E-$((K + 1)).png"; fi
       done
