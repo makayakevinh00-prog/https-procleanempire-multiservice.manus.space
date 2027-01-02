@@ -1,0 +1,35 @@
+name: iPhone — images de la fiche
+
+# Images de la fiche App Store de PCE Gestion, avec des chiffres inventés. Se lance en poussant une branche captures/… ;
+# les images sont rangées dans cette même branche, pour être relues avant tout envoi. Aucun secret, aucun envoi à Apple.
+on:
+  push:
+    branches: ["captures/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  captures:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      EXPO_PUBLIC_APP: gestion
+      EXPO_PUBLIC_ESSAI: "1"
+    defaults:
+      run:
+        working-directory: crm/native
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: sudo xcode-select --switch /Applications/Xcode_26.4.1.app
+      - run: npm ci
+      - run: ./scripts/ios-ci.sh variables >> "$GITHUB_ENV"
+      - run: ./scripts/ios-ci.sh preparer
+      - run: ./scripts/ios-ci.sh captures
+      - run: |
+          mkdir -p store/captures && cp "$RUNNER_TEMP"/ios/captures/*.png store/captures/
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f store/captures && git commit -m "Images de la fiche App Store (chiffres inventés)" && git push

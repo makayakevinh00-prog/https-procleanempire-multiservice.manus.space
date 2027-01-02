@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ICONS } from "../native/src/components/icons-data";
 import { CRM as COULEURS } from "../native/src/pont/theme";
 import { PROFILE_LINKS, SECTIONS_NAV } from "@/lib/nav-sections";
@@ -114,6 +114,20 @@ describe("application PCE Gestion", () => {
     const code = ["clients", "planning", "factures"].map((e) => lis(`native/src/ecrans/${e}.gestion.tsx`)).join("\n"), actions = new Set([...code.matchAll(/"(\w+Action)"/g)].map((m) => m[1]!)), question = lis("native/src/pont/actions.gestion.ts");
     expect([...actions].sort()).toEqual(["deleteInterventionAction", "markInvoicePaidAction", "markPastDoneAction", "setInterventionStatusAction"]);
     for (const a of actions) { expect(crmModuleOf(a)).not.toBeNull(); if (a !== "setInterventionStatusAction") expect(question).toContain(`${a}: "`); }
+  });
+  it("n'ouvre la base de démonstration qu'à une adresse qui ne peut appartenir à personne, sans mélanger les connexions", async () => {
+    const memoire = new Map<string, string>();
+    vi.doMock("../native/src/pont/coffre", () => ({ coffre: { getItem: (k: string) => memoire.get(k) ?? null, setItem: (k: string, v: string) => void memoire.set(k, v), removeItem: (k: string) => void memoire.delete(k) } }));
+    vi.stubEnv("EXPO_PUBLIC_SUPABASE_URL", "https://vraie.example"); vi.stubEnv("EXPO_PUBLIC_SUPABASE_ANON_KEY", "k"); vi.stubEnv("EXPO_PUBLIC_SITE_URL", "https://site.example/");
+    const ou = "../native/src/pont/gestion/base"; // en variable : les types de l'iPhone n'entrent pas dans ceux du site
+    const m = await import(ou);
+    for (const x of ["patron@procleanempire.com", "a@invalid.com", "a@example.invalid.fr", "invalid", "", "a@b.invalide"]) expect(m.estAdresseDemo(x), x).toBe(false);
+    expect(m.base()).toMatchObject({ url: "https://vraie.example", site: "https://site.example" });
+    const vraie = m.base(); m.choisitBase(" Test-Owner@example.INVALID "); const demo = m.base();
+    expect(m.enDemo()).toBe(true); expect(demo.url).not.toBe(vraie.url); expect(demo.site).not.toBe(vraie.site); expect(demo.trousseau).not.toBe(vraie.trousseau);
+    const prod = JSON.parse(lis("native/eas.json")).build.production.env; expect(demo.url).not.toBe(prod.EXPO_PUBLIC_SUPABASE_URL); expect(demo.site).not.toBe(prod.EXPO_PUBLIC_SITE_URL);
+    m.choisitBase("patron@procleanempire.com"); expect(m.base()).toEqual(vraie); expect(memoire.size).toBe(0);
+    vi.doUnmock("../native/src/pont/coffre"); vi.unstubAllEnvs();
   });
   it("ne sort jamais en mode essai", () => { expect(lis("native/eas.json")).not.toContain("EXPO_PUBLIC_ESSAI"); expect(readFileSync(path.join(CRM, "../.github/workflows/ios-testflight.yml"), "utf8")).not.toContain("EXPO_PUBLIC_ESSAI"); });
   it("a son nom, son identifiant et son icône, sans toucher à PCE", () => {

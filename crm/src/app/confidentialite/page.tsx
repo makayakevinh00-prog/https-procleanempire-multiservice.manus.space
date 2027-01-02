@@ -40,6 +40,15 @@ export default function Privacy() {
           ],
         },
         {
+          h: "L'application PCE Gestion",
+          p: [
+            "PCE Gestion est réservée à la direction et à l'équipe de ProClean Empire. Les comptes sont créés par la direction : on ne peut pas s'y inscrire soi-même.",
+            "Elle affiche et enregistre ce qui sert à gérer l'activité : coordonnées des clients et des intervenants, adresses, missions, photos jointes, messages, devis, contrats, factures et paiements.",
+            "L'appareil photo, les photos et la position ne sont utilisés que si vous l'autorisez, au moment où vous joignez une image ou situez une mission. La position n'est jamais suivie en arrière-plan.",
+            "Une personne de l'équipe peut demander la fermeture de son compte et l'effacement de ses données à l'adresse indiquée ci-dessous.",
+          ],
+        },
+        {
           h: "Qui y accède",
           p: [
             "La direction de ProClean Empire et, pour ce qui est nécessaire à une intervention, le nettoyeur concerné. Nos prestataires techniques (hébergement, envoi des e-mails) y accèdent uniquement pour faire fonctionner le service.",
