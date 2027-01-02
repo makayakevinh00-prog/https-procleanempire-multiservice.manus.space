@@ -14,6 +14,7 @@
       "infoPlist": {
         "NSCameraUsageDescription": "La caméra sert à filmer et photographier le logement avant et après le ménage.",
         "NSLocationWhenInUseUsageDescription": "Votre position sert à vous proposer les ménages autour de vous et à prévenir le client de votre heure d'arrivée.",
+        "UIViewControllerBasedStatusBarAppearance": true,
         "ITSAppUsesNonExemptEncryption": false,
         "NSPhotoLibraryUsageDescription": "Vos photos servent à choisir votre photo de profil et à montrer l'état de référence de votre logement.",
         "CFBundleDevelopmentRegion": "fr",

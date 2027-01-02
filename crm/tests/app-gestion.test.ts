@@ -141,3 +141,13 @@ describe("application PCE Gestion", () => {
     const i = ["public/icons/icon-512.png", "native/assets/images/icon.png", "native/assets/images/icon-gestion.png"].map((x) => readFileSync(path.join(CRM, x)).toString("base64")); expect(new Set(i).size).toBe(3);
   });
 });
+
+describe("heure et batterie en haut de l'écran", () => {
+  // Sans ce réglage, iOS 27 ignore la couleur demandée : l'heure reste noire sur le fond bleu nuit, illisible.
+  it("la couleur demandée par chaque écran est appliquée, dans les deux applications", async () => {
+    const { readFileSync } = await import("node:fs");
+    const config = JSON.parse(readFileSync("native/app.json", "utf8")).expo;
+    expect(config.ios.infoPlist.UIViewControllerBasedStatusBarAppearance).toBe(true);
+    expect(readFileSync("native/app.config.js", "utf8")).toContain("...config.ios.infoPlist");
+  });
+});

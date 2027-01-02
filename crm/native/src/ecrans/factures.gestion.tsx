@@ -33,7 +33,7 @@ export default async function Factures({ searchParams: q }: { searchParams: Reco
 }
 function demo(): Donnees {
   const jour = parisToday(), dans = (n: number) => new Date(Date.parse(jour) + n * 86_400_000).toISOString().slice(0, 10);
-  const l = [-6, 4, 12, 25, 48, 3].map((n, i) => ({ id: `f${i}`, number: `F-ESSAI-${i + 1}`, status: n < 0 ? "en_retard" : i === 5 ? "paye" : "envoye", subject: "Entretien", billing_month: null, sent_at: jour, issue_date: jour, due_date: dans(n), total_ht: 400 + i * 150, total_ttc: 480 + i * 180, paid_amount: i === 5 ? 1380 : 0, reminder_count: 0, activity: null, client_id: "c", famille: "", clients: { id: "c", name: ["Atelier Bleu", "Cabinet Exemple", "Hôtel Modèle"][i % 3]!, phone: null, is_reserved: false } }));
+  const l = [-6, 4, 12, 25, 48, 3].map((n, i) => ({ id: `f${i}`, number: `F-2026-0${41 + i}`, status: n < 0 ? "en_retard" : i === 5 ? "paye" : "envoye", subject: "Entretien", billing_month: null, sent_at: jour, issue_date: jour, due_date: dans(n), total_ht: 400 + i * 150, total_ttc: 480 + i * 180, paid_amount: i === 5 ? 1380 : 0, reminder_count: 0, activity: null, client_id: "c", famille: "", clients: { id: "c", name: ["Atelier Bleu", "Cabinet Horizon", "Conciergerie Lumière"][i % 3]!, phone: null, is_reserved: false } }));
   return { l, ouvertes: new Map(), statut: "", famille: "", jour };
 }
 

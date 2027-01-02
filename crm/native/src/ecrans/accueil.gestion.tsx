@@ -26,8 +26,8 @@ export default async function Accueil() { if (ESSAI) return <Vue d={demo()} />; 
 
 function demo(): Donnees {
   const M = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"], v = [1200, 1650, 1500, 2100, 2600, 2400, 3100, 3600, 3300, 4200, 4700, 5200], series = v.map((value, i) => ({ key: `2026-${String(i + 1).padStart(2, "0")}`, value }));
-  return { greeting: "Bonjour", prenom: "Essai", dateLabel: "jeudi 31 décembre 2026", monthName: (k) => M[Number(k.slice(5)) - 1]!, series, parMois: Object.fromEntries(series.map((s) => [s.key, [{ id: "a", label: "Client A", value: s.value * 0.6 }, { id: "b", label: "Client B", value: s.value * 0.4 }]])), ttc12: 40000, outstanding: 6000, billedMonth: 5200, mrr: 4300, late: [], activeClients: Array(12), cl: [], hourly: { rate: 31 },
-    cockpit: { goal: { target: 6000 }, week: ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"].map((weekday, i) => ({ date: `j${i}`, weekday, day: String(28 + i), today: i === 3, items: i < 5 ? [{ id: `m${i}`, time: "09h00", title: "Ménage", client: "Client A", done: i < 3 }] : [] })) } };
+  return { greeting: "Bonjour", prenom: "Camille", dateLabel: "jeudi 31 décembre 2026", monthName: (k) => M[Number(k.slice(5)) - 1]!, series, parMois: Object.fromEntries(series.map((s) => [s.key, [{ id: "a", label: "Atelier Bleu", value: s.value * 0.6 }, { id: "b", label: "Cabinet Horizon", value: s.value * 0.4 }]])), ttc12: 40000, outstanding: 6000, billedMonth: 5200, mrr: 4300, late: [], activeClients: Array(12), cl: [], hourly: { rate: 31 },
+    cockpit: { goal: { target: 6000 }, week: ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"].map((weekday, i) => ({ date: `j${i}`, weekday, day: String(i < 4 ? 28 + i : i - 3), today: i === 3, items: i < 5 ? [{ id: `m${i}`, time: "09h00", title: "Ménage", client: "Atelier Bleu", done: i < 3 }] : [] })) } };
 }
 
 const maj = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
